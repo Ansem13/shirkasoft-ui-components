@@ -1,6 +1,17 @@
 name: Publish to npm
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version bump (patch | minor | major)'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
   push:
     tags:
       - 'v*'
@@ -19,6 +30,10 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - run: pnpm install --frozen-lockfile
+
+      - name: Bump version (manual trigger)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm version ${{ inputs.version }} --no-git-tag-version
 
       - run: pnpm build
 
