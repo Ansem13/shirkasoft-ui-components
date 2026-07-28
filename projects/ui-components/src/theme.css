@@ -65,7 +65,7 @@
 
   --shk-bg-overlay: rgba(0, 0, 0, 0.4);
   --shk-bg-overlay-light: rgba(0, 0, 0, 0.3);
-  --shk-tooltip-bg: var(--shk-surface-800);
+  --shk-tooltip-bg: #27272a;
   --shk-tooltip-text: #fff;
   --shk-scrollbar-thumb: #cbd5e1;
   --shk-scrollbar-thumb-hover: #94a3b8;
@@ -116,8 +116,6 @@
   --shk-amber-700: #d97706;
   --shk-amber-900: #78350f;
 
-  --shk-tooltip-bg: var(--shk-surface-800);
-  --shk-tooltip-text: #fff;
   --shk-scrollbar-thumb: #475569;
   --shk-scrollbar-thumb-hover: #64748b;
 }
