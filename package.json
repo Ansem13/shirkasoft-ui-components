@@ -24,9 +24,9 @@
   },
   "devDependencies": {
     "@angular/cli": "^21.2.19",
-    "@angular/compiler-cli": "^21.2.0",
-    "@angular-devkit/build-angular": "^21.2.0",
-    "ng-packagr": "^21.2.0",
+    "@angular/compiler-cli": "^21.2.19",
+    "@angular/build": "^21.2.19",
+    "ng-packagr": "^21.2.19",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2"
   }
