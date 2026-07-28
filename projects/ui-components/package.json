@@ -1,6 +1,6 @@
 {
   "name": "shirkasoft-ui-components",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Angular UI Components Library — themeable via CSS custom properties",
   "keywords": [
     "angular",
@@ -31,5 +31,10 @@
   "dependencies": {
     "tslib": "^2.3.0"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "exports": {
+    "./theme.css": {
+      "default": "./src/theme.css"
+    }
+  }
 }
