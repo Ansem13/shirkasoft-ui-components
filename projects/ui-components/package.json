@@ -1,5 +1,5 @@
 {
-  "name": "@shirkasoft/ui-components",
+  "name": "shirkasoft-ui-components",
   "version": "1.0.0",
   "description": "Angular UI Components Library — themeable via CSS custom properties",
   "keywords": [
@@ -14,12 +14,12 @@
   "author": "Shirkasoft",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shirkasoft/ui-components-code.git"
+    "url": "git+https://github.com/Ansem13/shirkasoft-ui-components.git"
   },
   "bugs": {
-    "url": "https://github.com/shirkasoft/ui-components-code/issues"
+    "url": "https://github.com/Ansem13/shirkasoft-ui-components/issues"
   },
-  "homepage": "https://github.com/shirkasoft/ui-components-code#readme",
+  "homepage": "https://github.com/Ansem13/shirkasoft-ui-components#readme",
   "peerDependencies": {
     "@angular/common": "^21.2.0",
     "@angular/core": "^21.2.0",
