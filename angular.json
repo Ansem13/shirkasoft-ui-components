@@ -13,7 +13,7 @@
       "prefix": "shk",
       "architect": {
         "build": {
-          "builder": "@angular/ng-packagr:build",
+          "builder": "ng-packagr:build",
           "options": {
             "project": "projects/ui-components/ng-package.json"
           },
