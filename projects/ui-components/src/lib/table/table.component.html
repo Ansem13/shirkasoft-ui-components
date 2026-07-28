@@ -1,0 +1,320 @@
+<div class="space-y-2 min-[1440px]:space-y-3 mt-2 min-[1440px]:mt-3 animate-fade-in pb-8">
+
+  @if (showSearch() || filters().length > 0 || headerActions().length > 0) {
+    <div class="card p-2 min-[1440px]:p-2.5 flex flex-row items-center justify-between gap-2">
+
+      <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
+        @if (showSearch()) {
+          <div class="relative w-full md:w-52 min-[1440px]:w-56">
+              <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
+                <svg [lucideIcon]="getIcon('search')" class="w-3.5 h-3.5 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
+              </div>
+              <input
+                type="text"
+                [value]="searchQuery()"
+                (input)="onSearchInput($any($event.target).value)"
+                [placeholder]="searchPlaceholder() || ('common.search_placeholder' | transloco)"
+                class="block w-full pl-8 pr-3 py-1.5 text-xs border _shk-border dark:[border-color:var(--shk-surface-700)] rounded-md leading-5
+                       _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)]
+                       _shk-text-surface-700 dark:[color:var(--shk-surface-200)]
+                       focus:outline-none focus:bg-white dark:focus:[background-color:var(--shk-surface-800)] focus:[border-color:var(--shk-primary-500)] focus:ring-1
+                       focus:[--tw-ring-color:var(--shk-primary-500)]"
+              />
+          </div>
+        }
+
+        @if (filters().length > 0) {
+          <div class="flex _shk-bg-surface-100 dark:[background-color:var(--shk-surface-800)] p-0.5 rounded-md ml-auto">
+            @for (f of filters(); track f.value) {
+              <button
+                type="button"
+                (click)="onFilterClick(f.value)"
+                class="px-2.5 min-[1440px]:px-3 py-1 text-xs font-medium rounded _shk-text-surface-700 dark:[color:var(--shk-surface-200)] transition-all"
+                [class]="f.value === activeFilter() ? 'bg-white shadow-sm dark:[background-color:var(--shk-surface-700)]' : ''"
+              >
+                {{ f.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (headerActions().length > 0) {
+        <div class="flex items-center gap-1.5 shrink-0">
+          @for (action of headerActions(); track $index) {
+            @if (isHeaderActionVisible(action)) {
+              <button
+                type="button"
+                [class]="action.class || 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'"
+                [disabled]="isHeaderActionDisabled(action)"
+                (click)="action.onClick()"
+              >
+              @if (action.icon) {
+                <svg
+                  [lucideIcon]="getIcon(action.icon)"
+                  class="w-3.5 h-3.5"
+                ></svg>
+              }
+              {{ action.label }}
+              </button>
+            }
+          }
+        </div>
+      }
+
+    </div>
+  }
+
+  <div
+    class="card p-0 overflow-hidden"
+    [class.shadow-lg]="hasShadow()"
+  >
+
+    <div class="table-scroll-wrapper _shk-scrollbar">
+      <table class="w-full">
+        <thead>
+          <tr>
+            @for (col of columnsWithActions(); track col.field) {
+              <th
+                (click)="col.field !== 'actions' && col.sortable && toggleSort(col.field)"
+                [style.cursor]="col.field !== 'actions' && col.sortable ? 'pointer' : 'default'"
+                [style.width]="col.width || 'auto'"
+                [style.min-width]="col.field === 'actions' ? '130px' : 'auto'"
+                [style.max-width]="col.field === 'actions' ? 'none' : (col.width || '300px')"
+                class="px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 dark:[color:var(--shk-surface-400)] uppercase tracking-wider
+                       _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border-b _shk-border dark:[border-color:var(--shk-surface-700)]"
+              >
+                @if (col.field !== 'actions') {
+                  <div class="flex items-center justify-between gap-2">
+                    <span>{{ col.header }}</span>
+                    <div class="flex items-center gap-1">
+                      @if (col.sortable) {
+                        <div class="relative group">
+                          @if (sortField() === col.field) {
+                            <svg [lucideIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
+                                 class="w-3.5 h-3.5 _shk-text-primary"></svg>
+                          } @else {
+                            <svg [lucideIcon]="getIcon('arrow-up-down')"
+                                 class="w-3.5 h-3.5 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
+                          }
+                            <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                                {{ 'table.tooltips.sort' | transloco }}
+                            </span>
+                        </div>
+                      }
+                      @if (col.filter) {
+                        <div class="relative group">
+                          <button
+                            type="button"
+                            (click)="$event.stopPropagation(); toggleFilter(col.field)"
+                            class="_shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
+                          >
+                          <svg
+                            [lucideIcon]="getIcon('filter')"
+                            class="w-3.5 h-3.5"
+                            [class._shk-text-primary]="columnFiltersForm.get(col.field)?.value"
+                          ></svg>
+                          <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                            {{ 'table.tooltips.filter' | transloco }}
+                          </span>
+                        </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  @if (col.filter && showFilterInput()[col.field]) {
+                    <div
+                      class="mt-2"
+                      [formGroup]="columnFiltersForm"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <div class="relative">
+                        @if (col.filterType !== 'select') {
+                          <input
+                            type="text"
+                            [formControlName]="col.field"
+                            class="w-full px-3 py-1.5 text-sm rounded-md border _shk-border dark:[border-color:var(--shk-surface-700)] bg-white dark:[background-color:var(--shk-surface-800)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)]
+                                   focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)]
+                                   placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)]"
+                            [placeholder]="col.filterPlaceholder || ('common.search_placeholder' | transloco)"
+                          />
+                        }
+                        @if (col.filterType === 'select') {
+                          <select
+                            [formControlName]="col.field"
+                            class="w-full px-2 py-1 text-xs rounded-md border _shk-border dark:[border-color:var(--shk-surface-700)] bg-white dark:[background-color:var(--shk-surface-800)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] appearance-none"
+                          >
+                            <option [ngValue]="null">A/D</option>
+                            @for (opt of col.filterOptions || []; track opt.value) {
+                              <option [ngValue]="opt.value">{{ opt.label }}</option>
+                            }
+                          </select>
+                        }
+                        @if (columnFiltersForm.get(col.field)?.value && col.filterType !== 'select') {
+                          <button
+                            type="button"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)]"
+                            (click)="clearFilter(col.field)"
+                          >
+                            <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                } @else {
+                  <div class="flex items-center justify-center">
+                    <span>{{ col.header }}</span>
+                  </div>
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+
+        @if (loading()) {
+          <tbody class="border-b _shk-border dark:[border-color:var(--shk-surface-800)]">
+            <tr>
+              <td [attr.colspan]="columnsWithActions().length" class="text-center py-12">
+                <div class="flex items-center justify-center">
+                  <svg [lucideIcon]="getIcon('loader')" class="w-6 h-6 animate-spin _shk-text-primary"></svg>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        } @else if (effectiveDisplayedData().length === 0) {
+          <tbody class="border-b _shk-border dark:[border-color:var(--shk-surface-800)]">
+            <tr>
+              <td [attr.colspan]="columnsWithActions().length" class="text-center py-12">
+                <div class="flex flex-col items-center">
+                  <div class="w-16 h-16 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-800)] rounded-full flex items-center justify-center mb-4">
+                    <svg [lucideIcon]="getIcon('inbox')" class="w-8 h-8 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
+                  </div>
+                  <p class="text-lg font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-300)]">
+                    {{ emptyMessage() || ('common.no_records' | transloco) }}
+                  </p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        } @else {
+          <tbody>
+            @for (rowData of effectiveDisplayedData(); track $index) {
+              <tr class="hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-800)]">
+                @for (col of columnsWithActions(); track col.field) {
+                  <td
+                    class="px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-200)] whitespace-nowrap"
+                    [style.max-width]="col.width || '300px'"
+                    [style.overflow]="col.field === 'actions' ? 'visible' : 'hidden'"
+                    [style.text-overflow]="col.field === 'actions' ? 'clip' : 'ellipsis'"
+                  >
+                    @if (col.field !== 'actions') {
+                      @if (col.template === 'tag') {
+                        <span
+                          class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                          [class]="getTagClass(col.tagSeverity ? col.tagSeverity(rowData) : undefined)"
+                          [style]="col.tagStyle ? col.tagStyle(rowData) : undefined"
+                        >
+                          {{ col.tagValue ? col.tagValue(rowData) : rowData[col.field] }}
+                        </span>
+                      } @else if (col.format) {
+                        <span>{{ col.format(rowData) }}</span>
+                      } @else {
+                        <ng-container
+                          *ngTemplateOutlet="
+                            customTemplates()[col.field] || defaultTemplate;
+                            context: { $implicit: rowData, field: col.field }
+                          "
+                        ></ng-container>
+                      }
+                    } @else {
+                      <div class="flex items-center justify-start gap-px">
+                        @for (action of rowActions(); track $index) {
+                          @if (isRowActionVisible(action, rowData)) {
+                            <div class="relative group">
+                              <button
+                                type="button"
+                                (click)="action.onClick(rowData)"
+                                [class]="'table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] rounded-md ' + getRowActionClass(action, rowData)"
+                                [disabled]="isRowActionDisabled(action, rowData) || false"
+                              >
+                                <svg
+                                  [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
+                                  class="w-4 h-4"
+                                ></svg>
+                              </button>
+                              <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                                {{ getRowActionLabel(action, rowData) }}
+                              </span>
+                            </div>
+                          }
+                        }
+                      </div>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+
+      <ng-template #defaultTemplate let-rowData let-field="field">
+        {{ truncate(rowData[field], 30) }}
+      </ng-template>
+    </div>
+
+    <div class="flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-800)]">
+      <div class="flex items-center gap-1.5 text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">
+        <span>{{ 'table.rows' | transloco }}</span>
+        <select
+          [value]="rowsPerPageLocal()"
+          (change)="onRowsPerPageChange($any($event.target).value)"
+          class="border _shk-border dark:[border-color:var(--shk-surface-700)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-800)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"
+        >
+          @for (opt of rowsPerPageOptions(); track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+      </div>
+      <div class="text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">{{ getPageReport() }}</div>
+      <div class="flex items-center gap-0.5">
+        <button
+          type="button"
+          (click)="goToFirst()"
+          [disabled]="isFirstPage()"
+          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+        >
+          <svg [lucideIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
+        </button>
+        <button
+          type="button"
+          (click)="prev()"
+          [disabled]="isFirstPage()"
+          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+        >
+          <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
+        </button>
+        <span class="px-2 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-200)]">{{ currentPage() }} / {{ totalPages() }}</span>
+        <button
+          type="button"
+          (click)="next()"
+          [disabled]="isLastPage()"
+          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+        >
+          <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
+        </button>
+        <button
+          type="button"
+          (click)="goToLast()"
+          [disabled]="isLastPage()"
+          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+        >
+          <svg [lucideIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

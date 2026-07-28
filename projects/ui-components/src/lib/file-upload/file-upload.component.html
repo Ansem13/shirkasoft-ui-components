@@ -1,0 +1,89 @@
+<div class="flex flex-col gap-2">
+  @if (label()) {
+    <label class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)]">
+      {{ label() }}
+    </label>
+  }
+
+  @if (canAddMore()) {
+    <div
+      class="relative border-2 border-dashed _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg p-4 transition-colors hover:[border-color:var(--shk-primary-400)] dark:hover:[border-color:var(--shk-primary-500)]"
+      [class.border-red-400]="errorMessage()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <input
+        #fileInput
+        type="file"
+        [accept]="accept()"
+        [multiple]="multiple()"
+        (change)="onFileChange($event)"
+        class="hidden"
+      />
+
+      <div
+        class="flex flex-col items-center gap-2 cursor-pointer"
+        (click)="fileInput.click()"
+        [class.drag-over]="isDragOver()"
+      >
+        <svg [lucideIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle dark:[color:var(--shk-surface-600)]"></svg>
+        <span class="text-sm _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+          {{ fileUploadText() }}
+        </span>
+        @if (fileRecommendation()) {
+          <span class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">
+            {{ fileRecommendation() }}
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (maxReached()) {
+    <div class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)] text-center py-2">
+      Máximo {{ maxFiles() }} archivos alcanzado
+    </div>
+  }
+
+  @if (selectedFiles().length > 0) {
+    <div class="flex flex-wrap gap-3">
+      @for (file of selectedFiles(); track file.name + file.size + file.lastModified) {
+        <div class="relative group">
+          @if (isImageFile(file)) {
+            <img
+              [src]="previewUrl(file)"
+              [alt]="file.name"
+              class="w-20 h-20 object-cover rounded-lg _shk-border dark:[border-color:var(--shk-surface-700)]"
+            />
+          } @else {
+            <div class="w-20 h-20 rounded-lg _shk-border dark:[border-color:var(--shk-surface-700)] flex flex-col items-center justify-center _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] gap-1">
+              <svg [lucideIcon]="getIcon('file')" class="w-6 h-6 _shk-text-surface-400"></svg>
+              <span class="text-[10px] _shk-text-surface-400 truncate max-w-[70px] px-1 text-center">{{ file.name }}</span>
+            </div>
+          }
+          <button
+            type="button"
+            (click)="removeFile(file)"
+            class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow"
+          >
+            <svg [lucideIcon]="getIcon('x')" class="w-3 h-3"></svg>
+          </button>
+        </div>
+      }
+    </div>
+    @if (!multiple()) {
+      <button
+        type="button"
+        (click)="changeFiles()"
+        class="text-xs _shk-text-primary hover:[color:var(--shk-primary-700)] dark:[color:var(--shk-primary-400)] dark:hover:[color:var(--shk-primary-300)] underline cursor-pointer bg-transparent border-0"
+      >
+        {{ changeFilesText() }}
+      </button>
+    }
+  }
+
+  @if (errorMessage()) {
+    <p class="text-xs _shk-text-red-500">{{ errorMessage() }}</p>
+  }
+</div>

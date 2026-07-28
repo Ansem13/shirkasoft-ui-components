@@ -1,0 +1,46 @@
+<div>
+  @if (label()) {
+    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)] mb-1">
+      {{ label() }}
+      @if (required()) {
+        <span class="text-red-400">*</span>
+      }
+    </div>
+  }
+  <div class="flex">
+    <input
+      [id]="inputId()"
+      type="number"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event ?? 0)"
+      (input)="onInput($event)"
+      [disabled]="disabled()"
+      [min]="min()"
+      [max]="max()"
+      step="0.01"
+      class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border rounded-l-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-800)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-800)] disabled:cursor-not-allowed sm:text-sm"
+      [ngClass]="{
+        'border-red-500 focus:border-red-500 focus:ring-red-500': showError(),
+        '_shk-border dark:[border-color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !showError()
+      }"
+    />
+    <button
+      type="button"
+      (click)="toggleMode()"
+      [disabled]="disabled()"
+      class="px-3 py-2 text-sm font-medium border rounded-r-lg transition-colors shrink-0"
+      [ngClass]="{
+        '_shk-bg-primary-soft _shk-border-primary-200 _shk-text-primary-700': isPercentage(),
+        '_shk-bg-white _shk-border _shk-text-surface-500 dark:[background-color:var(--shk-surface-800)] dark:[border-color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)]': !isPercentage(),
+        'cursor-not-allowed opacity-50': disabled()
+      }"
+    >
+      {{ isPercentage() ? '%' : '$' }}
+    </button>
+  </div>
+  @if (showError()) {
+    <div class="text-xs _shk-text-red-500 mt-1">
+      {{ errorMessage() }}
+    </div>
+  }
+</div>

@@ -1,0 +1,160 @@
+<div
+  #selectContainer
+  class="relative w-full font-sans outline-none"
+>
+  @if (label()) {
+    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)] mb-1">
+      {{ label() }}
+    </div>
+  }
+
+  <div
+    #selectTrigger
+    class="flex justify-between items-center w-full px-3 py-2 border _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] transition-colors duration-150 cursor-pointer min-h-[2.5rem] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus-within:outline-none focus-within:[background-color:var(--shk-surface-50)] dark:focus-within:[background-color:var(--shk-surface-800)] focus-within:ring-1 focus-within:[--tw-ring-color:var(--shk-primary-500)] focus-within:[border-color:var(--shk-primary-500)] focus:outline-none focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] focus:[border-color:var(--shk-primary-500)] sm:text-sm"
+    [attr.tabindex]="isDisabled() ? -1 : 0"
+    (keydown)="onKeydown($event)"
+    (click)="toggleDropdown()"
+    [class.open]="isOpen()"
+    [class.disabled-select]="isDisabled()"
+    [class._shk-border-red]="shouldShowError()"
+  >
+    <div class="selected-value truncate">
+      @if (isSearchable() && isOpen()) {
+        <input
+          #filterInput
+          type="text"
+          class="w-full bg-transparent border-0 outline-none p-0 _shk-text-surface-700 dark:[color:var(--shk-surface-200)]"
+          placeholder="Buscar..."
+          [value]="searchTerm()"
+          (input)="onInputChange($event)"
+          (keydown)="handleKeyDown($event)"
+          (click)="$event.stopPropagation()"
+        />
+      } @else {
+        <span
+          [class._shk-text-surface-400]="!hasSelectedValues()"
+          [class._shk-text-surface-700]="hasSelectedValues()"
+        >
+          {{ displayValue() }}
+        </span>
+      }
+    </div>
+    <div
+      class="text-xs transition-transform duration-200 shrink-0 ml-2"
+      [class.rotate-180]="isOpen()"
+    >
+      <svg
+        [lucideIcon]="getIcon('chevron-down')"
+        class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
+      ></svg>
+    </div>
+  </div>
+
+  @if (isOpen()) {
+    <div
+      #dropdownContainer
+      (keydown)="onKeydown($event)"
+      class="absolute left-0 right-0 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg max-h-[240px] overflow-y-auto z-50 shadow-lg"
+      [class.top-full]="!dropdownUpward()"
+      [class.bottom-full]="dropdownUpward()"
+      [class.mt-1]="!dropdownUpward()"
+      [class.mb-1]="dropdownUpward()"
+    >
+      @if (showCustomOption()) {
+        <div
+          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-700)] text-sm"
+          (click)="onCustomOptionClick()"
+        >
+          <span class="font-semibold _shk-text-primary">Crear nuevo:</span>
+          <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-200)] ml-1">{{ searchTerm() }}</span>
+        </div>
+      }
+
+      @for (option of regularOptions(); track trackByFn($index, option); let i = $index) {
+        <div
+          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-700)] text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-200)]"
+          [class.opacity-50]="isOptionDisabled(option)"
+          [class.select-option-active]="focusedIndex() === i"
+          [class._shk-text-surface-400]="option.value === null"
+          (click)="!isOptionDisabled(option) && onOptionClick(option)"
+        >
+          @if (multiple()) {
+            <input
+              type="checkbox"
+              [checked]="isSelected(option)"
+              [disabled]="isOptionDisabled(option)"
+              (click)="$event.stopPropagation()"
+              (change)="!isOptionDisabled(option) && toggleOption(option)"
+              class="flex-shrink-0 [accent-color:var(--shk-primary-600)]"
+            />
+            {{ option.label }}
+          } @else {
+            {{ option.label }}
+          }
+        </div>
+      }
+
+      <div class="px-3 py-2 text-center">
+        @if (isLoading() && regularOptions().length === 0) {
+          <div class="flex items-center justify-center gap-2 text-sm _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+            <svg class="spinner" viewBox="0 0 50 50">
+              <circle
+                class="path"
+                cx="25"
+                cy="25"
+                r="20"
+                fill="none"
+                stroke-width="5"
+              ></circle>
+            </svg>
+            Cargando más resultados...
+          </div>
+        }
+
+        @if (!isLoading() && isAllDataLoaded() && regularOptions().length === 0) {
+          <div class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)] italic">
+            No se encontraron coincidencias
+          </div>
+        }
+
+        @if (options().length === 0) {
+          <div class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)] italic">
+            {{ emptyMessageKey() | transloco }}
+          </div>
+        }
+      </div>
+
+      @if (usePagination() && totalPages() > 1) {
+        <div class="flex justify-between items-center px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-700)]">
+          <button
+            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-300)]"
+            [disabled]="currentPage() === 1"
+            (click)="$event.stopPropagation(); previousPage()"
+          >
+            <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
+          </button>
+          <span class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-300)]">
+            {{ currentPage() }} de {{ totalPages() }}
+          </span>
+          <button
+            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-300)]"
+            [disabled]="currentPage() === totalPages()"
+            (click)="$event.stopPropagation(); nextPage()"
+          >
+            <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (shouldShowError()) {
+    <div class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto" tabindex="-1">
+      <ul class="list-disc pl-4 space-y-1">
+        @for (error of getErrorMessages(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

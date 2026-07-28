@@ -1,0 +1,35 @@
+{
+  "name": "@shirkasoft/ui-components",
+  "version": "1.0.0",
+  "description": "Angular UI Components Library — themeable via CSS custom properties",
+  "keywords": [
+    "angular",
+    "ui",
+    "components",
+    "tailwind",
+    "shirkasoft",
+    "theming"
+  ],
+  "license": "MIT",
+  "author": "Shirkasoft",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shirkasoft/ui-components-code.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shirkasoft/ui-components-code/issues"
+  },
+  "homepage": "https://github.com/shirkasoft/ui-components-code#readme",
+  "peerDependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "rxjs": "^7.8.0",
+    "@jsverse/transloco": ">= 8.0.0",
+    "@lucide/angular": "^1.17.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
+}

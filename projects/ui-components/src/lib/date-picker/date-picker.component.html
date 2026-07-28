@@ -1,0 +1,201 @@
+<div class="relative mb-4">
+  @if (label()) {
+    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)] mb-1">
+      {{ label() }}
+    </div>
+  }
+
+  <div class="relative">
+    <button
+      type="button"
+      [id]="id()"
+      [disabled]="isDisabled()"
+      (click)="toggle()"
+      class="flex items-center justify-between w-full px-3 py-2 text-left _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border rounded-lg transition-colors sm:text-sm focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-500)]"
+      [ngClass]="{
+        'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
+        'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
+        '_shk-border dark:[border-color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError(),
+      }"
+    >
+      <span
+        [ngClass]="value() ? '_shk-text-surface-700 dark:[color:var(--shk-surface-200)]' : '_shk-text-surface-400 dark:[color:var(--shk-surface-500)]'"
+      >
+        {{ displayLabel() || placeholder() || label() }}
+      </span>
+      <svg
+        class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-500)] shrink-0"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+        <path d="M16 2v4M8 2v4M3 10h18"></path>
+      </svg>
+    </button>
+
+    @if (isOpen()) {
+      <div class="fixed inset-0 z-40 bg-black/30" (click)="close()"></div>
+      <div
+        class="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 p-4 bg-white dark:[background-color:var(--shk-surface-800)] _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg shadow-xl"
+        (click)="$event.stopPropagation()"
+      >
+        @if (view() === 'date') {
+          <div class="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              (click)="prev()"
+              [disabled]="!canGoPrev()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+            </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-200)]">
+              {{ monthNames()[viewMonth()] }} {{ viewYear() }}
+            </span>
+            <button
+              type="button"
+              (click)="next()"
+              [disabled]="!canGoNext()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-0 mb-1">
+            @for (name of dayNames(); track $index) {
+              <div class="text-center text-xs font-medium _shk-text-surface-400 dark:[color:var(--shk-surface-500)] py-1">
+                {{ name }}
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-7 gap-0">
+            @for (day of calendarDays(); track $index) {
+              @if (day !== null) {
+                <button
+                  type="button"
+                  (click)="selectDay(day)"
+                  class="py-1.5 text-sm rounded transition-colors"
+                  [ngClass]="{
+                    '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedDay(day),
+                    'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)]': isToday(day) && !isSelectedDay(day),
+                    '_shk-text-surface-700 dark:[color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)]': !isSelectedDay(day) && !isToday(day),
+                  }"
+                >
+                  {{ day }}
+                </button>
+              } @else {
+                <div></div>
+              }
+            }
+          </div>
+        }
+
+        @if (view() === 'month') {
+          <div class="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              (click)="prev()"
+              [disabled]="!canGoPrev()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+            </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-200)]">{{ viewYear() }}</span>
+            <button
+              type="button"
+              (click)="next()"
+              [disabled]="!canGoNext()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1">
+            @for (name of monthNames(); track $index) {
+              <button
+                type="button"
+                (click)="selectMonth($index)"
+                class="py-2 text-sm rounded transition-colors"
+                [ngClass]="{
+                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedMonth($index),
+                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)]': isCurrentMonth($index) && !isSelectedMonth($index),
+                  '_shk-text-surface-700 dark:[color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)]': !isSelectedMonth($index) && !isCurrentMonth($index),
+                }"
+              >
+                {{ name }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (view() === 'year') {
+          <div class="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              (click)="prev()"
+              [disabled]="!canGoPrev()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+            </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-200)]">
+              {{ viewDecade() }} - {{ viewDecade() + 11 }}
+            </span>
+            <button
+              type="button"
+              (click)="next()"
+              [disabled]="!canGoNext()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1">
+            @for (year of decadeYears(); track year) {
+              <button
+                type="button"
+                (click)="selectYear(year)"
+                class="py-2 text-sm rounded transition-colors"
+                [ngClass]="{
+                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedYear(year),
+                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)]': isCurrentYear(year) && !isSelectedYear(year),
+                  '_shk-text-surface-700 dark:[color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)]': !isSelectedYear(year) && !isCurrentYear(year),
+                }"
+              >
+                {{ year }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (shouldShowError()) {
+    <div class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto">
+      <ul class="list-disc pl-4 space-y-1">
+        @for (error of getErrorMessages(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

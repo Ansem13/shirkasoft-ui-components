@@ -1,0 +1,75 @@
+@if (visible()) {
+  <div
+    class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-start justify-center z-40 p-4 pt-[5vh] sm:pt-[10vh] overflow-y-auto"
+    (click)="closeModal()"
+  >
+    <div
+      class="bg-white dark:[background-color:var(--shk-surface-800)] rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200"
+      [class.w-[95vw]]="isExpanded()"
+      [class.h-[90vh]]="isExpanded()"
+      [class.w-full]="!isExpanded()"
+      [style.max-width]="isExpanded() ? undefined : computedModalWidth()"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="h-1.5 w-full _shk-gradient-emerald shrink-0"></div>
+
+      <div class="flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
+        <span class="font-semibold text-lg _shk-text-surface-800 dark:[color:var(--shk-surface-100)]">{{ title() }}</span>
+        <div class="flex items-center gap-2">
+          @if (showExpandButton()) {
+            <button
+              type="button"
+              (click)="toggleExpand()"
+              class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] _shk-text-surface-500 dark:[color:var(--shk-surface-400)] transition-colors"
+            >
+              @if (isExpanded()) {
+                <svg [lucideIcon]="getIcon('minimize-2')" class="w-4 h-4"></svg>
+              } @else {
+                <svg [lucideIcon]="getIcon('maximize-2')" class="w-4 h-4"></svg>
+              }
+            </button>
+          }
+          <button
+            type="button"
+            (click)="closeModal()"
+            class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] _shk-text-surface-500 dark:[color:var(--shk-surface-400)] transition-colors"
+          >
+            <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto px-6 py-4 flex-1 max-h-[70vh]">
+        <ng-container #dynamicContent></ng-container>
+      </div>
+
+      @if (modalButtonsVisible()) {
+        <hr class="border-t _shk-border dark:[border-color:var(--shk-surface-700)] shrink-0" />
+        <div class="flex justify-end gap-3 px-6 py-4 shrink-0">
+          <button
+            type="button"
+            (click)="closeModal()"
+            [disabled]="loading()"
+            class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-300)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-600)] rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+          >
+            <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
+            {{ cancelLabel() }}
+          </button>
+          <button
+            type="button"
+            (click)="onAccept()"
+            [disabled]="loading()"
+            class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary hover:[background-color:var(--shk-primary-700)] rounded-lg shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+          >
+            @if (loading()) {
+              <svg [lucideIcon]="getIcon('loader-circle')" class="w-4 h-4 animate-spin"></svg>
+            } @else {
+              <svg [lucideIcon]="getIcon('check')" class="w-4 h-4"></svg>
+            }
+            {{ acceptLabel() }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
