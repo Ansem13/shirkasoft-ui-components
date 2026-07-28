@@ -116,8 +116,8 @@
   --shk-amber-700: #d97706;
   --shk-amber-900: #78350f;
 
-  --shk-tooltip-bg: #e4e4e7;
-  --shk-tooltip-text: #18181b;
+  --shk-tooltip-bg: var(--shk-surface-800);
+  --shk-tooltip-text: #fff;
   --shk-scrollbar-thumb: #475569;
   --shk-scrollbar-thumb-hover: #64748b;
 }
