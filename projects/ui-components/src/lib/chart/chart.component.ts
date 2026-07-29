@@ -10,8 +10,6 @@ import {
 } from '@angular/core';
 import { Chart, registerables } from 'chart.js';
 
-Chart.register(...registerables);
-
 @Component({
   selector: 'shk-chart',
   standalone: true,
@@ -22,6 +20,8 @@ Chart.register(...registerables);
   `,
 })
 export class ChartComponent implements AfterViewInit, OnDestroy {
+  private static registered = false;
+
   type = input<'line' | 'bar' | 'pie' | 'doughnut' | 'polarArea'>('bar');
   data = input<any>({ datasets: [] });
   options = input<any>({});
@@ -50,6 +50,11 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   }
 
   constructor() {
+    if (!ChartComponent.registered) {
+      Chart.register(...registerables);
+      ChartComponent.registered = true;
+    }
+
     effect(() => {
       const t = this.type();
       const d = this.data();
