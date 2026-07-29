@@ -2,13 +2,13 @@
   @for (notification of sortedNotifications(); track notification.id) {
     <div
       [ngClass]="{
-        '_shk-bg-green-soft _shk-dark-bg-green-soft _shk-border-green-400 dark:[border-color:var(--shk-success-600)] _shk-text-green-800 dark:[color:var(--shk-success-800)]':
+        '_shk-bg-green-soft _shk-border-green-400 dark:[border-color:var(--shk-success-600)] _shk-text-green-800 dark:[color:var(--shk-success-800)]':
           notification.type === 'success',
-        '_shk-bg-red-soft _shk-dark-bg-red-soft _shk-border-red-400 dark:[border-color:var(--shk-error-600)] _shk-text-red-800 dark:[color:var(--shk-error-800)]':
+        '_shk-bg-red-soft _shk-border-red-400 dark:[border-color:var(--shk-error-600)] _shk-text-red-800 dark:[color:var(--shk-error-800)]':
           notification.type === 'error',
-        '_shk-bg-blue-soft _shk-dark-bg-blue-soft _shk-border-blue-400 dark:[border-color:var(--shk-info-600)] _shk-text-blue-800 dark:[color:var(--shk-info-800)]':
+        '_shk-bg-blue-soft _shk-border-blue-400 dark:[border-color:var(--shk-info-600)] _shk-text-blue-800 dark:[color:var(--shk-info-800)]':
           notification.type === 'info',
-        '_shk-bg-yellow-soft _shk-dark-bg-yellow-soft _shk-border-yellow-400 dark:[border-color:var(--shk-warning-600)] _shk-text-yellow-800 dark:[color:var(--shk-warning-800)]':
+        '_shk-bg-yellow-soft _shk-border-yellow-400 dark:[border-color:var(--shk-warning-600)] _shk-text-yellow-800 dark:[color:var(--shk-warning-800)]':
           notification.type === 'warning',
       }"
       class="flex items-center w-full min-w-[320px] max-w-xs sm:max-w-sm lg:max-w-md p-4 mb-4 border-l-4 rounded-lg shadow-lg backdrop-blur-sm transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
@@ -33,7 +33,7 @@
         (click)="removeNotification(notification)"
         aria-label="Close"
         [ngClass]="{
-          '_shk-text-green-600 hover:[color:var(--shk-green-800)]':
+          '_shk-text-green-600 hover:[color:var(--shk-success-800)]':
             notification.type === 'success',
           '_shk-text-red-600 hover:[color:var(--shk-error-800)]': notification.type === 'error',
           '_shk-text-blue-600 hover:[color:var(--shk-info-800)]': notification.type === 'info',

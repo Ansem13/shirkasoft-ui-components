@@ -38,19 +38,23 @@
   --shk-surface-900: #18181b;
 
   --shk-success-50: #f0fdf4;
+  --shk-success-400: #4ade80;
   --shk-success-600: #16a34a;
   --shk-success-800: #166534;
 
   --shk-error-50: #fef2f2;
+  --shk-error-400: #fca5a5;
   --shk-error-500: #ef4444;
   --shk-error-600: #dc2626;
   --shk-error-800: #991b1b;
 
   --shk-warning-50: #fffbeb;
+  --shk-warning-400: #facc15;
   --shk-warning-600: #ca8a04;
   --shk-warning-800: #854d0e;
 
   --shk-info-50: #eff6ff;
+  --shk-info-400: #60a5fa;
   --shk-info-600: #2563eb;
   --shk-info-800: #1e40af;
 
@@ -94,19 +98,24 @@
   --shk-primary-800: #fafafa;
   --shk-primary-900: #fcfcfc;
 
+  --shk-success-50: #052e16;
+  --shk-success-400: #22c55e;
   --shk-success-600: #22c55e;
   --shk-success-800: #bbf7d0;
 
   --shk-error-50: #450a0a;
+  --shk-error-400: #fca5a5;
   --shk-error-500: #f87171;
   --shk-error-600: #fca5a5;
   --shk-error-800: #fecaca;
 
   --shk-warning-50: #422006;
+  --shk-warning-400: #facc15;
   --shk-warning-600: #facc15;
   --shk-warning-800: #fde68a;
 
   --shk-info-50: #172554;
+  --shk-info-400: #60a5fa;
   --shk-info-600: #60a5fa;
   --shk-info-800: #bfdbfe;
 
@@ -190,6 +199,9 @@
 
 ._shk-border-red      { border-color: var(--shk-error-500); }
 ._shk-border-red-400  { border-color: var(--shk-error-400); }
+._shk-border-green-400 { border-color: var(--shk-success-400); }
+._shk-border-blue-400  { border-color: var(--shk-info-400); }
+._shk-border-yellow-400 { border-color: var(--shk-warning-400); }
 
 /* ============================================================
    Icon colors
