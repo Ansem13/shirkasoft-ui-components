@@ -266,18 +266,6 @@
     </div>
 
     <div class="flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-800)]">
-      <div class="flex items-center gap-1.5 text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">
-        <span>{{ 'table.rows' | transloco }}</span>
-        <select
-          [value]="rowsPerPageLocal()"
-          (change)="onRowsPerPageChange($any($event.target).value)"
-          class="border _shk-border dark:[border-color:var(--shk-surface-700)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-800)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"
-        >
-          @for (opt of rowsPerPageOptions(); track opt) {
-            <option [value]="opt">{{ opt }}</option>
-          }
-        </select>
-      </div>
       <div class="text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">{{ getPageReport() }}</div>
       <div class="flex items-center gap-0.5">
         <button
@@ -313,6 +301,18 @@
         >
           <svg [lucideIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
         </button>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">
+        <span>{{ 'table.rows' | transloco }}</span>
+        <select
+          [value]="rowsPerPageLocal()"
+          (change)="onRowsPerPageChange($any($event.target).value)"
+          class="border _shk-border dark:[border-color:var(--shk-surface-700)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-800)] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"
+        >
+          @for (opt of rowsPerPageOptions(); track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
       </div>
     </div>
   </div>
