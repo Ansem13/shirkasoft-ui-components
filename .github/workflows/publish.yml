@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version bump (patch | minor | major)'
+        description: 'Version bump (patch | minor | major | none)'
         required: true
         default: 'patch'
         type: choice
@@ -12,6 +12,7 @@ on:
           - patch
           - minor
           - major
+          - none
   push:
     tags:
       - 'v*'
@@ -32,7 +33,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Bump version (manual trigger)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.version != 'none'
         run: npm version ${{ inputs.version }} --no-git-tag-version
 
       - run: pnpm build
