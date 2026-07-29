@@ -29,3 +29,5 @@ export type {
   FilterChangeEvent,
 } from './lib/table/table.component';
 export { TooltipComponent } from './lib/tooltip/tooltip.component';
+export { ChartComponent } from './lib/chart/chart.component';
+export { COLOR_PALETTE, readThemeColors } from './lib/chart/chart.utils';

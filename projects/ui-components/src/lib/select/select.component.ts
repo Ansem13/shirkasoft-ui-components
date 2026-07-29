@@ -49,7 +49,14 @@ interface SelectOption {
     LucideDynamicIcon,
   ],
   templateUrl: './select.component.html',
-  styles: [],
+  styles: [`
+    .select-option-active {
+      background-color: var(--shk-primary-50);
+      outline: 2px solid var(--shk-primary-500);
+      outline-offset: -2px;
+      color: var(--shk-primary-700);
+    }
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -584,7 +591,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
-  @HostListener('document:click', ['$event'])
+  @HostListener('document:mousedown', ['$event'])
   onClickOutside(event: MouseEvent): void {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
     if (!clickedInside && this.isOpen()) {

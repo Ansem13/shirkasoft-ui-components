@@ -15,16 +15,17 @@
    ============================================================ */
 
 :root {
-  --shk-primary-50: #fafafa;
-  --shk-primary-100: #f4f4f5;
-  --shk-primary-200: #e4e4e7;
-  --shk-primary-300: #d4d4d8;
-  --shk-primary-400: #a1a1aa;
-  --shk-primary-500: #71717a;
-  --shk-primary-600: #52525b;
-  --shk-primary-700: #3f3f46;
-  --shk-primary-800: #27272a;
-  --shk-primary-900: #18181b;
+  --shk-primary-50: #ecfdf5;
+  --shk-primary-100: #d1fae5;
+  --shk-primary-200: #a7f3d0;
+  --shk-primary-300: #6ee7b7;
+  --shk-primary-400: #34d399;
+  --shk-primary-500: #10b981;
+  --shk-primary-600: #059669;
+  --shk-primary-700: #047857;
+  --shk-primary-800: #065f46;
+  --shk-primary-900: #064e3b;
+  --shk-primary-950: #022c22;
 
   --shk-surface-50: #fafafa;
   --shk-surface-100: #f4f4f5;
@@ -46,6 +47,7 @@
   --shk-error-400: #fca5a5;
   --shk-error-500: #ef4444;
   --shk-error-600: #dc2626;
+  --shk-error-700: #b91c1c;
   --shk-error-800: #991b1b;
 
   --shk-warning-50: #fffbeb;
@@ -66,6 +68,7 @@
 
   --shk-emerald-400: #34d399;
   --shk-emerald-600: #059669;
+  --shk-emerald-700: #047857;
 
   --shk-bg-overlay: rgba(0, 0, 0, 0.4);
   --shk-bg-overlay-light: rgba(0, 0, 0, 0.3);
@@ -87,16 +90,17 @@
   --shk-surface-800: #f4f4f5;
   --shk-surface-900: #fafafa;
 
-  --shk-primary-50: #27272a;
-  --shk-primary-100: #3f3f46;
-  --shk-primary-200: #52525b;
-  --shk-primary-300: #71717a;
-  --shk-primary-400: #a1a1aa;
-  --shk-primary-500: #d4d4d8;
-  --shk-primary-600: #e4e4e7;
-  --shk-primary-700: #f4f4f5;
-  --shk-primary-800: #fafafa;
-  --shk-primary-900: #fcfcfc;
+  --shk-primary-50: #ecfdf5;
+  --shk-primary-100: #d1fae5;
+  --shk-primary-200: #a7f3d0;
+  --shk-primary-300: #6ee7b7;
+  --shk-primary-400: #34d399;
+  --shk-primary-500: #10b981;
+  --shk-primary-600: #059669;
+  --shk-primary-700: #047857;
+  --shk-primary-800: #065f46;
+  --shk-primary-900: #064e3b;
+  --shk-primary-950: #022c22;
 
   --shk-success-50: #052e16;
   --shk-success-400: #22c55e;
@@ -106,7 +110,8 @@
   --shk-error-50: #450a0a;
   --shk-error-400: #fca5a5;
   --shk-error-500: #f87171;
-  --shk-error-600: #fca5a5;
+  --shk-error-600: #dc2626;
+  --shk-error-700: #b91c1c;
   --shk-error-800: #fecaca;
 
   --shk-warning-50: #422006;
@@ -156,6 +161,9 @@
 ._shk-bg-amber-600   { background-color: var(--shk-amber-600); }
 
 ._shk-bg-tooltip     { background-color: var(--shk-tooltip-bg); }
+
+._shk-bg-emerald     { background-color: var(--shk-emerald-600); }
+._shk-bg-emerald-hover { background-color: var(--shk-emerald-700); }
 
 /* ============================================================
    Text

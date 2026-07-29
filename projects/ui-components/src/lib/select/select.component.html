@@ -3,14 +3,14 @@
   class="relative w-full font-sans outline-none"
 >
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)] mb-1">
+    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] mb-1">
       {{ label() }}
     </div>
   }
 
   <div
     #selectTrigger
-    class="flex justify-between items-center w-full px-3 py-2 border _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] transition-colors duration-150 cursor-pointer min-h-[2.5rem] _shk-text-surface-700 dark:[color:var(--shk-surface-200)] focus-within:outline-none focus-within:[background-color:var(--shk-surface-50)] dark:focus-within:[background-color:var(--shk-surface-800)] focus-within:ring-1 focus-within:[--tw-ring-color:var(--shk-primary-500)] focus-within:[border-color:var(--shk-primary-500)] focus:outline-none focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] focus:[border-color:var(--shk-primary-500)] sm:text-sm"
+    class="flex justify-between items-center w-full px-3 py-2 border _shk-border rounded-lg _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] transition-colors duration-150 cursor-pointer min-h-[2.5rem] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus-within:outline-none focus-within:[background-color:var(--shk-surface-50)] dark:focus-within:[background-color:var(--shk-surface-100)] focus-within:ring-1 focus-within:[--tw-ring-color:var(--shk-primary-500)] focus-within:[border-color:var(--shk-primary-500)] focus:outline-none focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] focus:[border-color:var(--shk-primary-500)] sm:text-sm"
     [attr.tabindex]="isDisabled() ? -1 : 0"
     (keydown)="onKeydown($event)"
     (click)="toggleDropdown()"
@@ -23,7 +23,7 @@
         <input
           #filterInput
           type="text"
-          class="w-full bg-transparent border-0 outline-none p-0 _shk-text-surface-700 dark:[color:var(--shk-surface-200)]"
+          class="w-full bg-transparent border-0 outline-none p-0 _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
           placeholder="Buscar..."
           [value]="searchTerm()"
           (input)="onInputChange($event)"
@@ -33,7 +33,7 @@
       } @else {
         <span
           [class._shk-text-surface-400]="!hasSelectedValues()"
-          [class._shk-text-surface-700]="hasSelectedValues()"
+          [class._shk-text-surface-800]="hasSelectedValues()"
         >
           {{ displayValue() }}
         </span>
@@ -45,7 +45,7 @@
     >
       <svg
         [lucideIcon]="getIcon('chevron-down')"
-        class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
+        class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-400)]"
       ></svg>
     </div>
   </div>
@@ -54,7 +54,7 @@
     <div
       #dropdownContainer
       (keydown)="onKeydown($event)"
-      class="absolute left-0 right-0 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg max-h-[240px] overflow-y-auto z-50 shadow-lg"
+      class="absolute left-0 right-0 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-50 shadow-lg"
       [class.top-full]="!dropdownUpward()"
       [class.bottom-full]="dropdownUpward()"
       [class.mt-1]="!dropdownUpward()"
@@ -62,17 +62,17 @@
     >
       @if (showCustomOption()) {
         <div
-          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-700)] text-sm"
+          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm"
           (click)="onCustomOptionClick()"
         >
           <span class="font-semibold _shk-text-primary">Crear nuevo:</span>
-          <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-200)] ml-1">{{ searchTerm() }}</span>
+          <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-700)] ml-1">{{ searchTerm() }}</span>
         </div>
       }
 
       @for (option of regularOptions(); track trackByFn($index, option); let i = $index) {
         <div
-          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-700)] text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-200)]"
+          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
           [class.opacity-50]="isOptionDisabled(option)"
           [class.select-option-active]="focusedIndex() === i"
           [class._shk-text-surface-400]="option.value === null"
@@ -96,7 +96,7 @@
 
       <div class="px-3 py-2 text-center">
         @if (isLoading() && regularOptions().length === 0) {
-          <div class="flex items-center justify-center gap-2 text-sm _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+          <div class="flex items-center justify-center gap-2 text-sm _shk-text-surface-500">
             <svg class="spinner" viewBox="0 0 50 50">
               <circle
                 class="path"
@@ -112,32 +112,32 @@
         }
 
         @if (!isLoading() && isAllDataLoaded() && regularOptions().length === 0) {
-          <div class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)] italic">
+          <div class="text-sm _shk-text-surface-400 italic">
             No se encontraron coincidencias
           </div>
         }
 
         @if (options().length === 0) {
-          <div class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)] italic">
+          <div class="text-sm _shk-text-surface-400 italic">
             {{ emptyMessageKey() | transloco }}
           </div>
         }
       </div>
 
       @if (usePagination() && totalPages() > 1) {
-        <div class="flex justify-between items-center px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-700)]">
+        <div class="flex justify-between items-center px-3 py-2 border-t _shk-border">
           <button
-            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-300)]"
+            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-600)]"
             [disabled]="currentPage() === 1"
             (click)="$event.stopPropagation(); previousPage()"
           >
             <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
           </button>
-          <span class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-300)]">
+          <span class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
             {{ currentPage() }} de {{ totalPages() }}
           </span>
           <button
-            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-700)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-300)]"
+            class="bg-transparent border-0 cursor-pointer px-2 py-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-50 disabled:cursor-not-allowed _shk-text-surface-600 dark:[color:var(--shk-surface-600)]"
             [disabled]="currentPage() === totalPages()"
             (click)="$event.stopPropagation(); nextPage()"
           >

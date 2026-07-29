@@ -1,6 +1,6 @@
 <div class="relative mb-4">
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)] mb-1">
+    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] mb-1">
       {{ label() }}
     </div>
   }
@@ -25,15 +25,15 @@
             [class.cursor-pointer]="!isDisabledSearch"
             [class.cursor-not-allowed]="isDisabledSearch"
             [class._shk-bg-surface-50]="isDisabledSearch"
-            [class.dark:[background-color:var(--shk-surface-800)]]="isDisabledSearch"
+            [class.dark:[background-color:var(--shk-surface-100)]]="isDisabledSearch"
             [class._shk-text-surface-400]="isDisabledSearch"
-            [class.dark:[color:var(--shk-surface-500)]]="isDisabledSearch"
-            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border rounded-l-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-800)] sm:text-sm"
+            [class.dark:[color:var(--shk-surface-400)]]="isDisabledSearch"
+            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-l-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] sm:text-sm"
             [ngClass]="{
               'border-red-500': shouldShowError() && !isDisabledSearch,
-              '_shk-border dark:[border-color:var(--shk-surface-700)]': !shouldShowError() || isDisabledSearch,
+              '_shk-border': !shouldShowError() || isDisabledSearch,
               'cursor-pointer': !isDisabledSearch,
-              'cursor-not-allowed _shk-text-surface-400 dark:[color:var(--shk-surface-500)]': isDisabledSearch
+              'cursor-not-allowed _shk-text-surface-400 dark:[color:var(--shk-surface-400)]': isDisabledSearch
             }"
           />
           <button
@@ -41,7 +41,7 @@
             (click)="searchButtonClick.emit()"
             tabindex="-1"
             [disabled]="isDisabledSearch"
-            class="px-3 flex items-center justify-center shrink-0 _shk-bg-primary hover:[background-color:var(--shk-primary-700)] text-white border _shk-border-primary rounded-r-lg transition-colors duration-200 disabled:[background-color:var(--shk-surface-300)] dark:disabled:[background-color:var(--shk-surface-700)] disabled:[border-color:var(--shk-surface-300)] dark:disabled:[border-color:var(--shk-surface-700)] disabled:cursor-not-allowed"
+            class="px-3 flex items-center justify-center shrink-0 _shk-bg-primary hover:[background-color:var(--shk-primary-700)] text-white border _shk-border-primary rounded-r-lg transition-colors duration-200 disabled:[background-color:var(--shk-surface-300)] dark:disabled:[background-color:var(--shk-surface-200)] disabled:[border-color:var(--shk-surface-300)] dark:disabled:[border-color:var(--shk-surface-200)] disabled:cursor-not-allowed"
           >
             <svg [lucideIcon]="getIcon('search')" class="w-4 h-4"></svg>
           </button>
@@ -60,11 +60,11 @@
             (input)="onInput($event)"
             autocomplete="new-password"
             (blur)="onBlur()"
-            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-800)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-800)] disabled:cursor-not-allowed sm:text-sm"
+            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed sm:text-sm"
             [ngClass]="{
               'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
               'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
-              '_shk-border dark:[border-color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError()
+              '_shk-border focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError()
             }"
             [class.pr-8]="type() === 'password' && actualControl()?.value?.length > 0"
             [class.pr-3]="type() !== 'password' || !actualControl()?.value?.length"
@@ -75,7 +75,7 @@
               type="button"
               (click)="togglePasswordVisibility()"
               [disabled]="actualControl()?.disabled"
-              class="absolute right-3 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] focus:outline-none"
+              class="absolute right-3 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-600)] focus:outline-none"
             >
               @if (showPassword()) {
                 <svg [lucideIcon]="getIcon('eye-off')" class="w-4 h-4"></svg>
@@ -97,11 +97,11 @@
         (input)="onInput($event)"
         (blur)="onBlur()"
         [class]="isTextArea() ? textAreaHeight() : 'h-28'"
-        class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-800)] focus:ring-1 resize-none disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-800)] disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-500)] sm:text-sm"
+        class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 resize-none disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-400)] sm:text-sm"
         [ngClass]="{
           'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
           'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
-          '_shk-border dark:[border-color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError()
+          '_shk-border focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError()
         }"
       ></textarea>
     }

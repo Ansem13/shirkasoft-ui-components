@@ -18,9 +18,9 @@
           <div
             class="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
             [ngClass]="{
-              '_shk-bg-red-soft _shk-dark-bg-red-soft _shk-text-red-600 dark:[color:var(--shk-error-400)]': type() === 'danger',
-              '_shk-bg-blue-soft _shk-dark-bg-blue-soft _shk-text-blue-600 dark:[color:var(--shk-info-400)]': type() === 'info',
-              '_shk-bg-amber-soft _shk-dark-bg-amber-soft _shk-text-amber-600 dark:[color:var(--shk-amber-400)]': type() === 'warning',
+              '_shk-bg-red-soft _shk-text-red-600 dark:[color:var(--shk-error-400)]': type() === 'danger',
+              '_shk-bg-blue-soft _shk-text-blue-600 dark:[color:var(--shk-info-400)]': type() === 'info',
+              '_shk-bg-amber-soft _shk-text-amber-600 dark:[color:var(--shk-amber-400)]': type() === 'warning',
             }"
           >
             @if (type() === 'info') {

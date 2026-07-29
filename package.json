@@ -1,7 +1,7 @@
 {
   "name": "shirkasoft-ui-components",
   "author": "shirkasoft",
-  "version": "1.0.14",
+  "version": "1.0.12",
   "scripts": {
     "ng": "ng",
     "build": "ng build ui-components",
@@ -29,6 +29,7 @@
     "@angular/build": "^21.2.0",
     "@jsverse/transloco": ">= 8.0.0",
     "@lucide/angular": "^1.17.0",
+    "chart.js": "^4.4.0",
     "ng-packagr": "^21.2.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2"
