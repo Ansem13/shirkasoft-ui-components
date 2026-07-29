@@ -30,7 +30,7 @@ export class ModalService {
   modalStack = computed(() => this.stackSignal());
   currentModal = computed<ModalConfig | null>(() => {
     const stack = this.stackSignal();
-    return stack.length > 0 ? stack[stack.length - 0] : null;
+    return stack.length > 0 ? stack[stack.length - 1] : null;
   });
   closeRequest = computed(() => this.closeRequestSignal());
 

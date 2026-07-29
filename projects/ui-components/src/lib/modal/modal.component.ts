@@ -6,6 +6,7 @@ import {
   inject,
   effect,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   signal,
   DestroyRef,
   computed,
@@ -48,6 +49,7 @@ export class ModalComponent {
   private destroyRef = inject(DestroyRef);
   private modalSrv = inject(ModalService);
   private transloco = inject(TranslocoService);
+  private cdr = inject(ChangeDetectorRef);
 
   container = viewChild('dynamicContent', { read: ViewContainerRef });
 
@@ -79,14 +81,16 @@ export class ModalComponent {
         this.title.set(config.title);
         this.isExpanded.set(false);
         this.visible.set(true);
+        this.isProcessing.set(false);
+        this.loading.set(false);
+        this.cdr.markForCheck();
         setTimeout(() => {
           untracked(() => this.loadComponent(config));
         });
-        this.isProcessing.set(false);
-        this.loading.set(false);
       } else {
         this.visible.set(false);
         this.currentConfig.set(null);
+        this.cdr.markForCheck();
       }
     });
 
@@ -98,6 +102,7 @@ export class ModalComponent {
     if (!show) {
       this.closeModal();
     }
+    this.cdr.markForCheck();
   }
 
   private loadComponent(config: ModalConfig) {
@@ -117,9 +122,10 @@ export class ModalComponent {
 
     const instance = this.componentRef.instance;
 
-    this.subscribeToOutput(instance.formValid, (valid: boolean) =>
-      this.isFormValid.set(valid),
-    );
+    this.subscribeToOutput(instance.formValid, (valid: boolean) => {
+      this.isFormValid.set(valid);
+      this.cdr.markForCheck();
+    });
     this.subscribeToOutput(instance.submitSuccess, () =>
       this.handleSubmit(true),
     );
@@ -128,6 +134,7 @@ export class ModalComponent {
     );
 
     this.componentRef.changeDetectorRef.markForCheck();
+    this.cdr.markForCheck();
   }
 
   private subscribeToOutput(output: any, callback: (value: any) => void) {
@@ -139,6 +146,7 @@ export class ModalComponent {
   private handleSubmit(success: boolean) {
     this.isProcessing.set(false);
     this.loading.set(false);
+    this.cdr.markForCheck();
     if (success) {
       untracked(() => this.modalSrv.accept());
     }
@@ -158,6 +166,7 @@ export class ModalComponent {
     if (this.isExpanded()) {
       this.isExpanded.set(false);
     }
+    this.cdr.markForCheck();
     setTimeout(() => {
       this.cleanup();
       this.modalSrv.close();
@@ -166,6 +175,7 @@ export class ModalComponent {
 
   toggleExpand() {
     this.isExpanded.update((v) => !v);
+    this.cdr.markForCheck();
   }
 
   onAccept() {
@@ -179,6 +189,7 @@ export class ModalComponent {
     if (form) {
       this.markAllAsTouched(form);
       this.componentRef.changeDetectorRef.markForCheck();
+      this.cdr.markForCheck();
 
       if (this.hasRealErrors(form)) {
         this.notificationSrv.addNotification(
@@ -191,6 +202,7 @@ export class ModalComponent {
 
     this.isProcessing.set(true);
     this.loading.set(true);
+    this.cdr.markForCheck();
     instance.onSubmit();
   }
 
