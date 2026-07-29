@@ -2,13 +2,13 @@
   @for (notification of sortedNotifications(); track notification.id) {
     <div
       [ngClass]="{
-        '_shk-bg-green-soft _shk-border-green-400 dark:[border-color:var(--shk-success-600)] _shk-text-green-800 dark:[color:var(--shk-success-800)]':
+        'bg-green-50/80 dark:bg-green-900/30 border-green-400 dark:border-green-600 text-green-800 dark:text-green-200':
           notification.type === 'success',
-        '_shk-bg-red-soft _shk-border-red-400 dark:[border-color:var(--shk-error-600)] _shk-text-red-800 dark:[color:var(--shk-error-800)]':
+        'bg-red-50/80 dark:bg-red-900/30 border-red-400 dark:border-red-600 text-red-800 dark:text-red-200':
           notification.type === 'error',
-        '_shk-bg-blue-soft _shk-border-blue-400 dark:[border-color:var(--shk-info-600)] _shk-text-blue-800 dark:[color:var(--shk-info-800)]':
+        'bg-blue-50/80 dark:bg-blue-900/30 border-blue-400 dark:border-blue-600 text-blue-800 dark:text-blue-200':
           notification.type === 'info',
-        '_shk-bg-yellow-soft _shk-border-yellow-400 dark:[border-color:var(--shk-warning-600)] _shk-text-yellow-800 dark:[color:var(--shk-warning-800)]':
+        'bg-yellow-50/80 dark:bg-yellow-900/30 border-yellow-400 dark:border-yellow-500 text-yellow-800 dark:text-yellow-200':
           notification.type === 'warning',
       }"
       class="flex items-center w-full min-w-[320px] max-w-xs sm:max-w-sm lg:max-w-md p-4 mb-4 border-l-4 rounded-lg shadow-lg backdrop-blur-sm transition-all duration-300 transform hover:scale-105 hover:shadow-xl"
@@ -16,10 +16,10 @@
     >
       <div
         [ngClass]="{
-          '_shk-text-green-600': notification.type === 'success',
-          '_shk-text-red-600': notification.type === 'error',
-          '_shk-text-blue-600': notification.type === 'info',
-          '_shk-text-yellow-600': notification.type === 'warning',
+          'text-green-600': notification.type === 'success',
+          'text-red-600': notification.type === 'error',
+          'text-blue-600': notification.type === 'info',
+          'text-yellow-600': notification.type === 'warning',
         }"
         class="inline-flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-lg bg-opacity-10"
       >
@@ -33,11 +33,11 @@
         (click)="removeNotification(notification)"
         aria-label="Close"
         [ngClass]="{
-          '_shk-text-green-600 hover:[color:var(--shk-success-800)]':
+          'text-green-600 hover:text-green-800':
             notification.type === 'success',
-          '_shk-text-red-600 hover:[color:var(--shk-error-800)]': notification.type === 'error',
-          '_shk-text-blue-600 hover:[color:var(--shk-info-800)]': notification.type === 'info',
-          '_shk-text-yellow-600 hover:[color:var(--shk-warning-800)]':
+          'text-red-600 hover:text-red-800': notification.type === 'error',
+          'text-blue-600 hover:text-blue-800': notification.type === 'info',
+          'text-yellow-600 hover:text-yellow-800':
             notification.type === 'warning',
         }"
         class="mx-2 -my-1.5 bg-transparent focus:outline-none"
