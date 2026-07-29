@@ -9,18 +9,21 @@
     >
       <div
         class="h-1.5 w-full"
-        [class._shk-gradient-red]="type() === 'danger'"
-        [class._shk-gradient-blue]="type() === 'info'"
-        [class._shk-bg-amber-400]="type() === 'warning'"
+        [class.bg-gradient-to-r]="type() !== 'warning'"
+        [class.from-red-400]="type() === 'danger'"
+        [class.to-red-600]="type() === 'danger'"
+        [class.from-blue-400]="type() === 'info'"
+        [class.to-blue-600]="type() === 'info'"
+        [class.bg-amber-400]="type() === 'warning'"
       ></div>
       <div class="p-6">
         <div class="flex items-start gap-4 mb-4">
           <div
             class="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
             [ngClass]="{
-              '_shk-bg-red-soft _shk-text-red-600 dark:[color:var(--shk-error-400)]': type() === 'danger',
-              '_shk-bg-blue-soft _shk-text-blue-600 dark:[color:var(--shk-info-400)]': type() === 'info',
-              '_shk-bg-amber-soft _shk-text-amber-600 dark:[color:var(--shk-amber-400)]': type() === 'warning',
+              'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400': type() === 'danger',
+              'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400': type() === 'info',
+              'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400': type() === 'warning',
             }"
           >
             @if (type() === 'info') {
@@ -51,15 +54,15 @@
             (click)="onConfirm()"
             [disabled]="loading()"
             class="flex-1 px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-all flex items-center justify-center gap-2"
-            [class._shk-bg-red-600]="type() === 'danger'"
-            [class.hover:[background-color:var(--shk-error-700)]]="type() === 'danger'"
-            [class.[box-shadow:0_0_0_1px_var(--shk-error-500)_inset]]="type() === 'danger'"
-            [class._shk-bg-primary]="type() === 'info'"
-            [class.hover:[background-color:var(--shk-primary-700)]]="type() === 'info'"
-            [class.[box-shadow:0_0_0_1px_var(--shk-primary-500)_inset]]="type() === 'info'"
-            [class._shk-bg-amber-600]="type() === 'warning'"
-            [class.hover:[background-color:var(--shk-amber-700)]]="type() === 'warning'"
-            [class.[box-shadow:0_0_0_1px_var(--shk-amber-500)_inset]]="type() === 'warning'"
+            [class.bg-red-600]="type() === 'danger'"
+            [class.hover:bg-red-700]="type() === 'danger'"
+            [class.shadow-red-500/20]="type() === 'danger'"
+            [class.bg-primary-600]="type() === 'info'"
+            [class.hover:bg-primary-700]="type() === 'info'"
+            [class.shadow-primary-500/20]="type() === 'info'"
+            [class.bg-amber-600]="type() === 'warning'"
+            [class.hover:bg-amber-700]="type() === 'warning'"
+            [class.shadow-amber-500/20]="type() === 'warning'"
           >
             @if (loading()) {
               <svg [lucideIcon]="getIcon('loader')" class="w-4 h-4 animate-spin"></svg>
