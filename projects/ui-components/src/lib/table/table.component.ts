@@ -266,7 +266,6 @@ export interface FilterChangeEvent {
 
       .table-scroll-wrapper {
         width: 100%;
-        overflow-x: auto;
       }
 
       .table-scroll-wrapper table {

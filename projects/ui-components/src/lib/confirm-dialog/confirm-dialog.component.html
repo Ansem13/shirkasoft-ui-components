@@ -4,7 +4,7 @@
     (click)="onCancel()"
   >
     <div
-      class="bg-white dark:[background-color:var(--shk-surface-800)] rounded-2xl shadow-2xl max-w-sm w-full animate-in fade-in zoom-in duration-200 overflow-hidden"
+      class="bg-white dark:[background-color:var(--shk-surface-100)] rounded-2xl shadow-2xl max-w-sm w-full animate-in fade-in zoom-in duration-200 overflow-hidden"
       (click)="$event.stopPropagation()"
     >
       <div
@@ -30,7 +30,7 @@
             }
           </div>
           <div>
-            <h3 class="text-lg font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-100)]">{{ title() }}</h3>
+            <h3 class="text-lg font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ title() }}</h3>
             <p class="_shk-text-surface-500 dark:[color:var(--shk-surface-400)] text-sm leading-relaxed mb-6">{{ message() }}</p>
           </div>
         </div>
@@ -40,7 +40,7 @@
               type="button"
               (click)="onCancel()"
               [disabled]="loading()"
-              class="flex-1 px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-300)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-600)] rounded-lg transition-colors flex items-center justify-center gap-2"
+              class="flex-1 px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-600)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
               {{ cancelLabel() }}
