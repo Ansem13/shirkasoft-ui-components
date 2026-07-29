@@ -36,9 +36,27 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.version != 'none'
         run: npm version ${{ inputs.version }} --no-git-tag-version
 
+      - name: Sync library project version
+        run: node -e "const v=require('./package.json').version; const p=require('./projects/ui-components/package.json'); p.version=v; require('fs').writeFileSync('./projects/ui-components/package.json', JSON.stringify(p, null, 2)+'\n')"
+
+      - name: Check if version already exists on npm
+        id: check_version
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          PKG_VER=$(node -p "require('./package.json').version")
+          if npm view "$PKG_NAME@$PKG_VER" version &>/dev/null; then
+            echo "existing=true" >> "$GITHUB_OUTPUT"
+            echo "Version $PKG_VER already published. Skipping."
+          else
+            echo "existing=false" >> "$GITHUB_OUTPUT"
+            echo "Version $PKG_VER is new. Proceeding."
+          fi
+
       - run: pnpm build
+        if: steps.check_version.outputs.existing != 'true'
 
       - run: npm publish --access public
+        if: steps.check_version.outputs.existing != 'true'
         working-directory: ./dist/ui-components
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
