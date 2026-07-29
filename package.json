@@ -1,7 +1,7 @@
 {
   "name": "shirkasoft-ui-components",
   "author": "shirkasoft",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "scripts": {
     "ng": "ng",
     "build": "ng build ui-components",
