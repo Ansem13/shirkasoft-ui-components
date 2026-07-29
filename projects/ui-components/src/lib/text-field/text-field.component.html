@@ -58,7 +58,7 @@
             [formControl]="$any(actualControl())"
             [placeholder]="placeholder() || label()"
             (input)="onInput($event)"
-            autocomplete="new-password"
+            [autocomplete]="autocomplete()"
             (blur)="onBlur()"
             class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed sm:text-sm"
             [ngClass]="{

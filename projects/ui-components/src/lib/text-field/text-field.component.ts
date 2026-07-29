@@ -71,6 +71,7 @@ export class TextFieldComponent implements ControlValueAccessor {
   textAreaHeight = input<string>('h-28');
   searchMode = input<boolean>(false);
   displayValue = input<string>('');
+  autocomplete = input<string>('new-password');
   searchButtonClick = output<void>();
   protected readonly getIcon = (name: string) => icons[name] ?? LucideEye;
 
