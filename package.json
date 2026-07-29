@@ -1,16 +1,16 @@
 {
   "name": "shirkasoft-ui-components",
   "author": "shirkasoft",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "scripts": {
     "ng": "ng",
     "build": "ng build ui-components",
     "watch": "ng build ui-components --watch --configuration development",
     "test": "ng test",
     "release": "bash scripts/publish-lib.sh",
-    "version:patch": "npm version patch --workspace=projects/ui-components",
-    "version:minor": "npm version minor --workspace=projects/ui-components",
-    "version:major": "npm version major --workspace=projects/ui-components"
+    "version:patch": "bash scripts/bump-version.sh patch",
+    "version:minor": "bash scripts/bump-version.sh minor",
+    "version:major": "bash scripts/bump-version.sh major"
   },
   "packageManager": "pnpm@11.17.0",
   "dependencies": {
