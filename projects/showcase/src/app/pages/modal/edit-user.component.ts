@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TextFieldComponent } from '@shirkasoft/ui-components';
 
 @Component({
@@ -25,15 +26,29 @@ import { TextFieldComponent } from '@shirkasoft/ui-components';
   `,
 })
 export class EditUserComponent {
+  private destroyRef = inject(DestroyRef);
+
+  submitSuccess = output<void>();
+  submitError = output<void>();
+  formValid = output<boolean>();
+
   form = new FormGroup({
     name: new FormControl('Juan Pérez', [Validators.required]),
     email: new FormControl('juan@ejemplo.com', [Validators.required, Validators.email]),
   });
 
-  get formValid() { return this.form.statusChanges; }
-  get submitSuccess() { return { subscribe: (cb: any) => cb() } as any; }
-  get submitError() { return { subscribe: (cb: any) => {} } as any; }
+  constructor() {
+    this.form.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.formValid.emit(this.form.valid);
+    });
+  }
 
-  onSubmit() {}
+  onSubmit() {
+    if (this.form.invalid) return;
+    setTimeout(() => {
+      this.submitSuccess.emit();
+    }, 500);
+  }
+
   handleCancel() {}
 }

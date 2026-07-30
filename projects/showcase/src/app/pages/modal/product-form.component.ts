@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TextFieldComponent, ToggleComponent, SelectComponent, PriceInputComponent } from '@shirkasoft/ui-components';
 
 @Component({
@@ -42,6 +43,12 @@ import { TextFieldComponent, ToggleComponent, SelectComponent, PriceInputCompone
   `,
 })
 export class ProductFormComponent {
+  private destroyRef = inject(DestroyRef);
+
+  submitSuccess = output<void>();
+  submitError = output<void>();
+  formValid = output<boolean>();
+
   price = signal(149.99);
   isPercentage = signal(false);
 
@@ -60,10 +67,18 @@ export class ProductFormComponent {
     active: new FormControl(true),
   });
 
-  get formValid() { return this.form.statusChanges; }
-  get submitSuccess() { return { subscribe: (cb: any) => cb() } as any; }
-  get submitError() { return { subscribe: (cb: any) => {} } as any; }
+  constructor() {
+    this.form.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.formValid.emit(this.form.valid);
+    });
+  }
 
-  onSubmit() {}
+  onSubmit() {
+    if (this.form.invalid) return;
+    setTimeout(() => {
+      this.submitSuccess.emit();
+    }, 500);
+  }
+
   handleCancel() {}
 }

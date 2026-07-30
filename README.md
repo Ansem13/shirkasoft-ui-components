@@ -659,20 +659,35 @@ pnpm watch
 ### Versioning
 
 ```bash
-pnpm version:patch   # 1.0.22 → 1.0.23
-pnpm version:minor   # 1.0.22 → 1.1.0
-pnpm version:major   # 1.0.22 → 2.0.0
+pnpm version:patch   # 1.0.23 → 1.0.24 (creates commit + tag locally)
+pnpm version:minor   # 1.0.23 → 1.1.0
+pnpm version:major   # 1.0.23 → 2.0.0
+```
+
+### Push code (without publishing)
+
+```bash
+git push origin main
+```
+
+### Push code + publish to npm
+
+```bash
+git push origin main --tags
 ```
 
 ---
 
 ## Publishing
 
-CI/CD via GitHub Actions:
-- Pushing a `v*` tag automatically publishes to npm.
-- Pushing to `main`/`master` deploys the showcase to GitHub Pages.
+### CI/CD via GitHub Actions
 
-Manual:
+| Workflow | Trigger | Description |
+|---|---|---|
+| **Publish to npm** | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
+| **Deploy Showcase** | Push to `main`/`master` or manual | Builds library + showcase, deploys to GitHub Pages public repo |
+
+### Manual publish (without GitHub Actions)
 
 ```bash
 bash scripts/publish-lib.sh
