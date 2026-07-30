@@ -1,0 +1,59 @@
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter, Routes } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideTransloco } from '@jsverse/transloco';
+import { TranslocoHttpLoader } from './transloco-loader';
+
+import { LayoutComponent } from './layout/layout.component';
+import { HomePage } from './pages/home/home.component';
+import { TextFieldPage } from './pages/text-field/text-field.component';
+import { TogglePage } from './pages/toggle/toggle.component';
+import { SelectPage } from './pages/select/select.component';
+import { TablePage } from './pages/table/table.component';
+import { ModalPage } from './pages/modal/modal.component';
+import { NotificationPage } from './pages/notification/notification.component';
+import { ConfirmDialogPage } from './pages/confirm-dialog/confirm-dialog.component';
+import { DatePickerPage } from './pages/date-picker/date-picker.component';
+import { PriceInputPage } from './pages/price-input/price-input.component';
+import { FileUploadPage } from './pages/file-upload/file-upload.component';
+import { ChartPage } from './pages/chart/chart.component';
+import { TooltipPage } from './pages/tooltip/tooltip.component';
+
+const routes: Routes = [
+  {
+    path: '',
+    component: LayoutComponent,
+    children: [
+      { path: '', component: HomePage },
+      { path: 'text-field', component: TextFieldPage },
+      { path: 'toggle', component: TogglePage },
+      { path: 'select', component: SelectPage },
+      { path: 'table', component: TablePage },
+      { path: 'modal', component: ModalPage },
+      { path: 'notification', component: NotificationPage },
+      { path: 'confirm-dialog', component: ConfirmDialogPage },
+      { path: 'date-picker', component: DatePickerPage },
+      { path: 'price-input', component: PriceInputPage },
+      { path: 'file-upload', component: FileUploadPage },
+      { path: 'chart', component: ChartPage },
+      { path: 'tooltip', component: TooltipPage },
+    ],
+  },
+];
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(routes),
+    provideHttpClient(),
+    provideTransloco({
+      config: {
+        availableLangs: ['es', 'en'],
+        defaultLang: 'es',
+        reRenderOnLangChange: true,
+        prodMode: false,
+      },
+      loader: TranslocoHttpLoader,
+    }),
+  ],
+};

@@ -1,0 +1,42 @@
+name: Deploy Showcase
+
+on:
+  workflow_dispatch:
+    inputs:
+      base-href:
+        description: 'Base href for deployment (default: /shirkasoft-ui-components-code/)'
+        required: false
+        default: '/shirkasoft-ui-components-code/'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build library
+        run: pnpm build
+
+      - name: Build showcase
+        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components-code/' }}"
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/showcase/browser
+          force_orphan: true
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'

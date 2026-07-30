@@ -1,0 +1,76 @@
+import { Component, signal } from '@angular/core';
+import { ChartComponent } from '@shirkasoft/ui-components';
+
+@Component({
+  selector: 'showcase-chart',
+  standalone: true,
+  imports: [ChartComponent],
+  template: `
+    <div class="max-w-4xl mx-auto space-y-8">
+      <div>
+        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Chart</h2>
+        <p class="text-sm _shk-text-surface-400 mt-1">Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.</p>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        @for (t of types; track t) {
+          <button
+            (click)="selectedType.set(t)"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
+            [class._shk-bg-primary]="selectedType() === t"
+            [class.text-white]="selectedType() === t"
+            [class._shk-bg-surface-100]="selectedType() !== t"
+            [class._shk-text-surface-600]="selectedType() !== t"
+          >
+            {{ t }}
+          </button>
+        }
+      </div>
+
+      <div class="h-80">
+        <shk-chart [type]="selectedType()" [data]="chartData" [options]="chartOptions" />
+      </div>
+    </div>
+  `,
+})
+export class ChartPage {
+  selectedType = signal<'bar' | 'line' | 'pie' | 'doughnut' | 'polarArea'>('bar');
+
+  types = ['bar', 'line', 'pie', 'doughnut', 'polarArea'] as const;
+
+  chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom' as const },
+    },
+  };
+
+  chartData = {
+    labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+    datasets: [
+      {
+        label: 'Ventas 2025',
+        data: [65, 59, 80, 81, 56, 95],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.7)',
+          'rgba(59, 130, 246, 0.7)',
+          'rgba(245, 158, 11, 0.7)',
+          'rgba(239, 68, 68, 0.7)',
+          'rgba(139, 92, 246, 0.7)',
+          'rgba(236, 72, 153, 0.7)',
+        ],
+        borderColor: '#10b981',
+        borderWidth: 2,
+      },
+      {
+        label: 'Ventas 2024',
+        data: [45, 72, 60, 55, 78, 62],
+        backgroundColor: 'rgba(16, 185, 129, 0.3)',
+        borderColor: '#059669',
+        borderWidth: 2,
+        borderDash: [5, 5],
+      },
+    ],
+  };
+}

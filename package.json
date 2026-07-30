@@ -6,6 +6,8 @@
     "ng": "ng",
     "build": "ng build ui-components",
     "watch": "ng build ui-components --watch --configuration development",
+    "build:showcase": "ng build showcase",
+    "serve": "ng serve showcase",
     "version:patch": "bash scripts/bump-version.sh patch",
     "version:minor": "bash scripts/bump-version.sh minor",
     "version:major": "bash scripts/bump-version.sh major"
@@ -19,17 +21,21 @@
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "zone.js": "^0.16.2"
   },
   "devDependencies": {
+    "@angular/build": "^21.2.0",
     "@angular/cli": "^21.2.0",
     "@angular/compiler-cli": "^21.2.0",
-    "@angular/build": "^21.2.0",
     "@jsverse/transloco": ">= 8.0.0",
     "@lucide/angular": "^1.17.0",
+    "autoprefixer": "^10.5.4",
     "chart.js": "^4.4.0",
     "ng-packagr": "^21.2.0",
+    "postcss": "^8.5.25",
     "prettier": "^3.8.1",
+    "tailwindcss": "3",
     "typescript": "~5.9.2"
   }
 }
