@@ -26,7 +26,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install
         env:
-          SHELL: /bin/bash
+          npm_config_minimum_release_age: 0
 
       - name: Build library
         run: pnpm build
