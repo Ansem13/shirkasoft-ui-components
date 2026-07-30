@@ -8,6 +8,9 @@ ng build ui-components
 
 cd dist/ui-components
 
+# Copiar README para que npm lo muestre
+cp ../../README.md .
+
 echo "Publicando v$VERSION en npm..."
 npm publish --access public
 

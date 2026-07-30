@@ -2,6 +2,7 @@ import { Component, signal, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ModalComponent } from '@shirkasoft/ui-components';
+import pkg from '../../../../../package.json';
 
 interface NavItem {
   path: string;
@@ -47,11 +48,15 @@ interface NavItem {
           </a>
         </nav>
 
-        <div class="p-4 border-t _shk-border dark:[border-color:var(--shk-surface-200)]">
+        <div class="p-4 border-t _shk-border dark:[border-color:var(--shk-surface-200)] space-y-3">
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
-            <span>v1.0.22</span>
+            <span>v{{ pkg.version }}</span>
             <span>·</span>
             <a href="https://github.com/Ansem13/shirkasoft-ui-components" target="_blank" class="hover:_shk-text-primary-700">GitHub</a>
+          </div>
+          <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
+            <img src="logoe.jpg" alt="Shirkasoft" class="w-5 h-5 rounded" />
+            <span>Creado por <a href="https://shirkasoft.com" target="_blank" class="hover:_shk-text-primary-700 font-medium">Shirkasoft</a></span>
           </div>
         </div>
       </aside>
@@ -106,6 +111,7 @@ interface NavItem {
 export class LayoutComponent {
   sidebarOpen = signal(false);
   darkMode = signal(false);
+  protected pkg = pkg;
 
   navItems: NavItem[] = [
     { path: '', label: 'Inicio' },
