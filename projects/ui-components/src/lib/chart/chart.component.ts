@@ -40,8 +40,10 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   }
 
   private initChart(): void {
-    const ctx = this.canvasRef().nativeElement.getContext('2d');
+    const canvas = this.canvasRef().nativeElement;
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     this.chartInstance = new Chart(ctx, {
       type: this.type(),
       data: this.data(),

@@ -60,7 +60,14 @@ export class ChartPage {
           'rgba(139, 92, 246, 0.7)',
           'rgba(236, 72, 153, 0.7)',
         ],
-        borderColor: '#10b981',
+        borderColor: [
+          '#10b981',
+          '#3b82f6',
+          '#f59e0b',
+          '#ef4444',
+          '#8b5cf6',
+          '#ec4899',
+        ],
         borderWidth: 2,
       },
       {

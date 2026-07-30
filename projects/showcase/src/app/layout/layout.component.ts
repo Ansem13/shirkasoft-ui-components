@@ -15,16 +15,30 @@ interface NavItem {
   imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ModalComponent],
   template: `
     <div class="flex h-dvh overflow-hidden" [class.dark]="darkMode()">
+      @if (sidebarOpen()) {
+        <div class="fixed inset-0 bg-black/40 z-20 lg:hidden" (click)="sidebarOpen.set(false)"></div>
+      }
+
       <aside
         class="fixed inset-y-0 left-0 z-30 w-64 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-r _shk-border dark:[border-color:var(--shk-surface-200)] transform transition-transform duration-200 lg:relative lg:translate-x-0 flex flex-col"
         [class.-translate-x-full]="!sidebarOpen()"
       >
-        <div class="flex items-center gap-3 px-5 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-200)]">
-          <img src="logo-sh.png" alt="Shirkasoft" class="w-8 h-8 rounded-lg" />
-          <div>
-            <div class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Shirkasoft UI</div>
-            <div class="text-xs _shk-text-surface-400">Componentes</div>
+        <div class="flex items-center justify-between px-5 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-200)]">
+          <div class="flex items-center gap-3">
+            <img src="logo-sh.png" alt="Shirkasoft" class="w-8 h-8 rounded-lg" />
+            <div>
+              <div class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Shirkasoft UI</div>
+              <div class="text-xs _shk-text-surface-400">Components</div>
+            </div>
           </div>
+          <button
+            (click)="sidebarOpen.set(false)"
+            class="lg:hidden p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-400"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
         <nav class="flex-1 overflow-y-auto p-3 space-y-1">
@@ -32,16 +46,18 @@ interface NavItem {
             *ngFor="let item of navItems"
             [routerLink]="['/' + item.path]"
             routerLinkActive="active-nav"
+            [routerLinkActiveOptions]="{ exact: item.path === '' }"
             #rla="routerLinkActive"
-            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors"
-            [class._shk-bg-primary-soft]="rla.isActive"
-            [class._shk-text-primary-700]="rla.isActive"
+            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all"
+            [class._shk-bg-primary]="rla.isActive"
+            [class.text-white]="rla.isActive"
+            [class.shadow-sm]="rla.isActive"
             [class.dark:[background-color:var(--shk-primary-900)]]="rla.isActive"
             [class.dark:[color:var(--shk-primary-300)]]="rla.isActive"
-            [class.hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
-            [class.dark:hover:[background-color:var(--shk-surface-200)]]="!rla.isActive"
-            [class._shk-text-surface-600]="!rla.isActive"
+            [class._shk-text-surface-700]="!rla.isActive"
             [class.dark:[color:var(--shk-surface-600)]]="!rla.isActive"
+            [class.hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
+            [class.dark:hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             (click)="sidebarOpen.set(false)"
           >
             <span>{{ item.label }}</span>
@@ -56,7 +72,7 @@ interface NavItem {
           </div>
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <img src="logoe.jpg" alt="Shirkasoft" class="w-5 h-5 rounded" />
-            <span>Creado por <a href="https://shirkasoft.com" target="_blank" class="hover:_shk-text-primary-700 font-medium">Shirkasoft</a></span>
+            <span>Created by <a href="https://shirkasoft.com" target="_blank" class="hover:_shk-text-primary-700 font-medium">Shirkasoft</a></span>
           </div>
         </div>
       </aside>
@@ -82,7 +98,7 @@ interface NavItem {
           <button
             (click)="toggleDarkMode()"
             class="p-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
-            [attr.title]="darkMode() ? 'Modo claro' : 'Modo oscuro'"
+            [attr.title]="darkMode() ? 'Light mode' : 'Dark mode'"
           >
             @if (darkMode()) {
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

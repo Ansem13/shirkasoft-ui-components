@@ -16,10 +16,17 @@ interface Card {
     <div class="max-w-4xl mx-auto space-y-8">
       <div class="text-center space-y-4 pt-8">
         <img src="logo-sh.png" alt="Shirkasoft" class="w-16 h-16 rounded-2xl mx-auto" />
-        <h1 class="text-3xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Shirkasoft UI Components</h1>
+        <h1 class="text-3xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+          <a href="https://shirkasoft.com" target="_blank" class="hover:_shk-text-primary-700 transition-colors">Shirkasoft</a>
+          UI Components
+        </h1>
         <p class="_shk-text-surface-500 dark:[color:var(--shk-surface-400)] max-w-lg mx-auto">
-          Biblioteca de componentes Angular modernos, themeables y listos para produccion.
+          Angular UI components library — themeable, standalone, ready for production.
         </p>
+      </div>
+
+      <div class="bg-zinc-900 text-white rounded-xl p-4 font-mono text-sm text-center">
+        npm install shirkasoft-ui-components
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -38,17 +45,17 @@ interface Card {
 })
 export class HomePage {
   cards: Card[] = [
-    { path: '/text-field', label: 'Text Field', icon: '', desc: 'Input de texto con validacion, modos password, textarea y busqueda' },
-    { path: '/toggle', label: 'Toggle', icon: '', desc: 'Switch y checkbox con animaciones suaves' },
-    { path: '/select', label: 'Select', icon: '', desc: 'Dropdown searchable con paginacion y seleccion multiple' },
-    { path: '/table', label: 'Table', icon: '', desc: 'Tabla con paginacion, sorting, filtros y acciones' },
-    { path: '/modal', label: 'Modal', icon: '', desc: 'Modal dinamico con componentes embebidos' },
-    { path: '/notification', label: 'Notification', icon: '', desc: 'Notificaciones toast con tipos y posiciones' },
-    { path: '/confirm-dialog', label: 'Confirm Dialog', icon: '', desc: 'Dialogo de confirmacion programatico' },
-    { path: '/date-picker', label: 'Date Picker', icon: '', desc: 'Selector de fecha, mes y ano' },
-    { path: '/price-input', label: 'Price Input', icon: '', desc: 'Input de precio con toggle %/$' },
-    { path: '/file-upload', label: 'File Upload', icon: '', desc: 'Subida de archivos con drag & drop' },
-    { path: '/chart', label: 'Chart', icon: '', desc: 'Graficas con Chart.js: bar, line, pie' },
-    { path: '/tooltip', label: 'Tooltip', icon: '', desc: 'Tooltips en posiciones top, bottom, right' },
+    { path: '/text-field', label: 'Text Field', icon: '', desc: 'Text input with validation, password, textarea, and search modes' },
+    { path: '/toggle', label: 'Toggle', icon: '', desc: 'Switch and checkbox with smooth animations' },
+    { path: '/select', label: 'Select', icon: '', desc: 'Searchable dropdown with pagination and multiple selection' },
+    { path: '/table', label: 'Table', icon: '', desc: 'Data table with pagination, sorting, filters, and actions' },
+    { path: '/modal', label: 'Modal', icon: '', desc: 'Dynamic modal with embedded components' },
+    { path: '/notification', label: 'Notification', icon: '', desc: 'Toast notifications with types and positions' },
+    { path: '/confirm-dialog', label: 'Confirm Dialog', icon: '', desc: 'Programmatic confirmation dialog' },
+    { path: '/date-picker', label: 'Date Picker', icon: '', desc: 'Date, month, and year picker' },
+    { path: '/price-input', label: 'Price Input', icon: '', desc: 'Price input with %/$ toggle' },
+    { path: '/file-upload', label: 'File Upload', icon: '', desc: 'File upload with drag & drop support' },
+    { path: '/chart', label: 'Chart', icon: '', desc: 'Charts via Chart.js: bar, line, pie, doughnut, polarArea' },
+    { path: '/tooltip', label: 'Tooltip', icon: '', desc: 'Tooltips with top, bottom, right positions' },
   ];
 }

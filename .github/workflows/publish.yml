@@ -69,6 +69,10 @@ jobs:
         if: steps.check_version.outputs.existing != 'true'
         run: npx ng build showcase --base-href="/shirkasoft-ui-components/" --configuration production
 
+      - name: Copy index.html as 404.html for SPA routing
+        if: steps.check_version.outputs.existing != 'true'
+        run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html
+
       - name: Deploy showcase to public repo
         if: steps.check_version.outputs.existing != 'true'
         uses: peaceiris/actions-gh-pages@v4

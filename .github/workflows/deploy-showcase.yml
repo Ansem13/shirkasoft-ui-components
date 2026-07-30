@@ -36,6 +36,9 @@ jobs:
       - name: Build showcase
         run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components/' }}" --configuration production
 
+      - name: Copy index.html as 404.html for SPA routing
+        run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html
+
       - name: Deploy showcase to public repo
         uses: peaceiris/actions-gh-pages@v4
         with:
