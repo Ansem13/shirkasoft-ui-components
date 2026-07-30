@@ -8,7 +8,7 @@ on:
       base-href:
         description: 'Base href for deployment'
         required: false
-        default: '/shirkasoft-ui-components-code/'
+        default: '/shirkasoft-ui-components/'
 
 jobs:
   deploy:
@@ -34,12 +34,13 @@ jobs:
         run: pnpm build
 
       - name: Build showcase
-        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components-code/' }}" --configuration production
+        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components/' }}" --configuration production
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy showcase to public repo
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          personal_token: ${{ secrets.GH_PAT }}
+          external_repository: Ansem13/shirkasoft-ui-components
           publish_dir: ./dist/showcase/browser
           force_orphan: true
           user_name: 'github-actions[bot]'
