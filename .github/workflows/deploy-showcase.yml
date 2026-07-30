@@ -24,13 +24,15 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
+        env:
+          SHELL: /bin/bash
 
       - name: Build library
         run: pnpm build
 
       - name: Build showcase
-        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components-code/' }}"
+        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components-code/' }}" --configuration production
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
