@@ -1,17 +1,20 @@
 import { Component, signal } from '@angular/core';
 import { ToggleComponent } from '@shirkasoft/ui-components';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-toggle',
   standalone: true,
-  imports: [ToggleComponent, ReactiveFormsModule],
+  imports: [ToggleComponent, ReactiveFormsModule, ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Toggle</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Switch tipo iOS y checkbox con binding reactivo.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Modo Toggle</h3>
@@ -52,6 +55,30 @@ export class TogglePage {
   });
 
   lastChange = signal('');
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { ToggleComponent } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [ToggleComponent],
+})
+export class AppComponent {
+  enabled = false;
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-toggle label="Activar notificaciones" [(checked)]="enabled" />
+
+<!-- Con reactive forms -->
+<form [formGroup]="form">
+  <shk-toggle label="Acepto los términos" [formControl]="$any(form.get('terms'))" />
+</form>`,
+    },
+  ];
 
   onToggleChange(value: boolean) {
     this.lastChange.set(value ? 'Activado' : 'Desactivado');

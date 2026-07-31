@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 interface User {
   id: number;
@@ -12,13 +13,15 @@ interface User {
 @Component({
   selector: 'showcase-table',
   standalone: true,
-  imports: [TableComponent],
+  imports: [TableComponent, ShowcaseUsage],
   template: `
     <div class="max-w-5xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Table</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Tabla con paginación, sorting, filtros, búsqueda y acciones.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Usuarios</h3>
@@ -91,5 +94,39 @@ export class TablePage {
 
   headerActions: TableAction[] = [
     { label: 'Nuevo usuario', icon: 'plus', onClick: () => alert('Crear nuevo usuario') },
+  ];
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { TableComponent, Column, RowAction, TableAction } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [TableComponent],
+})
+export class AppComponent {
+  cols: Column[] = [
+    { field: 'name', header: 'Nombre', sortable: true, filter: true },
+    { field: 'email', header: 'Email' },
+  ];
+  users = [{ name: 'Ana García', email: 'ana@email.com' }];
+  rowActions: RowAction[] = [
+    { label: 'Editar', icon: 'edit', onClick: (row) => this.edit(row) },
+  ];
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-table
+  [data]="users"
+  [columns]="cols"
+  [rowsPerPage]="5"
+  [rowActions]="rowActions"
+  [headerActions]="headerActions"
+  [showSearch]="true"
+  searchPlaceholder="Buscar..."
+/>`,
+    },
   ];
 }

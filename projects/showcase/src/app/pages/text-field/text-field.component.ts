@@ -1,17 +1,20 @@
 import { Component } from '@angular/core';
 import { TextFieldComponent } from '@shirkasoft/ui-components';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-text-field',
   standalone: true,
-  imports: [TextFieldComponent, ReactiveFormsModule],
+  imports: [TextFieldComponent, ReactiveFormsModule, ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Text Field</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Campo de texto con multiples modos y validacion.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Basico</h3>
@@ -66,4 +69,29 @@ export class TextFieldPage {
   constructor() {
     this.form.get('manualError')?.markAsTouched();
   }
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { TextFieldComponent } from 'shirkasoft-ui-components';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+@Component({
+  // ...
+  imports: [TextFieldComponent, ReactiveFormsModule],
+})
+export class AppComponent {
+  form = new FormGroup({
+    name: new FormControl(''),
+    email: new FormControl('', [Validators.email]),
+  });
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-text-field label="Nombre" placeholder="Tu nombre..." [control]="$any(form.get('name'))" />
+<shk-text-field label="Email" type="email" [control]="$any(form.get('email'))" />
+<shk-text-field label="Notas" [isTextArea]="true" [control]="$any(form.get('notes'))" />`,
+    },
+  ];
 }

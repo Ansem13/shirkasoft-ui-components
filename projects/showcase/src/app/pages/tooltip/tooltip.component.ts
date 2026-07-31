@@ -1,16 +1,19 @@
 import { Component } from '@angular/core';
 import { TooltipComponent } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-tooltip',
   standalone: true,
-  imports: [TooltipComponent],
+  imports: [TooltipComponent, ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Tooltip</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Tooltips en posiciones top, bottom y right.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Modo Hover</h3>
@@ -65,4 +68,29 @@ import { TooltipComponent } from '@shirkasoft/ui-components';
     </div>
   `,
 })
-export class TooltipPage {}
+export class TooltipPage {
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { TooltipComponent } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [TooltipComponent],
+})
+export class AppComponent {}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<!-- Modo hover: posicionado con CSS -->
+<shk-tooltip text="Guardar cambios" position="top">
+  <button>Guardar</button>
+</shk-tooltip>
+
+<!-- Modo fixed: posicionado con JS (getBoundingClientRect) -->
+<shk-tooltip text="Más información" position="right" mode="fixed" [offset]="12">
+  <button>Info</button>
+</shk-tooltip>`,
+    },
+  ];
+}

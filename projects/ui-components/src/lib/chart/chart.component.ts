@@ -30,27 +30,6 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   private chartInstance: Chart | null = null;
   private initialized = false;
 
-  ngAfterViewInit(): void {
-    this.initialized = true;
-    this.initChart();
-  }
-
-  ngOnDestroy(): void {
-    this.chartInstance?.destroy();
-  }
-
-  private initChart(): void {
-    const canvas = this.canvasRef().nativeElement;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    this.chartInstance = new Chart(ctx, {
-      type: this.type(),
-      data: this.data(),
-      options: this.options(),
-    });
-  }
-
   constructor() {
     if (!ChartComponent.registered) {
       Chart.register(...registerables);
@@ -68,6 +47,40 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  ngAfterViewInit(): void {
+    this.initialized = true;
+    this.initChart();
+  }
+
+  ngOnDestroy(): void {
+    this.chartInstance?.destroy();
+  }
+
+  private resetCanvas(): void {
+    const canvas = this.canvasRef().nativeElement;
+    canvas.width = canvas.width;
+  }
+
+  private initChart(): void {
+    this.resetCanvas();
+    const canvas = this.canvasRef().nativeElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    this.chartInstance = new Chart(ctx, {
+      type: this.type(),
+      data: this.deepClone(this.data()),
+      options: this.deepClone(this.options()),
+    });
+    this.chartInstance.resize();
+  }
+
+  private deepClone<T>(value: T): T {
+    try {
+      if (typeof structuredClone === 'function') return structuredClone(value);
+    } catch {}
+    return JSON.parse(JSON.stringify(value));
+  }
+
   private updateChart(type: string, data: any, options: any): void {
     if (!this.chartInstance) {
       this.initChart();
@@ -76,8 +89,10 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
 
     const config = this.chartInstance.config as any;
     if (type !== config.type) {
+      this.chartInstance.stop();
       this.chartInstance.destroy();
       this.chartInstance = null;
+      this.resetCanvas();
       this.initChart();
       return;
     }

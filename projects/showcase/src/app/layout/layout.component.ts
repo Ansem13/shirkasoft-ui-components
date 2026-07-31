@@ -1,7 +1,7 @@
 import { Component, signal, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ModalComponent } from '@shirkasoft/ui-components';
+import { ModalComponent, NotificationComponent } from '@shirkasoft/ui-components';
 import pkg from '../../../../../package.json';
 
 interface NavItem {
@@ -12,7 +12,7 @@ interface NavItem {
 @Component({
   selector: 'showcase-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ModalComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, ModalComponent, NotificationComponent],
   template: `
     <div class="flex h-dvh overflow-hidden" [class.dark]="darkMode()">
       @if (sidebarOpen()) {
@@ -119,6 +119,7 @@ interface NavItem {
     </div>
 
     <shk-modal />
+    <shk-notification position="center-top" />
   `,
   styles: [`
     .active-nav { font-weight: 600; }

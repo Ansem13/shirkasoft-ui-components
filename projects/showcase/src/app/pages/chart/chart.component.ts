@@ -1,16 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { ChartComponent } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-chart',
   standalone: true,
-  imports: [ChartComponent],
+  imports: [ChartComponent, ShowcaseUsage],
   template: `
     <div class="max-w-4xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Chart</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <div class="flex gap-2 mb-4">
         @for (t of types; track t) {
@@ -80,4 +83,36 @@ export class ChartPage {
       },
     ],
   };
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { ChartComponent } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [ChartComponent],
+})
+export class AppComponent {
+  selectedType = 'bar'; // 'bar' | 'line' | 'pie' | 'doughnut' | 'polarArea'
+
+  data = {
+    labels: ['Enero', 'Febrero', 'Marzo'],
+    datasets: [{ label: 'Ventas', data: [65, 59, 80] }],
+  };
+
+  options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom' } },
+  };
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<div class="h-80">
+  <shk-chart [type]="selectedType" [data]="data" [options]="options" />
+</div>`,
+    },
+  ];
 }

@@ -1,16 +1,19 @@
 import { Component } from '@angular/core';
 import { PriceInputComponent } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-price-input',
   standalone: true,
-  imports: [PriceInputComponent],
+  imports: [PriceInputComponent, ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Price Input</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Input de precio con toggle entre moneda y porcentaje.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Básico</h3>
@@ -48,4 +51,34 @@ export class PriceInputPage {
   requiredError = false;
   minVal = 25;
   fixedPrice = 499;
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { PriceInputComponent } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [PriceInputComponent],
+})
+export class AppComponent {
+  price = 99.99;
+  isPercent = false;
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-price-input
+  label="Precio"
+  inputId="price"
+  [(value)]="price"
+  [(isPercentage)]="isPercent"
+  [min]="0"
+  [max]="10000"
+  [required]="true"
+  [showError]="hasError"
+  errorMessage="Valor inválido"
+/>`,
+    },
+  ];
 }

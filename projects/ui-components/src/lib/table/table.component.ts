@@ -266,10 +266,13 @@ export interface FilterChangeEvent {
 
       .table-scroll-wrapper {
         width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .table-scroll-wrapper table {
         table-layout: fixed;
+        min-width: 100%;
       }
     `,
   ],

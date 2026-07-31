@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NotificationService } from '@shirkasoft/ui-components';
 
 interface Card {
   path: string;
@@ -63,6 +64,8 @@ interface Card {
   `,
 })
 export class HomePage {
+  private notificationSrv = inject(NotificationService);
+
   cards: Card[] = [
     { path: '/text-field', label: 'Text Field', desc: 'Text input with validation, password, textarea, and search modes' },
     { path: '/toggle', label: 'Toggle', desc: 'Switch and checkbox with smooth animations' },
@@ -90,5 +93,6 @@ export class HomePage {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
+    this.notificationSrv.addNotification('Comando copiado', 'success');
   }
 }

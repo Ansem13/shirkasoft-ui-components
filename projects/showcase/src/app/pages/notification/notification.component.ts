@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { NotificationComponent, NotificationService } from '@shirkasoft/ui-components';
+import { NotificationService } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-notification',
   standalone: true,
-  imports: [NotificationComponent],
+  imports: [ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
@@ -12,7 +13,7 @@ import { NotificationComponent, NotificationService } from '@shirkasoft/ui-compo
         <p class="text-sm _shk-text-surface-400 mt-1">Notificaciones toast con distintos tipos y posiciones.</p>
       </div>
 
-      <shk-notification position="center-top" />
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Tipos</h3>
@@ -72,4 +73,45 @@ export class NotificationPage {
       if (progress >= 100) clearInterval(interval);
     }, 300);
   }
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { NotificationComponent, NotificationService } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [NotificationComponent],
+})
+export class AppComponent {
+  private notificationSrv = inject(NotificationService);
+
+  notify() {
+    this.notificationSrv.addNotification(
+      'Operación completada',
+      'success',
+    );
+  }
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<!-- El contenedor de notificaciones (en AppComponent) -->
+<shk-notification position="center-top" />`,
+    },
+    {
+      file: 'uso.component.ts',
+      code: `// Notificación con barra de progreso
+const id = this.notificationSrv.addNotification(
+  'Subiendo archivo...',
+  'info',
+  true,  // mostrar progreso
+  0,     // progreso inicial
+);
+this.notificationSrv.updateProgress(id, 40); // actualizar progreso
+this.notificationSrv.removeNotification(id); // cerrar
+
+this.notificationSrv.clearAll(); // limpiar todas`,
+    },
+  ];
 }

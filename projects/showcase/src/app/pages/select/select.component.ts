@@ -1,17 +1,20 @@
 import { Component } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { SelectComponent } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-select',
   standalone: true,
-  imports: [SelectComponent],
+  imports: [SelectComponent, ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Select</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Dropdown con búsqueda, paginación y selección múltiple.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Básico</h3>
@@ -67,4 +70,28 @@ export class SelectPage {
     label: `Opción ${i + 1}`,
     value: `opt-${i + 1}`,
   }));
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { SelectComponent } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+  imports: [SelectComponent],
+})
+export class AppComponent {
+  countries = [
+    { label: 'México', value: 'mx' },
+    { label: 'Argentina', value: 'ar' },
+  ];
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-select label="País" [options]="countries" placeholder="Elige un país..." />
+<shk-select label="Países (múltiple)" [options]="countries" [multiple]="true" />
+<shk-select label="Búsqueda" [options]="countries" [isSearchable]="true" [usePagination]="true" [itemsPerPage]="5" />`,
+    },
+  ];
 }

@@ -1,15 +1,19 @@
 import { Component, inject } from '@angular/core';
 import { ConfirmDialogService } from '@shirkasoft/ui-components';
+import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-confirm-dialog',
   standalone: true,
+  imports: [ShowcaseUsage],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Confirm Dialog</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Diálogo de confirmación programático con tres variantes.</p>
       </div>
+
+      <showcase-usage [snippets]="usage" />
 
       <section class="space-y-4">
         <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Tipos</h3>
@@ -57,4 +61,34 @@ export class ConfirmDialogPage {
     });
     this.lastResult = result;
   }
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { ConfirmDialogService } from 'shirkasoft-ui-components';
+
+@Component({
+  // ...
+})
+export class AppComponent {
+  private confirmSrv = inject(ConfirmDialogService);
+
+  async deleteRecord() {
+    const ok = await this.confirmSrv.confirm({
+      title: 'Eliminar registro',
+      message: '¿Estás seguro? Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+      type: 'danger', // 'danger' | 'info' | 'warning'
+    });
+    if (ok) {
+      // realizar la eliminación
+    }
+  }
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<button (click)="deleteRecord()">Eliminar registro</button>`,
+    },
+  ];
 }
