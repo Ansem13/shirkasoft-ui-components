@@ -18,6 +18,8 @@ import { PriceInputPage } from './pages/price-input/price-input.component';
 import { FileUploadPage } from './pages/file-upload/file-upload.component';
 import { ChartPage } from './pages/chart/chart.component';
 import { TooltipPage } from './pages/tooltip/tooltip.component';
+import { SidebarPage } from './pages/sidebar/sidebar.component';
+import { RailSidebarPage } from './pages/rail-sidebar/rail-sidebar.component';
 
 const routes: Routes = [
   {
@@ -37,6 +39,8 @@ const routes: Routes = [
       { path: 'file-upload', component: FileUploadPage },
       { path: 'chart', component: ChartPage },
       { path: 'tooltip', component: TooltipPage },
+      { path: 'sidebar', component: SidebarPage },
+      { path: 'rail-sidebar', component: RailSidebarPage },
     ],
   },
 ];

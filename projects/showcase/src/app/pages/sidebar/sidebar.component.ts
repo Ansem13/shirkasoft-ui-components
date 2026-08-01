@@ -1,0 +1,179 @@
+import { Component, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { SidebarComponent, SidebarItem } from '@shirkasoft/ui-components';
+import { LucideDynamicIcon, LucideLogOut } from '@lucide/angular';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
+
+@Component({
+  selector: 'showcase-sidebar',
+  standalone: true,
+  imports: [CommonModule, SidebarComponent, ShowcaseExample, LucideDynamicIcon],
+  template: `
+    <div class="max-w-5xl mx-auto space-y-8">
+      <div>
+        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+          Sidebar
+        </h2>
+        <p class="text-sm _shk-text-surface-400 mt-1">
+          Logo, grupos expandibles con hijos, colapso con tooltips, toggle redondo y modo responsive
+          (off-canvas en móvil).
+        </p>
+      </div>
+
+      <showcase-example title="Sidebar completo" [snippets]="usage">
+        <div
+          class="rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden flex"
+        >
+          <shk-sidebar
+            [items]="navItems"
+            [(collapsed)]="collapsed"
+            [activeItemId]="activeId()"
+            title="WS Admin"
+            subtitle="Panel de control"
+            logo="/logo-sh.png"
+            [defaultExpanded]="['products']"
+            (itemClick)="onItemClick($event)"
+            class="h-[560px]"
+          >
+            <div
+              sidebarFooter
+              class="px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-200)]"
+            >
+              <button
+                (click)="activeId.set('logout')"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
+              >
+                <svg [lucideIcon]="getIcon('log-out')" class="w-5 h-5 shrink-0"></svg>
+                <span [class.hidden]="collapsed()">Cerrar sesión</span>
+              </button>
+            </div>
+          </shk-sidebar>
+          <div class="flex-1 p-6">
+            <p class="text-sm _shk-text-surface-400">
+              Seleccionado:
+              <span
+                class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                >{{ activeId() }}</span
+              >
+            </p>
+          </div>
+        </div>
+      </showcase-example>
+    </div>
+  `,
+  styles: [
+    `
+      :host ::ng-deep shk-sidebar {
+        display: block;
+        position: relative;
+      }
+    `,
+  ],
+})
+export class SidebarPage {
+  collapsed = signal(false);
+  activeId = signal('home');
+
+  protected getIcon(name: string): any {
+    const icons: Record<string, any> = {
+      'log-out': LucideLogOut,
+    };
+    return icons[name];
+  }
+
+  navItems: SidebarItem[] = [
+    { id: 'home', label: 'Inicio', icon: 'home' },
+    {
+      id: 'company',
+      label: 'Empresa',
+      icon: 'building-2',
+      children: [
+        { id: 'company-settings', label: 'Configuración', icon: 'building-2' },
+        { id: 'warehouse', label: 'Almacenes', icon: 'warehouse' },
+      ],
+    },
+    {
+      id: 'contacts',
+      label: 'Contactos',
+      icon: 'users',
+      children: [
+        { id: 'client', label: 'Clientes', icon: 'users' },
+        { id: 'provider', label: 'Proveedores', icon: 'truck' },
+      ],
+    },
+    {
+      id: 'products',
+      label: 'Productos',
+      icon: 'box',
+      children: [
+        { id: 'product-category', label: 'Categorías', icon: 'tags' },
+        { id: 'product-subcategory', label: 'Subcategorías', icon: 'tag' },
+        { id: 'product', label: 'Productos', icon: 'box' },
+        { id: 'review', label: 'Reseñas', icon: 'star' },
+      ],
+    },
+    { id: 'order', label: 'Pedidos', icon: 'receipt' },
+    { id: 'chatbot', label: 'Chatbot', icon: 'bot' },
+    {
+      id: 'revenue',
+      label: 'Ingresos',
+      icon: 'line-chart',
+      children: [
+        { id: 'revenue-dashboard', label: 'Dashboard', icon: 'line-chart' },
+        { id: 'revenue-cost-config', label: 'Costos', icon: 'dollar-sign' },
+        { id: 'revenue-profit-rules', label: 'Reglas de ganancia', icon: 'percent' },
+        { id: 'revenue-simulator', label: 'Simulador', icon: 'calculator' },
+      ],
+    },
+    {
+      id: 'security',
+      label: 'Seguridad',
+      icon: 'shield-check',
+      roles: ['ADMIN'],
+      children: [{ id: 'users', label: 'Usuarios', icon: 'user-cog' }],
+    },
+  ];
+
+  usage: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { SidebarComponent, SidebarItem } from 'shirkasoft-ui-components';
+
+const items: SidebarItem[] = [
+  { id: 'home', label: 'Inicio', icon: 'home' },
+  {
+    id: 'products',
+    label: 'Productos',
+    icon: 'box',
+    children: [
+      { id: 'product-category', label: 'Categorías', icon: 'tags' },
+      { id: 'product', label: 'Productos', icon: 'box' },
+    ],
+  },
+  { id: 'order', label: 'Pedidos', icon: 'receipt' },
+];`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-sidebar
+  [items]="items"
+  [(collapsed)]="collapsed"
+  [activeItemId]="activeId"
+  title="WS Admin"
+  subtitle="Panel de control"
+  logo="/logo.svg"
+  [defaultExpanded]="['products']"
+  (itemClick)="onItemClick($event)"
+>
+  <div sidebarFooter>
+    <button (click)="logout()">Cerrar sesión</button>
+  </div>
+</shk-sidebar>`,
+    },
+  ];
+
+  onItemClick(item: any): void {
+    this.activeId.set(item.id);
+  }
+}

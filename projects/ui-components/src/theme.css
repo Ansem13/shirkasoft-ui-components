@@ -144,6 +144,12 @@
 ._shk-bg-primary-soft  { background-color: var(--shk-primary-50); }
 ._shk-bg-primary-border { background-color: var(--shk-primary-200); }
 
+/* Active nav child in dark mode (30% primary-900 over transparent).
+   Must be a single token (no spaces) so it works with [class.X] bindings. */
+.dark ._shk-bg-primary-soft-dark {
+  background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
+}
+
 ._shk-bg-surface-50  { background-color: var(--shk-surface-50); }
 ._shk-bg-surface-100 { background-color: var(--shk-surface-100); }
 ._shk-bg-surface-200 { background-color: var(--shk-surface-200); }
@@ -226,9 +232,30 @@
 ._shk-gradient-amber   { background-image: linear-gradient(to right, var(--shk-amber-400), var(--shk-amber-600)); }
 
 /* ============================================================
-   Scrollbar (table)
+   Scrollbar (table, sidebar, dropdowns, …)
    ============================================================ */
-._shk-scrollbar::-webkit-scrollbar { height: 6px; }
-._shk-scrollbar::-webkit-scrollbar-track { background: transparent; }
-._shk-scrollbar::-webkit-scrollbar-thumb { background: var(--shk-scrollbar-thumb); border-radius: 9999px; }
-._shk-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--shk-scrollbar-thumb-hover); }
+._shk-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+}
+._shk-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+._shk-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+._shk-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--shk-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+._shk-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--shk-scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+._shk-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}

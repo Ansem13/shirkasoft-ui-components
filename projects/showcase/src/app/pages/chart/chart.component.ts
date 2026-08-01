@@ -1,11 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { ChartComponent } from '@shirkasoft/ui-components';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-chart',
   standalone: true,
-  imports: [ChartComponent, ShowcaseUsage],
+  imports: [ChartComponent, ShowcaseExample],
   template: `
     <div class="max-w-4xl mx-auto space-y-8">
       <div>
@@ -13,26 +14,26 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
         <p class="text-sm _shk-text-surface-400 mt-1">Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
+      <showcase-example title="Tipos de gráfica" [snippets]="usage">
+        <div class="flex gap-2 mb-4">
+          @for (t of types; track t) {
+            <button
+              (click)="selectedType.set(t)"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
+              [class._shk-bg-primary]="selectedType() === t"
+              [class.text-white]="selectedType() === t"
+              [class._shk-bg-surface-100]="selectedType() !== t"
+              [class._shk-text-surface-600]="selectedType() !== t"
+            >
+              {{ t }}
+            </button>
+          }
+        </div>
 
-      <div class="flex gap-2 mb-4">
-        @for (t of types; track t) {
-          <button
-            (click)="selectedType.set(t)"
-            class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors"
-            [class._shk-bg-primary]="selectedType() === t"
-            [class.text-white]="selectedType() === t"
-            [class._shk-bg-surface-100]="selectedType() !== t"
-            [class._shk-text-surface-600]="selectedType() !== t"
-          >
-            {{ t }}
-          </button>
-        }
-      </div>
-
-      <div class="h-80">
-        <shk-chart [type]="selectedType()" [data]="chartData" [options]="chartOptions" />
-      </div>
+        <div class="h-80">
+          <shk-chart [type]="selectedType()" [data]="chartData" [options]="chartOptions" />
+        </div>
+      </showcase-example>
     </div>
   `,
 })

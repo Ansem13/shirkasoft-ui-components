@@ -41,7 +41,7 @@ interface NavItem {
           </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1 _shk-scrollbar">
           <a
             *ngFor="let item of navItems"
             [routerLink]="['/' + item.path]"
@@ -112,7 +112,7 @@ interface NavItem {
           </button>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-6">
+        <main class="flex-1 overflow-y-auto p-6 _shk-scrollbar">
           <router-outlet />
         </main>
       </div>
@@ -144,6 +144,8 @@ export class LayoutComponent {
     { path: 'file-upload', label: 'File Upload' },
     { path: 'chart', label: 'Chart' },
     { path: 'tooltip', label: 'Tooltip' },
+    { path: 'sidebar', label: 'Sidebar' },
+    { path: 'rail-sidebar', label: 'Rail Sidebar' },
   ];
 
   constructor() {

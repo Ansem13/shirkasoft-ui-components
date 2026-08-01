@@ -1,12 +1,13 @@
 import { Component } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { SelectComponent } from '@shirkasoft/ui-components';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-select',
   standalone: true,
-  imports: [SelectComponent, ShowcaseUsage],
+  imports: [SelectComponent, ShowcaseExample],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
@@ -14,30 +15,25 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
         <p class="text-sm _shk-text-surface-400 mt-1">Dropdown con búsqueda, paginación y selección múltiple.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
-
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Básico</h3>
+      <showcase-example title="Básico" [snippets]="usageBasic">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-select label="Selección simple" [options]="countries" placeholder="Elige un país..." />
           <shk-select label="Con valor inicial" [options]="countries" placeholder="Seleccionar..." [control]="initialCtrl" />
           <shk-select label="Deshabilitado" [options]="countries" [disabled]="true" />
           <shk-select label="Sin opción vacía" [options]="countries" [showEmptyOption]="false" />
         </div>
-      </section>
+      </showcase-example>
 
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Búsqueda</h3>
+      <showcase-example title="Búsqueda" [snippets]="usageSearch">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-select label="Con búsqueda" [options]="fruits" [isSearchable]="true" placeholder="Busca una fruta..." />
           <shk-select label="Search + paginación" [options]="manyOptions" [isSearchable]="true" [usePagination]="true" [itemsPerPage]="5" placeholder="Paginado..." />
         </div>
-      </section>
+      </showcase-example>
 
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Múltiple</h3>
+      <showcase-example title="Múltiple" [snippets]="usageMultiple">
         <shk-select label="Selección múltiple" [options]="countries" [multiple]="true" placeholder="Elige varios..." />
-      </section>
+      </showcase-example>
     </div>
   `,
 })
@@ -71,27 +67,35 @@ export class SelectPage {
     value: `opt-${i + 1}`,
   }));
 
-  usage: ShowcaseSnippet[] = [
-    {
-      file: 'app.component.ts',
-      code: `import { SelectComponent } from 'shirkasoft-ui-components';
-
-@Component({
-  // ...
-  imports: [SelectComponent],
-})
-export class AppComponent {
-  countries = [
-    { label: 'México', value: 'mx' },
-    { label: 'Argentina', value: 'ar' },
-  ];
-}`,
-    },
+  usageBasic: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<shk-select label="País" [options]="countries" placeholder="Elige un país..." />
-<shk-select label="Países (múltiple)" [options]="countries" [multiple]="true" />
-<shk-select label="Búsqueda" [options]="countries" [isSearchable]="true" [usePagination]="true" [itemsPerPage]="5" />`,
+      code: `<shk-select label="Selección simple" [options]="countries" placeholder="Elige un país..." />
+<shk-select label="Con valor inicial" [options]="countries" [control]="initialCtrl" />
+<shk-select label="Deshabilitado" [options]="countries" [disabled]="true" />
+<shk-select label="Sin opción vacía" [options]="countries" [showEmptyOption]="false" />`,
+    },
+  ];
+
+  usageSearch: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<shk-select label="Con búsqueda" [options]="fruits" [isSearchable]="true" placeholder="Busca..." />
+<shk-select
+  label="Search + paginación"
+  [options]="manyOptions"
+  [isSearchable]="true"
+  [usePagination]="true"
+  [itemsPerPage]="5"
+  placeholder="Paginado..."
+/>`,
+    },
+  ];
+
+  usageMultiple: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<shk-select label="Selección múltiple" [options]="countries" [multiple]="true" placeholder="Elige varios..." />`,
     },
   ];
 }

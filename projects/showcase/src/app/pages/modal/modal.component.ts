@@ -3,12 +3,13 @@ import { ModalService } from '@shirkasoft/ui-components';
 import { UserDetailComponent } from './user-detail.component';
 import { EditUserComponent } from './edit-user.component';
 import { ProductFormComponent } from './product-form.component';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-modal',
   standalone: true,
-  imports: [ShowcaseUsage],
+  imports: [ShowcaseExample],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
@@ -16,10 +17,7 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
         <p class="text-sm _shk-text-surface-400 mt-1">Dynamic modal with embedded components and forms.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
-
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Examples</h3>
+      <showcase-example title="Examples" [snippets]="usage">
         <div class="flex flex-wrap gap-3">
           <button (click)="openSimple()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">
             User Detail
@@ -31,7 +29,7 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
             Product Form
           </button>
         </div>
-      </section>
+      </showcase-example>
     </div>
   `,
 })

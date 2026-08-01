@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { NotificationService } from '@shirkasoft/ui-components';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-notification',
   standalone: true,
-  imports: [ShowcaseUsage],
+  imports: [ShowcaseExample],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
@@ -13,10 +14,7 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
         <p class="text-sm _shk-text-surface-400 mt-1">Notificaciones toast con distintos tipos y posiciones.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
-
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Tipos</h3>
+      <showcase-example title="Tipos" [snippets]="usageTypes">
         <div class="flex flex-wrap gap-3">
           <button (click)="notify('success')" class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
             Success
@@ -31,21 +29,19 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
             Warning
           </button>
         </div>
-      </section>
+      </showcase-example>
 
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Con progreso</h3>
+      <showcase-example title="Con progreso" [snippets]="usageProgress">
         <button (click)="notifyWithProgress()" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors">
           Subida con progreso
         </button>
-      </section>
+      </showcase-example>
 
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Limpiar</h3>
+      <showcase-example title="Limpiar" [snippets]="usageClear">
         <button (click)="notificationSrv.clearAll()" class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 rounded-lg hover:[background-color:var(--shk-surface-200)] transition-colors">
           Limpiar todas
         </button>
-      </section>
+      </showcase-example>
     </div>
   `,
 })
@@ -74,24 +70,13 @@ export class NotificationPage {
     }, 300);
   }
 
-  usage: ShowcaseSnippet[] = [
+  usageTypes: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { NotificationComponent, NotificationService } from 'shirkasoft-ui-components';
+      code: `private notificationSrv = inject(NotificationService);
 
-@Component({
-  // ...
-  imports: [NotificationComponent],
-})
-export class AppComponent {
-  private notificationSrv = inject(NotificationService);
-
-  notify() {
-    this.notificationSrv.addNotification(
-      'Operación completada',
-      'success',
-    );
-  }
+notify() {
+  this.notificationSrv.addNotification('Operación completada', 'success');
 }`,
     },
     {
@@ -99,8 +84,11 @@ export class AppComponent {
       code: `<!-- El contenedor de notificaciones (en AppComponent) -->
 <shk-notification position="center-top" />`,
     },
+  ];
+
+  usageProgress: ShowcaseSnippet[] = [
     {
-      file: 'uso.component.ts',
+      file: 'app.component.ts',
       code: `// Notificación con barra de progreso
 const id = this.notificationSrv.addNotification(
   'Subiendo archivo...',
@@ -109,9 +97,14 @@ const id = this.notificationSrv.addNotification(
   0,     // progreso inicial
 );
 this.notificationSrv.updateProgress(id, 40); // actualizar progreso
-this.notificationSrv.removeNotification(id); // cerrar
+this.notificationSrv.removeNotification(id); // cerrar`,
+    },
+  ];
 
-this.notificationSrv.clearAll(); // limpiar todas`,
+  usageClear: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `this.notificationSrv.clearAll(); // limpiar todas`,
     },
   ];
 }

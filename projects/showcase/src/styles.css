@@ -174,7 +174,28 @@
 ._shk-gradient-blue    { background-image: linear-gradient(to right, var(--shk-info-400), var(--shk-info-600)); }
 ._shk-gradient-amber   { background-image: linear-gradient(to right, var(--shk-amber-400), var(--shk-amber-600)); }
 
-._shk-scrollbar::-webkit-scrollbar { height: 6px; }
-._shk-scrollbar::-webkit-scrollbar-track { background: transparent; }
-._shk-scrollbar::-webkit-scrollbar-thumb { background: var(--shk-scrollbar-thumb); border-radius: 9999px; }
-._shk-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--shk-scrollbar-thumb-hover); }
+._shk-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+}
+._shk-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+._shk-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+._shk-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--shk-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+._shk-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--shk-scrollbar-thumb-hover);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+._shk-scrollbar::-webkit-scrollbar-corner {
+  background: transparent;
+}

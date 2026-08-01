@@ -10,10 +10,10 @@ export interface ShowcaseSnippet {
   selector: 'showcase-usage',
   standalone: true,
   template: `
-    <section class="rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden">
+    <div>
       <button
         (click)="open.set(!open())"
-        class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-300)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+        class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-300)] border-t _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
       >
         <span class="flex items-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,7 +60,7 @@ export interface ShowcaseSnippet {
           }
         </div>
       }
-    </section>
+    </div>
   `,
 })
 export class ShowcaseUsage {

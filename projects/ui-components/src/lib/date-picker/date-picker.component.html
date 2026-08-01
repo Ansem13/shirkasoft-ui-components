@@ -190,7 +190,7 @@
   </div>
 
   @if (shouldShowError()) {
-    <div class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto">
+    <div class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto _shk-scrollbar">
       <ul class="list-disc pl-4 space-y-1">
         @for (error of getErrorMessages(); track error) {
           <li>{{ error }}</li>

@@ -23,15 +23,16 @@ npm install shirkasoft-ui-components
 
 ### Peer Dependencies
 
-| Package | Minimum version |
-|---|---|
-| @angular/common | ^21.2.0 |
-| @angular/core | ^21.2.0 |
-| @angular/forms | ^21.2.0 |
-| rxjs | ^7.8.0 |
-| @jsverse/transloco | >= 8.0.0 |
-| @lucide/angular | ^1.17.0 |
-| chart.js | ^4.4.0 |
+| Package            | Minimum version |
+| ------------------ | --------------- |
+| @angular/common    | ^21.2.0         |
+| @angular/core      | ^21.2.0         |
+| @angular/forms     | ^21.2.0         |
+| @angular/router    | ^21.2.0         |
+| rxjs               | ^7.8.0          |
+| @jsverse/transloco | >= 8.0.0        |
+| @lucide/angular    | ^1.17.0         |
+| chart.js           | ^4.4.0          |
 
 ## Theme Setup
 
@@ -63,20 +64,22 @@ document.documentElement.classList.toggle('dark');
 
 ## Components
 
-| # | Component | Selector | ControlValueAccessor | Associated service |
-|---|---|---|---|---|
-| 1 | TextField | `shk-text-field` | ✅ | — |
-| 2 | Toggle | `shk-toggle` | ✅ | — |
-| 3 | Select | `shk-select` | ✅ | — |
-| 4 | DatePicker | `shk-date-picker` | ✅ | — |
-| 5 | PriceInput | `shk-price-input` | — | — |
-| 6 | FileUpload | `shk-file-upload` | — | — |
-| 7 | Table | `shk-table` | — | — |
-| 8 | Modal | `shk-modal` | — | `ModalService` |
-| 9 | Notification | `shk-notification` | — | `NotificationService` |
-| 10 | ConfirmDialog | `shk-confirm-dialog` | — | `ConfirmDialogService` |
-| 11 | Chart | `shk-chart` | — | — |
-| 12 | Tooltip | `shk-tooltip` | — | — |
+| #   | Component     | Selector             | ControlValueAccessor | Associated service     |
+| --- | ------------- | -------------------- | -------------------- | ---------------------- |
+| 1   | TextField     | `shk-text-field`     | ✅                   | —                      |
+| 2   | Toggle        | `shk-toggle`         | ✅                   | —                      |
+| 3   | Select        | `shk-select`         | ✅                   | —                      |
+| 4   | DatePicker    | `shk-date-picker`    | ✅                   | —                      |
+| 5   | PriceInput    | `shk-price-input`    | —                    | —                      |
+| 6   | FileUpload    | `shk-file-upload`    | —                    | —                      |
+| 7   | Table         | `shk-table`          | —                    | —                      |
+| 8   | Modal         | `shk-modal`          | —                    | `ModalService`         |
+| 9   | Notification  | `shk-notification`   | —                    | `NotificationService`  |
+| 10  | ConfirmDialog | `shk-confirm-dialog` | —                    | `ConfirmDialogService` |
+| 11  | Chart         | `shk-chart`          | —                    | —                      |
+| 12  | Tooltip       | `shk-tooltip`        | —                    | —                      |
+| 13  | Sidebar       | `shk-sidebar`        | —                    | —                      |
+| 14  | Rail Sidebar  | `shk-rail-sidebar`   | —                    | —                      |
 
 ---
 
@@ -98,28 +101,28 @@ Text input with support for input, textarea, password, search, credit card forma
 />
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `id` | `string` | `''` |
-| `label` | `string` | `''` |
-| `type` | `string` | `'text'` |
-| `placeholder` | `string` | `''` |
-| `disabled` | `boolean` | `false` |
-| `control` | `FormControl` | `undefined` |
-| `formGroup` | `FormGroup` | `undefined` |
-| `errorMessage` | `string` | `''` |
-| `errorMessages` | `{ [key: string]: string }` | `{}` |
-| `isTextArea` | `boolean` | `false` |
-| `textAreaHeight` | `string` | `'h-28'` |
-| `searchMode` | `boolean` | `false` |
-| `searchButtonClick` | `output<void>` | — |
-| `numbersOnly` | `boolean` | `false` |
-| `allowDecimals` | `boolean` | `false` |
-| `maxLength` | `number` | `undefined` |
-| `formatCard` | `boolean` | `false` |
-| `preventNegative` | `boolean` | `false` |
-| `displayValue` | `string` | `''` |
-| `autocomplete` | `string` | `'new-password'` |
+| Input               | Type                        | Default          |
+| ------------------- | --------------------------- | ---------------- |
+| `id`                | `string`                    | `''`             |
+| `label`             | `string`                    | `''`             |
+| `type`              | `string`                    | `'text'`         |
+| `placeholder`       | `string`                    | `''`             |
+| `disabled`          | `boolean`                   | `false`          |
+| `control`           | `FormControl`               | `undefined`      |
+| `formGroup`         | `FormGroup`                 | `undefined`      |
+| `errorMessage`      | `string`                    | `''`             |
+| `errorMessages`     | `{ [key: string]: string }` | `{}`             |
+| `isTextArea`        | `boolean`                   | `false`          |
+| `textAreaHeight`    | `string`                    | `'h-28'`         |
+| `searchMode`        | `boolean`                   | `false`          |
+| `searchButtonClick` | `output<void>`              | —                |
+| `numbersOnly`       | `boolean`                   | `false`          |
+| `allowDecimals`     | `boolean`                   | `false`          |
+| `maxLength`         | `number`                    | `undefined`      |
+| `formatCard`        | `boolean`                   | `false`          |
+| `preventNegative`   | `boolean`                   | `false`          |
+| `displayValue`      | `string`                    | `''`             |
+| `autocomplete`      | `string`                    | `'new-password'` |
 
 > Also exposes `inputElement` and `textareaElement` as `viewChild`.
 
@@ -138,14 +141,14 @@ Switch or checkbox. Implements `ControlValueAccessor`.
 />
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `label` | `string` | `''` |
-| `mode` | `'toggle' \| 'checkbox'` | `'toggle'` |
-| `checked` | `boolean` | `undefined` |
+| Input     | Type                     | Default     |
+| --------- | ------------------------ | ----------- |
+| `label`   | `string`                 | `''`        |
+| `mode`    | `'toggle' \| 'checkbox'` | `'toggle'`  |
+| `checked` | `boolean`                | `undefined` |
 
-| Output | Type |
-|---|---|
+| Output          | Type      |
+| --------------- | --------- |
 | `checkedChange` | `boolean` |
 
 ---
@@ -179,32 +182,32 @@ interface SelectOption {
 }
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `options` | `SelectOption[]` | `[]` |
-| `label` | `string` | `undefined` |
-| `placeholder` | `string` | `'Select...'` |
-| `disabled` | `boolean` | `false` |
-| `control` | `FormControl` | `undefined` |
-| `formGroup` | `FormGroup` | `undefined` |
-| `multiple` | `boolean` | `false` |
-| `isSearchable` | `boolean` | `false` |
-| `usePagination` | `boolean` | `false` |
-| `itemsPerPage` | `number` | `10` |
-| `allowCustomEntries` | `boolean` | `false` |
-| `isLoading` | `boolean` | `false` |
-| `isAllDataLoaded` | `boolean` | `false` |
-| `preserveSearchOnLoad` | `boolean` | `false` |
-| `dropdownUpward` | `boolean` | `false` |
-| `showEmptyOption` | `boolean` | `true` |
-| `emptyMessageKey` | `string` | `'common.no_records'` |
-| `validCombinations` | `string[][]` | `undefined` |
-| `errorMessages` | `{ [key: string]: string }` | `{ required: 'This field is required' }` |
+| Input                  | Type                        | Default                                  |
+| ---------------------- | --------------------------- | ---------------------------------------- |
+| `options`              | `SelectOption[]`            | `[]`                                     |
+| `label`                | `string`                    | `undefined`                              |
+| `placeholder`          | `string`                    | `'Select...'`                            |
+| `disabled`             | `boolean`                   | `false`                                  |
+| `control`              | `FormControl`               | `undefined`                              |
+| `formGroup`            | `FormGroup`                 | `undefined`                              |
+| `multiple`             | `boolean`                   | `false`                                  |
+| `isSearchable`         | `boolean`                   | `false`                                  |
+| `usePagination`        | `boolean`                   | `false`                                  |
+| `itemsPerPage`         | `number`                    | `10`                                     |
+| `allowCustomEntries`   | `boolean`                   | `false`                                  |
+| `isLoading`            | `boolean`                   | `false`                                  |
+| `isAllDataLoaded`      | `boolean`                   | `false`                                  |
+| `preserveSearchOnLoad` | `boolean`                   | `false`                                  |
+| `dropdownUpward`       | `boolean`                   | `false`                                  |
+| `showEmptyOption`      | `boolean`                   | `true`                                   |
+| `emptyMessageKey`      | `string`                    | `'common.no_records'`                    |
+| `validCombinations`    | `string[][]`                | `undefined`                              |
+| `errorMessages`        | `{ [key: string]: string }` | `{ required: 'This field is required' }` |
 
-| Output | Type |
-|---|---|
-| `selectionChange` | `any` |
-| `search` | `string` |
+| Output            | Type     |
+| ----------------- | -------- |
+| `selectionChange` | `any`    |
+| `search`          | `string` |
 
 ---
 
@@ -223,22 +226,23 @@ Date, month, or year picker. Implements `ControlValueAccessor`. Supports `'date'
 />
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `id` | `string` | `''` |
-| `label` | `string` | `''` |
-| `placeholder` | `string` | `''` |
-| `view` | `'date' \| 'month' \| 'year'` | `'date'` |
-| `control` | `FormControl` | `undefined` |
-| `formGroup` | `FormGroup` | `undefined` |
-| `disabled` | `boolean` | `false` |
-| `errorMessage` | `string` | `''` |
-| `errorMessages` | `{ [key: string]: string }` | `{}` |
-| `minValue` | `string` | `''` |
-| `maxValue` | `string` | `''` |
-| `locale` | `string` | `'es'` |
+| Input           | Type                          | Default     |
+| --------------- | ----------------------------- | ----------- |
+| `id`            | `string`                      | `''`        |
+| `label`         | `string`                      | `''`        |
+| `placeholder`   | `string`                      | `''`        |
+| `view`          | `'date' \| 'month' \| 'year'` | `'date'`    |
+| `control`       | `FormControl`                 | `undefined` |
+| `formGroup`     | `FormGroup`                   | `undefined` |
+| `disabled`      | `boolean`                     | `false`     |
+| `errorMessage`  | `string`                      | `''`        |
+| `errorMessages` | `{ [key: string]: string }`   | `{}`        |
+| `minValue`      | `string`                      | `''`        |
+| `maxValue`      | `string`                      | `''`        |
+| `locale`        | `string`                      | `'es'`      |
 
 **Return value** depends on `view`:
+
 - `'date'` → `'YYYY-MM-DD'`
 - `'month'` → `'YYYY-MM'`
 - `'year'` → `'YYYY'`
@@ -262,18 +266,18 @@ Numeric input with toggle between amount (`$`) and percentage (`%`). Uses Angula
 />
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `value` | `model<number>` | **required** |
-| `isPercentage` | `model<boolean>` | `false` |
-| `label` | `string` | `''` |
-| `inputId` | `string` | `''` |
-| `required` | `boolean` | `false` |
-| `disabled` | `boolean` | `false` |
-| `min` | `number` | `0` |
-| `max` | `number` | `Infinity` |
-| `showError` | `boolean` | `false` |
-| `errorMessage` | `string` | `''` |
+| Input          | Type             | Default      |
+| -------------- | ---------------- | ------------ |
+| `value`        | `model<number>`  | **required** |
+| `isPercentage` | `model<boolean>` | `false`      |
+| `label`        | `string`         | `''`         |
+| `inputId`      | `string`         | `''`         |
+| `required`     | `boolean`        | `false`      |
+| `disabled`     | `boolean`        | `false`      |
+| `min`          | `number`         | `0`          |
+| `max`          | `number`         | `Infinity`   |
+| `showError`    | `boolean`        | `false`      |
+| `errorMessage` | `string`         | `''`         |
 
 ---
 
@@ -302,23 +306,23 @@ interface FileUploadError {
 }
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `label` | `string` | `'Upload file'` |
-| `accept` | `string` | `'image/*'` |
-| `maxFileSize` | `number` | `2 * 1024 * 1024` (2MB) |
-| `maxFiles` | `number` | `0` (unlimited) |
-| `multiple` | `boolean` | `false` |
-| `fileUploadText` | `string` | `'Select file'` |
-| `changeFilesText` | `string` | `'Change files'` |
-| `fileRecommendation` | `string` | `''` |
+| Input                | Type      | Default                 |
+| -------------------- | --------- | ----------------------- |
+| `label`              | `string`  | `'Upload file'`         |
+| `accept`             | `string`  | `'image/*'`             |
+| `maxFileSize`        | `number`  | `2 * 1024 * 1024` (2MB) |
+| `maxFiles`           | `number`  | `0` (unlimited)         |
+| `multiple`           | `boolean` | `false`                 |
+| `fileUploadText`     | `string`  | `'Select file'`         |
+| `changeFilesText`    | `string`  | `'Change files'`        |
+| `fileRecommendation` | `string`  | `''`                    |
 
-| Output | Type |
-|---|---|
-| `fileSelected` | `File[]` |
-| `fileRemoved` | `void` |
-| `fileError` | `FileUploadError` |
-| `fileWarning` | `FileUploadError` |
+| Output         | Type              |
+| -------------- | ----------------- |
+| `fileSelected` | `File[]`          |
+| `fileRemoved`  | `void`            |
+| `fileError`    | `FileUploadError` |
+| `fileWarning`  | `FileUploadError` |
 
 ---
 
@@ -391,35 +395,35 @@ interface FilterChangeEvent {
 }
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `data` | `any[]` | `[]` |
-| `columns` | `Column[]` | `[]` |
-| `rowsPerPage` | `number` | `10` |
-| `rowsPerPageOptions` | `number[]` | `[10, 25, 50]` |
-| `loading` | `boolean` | `false` |
-| `showActionRow` | `boolean` | `true` |
-| `headerActions` | `TableAction[]` | `[]` |
-| `rowActions` | `RowAction[]` | `[]` |
-| `hasShadow` | `boolean` | `true` |
-| `defaultSortField` | `string` | `''` |
-| `defaultSortOrder` | `number` | `1` |
-| `showSearch` | `boolean` | `true` |
-| `searchPlaceholder` | `string` | `''` |
-| `emptyMessage` | `string` | `''` |
-| `serverSide` | `boolean` | `false` |
-| `totalRecords` | `number` | `0` |
-| `filters` | `{ label: string; value: string }[]` | `[]` |
-| `activeFilter` | `string` | `''` |
-| `customTemplates` | `{ [key: string]: any }` | `{}` |
+| Input                | Type                                 | Default        |
+| -------------------- | ------------------------------------ | -------------- |
+| `data`               | `any[]`                              | `[]`           |
+| `columns`            | `Column[]`                           | `[]`           |
+| `rowsPerPage`        | `number`                             | `10`           |
+| `rowsPerPageOptions` | `number[]`                           | `[10, 25, 50]` |
+| `loading`            | `boolean`                            | `false`        |
+| `showActionRow`      | `boolean`                            | `true`         |
+| `headerActions`      | `TableAction[]`                      | `[]`           |
+| `rowActions`         | `RowAction[]`                        | `[]`           |
+| `hasShadow`          | `boolean`                            | `true`         |
+| `defaultSortField`   | `string`                             | `''`           |
+| `defaultSortOrder`   | `number`                             | `1`            |
+| `showSearch`         | `boolean`                            | `true`         |
+| `searchPlaceholder`  | `string`                             | `''`           |
+| `emptyMessage`       | `string`                             | `''`           |
+| `serverSide`         | `boolean`                            | `false`        |
+| `totalRecords`       | `number`                             | `0`            |
+| `filters`            | `{ label: string; value: string }[]` | `[]`           |
+| `activeFilter`       | `string`                             | `''`           |
+| `customTemplates`    | `{ [key: string]: any }`             | `{}`           |
 
-| Output | Type |
-|---|---|
-| `pageChange` | `PageChangeEvent` |
+| Output         | Type                |
+| -------------- | ------------------- |
+| `pageChange`   | `PageChangeEvent`   |
 | `filterChange` | `FilterChangeEvent` |
-| `searchChange` | `string` |
-| `filterClick` | `string` |
-| `refresh` | `void` |
+| `searchChange` | `string`            |
+| `filterClick`  | `string`            |
+| `refresh`      | `void`              |
 
 ---
 
@@ -446,6 +450,7 @@ interface ModalConfig {
 ```
 
 The injected component **must** expose:
+
 - `form?: FormGroup` (optional, for validation)
 - `onSubmit()` → calls `submitSuccess` or `submitError`
 - `submitSuccess?: EventEmitter<void>` (optional)
@@ -473,12 +478,12 @@ closeModal() {
 
 **Service methods:**
 
-| Method | Description |
-|---|---|
-| `open(config: ModalConfig)` | Opens a new modal |
-| `close()` | Closes the current modal |
-| `accept()` | Closes the modal (alias for close) |
-| `clear()` | Closes all modals |
+| Method                      | Description                        |
+| --------------------------- | ---------------------------------- |
+| `open(config: ModalConfig)` | Opens a new modal                  |
+| `close()`                   | Closes the current modal           |
+| `accept()`                  | Closes the modal (alias for close) |
+| `clear()`                   | Closes all modals                  |
 
 ---
 
@@ -517,19 +522,19 @@ updateProgress(id: string, progress: number) {
 }
 ```
 
-| Input | Type | Default |
-|---|---|---|
+| Input      | Type                                        | Default        |
+| ---------- | ------------------------------------------- | -------------- |
 | `position` | `'center-top' \| 'right-top' \| 'left-top'` | `'center-top'` |
 
 **Service methods:**
 
-| Method | Description |
-|---|---|
-| `addNotification(msg, type?, showProgress?, duration?)` | Adds a notification |
-| `updateProgress(id, progress)` | Updates the progress bar |
-| `removeNotification(notification)` | Removes a notification |
-| `removeNotificationById(id)` | Removes by ID |
-| `clearAll()` | Removes all notifications |
+| Method                                                  | Description               |
+| ------------------------------------------------------- | ------------------------- |
+| `addNotification(msg, type?, showProgress?, duration?)` | Adds a notification       |
+| `updateProgress(id, progress)`                          | Updates the progress bar  |
+| `removeNotification(notification)`                      | Removes a notification    |
+| `removeNotificationById(id)`                            | Removes by ID             |
+| `clearAll()`                                            | Removes all notifications |
 
 ---
 
@@ -571,19 +576,19 @@ async deleteItem() {
 }
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `title` | `string` | `'Confirm action'` |
-| `message` | `string` | `'Are you sure you want to proceed?'` |
-| `confirmLabel` | `string` | `'Confirm'` |
-| `cancelLabel` | `string` | `'Cancel'` |
-| `loadingText` | `string` | `'Processing…'` |
-| `type` | `'danger' \| 'info' \| 'warning'` | `'danger'` |
-| `loading` | `boolean` | `false` |
-| `showCancel` | `boolean` | `true` |
+| Input          | Type                              | Default                               |
+| -------------- | --------------------------------- | ------------------------------------- |
+| `title`        | `string`                          | `'Confirm action'`                    |
+| `message`      | `string`                          | `'Are you sure you want to proceed?'` |
+| `confirmLabel` | `string`                          | `'Confirm'`                           |
+| `cancelLabel`  | `string`                          | `'Cancel'`                            |
+| `loadingText`  | `string`                          | `'Processing…'`                       |
+| `type`         | `'danger' \| 'info' \| 'warning'` | `'danger'`                            |
+| `loading`      | `boolean`                         | `false`                               |
+| `showCancel`   | `boolean`                         | `true`                                |
 
-| Output | Type |
-|---|---|
+| Output   | Type   |
+| -------- | ------ |
 | `closed` | `void` |
 
 ---
@@ -593,11 +598,7 @@ async deleteItem() {
 Chart.js wrapper supporting the main chart types.
 
 ```html
-<shk-chart
-  [type]="'bar'"
-  [data]="chartData"
-  [options]="chartOptions"
-/>
+<shk-chart [type]="'bar'" [data]="chartData" [options]="chartOptions" />
 ```
 
 ```typescript
@@ -606,17 +607,17 @@ import { COLOR_PALETTE, readThemeColors } from 'shirkasoft-ui-components';
 const colors = readThemeColors(); // current theme colors
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `type` | `'line' \| 'bar' \| 'pie' \| 'doughnut' \| 'polarArea'` | `'bar'` |
-| `data` | `any` | `{ datasets: [] }` |
-| `options` | `any` | `{}` |
+| Input     | Type                                                    | Default            |
+| --------- | ------------------------------------------------------- | ------------------ |
+| `type`    | `'line' \| 'bar' \| 'pie' \| 'doughnut' \| 'polarArea'` | `'bar'`            |
+| `data`    | `any`                                                   | `{ datasets: [] }` |
+| `options` | `any`                                                   | `{}`               |
 
 **Exported utils:**
 
-| Export | Description |
-|---|---|
-| `COLOR_PALETTE` | Predefined color array (bg + border) |
+| Export              | Description                                    |
+| ------------------- | ---------------------------------------------- |
+| `COLOR_PALETTE`     | Predefined color array (bg + border)           |
 | `readThemeColors()` | Reads current theme colors (`--shk-surface-*`) |
 
 ---
@@ -631,12 +632,160 @@ Tooltip with two modes: `hover` (CSS positioning) and `fixed` (JS-calculated pos
 </shk-tooltip>
 ```
 
-| Input | Type | Default |
-|---|---|---|
-| `text` | `string` | `''` |
+| Input      | Type                           | Default    |
+| ---------- | ------------------------------ | ---------- |
+| `text`     | `string`                       | `''`       |
 | `position` | `'top' \| 'bottom' \| 'right'` | `'bottom'` |
-| `mode` | `'hover' \| 'fixed'` | `'hover'` |
-| `offset` | `number` | `8` |
+| `mode`     | `'hover' \| 'fixed'`           | `'hover'`  |
+| `offset`   | `number`                       | `8`        |
+
+---
+
+### Sidebar (`shk-sidebar`)
+
+Brand/logo header, round collapse toggle with tooltip, expandable groups with nested children, standalone items, Lucide icons, badges, separators, disabled items, active-item highlighting (`primary`-600 with white text), projected `header`/`content`/`footer` slots, tooltips on collapsed items, and a responsive off-canvas mode below 1024px. Uses the same theme tokens (`--shk-*`) as the rest of the library.
+
+```html
+<shk-sidebar
+  [items]="items"
+  [(collapsed)]="collapsed"
+  [activeItemId]="activeId"
+  title="WS Admin"
+  subtitle="Panel de control"
+  logo="/logo.svg"
+  [defaultExpanded]="['products']"
+  (itemClick)="onItemClick($event)"
+>
+  <div sidebarFooter>
+    <button (click)="logout()">Cerrar sesión</button>
+  </div>
+</shk-sidebar>
+```
+
+```typescript
+interface SidebarItem {
+  id: string;
+  label: string;
+  icon?: string; // Lucide icon name
+  badge?: string | number;
+  disabled?: boolean;
+  separator?: boolean; // renders a divider before the item
+  route?: string; // navigation target (optional)
+  roles?: string[]; // when `userRole` is set, items are filtered
+  children?: SidebarItem[]; // renders an expandable group with nested items
+}
+
+interface SidebarGroup {
+  id?: string;
+  label?: string;
+  items: SidebarItem[];
+}
+```
+
+| Input             | Type                        | Default                                       |
+| ----------------- | --------------------------- | --------------------------------------------- |
+| `items`           | `SidebarItem[]`             | `[]`                                          |
+| `groups`          | `SidebarGroup[]`            | `[]` (when set, overrides `items`)            |
+| `title`           | `string`                    | `''`                                          |
+| `subtitle`        | `string`                    | `''`                                          |
+| `logo`            | `string`                    | `''` (image URL shown in the brand header)    |
+| `collapsed`       | `model<boolean>`            | `false`                                       |
+| `mobileOpen`      | `model<boolean>`            | `false` (off-canvas state on mobile)          |
+| `collapsible`     | `boolean`                   | `true`                                        |
+| `showToggle`      | `boolean`                   | `true`                                        |
+| `responsive`      | `boolean`                   | `true` (off-canvas below 1024px)              |
+| `fixed`           | `boolean`                   | `false` (uses `position: fixed` + `h-screen`) |
+| `hasShadow`       | `boolean`                   | `true`                                        |
+| `expandedWidth`   | `string`                    | `'16rem'`                                     |
+| `collapsedWidth`  | `string`                    | `'5rem'`                                      |
+| `activeItemId`    | `string`                    | `''`                                          |
+| `userRole`        | `string`                    | `''` (filters items by `roles`)               |
+| `defaultExpanded` | `string[]`                  | `[]` (groups expanded on init)                |
+| `labelPipe`       | `(label: string) => string` | identity (e.g. pass a Transloco translate fn) |
+| `expandTooltip`   | `string`                    | `'Expandir'`                                  |
+| `collapseTooltip` | `string`                    | `'Colapsar'`                                  |
+
+| Output      | Type          |
+| ----------- | ------------- |
+| `itemClick` | `SidebarItem` |
+| `toggle`    | `boolean`     |
+
+**Projected slots:**
+
+| Slot             | Description                                         |
+| ---------------- | --------------------------------------------------- |
+| `sidebarHeader`  | Brand/logo area (rendered before the title)         |
+| `sidebarContent` | Custom content between the header and the nav       |
+| `sidebarFooter`  | Footer area (e.g. logout button); hidden when empty |
+
+> Icons are resolved by name via a Lucide map with a `Menu` fallback. Use `[fixed]="true"` for a full-screen sidebar (as in ws-admin) or leave it embedded in a container for previews.
+
+### Rail Sidebar (`shk-rail-sidebar`)
+
+Sidebar estilo rail + nav, una columna vertical de iconos (una por sección) y un panel con el menú de la sección activa, con subgrupos expandibles, toggle de idioma, botón de logout y colapso.
+
+```html
+<shk-rail-sidebar
+  [sections]="sections"
+  [activeUrl]="router.url"
+  [(activeSectionKey)]="activeSectionKey"
+  [(collapsed)]="collapsed"
+  [activeLang]="transloco.getActiveLang()"
+  appName="WAC Bookings"
+  logo="/logo.png"
+  (sectionSelected)="onSectionSelected($event)"
+  (itemClick)="onItemClick($event)"
+  (setLang)="onSetLanguage($event)"
+  (logoutRequested)="requestLogout()"
+/>
+```
+
+```ts
+interface RailSidebarSection {
+  key: string;
+  label: string;
+  icon?: string; // nombre del icono Lucide
+  routerLink?: string; // ruta de la sección (selección automática por URL)
+  matchPrefixes?: string[]; // prefijos de URL que activan la sección
+  items?: RailSidebarItem[]; // menú del panel cuando la sección está activa
+}
+
+interface RailSidebarItem {
+  id: string;
+  label: string;
+  icon?: string;
+  routerLink?: string;
+  children?: RailSidebarItem[]; // subgrupo expandible
+  roles?: string[]; // filtro por rol (userRole)
+  badge?: string | number;
+  disabled?: boolean;
+  separator?: boolean;
+}
+```
+
+| Input              | Type                   | Default                                                   |
+| ------------------ | ---------------------- | --------------------------------------------------------- |
+| `sections`         | `RailSidebarSection[]` | `[]`                                                      |
+| `activeUrl`        | `string`               | `''` — activa la sección por `matchPrefixes`/`routerLink` |
+| `activeSectionKey` | `string` (model)       | `''`                                                      |
+| `collapsed`        | `boolean` (model)      | `false`                                                   |
+| `activeLang`       | `string`               | `'es'`                                                    |
+| `langs`            | `string[]`             | `['es', 'en']` — idiomas al togglear                      |
+| `logo`             | `string`               | `''` — imagen del workspace                               |
+| `appName`          | `string`               | `''` — título del panel                                   |
+| `userRole`         | `string`               | `''` — filtra `items.roles`                               |
+| `labelPipe`        | `(label) => string`    | identidad (para transloco)                                |
+| `railWidth`        | `string`               | `'4.5rem'`                                                |
+| `expandedWidth`    | `string`               | `'16.5rem'`                                               |
+
+| Output            | Type                   |
+| ----------------- | ---------------------- |
+| `sectionSelected` | `{ key, routerLink? }` |
+| `itemClick`       | `RailSidebarItem`      |
+| `setLang`         | `string`               |
+| `logoutRequested` | `void`                 |
+| `toggleSidebar`   | `void`                 |
+| `workspaceClick`  | `void`                 |
 
 ---
 
@@ -682,10 +831,10 @@ git push origin main --tags
 
 ### CI/CD via GitHub Actions
 
-| Workflow | Trigger | Description |
-|---|---|---|
-| **Publish to npm** | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
-| **Deploy Showcase** | Push to `main`/`master` or manual | Builds library + showcase, deploys to GitHub Pages public repo |
+| Workflow            | Trigger                                       | Description                                                               |
+| ------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
+| **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
+| **Deploy Showcase** | Push to `main`/`master` or manual             | Builds library + showcase, deploys to GitHub Pages public repo            |
 
 ### Manual publish (without GitHub Actions)
 

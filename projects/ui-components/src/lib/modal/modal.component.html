@@ -1,6 +1,6 @@
 @if (visible()) {
   <div
-    class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto"
+    class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto _shk-scrollbar"
     (click)="closeModal()"
   >
     <div
@@ -39,7 +39,7 @@
         </div>
       </div>
 
-      <div class="overflow-y-auto px-6 py-4 flex-1 max-h-[70vh]">
+      <div class="overflow-y-auto px-6 py-4 flex-1 max-h-[70vh] _shk-scrollbar">
         <ng-container #dynamicContent></ng-container>
       </div>
 

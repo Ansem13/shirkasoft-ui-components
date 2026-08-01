@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { ConfirmDialogService } from '@shirkasoft/ui-components';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-confirm-dialog',
   standalone: true,
-  imports: [ShowcaseUsage],
+  imports: [ShowcaseExample],
   template: `
     <div class="max-w-2xl mx-auto space-y-8">
       <div>
@@ -13,10 +14,7 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
         <p class="text-sm _shk-text-surface-400 mt-1">Diálogo de confirmación programático con tres variantes.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
-
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Tipos</h3>
+      <showcase-example title="Tipos" [snippets]="usage">
         <div class="flex flex-wrap gap-3">
           <button (click)="confirm('danger')" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
             Peligro (Eliminar)
@@ -28,13 +26,13 @@ import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/show
             Advertencia
           </button>
         </div>
-      </section>
 
-      @if (lastResult !== null) {
-        <div class="p-4 rounded-lg border _shk-border _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-sm">
-          Resultado: <strong class="_shk-text-primary">{{ lastResult ? 'Aceptado' : 'Cancelado' }}</strong>
-        </div>
-      }
+        @if (lastResult !== null) {
+          <div class="mt-4 p-4 rounded-lg border _shk-border _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-sm">
+            Resultado: <strong class="_shk-text-primary">{{ lastResult ? 'Aceptado' : 'Cancelado' }}</strong>
+          </div>
+        }
+      </showcase-example>
     </div>
   `,
 })

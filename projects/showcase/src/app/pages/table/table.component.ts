@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components';
-import { ShowcaseUsage, ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
+import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 interface User {
   id: number;
@@ -13,7 +14,7 @@ interface User {
 @Component({
   selector: 'showcase-table',
   standalone: true,
-  imports: [TableComponent, ShowcaseUsage],
+  imports: [TableComponent, ShowcaseExample],
   template: `
     <div class="max-w-5xl mx-auto space-y-8">
       <div>
@@ -21,10 +22,7 @@ interface User {
         <p class="text-sm _shk-text-surface-400 mt-1">Tabla con paginación, sorting, filtros, búsqueda y acciones.</p>
       </div>
 
-      <showcase-usage [snippets]="usage" />
-
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Usuarios</h3>
+      <showcase-example title="Usuarios" [snippets]="usageUsers">
         <shk-table
           [data]="users"
           [columns]="cols"
@@ -34,16 +32,15 @@ interface User {
           [showSearch]="true"
           searchPlaceholder="Buscar usuarios..."
         />
-      </section>
+      </showcase-example>
 
-      <section class="space-y-4">
-        <h3 class="text-sm font-semibold _shk-text-surface-600 uppercase tracking-wide">Productos</h3>
+      <showcase-example title="Productos" [snippets]="usageProducts">
         <shk-table
           [data]="products"
           [columns]="productCols"
           [rowsPerPage]="5"
         />
-      </section>
+      </showcase-example>
     </div>
   `,
 })
@@ -96,25 +93,22 @@ export class TablePage {
     { label: 'Nuevo usuario', icon: 'plus', onClick: () => alert('Crear nuevo usuario') },
   ];
 
-  usage: ShowcaseSnippet[] = [
+  usageUsers: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { TableComponent, Column, RowAction, TableAction } from 'shirkasoft-ui-components';
-
-@Component({
-  // ...
-  imports: [TableComponent],
-})
-export class AppComponent {
-  cols: Column[] = [
-    { field: 'name', header: 'Nombre', sortable: true, filter: true },
-    { field: 'email', header: 'Email' },
-  ];
-  users = [{ name: 'Ana García', email: 'ana@email.com' }];
-  rowActions: RowAction[] = [
-    { label: 'Editar', icon: 'edit', onClick: (row) => this.edit(row) },
-  ];
-}`,
+      code: `cols: Column[] = [
+  { field: 'id', header: 'ID', width: '70px', sortable: true },
+  { field: 'name', header: 'Nombre', sortable: true, filter: true },
+  { field: 'email', header: 'Email', sortable: true, filter: true },
+  { field: 'status', header: 'Estado', template: 'tag', tagValue: (r) => r.status },
+];
+rowActions: RowAction[] = [
+  { label: 'Editar', icon: 'edit', onClick: (row) => this.edit(row) },
+  { label: 'Eliminar', icon: 'delete', onClick: (row) => this.remove(row) },
+];
+headerActions: TableAction[] = [
+  { label: 'Nuevo usuario', icon: 'plus', onClick: () => this.create() },
+];`,
     },
     {
       file: 'app.component.html',
@@ -125,8 +119,25 @@ export class AppComponent {
   [rowActions]="rowActions"
   [headerActions]="headerActions"
   [showSearch]="true"
-  searchPlaceholder="Buscar..."
+  searchPlaceholder="Buscar usuarios..."
 />`,
+    },
+  ];
+
+  usageProducts: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `productCols: Column[] = [
+  { field: 'id', header: '#', width: '60px' },
+  { field: 'product', header: 'Producto', sortable: true },
+  { field: 'price', header: 'Precio', sortable: true },
+  { field: 'stock', header: 'Stock', sortable: true },
+  { field: 'category', header: 'Categoría' },
+];`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-table [data]="products" [columns]="productCols" [rowsPerPage]="5" />`,
     },
   ];
 }

@@ -29,5 +29,16 @@ export type {
   FilterChangeEvent,
 } from './lib/table/table.component';
 export { TooltipComponent } from './lib/tooltip/tooltip.component';
+export { SidebarComponent } from './lib/sidebar/sidebar.component';
+export type {
+  SidebarItem,
+  SidebarGroup,
+} from './lib/sidebar/sidebar.component';
+export { RailSidebarComponent } from './lib/rail-sidebar/rail-sidebar.component';
+export type {
+  RailSidebarItem,
+  RailSidebarSection,
+  RailSidebarSectionEvent,
+} from './lib/rail-sidebar/rail-sidebar.component';
 export { ChartComponent } from './lib/chart/chart.component';
 export { COLOR_PALETTE, readThemeColors } from './lib/chart/chart.utils';
