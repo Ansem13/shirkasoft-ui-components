@@ -1,0 +1,157 @@
+<div class="min-h-full bg-transparent">
+
+  <!-- ============ Sticky Header + Stepper ============ -->
+  @if (showHeader()) {
+    <div
+      class="sticky top-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] shadow-sm"
+    >
+      <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex items-center gap-4 mb-4">
+          @if (showBackButton()) {
+            <button
+              type="button"
+              (click)="back.emit()"
+              [attr.aria-label]="backTooltip()"
+              [attr.title]="backTooltip()"
+              class="shk-wizard-icon-btn shrink-0"
+            >
+              <svg [lucideIcon]="getIcon('arrow-left')" class="w-4 h-4"></svg>
+            </button>
+          }
+          <div class="flex-1 min-w-0 flex items-center gap-2.5">
+            @if (headerIcon()) {
+              <span class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0">
+                <svg [lucideIcon]="getIcon(headerIcon())" class="w-4 h-4"></svg>
+              </span>
+            }
+            <div class="min-w-0">
+              <h1 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)] truncate">
+                {{ headerTitle() }}
+              </h1>
+              @if (headerSubtitle()) {
+                <p class="text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)] mt-0.5 truncate">
+                  {{ headerSubtitle() }}
+                </p>
+              }
+            </div>
+          </div>
+          <ng-content select="[shkWizardHeaderActions]"></ng-content>
+        </div>
+
+        <!-- Stepper -->
+        @if (showStepper() && steps().length > 1) {
+          <div class="flex items-center gap-2 w-full max-w-3xl mx-auto">
+            @for (step of steps(); track step.id; let i = $index, last = $last) {
+              <div class="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  (click)="goTo(step.id)"
+                  [disabled]="!stepperClickable() || currentIndex() < i"
+                  [attr.aria-label]="step.label"
+                  class="shk-wizard-stepper-dot"
+                  [class._shk-bg-primary]="currentIndex() > i || currentIndex() === i"
+                  [class.text-white]="currentIndex() > i || currentIndex() === i"
+                  [class._shk-bg-surface-200]="currentIndex() < i"
+                  [class._shk-text-surface-500]="currentIndex() < i"
+                  [class.cursor-pointer]="stepperClickable() && currentIndex() >= i"
+                  [class.cursor-default]="!stepperClickable() || currentIndex() < i"
+                >
+                  @if (currentIndex() > i) {
+                    <svg [lucideIcon]="getIcon(step.icon || 'check')" class="w-4 h-4"></svg>
+                  } @else if (step.icon) {
+                    <svg [lucideIcon]="getIcon(step.icon)" class="w-4 h-4"></svg>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </button>
+                <span
+                  class="text-sm font-semibold transition-colors whitespace-nowrap hidden sm:inline"
+                  [class._shk-text-surface-800]="currentIndex() === i"
+                  [class._shk-text-surface-500]="currentIndex() !== i"
+                  [class.dark:[color:var(--shk-surface-800)]]="currentIndex() === i"
+                  [class.dark:[color:var(--shk-surface-500)]]="currentIndex() !== i"
+                >
+                  {{ step.label }}
+                </span>
+              </div>
+
+              @if (!last) {
+                <div class="flex-1 h-0.5 _shk-bg-surface-200 dark:[background-color:var(--shk-surface-200)] relative overflow-hidden rounded-full">
+                  <div
+                    class="absolute inset-y-0 left-0 _shk-bg-primary transition-all duration-300"
+                    [class.w-full]="currentIndex() > i"
+                    [class.w-0]="currentIndex() <= i"
+                  ></div>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ============ Active step content ============ -->
+  <div class="w-full px-4 sm:px-6 lg:px-8 py-6 pb-28">
+    @if (currentIndex() >= 0) {
+      @if (getStepTemplate(steps()[currentIndex()].id); as tpl) {
+        <div class="shk-wizard-fade" [style.view-transition-name]="'shk-wizard-step'">
+          <ng-container
+            *ngTemplateOutlet="tpl; context: { step: currentStepObj(), index: currentIndex() }"
+          ></ng-container>
+        </div>
+      } @else {
+        <p class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-400)]">
+          No hay contenido definido para el paso «{{ steps()[currentIndex()].label }}».
+        </p>
+      }
+    }
+  </div>
+
+  <!-- ============ Sticky Footer ============ -->
+  @if (showFooter() && steps().length > 0) {
+    <div
+      class="sticky bottom-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-t _shk-border dark:[border-color:var(--shk-surface-200)] shadow-[0_-4px_12px_rgba(0,0,0,0.04)] mt-8"
+    >
+      <div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-end gap-3">
+        @if (showStepCounter()) {
+          <span class="text-sm _shk-text-surface-500 dark:[color:var(--shk-surface-500)] mr-auto">
+            {{ stepCounterPrefix() }} {{ currentIndex() + 1 }} / {{ steps().length }}
+          </span>
+        }
+
+        @if (isFirstStep()) {
+          @if (showCancel()) {
+            <button type="button" (click)="cancel.emit()" class="shk-wizard-btn-secondary">
+              @if (cancelIcon()) {
+                <svg [lucideIcon]="getIcon(cancelIcon())" class="w-4 h-4"></svg>
+              }
+              {{ cancelLabel() }}
+            </button>
+          }
+        } @else {
+          <button type="button" (click)="onPrev()" class="shk-wizard-btn-secondary">
+            <svg [lucideIcon]="getIcon(prevIcon())" class="w-4 h-4"></svg>
+            {{ prevLabel() }}
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="onPrimary()"
+          [disabled]="primaryDisabled() || primaryLoading()"
+          class="shk-wizard-btn-primary"
+        >
+          @if (primaryLoading()) {
+            <svg [lucideIcon]="getIcon('loader-circle')" class="w-4 h-4 shk-wizard-spin"></svg>
+          } @else {
+            @if (primaryActionIcon()) {
+              <svg [lucideIcon]="getIcon(primaryActionIcon())" class="w-4 h-4"></svg>
+            }
+          }
+          {{ primaryActionLabel() }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

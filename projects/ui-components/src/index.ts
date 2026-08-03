@@ -18,6 +18,7 @@ export { ModalComponent } from './lib/modal/modal.component';
 export { ModalService } from './lib/modal/modal.service';
 export type { ModalConfig } from './lib/modal/modal.service';
 export { SelectComponent } from './lib/select/select.component';
+export type { SelectOption } from './lib/select/select.component';
 export { FileUploadComponent } from './lib/file-upload/file-upload.component';
 export type { FileUploadError } from './lib/file-upload/file-upload.component';
 export { TableComponent } from './lib/table/table.component';
@@ -42,3 +43,23 @@ export type {
 } from './lib/rail-sidebar/rail-sidebar.component';
 export { ChartComponent } from './lib/chart/chart.component';
 export { COLOR_PALETTE, readThemeColors } from './lib/chart/chart.utils';
+export { TimelineComponent } from './lib/timeline/timeline.component';
+export {
+  DEFAULT_MARKER_GRADIENTS,
+  DEFAULT_SUPPLIER_TYPE_ICONS,
+  DEFAULT_SUPPLIER_ICON_COLORS,
+} from './lib/timeline/timeline.component';
+export type {
+  TimelineItem,
+  TimelineSubItem,
+  TimelineMeta,
+  TimelineAction,
+  TimelineItemAction,
+  TimelineSubItemAction,
+  TimelineAlignment,
+  TimelineMarkerSize,
+} from './lib/timeline/timeline.component';
+export { FieldsetComponent } from './lib/fieldset/fieldset.component';
+export type { FieldsetHeaderAction } from './lib/fieldset/fieldset.component';
+export { WizardComponent, ShkWizardStepContent } from './lib/wizard/wizard.component';
+export type { WizardStep } from './lib/wizard/wizard.component';

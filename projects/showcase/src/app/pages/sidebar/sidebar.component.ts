@@ -23,18 +23,20 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example title="Sidebar completo" [snippets]="usage">
         <div
-          class="rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden flex"
+          class="relative flex h-[560px] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden"
         >
           <shk-sidebar
             [items]="navItems"
             [(collapsed)]="collapsed"
+            [(mobileOpen)]="mobileOpen"
             [activeItemId]="activeId()"
             title="WS Admin"
             subtitle="Panel de control"
             logo="/logo-sh.png"
             [defaultExpanded]="['products']"
             (itemClick)="onItemClick($event)"
-            class="h-[560px]"
+            [class.sidebar-preview-closed]="!mobileOpen()"
+            class="h-full"
           >
             <div
               sidebarFooter
@@ -49,7 +51,24 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
               </button>
             </div>
           </shk-sidebar>
-          <div class="flex-1 p-6">
+          <div class="flex-1 min-w-0 p-6">
+            <div class="flex items-center gap-3 lg:hidden mb-4">
+              <button
+                (click)="mobileOpen.update((v) => !v)"
+                class="p-2 -ml-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-600 transition-colors"
+                [attr.aria-label]="'Abrir menú'"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </button>
+              <span class="text-sm font-medium _shk-text-surface-600">Menú</span>
+            </div>
             <p class="text-sm _shk-text-surface-400">
               Seleccionado:
               <span
@@ -68,11 +87,26 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         display: block;
         position: relative;
       }
+
+      @media (max-width: 1023px) {
+        :host ::ng-deep shk-sidebar {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          z-index: 40;
+        }
+
+        :host ::ng-deep shk-sidebar.sidebar-preview-closed {
+          pointer-events: none;
+        }
+      }
     `,
   ],
 })
 export class SidebarPage {
   collapsed = signal(false);
+  mobileOpen = signal(false);
   activeId = signal('home');
 
   protected getIcon(name: string): any {
@@ -159,6 +193,7 @@ const items: SidebarItem[] = [
       code: `<shk-sidebar
   [items]="items"
   [(collapsed)]="collapsed"
+  [(mobileOpen)]="mobileOpen"
   [activeItemId]="activeId"
   title="WS Admin"
   subtitle="Panel de control"
@@ -169,7 +204,10 @@ const items: SidebarItem[] = [
   <div sidebarFooter>
     <button (click)="logout()">Cerrar sesión</button>
   </div>
-</shk-sidebar>`,
+</shk-sidebar>
+
+<!-- Botón hamburguesa para abrir el sidebar en móvil (<1024px) -->
+<button class="lg:hidden" (click)="mobileOpen = !mobileOpen">☰ Menú</button>`,
     },
   ];
 

@@ -1,0 +1,81 @@
+<div
+  class="rounded-xl bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden"
+  [class.shadow-sm]="hasShadow()"
+>
+  <div
+    class="flex items-center gap-2 px-4 py-3"
+    [class.border-b]="!collapsed()"
+    [class._shk-border]="!collapsed()"
+    [class.dark:[border-color:var(--shk-surface-200)]]="!collapsed()"
+  >
+    <button
+      type="button"
+      (click)="onToggle()"
+      [disabled]="!toggleable()"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-controls]="contentId"
+      class="flex items-center gap-2 flex-1 min-w-0 text-left group disabled:cursor-default"
+    >
+      @if (customTemplates()['legend']) {
+        <ng-container
+          *ngTemplateOutlet="customTemplates()['legend']; context: { $implicit: collapsed(), expanded: !collapsed() }"
+        ></ng-container>
+      } @else {
+        @if (icon()) {
+          <svg [lucideIcon]="getIcon(icon())" class="w-4 h-4 _shk-text-primary shrink-0"></svg>
+        }
+        <span class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)] truncate">
+          {{ legend() }}
+        </span>
+        @if (badge() !== undefined && badge() !== null && badge() !== '') {
+          <span
+            [class]="badgeClass() || 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold _shk-bg-primary-soft _shk-text-primary-700 dark:[background-color:var(--shk-primary-900)] dark:[color:var(--shk-primary-300)] shrink-0'"
+          >
+            {{ badge() }}
+          </span>
+        }
+      }
+    </button>
+
+    @if (headerActions().length > 0) {
+      <div class="flex items-center gap-0.5 shrink-0">
+        @for (action of headerActions(); track $index) {
+          @if (isHeaderActionVisible(action)) {
+            <div class="relative group">
+              <button
+                type="button"
+                (click)="action.onClick()"
+                [class]="'fieldset-action-btn ' + (action.class || '')"
+                [disabled]="isHeaderActionDisabled(action)"
+                [attr.aria-label]="action.label"
+              >
+                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+              </button>
+              <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                {{ action.label }}
+              </span>
+            </div>
+          }
+        }
+      </div>
+    }
+
+    @if (toggleable() && showToggleIcon()) {
+      <button
+        type="button"
+        (click)="onToggle()"
+        [attr.aria-label]="collapsed() ? expandLabel() : collapseLabel()"
+        class="shk-fieldset-toggle shrink-0"
+        [disabled]="!toggleable()"
+      >
+        <svg [lucideIcon]="getIcon(collapsed() ? collapsedIcon() : expandedIcon())" class="w-4 h-4 transition-transform"></svg>
+      </button>
+    }
+  </div>
+
+  @if (!collapsed()) {
+    <div [id]="contentId" class="shk-fieldset-content px-4 py-3.5">
+      <ng-content></ng-content>
+    </div>
+  }
+</div>

@@ -137,17 +137,24 @@
                           type="button"
                           (click)="onItemClick(child)"
                           class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
-                          [class._shk-bg-primary]="isItemActive(child)"
-                          [class._shk-text-white]="isItemActive(child)"
+                          [class._shk-bg-primary-soft]="isItemActive(child)"
+                          [class._shk-bg-primary-soft-dark]="isItemActive(child)"
+                          [class._shk-text-primary-700]="isItemActive(child)"
+                          [class.dark:[color:var(--shk-primary-300)]]="isItemActive(child)"
                           [class._shk-text-surface-600]="!isItemActive(child)"
                           [class.dark:[color:var(--shk-surface-400)]]="!isItemActive(child)"
                           [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(child)"
                           [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(child)"
+                          [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(child)"
+                          [class.dark:hover:[color:var(--shk-surface-700)]]="!isItemActive(child)"
                         >
                           @if (child.icon) {
                             <svg [lucideIcon]="getIcon(child.icon)" class="w-4 h-4 shrink-0"></svg>
                           }
-                          <span class="flex-1 text-left whitespace-nowrap overflow-hidden">{{ label(child.label) }}</span>
+                          <span class="whitespace-nowrap overflow-hidden">{{ label(child.label) }}</span>
+                          @if (isItemActive(child)) {
+                            <span class="w-1.5 h-1.5 rounded-full _shk-bg-primary shrink-0 ml-auto"></span>
+                          }
                         </button>
                       </li>
                     }

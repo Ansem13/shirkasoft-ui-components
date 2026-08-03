@@ -146,6 +146,9 @@ export class LayoutComponent {
     { path: 'tooltip', label: 'Tooltip' },
     { path: 'sidebar', label: 'Sidebar' },
     { path: 'rail-sidebar', label: 'Rail Sidebar' },
+    { path: 'timeline', label: 'Timeline' },
+    { path: 'fieldset', label: 'Fieldset' },
+    { path: 'wizard', label: 'Wizard' },
   ];
 
   constructor() {

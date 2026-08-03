@@ -1,0 +1,294 @@
+<div class="space-y-4">
+
+  <!-- ============ Header ============ -->
+  @if (showHeader() && (headerTitle() || showAddItem() || headerActions().length > 0)) {
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      @if (headerTitle()) {
+        <div class="text-sm font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">
+          {{ headerTitle() }}
+        </div>
+      }
+      <div class="flex items-center gap-1.5 ml-auto">
+        @if (showAddItem()) {
+          <button
+            type="button"
+            (click)="addItem.emit()"
+            [attr.aria-label]="addItemTooltip()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors"
+          >
+            <svg [lucideIcon]="getIcon(addItemIcon())" class="w-3.5 h-3.5"></svg>
+            {{ addItemLabel() }}
+          </button>
+        }
+        @for (action of headerActions(); track $index) {
+          @if (isHeaderActionVisible(action)) {
+            <button
+              type="button"
+              [class]="action.class || 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'"
+              [disabled]="isHeaderActionDisabled(action)"
+              (click)="action.onClick()"
+            >
+              @if (action.icon) {
+                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+              }
+              {{ action.label }}
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ============ Timeline ============ -->
+  @if (items().length > 0) {
+    <div class="relative">
+      @if (showLine()) {
+        <div [class]="lineClass()" aria-hidden="true"></div>
+      }
+
+      @for (item of items(); track item.id; let i = $index) {
+        @if (alignment() === 'alternate') {
+          <div class="relative flex items-start gap-4 lg:grid lg:grid-cols-2 lg:gap-0">
+            <!-- Marker (centered on desktop) -->
+            <div [class]="alternateMarkerColumnClass()">
+              <span [class]="markerClass(item, i)">
+                <ng-container
+                  *ngTemplateOutlet="customTemplates()['marker'] || defaultMarker; context: { $implicit: item, index: i }"
+                ></ng-container>
+              </span>
+            </div>
+
+            <!-- Content card -->
+            <div
+              class="flex-1 min-w-0"
+              [class.lg:order-1]="$even"
+              [class.lg:order-2]="!$even"
+              [class.lg:pr-12]="$even"
+              [class.lg:pl-12]="!$even"
+            >
+              <ng-container
+                *ngTemplateOutlet="customTemplates()['content'] || card; context: { $implicit: item, index: i }"
+              ></ng-container>
+            </div>
+
+            <!-- Opposite info -->
+            @if (showOpposite()) {
+              <div
+                class="hidden lg:flex lg:items-center"
+                [class.lg:order-2]="$even"
+                [class.lg:order-1]="!$even"
+                [class.lg:justify-end]="$even"
+                [class.lg:pl-12]="!$even"
+              >
+                <ng-container
+                  *ngTemplateOutlet="customTemplates()['opposite'] || itemInfo; context: { $implicit: item, index: i }"
+                ></ng-container>
+              </div>
+            }
+          </div>
+        } @else {
+          <!-- Left alignment -->
+          <div class="relative flex items-start gap-4">
+            <div [class]="markerColumnClass()">
+              <span [class]="markerClass(item, i)">
+                <ng-container
+                  *ngTemplateOutlet="customTemplates()['marker'] || defaultMarker; context: { $implicit: item, index: i }"
+                ></ng-container>
+              </span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <ng-container
+                *ngTemplateOutlet="customTemplates()['content'] || card; context: { $implicit: item, index: i }"
+              ></ng-container>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  } @else if (showEmptyState()) {
+    <!-- ============ Empty state ============ -->
+    <div class="text-center py-12">
+      @if (customTemplates()['empty']) {
+        <ng-container *ngTemplateOutlet="customTemplates()['empty']"></ng-container>
+      } @else {
+        <div class="w-16 h-16 mx-auto mb-4 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-100)] rounded-full flex items-center justify-center">
+          <svg [lucideIcon]="getIcon(emptyIcon())" class="w-8 h-8 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
+        </div>
+        <p class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">{{ emptyMessage() }}</p>
+      }
+    </div>
+  }
+
+  <!-- ============ Templates ============ -->
+
+  <ng-template #defaultMarker let-item let-index="index">
+    <span class="font-bold">{{ markerText(item, index) }}</span>
+  </ng-template>
+
+  <ng-template #itemInfo let-item>
+    <div>
+      @if (item.badge !== undefined && item.badge !== null && item.badge !== '') {
+        <div class="mb-2">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            @if (item.badgeIcon) {
+              <svg [lucideIcon]="getIcon(item.badgeIcon)" class="w-3 h-3"></svg>
+            }
+            {{ item.badge }}
+          </span>
+        </div>
+      }
+      @if (item.title) {
+        <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ item.title }}</div>
+      }
+      @let subCount = (item.subItems?.length || 0);
+      @if (item.subtitle || (showSubItemCount() && subCount > 0)) {
+        <div class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)] mt-1">
+          {{ item.subtitle || (subCount + ' ' + subItemCountLabel()) }}
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #card let-item>
+    @let subItems = item.subItems || [];
+    <div class="shk-timeline-card mb-4 bg-white dark:[background-color:var(--shk-surface-50)] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] shadow-sm overflow-hidden">
+      <!-- Header (mobile in alternate, always in left) -->
+      <div class="flex items-center gap-2 px-4 pt-4 pb-2" [class.lg:hidden]="alignment() === 'alternate'">
+        <ng-container *ngTemplateOutlet="itemInfo; context: { $implicit: item }"></ng-container>
+      </div>
+
+      <!-- Description -->
+      @if (showDescription() && item.description) {
+        <div class="px-4 pt-3">
+          @if (customTemplates()['description']) {
+            <ng-container *ngTemplateOutlet="customTemplates()['description']; context: { $implicit: item }"></ng-container>
+          } @else {
+            <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">{{ item.description }}</p>
+          }
+        </div>
+      }
+
+      <!-- Sub items -->
+      @if (subItems.length > 0) {
+        <div class="mt-2">
+          @for (sub of subItems; track sub.id) {
+            <ng-container
+              *ngTemplateOutlet="customTemplates()['subItem'] || defaultSubItem; context: { $implicit: item, subItem: sub }"
+            ></ng-container>
+          }
+        </div>
+      } @else if (noSubItemsMessage()) {
+        <div class="px-4 py-6 text-center">
+          <div class="inline-flex items-center gap-2 text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">
+            <svg [lucideIcon]="getIcon('info')" class="w-4 h-4"></svg>
+            <span class="italic">{{ noSubItemsMessage() }}</span>
+          </div>
+        </div>
+      }
+
+      <!-- Footer actions -->
+      @if (showAddSubItem() || itemActions().length > 0) {
+        <div class="flex items-center gap-1 px-4 py-2 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-t _shk-border dark:[border-color:var(--shk-surface-100)]">
+          @if (showAddSubItem()) {
+            <button
+              type="button"
+              (click)="addSubItem.emit(item)"
+              class="relative group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-lg transition-colors"
+            >
+              <svg [lucideIcon]="getIcon('circle-plus')" class="w-3.5 h-3.5"></svg>
+              {{ addSubItemLabel() }}
+              <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                {{ addSubItemTooltip() }}
+              </span>
+            </button>
+          }
+          <div class="flex-1"></div>
+          @for (action of itemActions(); track $index) {
+            @if (isItemActionVisible(action, item)) {
+              <div class="relative group">
+                <button
+                  type="button"
+                  (click)="action.onClick(item)"
+                  [class]="'timeline-icon-btn ' + getItemActionClass(action, item)"
+                  [disabled]="isItemActionDisabled(action, item)"
+                  [attr.aria-label]="getItemActionLabel(action, item)"
+                >
+                  <svg [lucideIcon]="getIcon(getItemActionIconName(action, item))" class="w-3.5 h-3.5"></svg>
+                </button>
+                <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                  {{ getItemActionLabel(action, item) }}
+                </span>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #defaultSubItem let-item let-sub="subItem">
+    <div class="px-4 py-3 border-t [border-color:var(--shk-surface-100)] dark:[border-color:var(--shk-surface-700)] hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 group">
+      <div class="flex items-start gap-3">
+        <span
+          [class]="sub.iconClass || 'flex items-center justify-center w-9 h-9 rounded-lg shrink-0 mt-0.5'"
+          [style]="sub.iconClass ? undefined : subItemStyle(sub)"
+        >
+          <svg [lucideIcon]="getIcon(subItemIconName(sub))" class="w-4 h-4"></svg>
+        </span>
+
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            @if (sub.optional) {
+              <span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded _shk-bg-amber-soft _shk-text-amber-600 dark:[color:var(--shk-amber-400)]">
+                {{ sub.optionalLabel || optionalLabel() }}
+              </span>
+            }
+            <span class="font-medium _shk-text-surface-800 dark:[color:var(--shk-surface-800)] text-sm truncate">{{ sub.title }}</span>
+            @if (sub.subtitle) {
+              <span class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)] truncate">· {{ sub.subtitle }}</span>
+            }
+          </div>
+
+          @if (showSubItemMeta() && (sub.meta?.length || 0) > 0) {
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">
+              @for (m of sub.meta!; track $index) {
+                <span class="flex items-center gap-1">
+                  <svg [lucideIcon]="getIcon(m.icon)" class="w-3 h-3"></svg>
+                  @if (m.label) {
+                    <span class="font-medium">{{ m.label }}:</span>
+                  }
+                  {{ m.value }}
+                </span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="flex items-center gap-0.5 shrink-0">
+          @if (showSubItemPrice() && sub.price !== undefined && sub.price !== null && sub.price !== '') {
+            <span class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)] text-xs mr-1">{{ sub.price }}</span>
+          }
+          @for (action of subItemActions(); track $index) {
+            @if (isSubItemActionVisible(action, item, sub)) {
+              <div class="relative group">
+                <button
+                  type="button"
+                  (click)="action.onClick(item, sub)"
+                  class="timeline-icon-btn opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity"
+                  [disabled]="isSubItemActionDisabled(action, item, sub)"
+                  [attr.aria-label]="getSubItemActionLabel(action, item, sub)"
+                >
+                  <svg [lucideIcon]="getIcon(getSubItemActionIconName(action, item, sub))" class="w-3.5 h-3.5"></svg>
+                </button>
+                <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                  {{ getSubItemActionLabel(action, item, sub) }}
+                </span>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+</div>

@@ -79,6 +79,9 @@ export class HomePage {
     { path: '/file-upload', label: 'File Upload', desc: 'File upload with drag & drop support' },
     { path: '/chart', label: 'Chart', desc: 'Charts via Chart.js: bar, line, pie, doughnut, polarArea' },
     { path: '/tooltip', label: 'Tooltip', desc: 'Tooltips with top, bottom, right positions' },
+    { path: '/timeline', label: 'Timeline', desc: 'Vertical timeline with items, sub-items, actions and templates' },
+    { path: '/fieldset', label: 'Fieldset', desc: 'Collapsible container with legend, badge, actions and projected content' },
+    { path: '/wizard', label: 'Wizard', desc: 'Multi-step wizard with sticky header, stepper, per-step content and sticky footer' },
   ];
 
   async copy(text: string) {

@@ -32,7 +32,7 @@ const icons: Record<string, any> = {
   'chevron-right': LucideChevronRight,
 };
 
-interface SelectOption {
+export interface SelectOption {
   label: string;
   value: any;
   custom?: boolean;

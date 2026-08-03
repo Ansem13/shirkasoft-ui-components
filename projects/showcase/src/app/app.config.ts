@@ -20,6 +20,9 @@ import { ChartPage } from './pages/chart/chart.component';
 import { TooltipPage } from './pages/tooltip/tooltip.component';
 import { SidebarPage } from './pages/sidebar/sidebar.component';
 import { RailSidebarPage } from './pages/rail-sidebar/rail-sidebar.component';
+import { TimelinePage } from './pages/timeline/timeline.component';
+import { FieldsetPage } from './pages/fieldset/fieldset.component';
+import { WizardPage } from './pages/wizard/wizard.component';
 
 const routes: Routes = [
   {
@@ -41,6 +44,9 @@ const routes: Routes = [
       { path: 'tooltip', component: TooltipPage },
       { path: 'sidebar', component: SidebarPage },
       { path: 'rail-sidebar', component: RailSidebarPage },
+      { path: 'timeline', component: TimelinePage },
+      { path: 'fieldset', component: FieldsetPage },
+      { path: 'wizard', component: WizardPage },
     ],
   },
 ];
