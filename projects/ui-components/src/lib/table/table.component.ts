@@ -227,6 +227,8 @@ export interface FilterChangeEvent {
       }
       table th {
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       table td {
         white-space: nowrap;
@@ -259,8 +261,7 @@ export interface FilterChangeEvent {
         width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
-        border-top-left-radius: inherit;
-        border-top-right-radius: inherit;
+        border-radius: inherit;
         -webkit-overflow-scrolling: touch;
         container-type: inline-size;
       }
