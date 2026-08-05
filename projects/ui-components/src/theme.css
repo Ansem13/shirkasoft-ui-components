@@ -172,6 +172,20 @@
 ._shk-bg-emerald-hover { background-color: var(--shk-emerald-700); }
 
 /* ============================================================
+   Tags (PrimeNG look)
+   ============================================================ */
+._shk-tag-success {
+  background-color: var(--shk-success-50);
+  color: var(--shk-success-600);
+  border: 1px solid color-mix(in srgb, var(--shk-success-600) 15%, #fff);
+}
+._shk-tag-danger  { background-color: #ef4444; color: #fff; }
+._shk-tag-warn    { background-color: #f59e0b; color: #fff; }
+._shk-tag-info    { background-color: #3b82f6; color: #fff; }
+._shk-tag-default { background-color: var(--shk-surface-100); color: var(--shk-surface-700); }
+.dark ._shk-tag-default { background-color: var(--shk-surface-700); color: var(--shk-surface-300); }
+
+/* ============================================================
    Text
    ============================================================ */
 ._shk-text-white     { color: #fff; }

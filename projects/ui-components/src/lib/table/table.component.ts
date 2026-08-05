@@ -869,15 +869,15 @@ export class TableComponent {
   getTagClass(severity?: string): string {
     switch (severity) {
       case 'success':
-        return '_shk-bg-green-soft _shk-text-green-600';
+        return '_shk-tag-success';
       case 'danger':
-        return '_shk-bg-red-soft _shk-text-red-600';
+        return '_shk-tag-danger';
       case 'warn':
-        return '_shk-bg-yellow-soft _shk-text-yellow-600';
+        return '_shk-tag-warn';
       case 'info':
-        return '_shk-bg-blue-soft _shk-text-blue-600';
+        return '_shk-tag-info';
       default:
-        return '_shk-bg-surface-100 _shk-text-surface-700 dark:[background-color:var(--shk-surface-700)] dark:[color:var(--shk-surface-300)]';
+        return '_shk-tag-default';
     }
   }
 
