@@ -9,12 +9,13 @@ import {
   ChangeDetectionStrategy,
   untracked,
   ChangeDetectorRef,
+  DestroyRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import {
   LucideDynamicIcon,
   LucideArrowUp,
@@ -177,9 +178,7 @@ export interface Column {
   template?: 'text' | 'tag';
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
-  tagSeverity?: (
-    row: any,
-  ) => 'success' | 'danger' | 'warn' | 'info' | undefined;
+  tagSeverity?: (row: any) => 'success' | 'danger' | 'warn' | 'info' | undefined;
   tagStyle?: (row: any) => { [key: string]: string } | undefined;
 }
 
@@ -216,12 +215,7 @@ export interface FilterChangeEvent {
   selector: 'shk-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    TranslocoModule,
-    LucideDynamicIcon,
-  ],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, LucideDynamicIcon],
   templateUrl: './table.component.html',
   styles: [
     `
@@ -231,16 +225,14 @@ export interface FilterChangeEvent {
       input[type='text'] {
         font-weight: normal !important;
       }
-
       table th {
         white-space: nowrap;
       }
-
       table td {
         white-space: nowrap;
+        overflow: hidden;
         text-overflow: ellipsis;
       }
-
       td button svg {
         width: 1.125rem !important;
         height: 1.125rem !important;
@@ -263,16 +255,60 @@ export interface FilterChangeEvent {
         align-items: center !important;
         justify-content: center !important;
       }
-
       .table-scroll-wrapper {
         width: 100%;
         overflow-x: auto;
+        overflow-y: hidden;
+        border-top-left-radius: inherit;
+        border-top-right-radius: inherit;
         -webkit-overflow-scrolling: touch;
+        container-type: inline-size;
       }
-
       .table-scroll-wrapper table {
         table-layout: fixed;
         width: 100%;
+      }
+
+      /*
+        FIX responsive: en pantallas anchas la tabla se comporta igual que
+        antes (columnas 'auto' estirándose al 100% del contenedor, sin
+        scroll horizontal). Solo cuando el contenedor real de la tabla es
+        angosto (container query, no media query de viewport: así funciona
+        también con sidebar/paneles) las columnas pasan a un ancho fijo real
+        (ver getColumnWidth en el TS) para que la tabla tenga un ancho
+        intrínseco mayor al del contenedor y el scroll horizontal funcione
+        de verdad, con snap columna por columna. Se usa table-layout: auto
+        en modo compacto porque con table-layout: fixed la tabla se fuerza
+        al ancho del contenedor y no desborda (el scroll queda muerto).
+      */
+      @container (max-width: 768px) {
+        .table-scroll-wrapper {
+          scroll-snap-type: x mandatory;
+        }
+        .table-scroll-wrapper table {
+          table-layout: auto;
+          width: 100%;
+        }
+        .table-scroll-wrapper th:not([data-shk-actions]),
+        .table-scroll-wrapper td:not([data-shk-actions]) {
+          min-width: var(--shk-col-width, 140px);
+          max-width: var(--shk-col-width, 140px);
+        }
+        .table-scroll-wrapper th,
+        .table-scroll-wrapper td {
+          scroll-snap-align: start;
+        }
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
     `,
   ],
@@ -281,13 +317,33 @@ export class TableComponent {
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private transloco = inject(TranslocoService);
+  private destroyRef = inject(DestroyRef);
 
   protected getIcon = getIcon;
 
-  private actionsHeaderLabel = toSignal(
-    this.transloco.selectTranslate('common.actions'),
-    { initialValue: 'Acciones' },
-  );
+  /**
+   * FIX responsive: ancho mínimo que toma cada columna (excepto 'actions',
+   * que ya tiene su propio ancho calculado) SOLO en pantallas angostas
+   * (ver el media query en `styles`). En pantallas anchas esta variable no
+   * se usa: las columnas se estiran normalmente al 100% del contenedor,
+   * igual que antes. Ajustable por columna vía `col.width` si alguna
+   * necesita más o menos espacio en mobile.
+   */
+  protected readonly DEFAULT_COLUMN_WIDTH = '140px';
+
+  getColumnWidth(col: Column): string {
+    return col.width || this.DEFAULT_COLUMN_WIDTH;
+  }
+
+  private actionsHeaderLabel = toSignal(this.transloco.selectTranslate('common.actions'), {
+    initialValue: 'Acciones',
+  });
+
+  // FIX #14: idioma como señal para que los textos traducidos de forma
+  // imperativa (transloco.translate) se recalculen al cambiar de idioma.
+  private currentLang = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang(),
+  });
 
   data = input<any[]>([]);
   columns = input<Column[]>([]);
@@ -304,10 +360,8 @@ export class TableComponent {
   showSearch = input<boolean>(true);
   searchPlaceholder = input<string>('');
   emptyMessage = input<string>('');
-
   serverSide = input<boolean>(false);
   totalRecords = input<number>(0);
-
   filters = input<{ label: string; value: string }[]>([]);
   activeFilter = input<string>('');
 
@@ -330,33 +384,30 @@ export class TableComponent {
   rowsPerPageLocal = signal<number>(10);
 
   totalPages = computed(() =>
-    Math.max(
-      1,
-      Math.ceil(this.effectiveTotalRecords() / this.rowsPerPageLocal()),
-    ),
+    Math.max(1, Math.ceil(this.effectiveTotalRecords() / this.rowsPerPageLocal())),
   );
-
-  currentPage = computed(
-    () => Math.floor(this.first() / this.rowsPerPageLocal()) + 1,
-  );
+  currentPage = computed(() => Math.floor(this.first() / this.rowsPerPageLocal()) + 1);
 
   columnFiltersForm!: FormGroup;
 
+  // FIX #4 (medio): debounce también para el buscador global en modo servidor.
   private filterSubject = new Subject<void>();
+  private searchSubject = new Subject<string>();
+
+  // FIX #3/#crítico: para evitar reconstruir el FormGroup (y perder lo escrito
+  // por el usuario) cuando `columns()` cambia de referencia pero el set de
+  // campos filtrables es el mismo.
+  private lastFilterFieldsSignature = '';
+  private columnFilterSubscriptions: Subscription[] = [];
 
   columnsWithActions = computed<Column[]>(() => {
     const columnsArray = this.columns();
     const showAction = this.showActionRow();
     const rowActionsArray = this.rowActions();
     const translatedHeader = this.actionsHeaderLabel();
-
     if (showAction && rowActionsArray.length > 0) {
       const actionsWidth =
-        rowActionsArray.length <= 2
-          ? '110px'
-          : rowActionsArray.length <= 3
-            ? '130px'
-            : '170px';
+        rowActionsArray.length <= 2 ? '110px' : rowActionsArray.length <= 3 ? '130px' : '170px';
       return [
         {
           field: 'actions',
@@ -373,33 +424,43 @@ export class TableComponent {
   effectiveTotalRecords = computed(() => {
     return this.serverSide() ? this.totalRecords() : this.localTotalRecords();
   });
-
   effectiveDisplayedData = computed(() => {
     return this.serverSide() ? this.data() : this.displayedData();
   });
 
-  activeFilters = computed(() => {
-    const form = this.columnFiltersForm;
-    if (!form) return {};
-
-    const active: { [key: string]: any } = {};
-    Object.keys(form.controls).forEach((field) => {
-      const value = form.get(field)?.value;
-      if (value !== null && value !== undefined && value !== '') {
-        active[field] = value;
-      }
-    });
-    return active;
+  // FIX #14: pageReport ahora es un computed reactivo (incluye idioma como
+  // dependencia) en vez de un método imperativo llamado desde el template.
+  pageReport = computed(() => {
+    this.currentLang(); // fuerza recálculo al cambiar de idioma
+    const total = this.effectiveTotalRecords();
+    if (total === 0) {
+      return this.transloco.translate('table.pageReport', {
+        from: 0,
+        to: 0,
+        total: 0,
+      });
+    }
+    const from = this.first() + 1;
+    const to = Math.min(this.first() + this.rowsPerPageLocal(), total);
+    return this.transloco.translate('table.pageReport', { from, to, total });
   });
 
   constructor() {
     this.columnFiltersForm = this.fb.group({});
 
-    this.filterSubject.pipe(debounceTime(300)).subscribe(() => {
-      if (this.serverSide()) {
-        this.emitFilterChange();
-      }
-    });
+    this.filterSubject
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.serverSide()) {
+          this.emitFilterChange();
+        }
+      });
+
+    this.searchSubject
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.searchChange.emit(value);
+      });
 
     effect(() => {
       const newData = this.data();
@@ -434,15 +495,6 @@ export class TableComponent {
     });
 
     effect(() => {
-      const activeFilters = this.activeFilters();
-      untracked(() => {
-        if (!this.serverSide()) {
-          this.applyFilters();
-        }
-      });
-    });
-
-    effect(() => {
       const query = this.searchQuery();
       untracked(() => {
         if (!this.serverSide()) {
@@ -456,13 +508,44 @@ export class TableComponent {
     });
   }
 
+  /**
+   * FIX crítico: antes se reconstruía el FormGroup completo (perdiendo el
+   * texto escrito por el usuario en los filtros y el estado de visibilidad
+   * de cada filtro) cada vez que `columns()` cambiaba de referencia, aunque
+   * el conjunto de campos filtrables fuera idéntico. Ahora comparamos una
+   * "firma" del set de campos+tipo de filtro y solo reconstruimos si
+   * realmente cambió. Además, las suscripciones previas se limpian antes de
+   * crear las nuevas para no acumular fugas de memoria.
+   */
   private setupColumnFilters(cols: Column[]) {
-    const filterControls: any = {};
-    const filterVisibility: { [key: string]: boolean } = {};
+    const filterableCols = cols.filter((c) => c.filter);
+    const signature = filterableCols.map((c) => `${c.field}:${c.filterType ?? 'text'}`).join('|');
 
-    cols.forEach((col) => {
-      if (col.filter) {
-        filterControls[col.field] = [col.filterType === 'select' ? null : ''];
+    if (signature === this.lastFilterFieldsSignature && this.columnFiltersForm) {
+      return;
+    }
+    this.lastFilterFieldsSignature = signature;
+
+    // Limpiar suscripciones anteriores antes de reconstruir.
+    this.columnFilterSubscriptions.forEach((sub) => sub.unsubscribe());
+    this.columnFilterSubscriptions = [];
+
+    const previousValues: { [key: string]: any } = {};
+    if (this.columnFiltersForm) {
+      Object.keys(this.columnFiltersForm.controls).forEach((field) => {
+        previousValues[field] = this.columnFiltersForm.get(field)?.value;
+      });
+    }
+
+    const filterControls: any = {};
+    const filterVisibility: { [key: string]: boolean } = { ...this.showFilterInput() };
+    filterableCols.forEach((col) => {
+      const defaultValue = col.filterType === 'select' ? null : '';
+      const preserved = previousValues.hasOwnProperty(col.field)
+        ? previousValues[col.field]
+        : defaultValue;
+      filterControls[col.field] = [preserved];
+      if (!(col.field in filterVisibility)) {
         filterVisibility[col.field] = false;
       }
     });
@@ -471,37 +554,38 @@ export class TableComponent {
     this.showFilterInput.set(filterVisibility);
 
     Object.keys(this.columnFiltersForm.controls).forEach((field) => {
-      this.columnFiltersForm.get(field)?.valueChanges.subscribe(() => {
-        this.first.set(0);
-
-        if (this.serverSide()) {
-          this.filterSubject.next();
-        } else {
-          this.applyFilters();
-        }
-
-        this.cdr.markForCheck();
-      });
+      const sub = this.columnFiltersForm
+        .get(field)
+        ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.first.set(0);
+          if (this.serverSide()) {
+            this.filterSubject.next();
+          } else {
+            this.applyFilters();
+          }
+          this.cdr.markForCheck();
+        });
+      if (sub) {
+        this.columnFilterSubscriptions.push(sub);
+      }
     });
   }
 
   private emitFilterChange() {
     const filters: { [key: string]: any } = {};
-
     Object.keys(this.columnFiltersForm.controls).forEach((field) => {
       const value = this.columnFiltersForm.get(field)?.value;
       if (value !== null && value !== undefined && value !== '') {
         filters[field] = value;
       }
     });
-
     this.filterChange.emit({ filters });
   }
 
   private applySearch() {
     const original = this.originalData();
     const query = this.searchQuery().toLowerCase();
-
     if (!query) {
       this.searchedData.set([...original]);
     } else {
@@ -513,7 +597,6 @@ export class TableComponent {
       });
       this.searchedData.set(filtered);
     }
-
     this.applyColumnFilters();
   }
 
@@ -524,7 +607,6 @@ export class TableComponent {
   private applyColumnFilters() {
     const data = this.searchedData();
     let filtered = [...data];
-
     this.columns().forEach((col) => {
       if (col.filter) {
         const filterValue = this.columnFiltersForm.get(col.field)?.value;
@@ -545,7 +627,6 @@ export class TableComponent {
         }
       }
     });
-
     this.filteredData.set(filtered);
     this.localTotalRecords.set(filtered.length);
     this.applySort();
@@ -578,6 +659,13 @@ export class TableComponent {
     }
   }
 
+  /**
+   * FIX: se documenta explícitamente el criterio de valores null/undefined.
+   * Se mantienen SIEMPRE al final de la lista, sin importar la dirección del
+   * orden (comportamiento común e intencional en tablas de datos). Si en tu
+   * caso de uso prefieres que "sigan" la dirección del sort, multiplica
+   * ambos returns por `order`.
+   */
   private applySort() {
     const field = this.sortField();
     const order = this.sortOrder();
@@ -586,7 +674,8 @@ export class TableComponent {
     data.sort((a, b) => {
       const va = a[field];
       const vb = b[field];
-      if (va == null) return 1;
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1; // nulls siempre al final
       if (vb == null) return -1;
       if (va < vb) return -1 * order;
       if (va > vb) return 1 * order;
@@ -598,9 +687,8 @@ export class TableComponent {
   onSearchInput(value: string) {
     this.searchQuery.set(value);
     this.first.set(0);
-
     if (this.serverSide()) {
-      this.searchChange.emit(value);
+      this.searchSubject.next(value);
     }
   }
 
@@ -608,7 +696,6 @@ export class TableComponent {
     const column = this.columns().find((col) => col.field === field);
     const value = column?.filterType === 'select' ? null : '';
     this.columnFiltersForm.get(field)?.setValue(value);
-
     const visibility = this.showFilterInput();
     this.showFilterInput.set({ ...visibility, [field]: false });
     this.cdr.markForCheck();
@@ -620,23 +707,24 @@ export class TableComponent {
     this.cdr.markForCheck();
   }
 
+  /**
+   * FIX #5 (falsy zero): antes el template usaba `columnFiltersForm.get(field)?.value`
+   * directamente en un `@if`/`[class]`, lo cual falla cuando el valor es `0`
+   * (número), ya que `0` es falsy en JS. Este helper compara explícitamente
+   * contra null/undefined/''.
+   */
+  hasFilterValue(field: string): boolean {
+    const value = this.columnFiltersForm.get(field)?.value;
+    return value !== null && value !== undefined && value !== '';
+  }
+
   getPageReport(): string {
-    const total = this.effectiveTotalRecords();
-    if (total === 0)
-      return this.transloco.translate('table.pageReport', {
-        from: 0,
-        to: 0,
-        total: 0,
-      });
-    const from = this.first() + 1;
-    const to = Math.min(this.first() + this.rowsPerPageLocal(), total);
-    return this.transloco.translate('table.pageReport', { from, to, total });
+    return this.pageReport();
   }
 
   goToFirst() {
     const rows = this.rowsPerPageLocal();
     this.first.set(0);
-
     if (this.serverSide()) {
       this.pageChange.emit({
         first: 0,
@@ -650,13 +738,10 @@ export class TableComponent {
   }
 
   goToLast() {
-    const total = this.serverSide()
-      ? this.totalRecords()
-      : this.filteredData().length;
+    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
     const rows = this.rowsPerPageLocal();
     const lastFirst = Math.max(0, Math.ceil(total / rows) * rows - rows);
     this.first.set(lastFirst);
-
     if (this.serverSide()) {
       const page = Math.floor(lastFirst / rows);
       this.pageChange.emit({
@@ -674,7 +759,6 @@ export class TableComponent {
     rows = Number(rows);
     this.rowsPerPageLocal.set(rows);
     this.first.set(0);
-
     if (this.serverSide()) {
       this.pageChange.emit({
         first: 0,
@@ -701,18 +785,13 @@ export class TableComponent {
   }
 
   next() {
-    const total = this.serverSide()
-      ? this.totalRecords()
-      : this.filteredData().length;
+    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
     const rows = this.rowsPerPageLocal();
     let first = this.first() + rows;
-
     if (first >= total) {
       first = total - rows;
     }
-
     this.first.set(first);
-
     if (this.serverSide()) {
       const page = Math.floor(first / rows);
       this.pageChange.emit({
@@ -729,16 +808,11 @@ export class TableComponent {
   prev() {
     const rows = this.rowsPerPageLocal();
     let first = this.first() - rows;
-    const total = this.serverSide()
-      ? this.totalRecords()
-      : this.filteredData().length;
-
+    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
     if (first < 0) {
       first = 0;
     }
-
     this.first.set(first);
-
     if (this.serverSide()) {
       const page = Math.floor(first / rows);
       this.pageChange.emit({
@@ -757,22 +831,16 @@ export class TableComponent {
   }
 
   getRowActionLabel(action: RowAction, rowData: any): string {
-    return typeof action.label === 'function'
-      ? action.label(rowData)
-      : action.label;
+    return typeof action.label === 'function' ? action.label(rowData) : action.label;
   }
 
   getRowActionIconName(action: RowAction, rowData: any): string {
-    return typeof action.icon === 'function'
-      ? action.icon(rowData)
-      : action.icon;
+    return typeof action.icon === 'function' ? action.icon(rowData) : action.icon;
   }
 
   getRowActionClass(action: RowAction, rowData: any): string {
     if (!action.class) return '';
-    return typeof action.class === 'function'
-      ? action.class(rowData)
-      : action.class;
+    return typeof action.class === 'function' ? action.class(rowData) : action.class;
   }
 
   isHeaderActionDisabled(action: TableAction): boolean {
@@ -810,5 +878,30 @@ export class TableComponent {
       default:
         return '_shk-bg-surface-100 _shk-text-surface-700 dark:[background-color:var(--shk-surface-700)] dark:[color:var(--shk-surface-300)]';
     }
+  }
+
+  /**
+   * FIX #7 (medio): trackBy real por identidad de fila en vez de `$index`.
+   * Si tu dato no tiene `id`/`_id`, cae de vuelta al índice (comportamiento
+   * anterior), pero se recomienda pasar filas con un identificador único.
+   */
+  trackByRow(row: any, index: number): any {
+    return row?.id ?? row?._id ?? index;
+  }
+
+  /** FIX accesibilidad: soporte de teclado (Enter/Espacio) para ordenar columnas. */
+  onHeaderKeydown(event: KeyboardEvent, col: Column) {
+    if (col.field === 'actions' || !col.sortable) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.toggleSort(col.field);
+    }
+  }
+
+  /** FIX accesibilidad: valor aria-sort para el <th> correspondiente. */
+  getAriaSort(col: Column): 'ascending' | 'descending' | 'none' {
+    if (col.field === 'actions' || !col.sortable) return 'none';
+    if (this.sortField() !== col.field) return 'none';
+    return this.sortOrder() === 1 ? 'ascending' : 'descending';
   }
 }
