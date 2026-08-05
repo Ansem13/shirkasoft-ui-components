@@ -4,5 +4,3 @@ dist/
 .idea/
 *.log
 .DS_Store
-.angular
-.angular/
