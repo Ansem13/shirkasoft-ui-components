@@ -272,7 +272,7 @@ export interface FilterChangeEvent {
 
       .table-scroll-wrapper table {
         table-layout: fixed;
-        min-width: 100%;
+        width: 100%;
       }
     `,
   ],
