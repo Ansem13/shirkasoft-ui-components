@@ -23,6 +23,12 @@ import { RailSidebarPage } from './pages/rail-sidebar/rail-sidebar.component';
 import { TimelinePage } from './pages/timeline/timeline.component';
 import { FieldsetPage } from './pages/fieldset/fieldset.component';
 import { WizardPage } from './pages/wizard/wizard.component';
+import { SkeletonPage } from './pages/skeleton/skeleton.component';
+import { TagPage } from './pages/tag/tag.component';
+import { ButtonPage } from './pages/button/button.component';
+import { KnobPage } from './pages/knob/knob.component';
+import { TabsPage } from './pages/tabs/tabs.component';
+import { LoadingPage } from './pages/loading/loading.component';
 
 const routes: Routes = [
   {
@@ -47,6 +53,12 @@ const routes: Routes = [
       { path: 'timeline', component: TimelinePage },
       { path: 'fieldset', component: FieldsetPage },
       { path: 'wizard', component: WizardPage },
+      { path: 'skeleton', component: SkeletonPage },
+      { path: 'tag', component: TagPage },
+      { path: 'button', component: ButtonPage },
+      { path: 'knob', component: KnobPage },
+      { path: 'tabs', component: TabsPage },
+      { path: 'loading', component: LoadingPage },
     ],
   },
 ];

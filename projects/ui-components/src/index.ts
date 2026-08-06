@@ -31,10 +31,7 @@ export type {
 } from './lib/table/table.component';
 export { TooltipComponent } from './lib/tooltip/tooltip.component';
 export { SidebarComponent } from './lib/sidebar/sidebar.component';
-export type {
-  SidebarItem,
-  SidebarGroup,
-} from './lib/sidebar/sidebar.component';
+export type { SidebarItem, SidebarGroup } from './lib/sidebar/sidebar.component';
 export { RailSidebarComponent } from './lib/rail-sidebar/rail-sidebar.component';
 export type {
   RailSidebarItem,
@@ -63,3 +60,24 @@ export { FieldsetComponent } from './lib/fieldset/fieldset.component';
 export type { FieldsetHeaderAction } from './lib/fieldset/fieldset.component';
 export { WizardComponent, ShkWizardStepContent } from './lib/wizard/wizard.component';
 export type { WizardStep } from './lib/wizard/wizard.component';
+export { SkeletonComponent } from './lib/skeleton/skeleton.component';
+export type { SkeletonShape, SkeletonAnimation } from './lib/skeleton/skeleton.component';
+export { TagComponent } from './lib/tag/tag.component';
+export type { TagSeverity } from './lib/tag/tag.component';
+export { ButtonComponent } from './lib/button/button.component';
+export type { ButtonSeverity, ButtonSize, ButtonIconPosition } from './lib/button/button.component';
+export { KnobComponent } from './lib/knob/knob.component';
+export {
+  LoadingSpinnerComponent,
+  LoadingBarComponent,
+  LoadingOverlayComponent,
+  LoadingDotsComponent,
+} from './lib/loading';
+export type { LoadingOverlayBackdrop } from './lib/loading';
+export {
+  TabsComponent,
+  TablistComponent,
+  TabComponent,
+  TabpanelsComponent,
+  TabPanelComponent,
+} from './lib/tabs';

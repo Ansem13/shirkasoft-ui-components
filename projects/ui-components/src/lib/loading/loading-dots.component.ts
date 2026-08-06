@@ -1,0 +1,73 @@
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
+
+/** Bouncing dots loading indicator. */
+@Component({
+  selector: 'shk-loading-dots',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <span class="shk-loading-dots" role="status" aria-label="Cargando">
+      @for (dot of dots(); track $index) {
+        <span
+          class="shk-loading-dot"
+          [style]="{
+            width: size(),
+            height: size(),
+            backgroundColor: color() || undefined,
+            animationDelay: $index * 0.12 + 's',
+          }"
+        ></span>
+      }
+    </span>
+    @if (label()) {
+      <span class="shk-loading-dots-label">{{ label() }}</span>
+    }
+  `,
+  styles: [
+    `
+      :host {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .shk-loading-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      .shk-loading-dot {
+        border-radius: 9999px;
+        background-color: var(--shk-primary-600);
+        animation: shk-loading-dots-bounce 1.4s ease-in-out infinite;
+      }
+      .shk-loading-dots-label {
+        font-size: 0.8125rem;
+        color: var(--shk-surface-500);
+      }
+      @keyframes shk-loading-dots-bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.5;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    `,
+  ],
+})
+export class LoadingDotsComponent {
+  /** Diameter of each dot. */
+  size = input<string>('0.5rem');
+  /** Dot color. Defaults to the primary token. */
+  color = input<string>('');
+  /** Number of dots. */
+  count = input<number>(3);
+  /** Optional text shown next to the dots. */
+  label = input<string>('');
+
+  protected dots = computed(() => Array.from({ length: Math.max(1, this.count()) }));
+}
