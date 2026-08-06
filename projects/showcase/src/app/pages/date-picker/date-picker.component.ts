@@ -9,7 +9,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [DatePickerComponent, ReactiveFormsModule, ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-3xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Date Picker</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Selección de fecha, mes y año con localización.</p>

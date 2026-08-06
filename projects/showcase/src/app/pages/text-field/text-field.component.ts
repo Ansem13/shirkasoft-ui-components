@@ -9,7 +9,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [TextFieldComponent, ReactiveFormsModule, ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-3xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Text Field</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Campo de texto con multiples modos y validacion.</p>

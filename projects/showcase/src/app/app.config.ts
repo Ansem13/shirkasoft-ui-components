@@ -29,6 +29,7 @@ import { ButtonPage } from './pages/button/button.component';
 import { KnobPage } from './pages/knob/knob.component';
 import { TabsPage } from './pages/tabs/tabs.component';
 import { LoadingPage } from './pages/loading/loading.component';
+import { BreadcrumbPage } from './pages/breadcrumb/breadcrumb.component';
 
 const routes: Routes = [
   {
@@ -59,6 +60,7 @@ const routes: Routes = [
       { path: 'knob', component: KnobPage },
       { path: 'tabs', component: TabsPage },
       { path: 'loading', component: LoadingPage },
+      { path: 'breadcrumb', component: BreadcrumbPage },
     ],
   },
 ];

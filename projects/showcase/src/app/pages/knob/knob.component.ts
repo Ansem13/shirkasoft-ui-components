@@ -9,7 +9,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   standalone: true,
   imports: [KnobComponent, ReactiveFormsModule, ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Knob
@@ -19,44 +19,46 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         </p>
       </div>
 
-      <showcase-example title="Con reactive forms" [snippets]="snippetsForms">
-        <div class="flex flex-wrap gap-8 items-start">
-          <div class="flex flex-col items-center gap-3">
-            <shk-knob [formControl]="scoreCtrl" [min]="0" [max]="10" [step]="0.5" [size]="120" />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <showcase-example title="Two-way con model" [snippets]="snippetsModel">
+          <div class="flex flex-col items-center gap-3 w-full">
+            <shk-knob
+              [(value)]="value"
+              [min]="0"
+              [max]="100"
+              valueColor="#3b82f6"
+              rangeColor="#e2e8f0"
+            />
             <div class="text-sm _shk-text-surface-400">
-              Valor: <code class="_shk-text-primary">{{ scoreCtrl.value }}</code>
+              Valor: <code class="_shk-text-primary">{{ value() }}</code>
             </div>
           </div>
-          <div class="flex flex-col items-center gap-3">
-            <shk-knob [formControl]="percentCtrl" [size]="120" />
-            <div class="text-sm _shk-text-surface-400">
-              Valor: <code class="_shk-text-primary">{{ percentCtrl.value }}%</code>
+        </showcase-example>
+
+        <showcase-example title="Deshabilitado" [snippets]="snippetsDisabled">
+          <div class="flex flex-wrap items-center justify-center gap-8 w-full">
+            <shk-knob [value]="70" [disabled]="true" />
+            <shk-knob [value]="35" [showValue]="false" />
+          </div>
+        </showcase-example>
+
+        <showcase-example title="Con reactive forms" [snippets]="snippetsForms">
+          <div class="flex flex-wrap items-start justify-center gap-8 w-full">
+            <div class="flex flex-col items-center gap-3">
+              <shk-knob [formControl]="scoreCtrl" [min]="0" [max]="10" [step]="0.5" [size]="120" />
+              <div class="text-sm _shk-text-surface-400">
+                Valor: <code class="_shk-text-primary">{{ scoreCtrl.value }}</code>
+              </div>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+              <shk-knob [formControl]="percentCtrl" [size]="120" />
+              <div class="text-sm _shk-text-surface-400">
+                Valor: <code class="_shk-text-primary">{{ percentCtrl.value }}%</code>
+              </div>
             </div>
           </div>
-        </div>
-      </showcase-example>
-
-      <showcase-example title="Two-way con model" [snippets]="snippetsModel">
-        <div class="flex flex-col items-center gap-3">
-          <shk-knob
-            [(value)]="value"
-            [min]="0"
-            [max]="100"
-            valueColor="#3b82f6"
-            rangeColor="#e2e8f0"
-          />
-          <div class="text-sm _shk-text-surface-400">
-            Valor: <code class="_shk-text-primary">{{ value() }}</code>
-          </div>
-        </div>
-      </showcase-example>
-
-      <showcase-example title="Deshabilitado" [snippets]="snippetsDisabled">
-        <div class="flex items-center gap-8">
-          <shk-knob [value]="70" [disabled]="true" />
-          <shk-knob [value]="35" [showValue]="false" />
-        </div>
-      </showcase-example>
+        </showcase-example>
+      </div>
     </div>
   `,
 })

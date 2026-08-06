@@ -16,7 +16,7 @@ interface User {
   standalone: true,
   imports: [TableComponent, ShowcaseExample],
   template: `
-    <div class="max-w-5xl mx-auto space-y-8">
+    <div class="max-w-5xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Table</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Tabla con paginación, sorting, filtros, búsqueda y acciones.</p>
@@ -54,7 +54,7 @@ export class TablePage {
       { label: 'Editor', value: 'Editor' },
       { label: 'Viewer', value: 'Viewer' },
     ]},
-    { field: 'status', header: 'Estado', template: 'tag', tagValue: (r: User) => r.status, tagSeverity: (r: User) => r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warn' },
+    { field: 'status', header: 'Estado', template: 'tag', tagValue: (r: User) => r.status, tagSeverity: (r: User) => r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warning' },
   ];
 
   users: User[] = [

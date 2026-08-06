@@ -21,7 +21,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
     ShowcaseExample,
   ],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-5xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Loading
@@ -29,55 +29,53 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         <p class="text-sm _shk-text-surface-400 mt-1">Indicadores de carga reutilizables.</p>
       </div>
 
-      <showcase-example title="Spinner circular" [snippets]="snippetsSpinner">
-        <div class="flex flex-wrap gap-8 items-center">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <showcase-example title="Spinner circular" [snippets]="snippetsSpinner" layout="inline">
           <shk-loading-spinner />
           <shk-loading-spinner size="3rem" [thickness]="4" />
           <shk-loading-spinner label="Cargando…" />
           <shk-loading-spinner color="#2563eb" size="2.5rem" />
-        </div>
-      </showcase-example>
+        </showcase-example>
 
-      <showcase-example title="Barra de progreso" [snippets]="snippetsBar">
-        <div class="space-y-4">
-          <shk-loading-bar [indeterminate]="true" />
-          <shk-loading-bar [indeterminate]="false" [progress]="progress()" height="0.5rem" />
-          <div class="flex items-center gap-3">
-            <shk-button label="Avanzar" size="small" (onClick)="advance()" />
-            <span class="text-sm _shk-text-surface-400">{{ progress() }}%</span>
-          </div>
-        </div>
-      </showcase-example>
-
-      <showcase-example title="Puntos animados" [snippets]="snippetsDots">
-        <div class="flex flex-wrap gap-8 items-center">
+        <showcase-example title="Puntos animados" [snippets]="snippetsDots" layout="inline">
           <shk-loading-dots />
           <shk-loading-dots [count]="5" color="#2563eb" />
           <shk-loading-dots label="Enviando…" />
-        </div>
-      </showcase-example>
+        </showcase-example>
 
-      <showcase-example title="Overlay" [snippets]="snippetsOverlay">
-        <div class="space-y-4">
-          <shk-loading-overlay
-            [visible]="overlayVisible()"
-            message="Cargando datos…"
-            [backdrop]="'light'"
-          >
-            <div
-              class="rounded-xl border _shk-border p-6 _shk-bg-surface-50 h-32 flex flex-col gap-3"
-            >
-              <div class="h-3 _shk-bg-surface-200 rounded-full w-3/4"></div>
-              <div class="h-3 _shk-bg-surface-200 rounded-full w-1/2"></div>
-              <div class="h-3 _shk-bg-surface-200 rounded-full w-2/3"></div>
+        <showcase-example title="Barra de progreso" [snippets]="snippetsBar">
+          <div class="space-y-4">
+            <shk-loading-bar [indeterminate]="true" />
+            <shk-loading-bar [indeterminate]="false" [progress]="progress()" height="0.5rem" />
+            <div class="flex items-center gap-3">
+              <shk-button label="Avanzar" size="small" (onClick)="advance()" />
+              <span class="text-sm _shk-text-surface-400">{{ progress() }}%</span>
             </div>
-          </shk-loading-overlay>
-          <shk-button
-            [label]="overlayVisible() ? 'Ocultar overlay' : 'Mostrar overlay'"
-            (onClick)="overlayVisible.update((v) => !v)"
-          />
-        </div>
-      </showcase-example>
+          </div>
+        </showcase-example>
+
+        <showcase-example title="Overlay" [snippets]="snippetsOverlay">
+          <div class="space-y-4">
+            <shk-loading-overlay
+              [visible]="overlayVisible()"
+              message="Cargando datos…"
+              [backdrop]="'light'"
+            >
+              <div
+                class="rounded-xl border _shk-border p-6 _shk-bg-surface-50 h-32 flex flex-col gap-3"
+              >
+                <div class="h-3 _shk-bg-surface-200 rounded-full w-3/4"></div>
+                <div class="h-3 _shk-bg-surface-200 rounded-full w-1/2"></div>
+                <div class="h-3 _shk-bg-surface-200 rounded-full w-2/3"></div>
+              </div>
+            </shk-loading-overlay>
+            <shk-button
+              [label]="overlayVisible() ? 'Ocultar overlay' : 'Mostrar overlay'"
+              (onClick)="overlayVisible.update((v) => !v)"
+            />
+          </div>
+        </showcase-example>
+      </div>
     </div>
   `,
 })

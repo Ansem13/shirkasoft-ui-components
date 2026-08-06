@@ -11,7 +11,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-2xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Modal</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Dynamic modal with embedded components and forms.</p>

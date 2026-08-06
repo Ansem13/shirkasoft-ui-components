@@ -10,7 +10,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [CommonModule, SidebarComponent, ShowcaseExample, LucideDynamicIcon],
   template: `
-    <div class="max-w-5xl mx-auto space-y-8">
+    <div class="max-w-5xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Sidebar
