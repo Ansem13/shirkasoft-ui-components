@@ -12,22 +12,12 @@ import {
 } from './notification.service';
 import {
   LucideDynamicIcon,
-  LucideCheck,
-  LucideCircleX,
   LucideInfo,
   LucideTriangleAlert,
-  LucideX,
 } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
-
-const icons: Record<string, any> = {
-  check: LucideCheck,
-  'circle-x': LucideCircleX,
-  info: LucideInfo,
-  'triangle-alert': LucideTriangleAlert,
-  x: LucideX,
-};
 
 @Component({
   selector: 'shk-notification',
@@ -40,7 +30,7 @@ export class NotificationComponent {
   position = input<NotificationPosition>('center-top');
 
   private notificationService = inject(NotificationService);
-  protected getIcon = (name: string) => icons[name] ?? LucideInfo;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideInfo);
 
   private readonly iconMap: Record<string, string> = {
     success: 'check',

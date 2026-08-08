@@ -24,13 +24,8 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { LucideDynamicIcon, LucideChevronDown, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  'chevron-down': LucideChevronDown,
-  'chevron-left': LucideChevronLeft,
-  'chevron-right': LucideChevronRight,
-};
+import { LucideDynamicIcon, LucideChevronDown } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 export interface SelectOption {
   label: string;
@@ -67,7 +62,7 @@ export interface SelectOption {
   ],
 })
 export class SelectComponent implements ControlValueAccessor {
-  protected getIcon = (name: string) => icons[name] ?? LucideChevronDown;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronDown);
 
   options = input<SelectOption[]>([]);
   multiple = input<boolean>(false);

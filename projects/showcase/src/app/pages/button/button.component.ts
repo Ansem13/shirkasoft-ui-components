@@ -1,4 +1,13 @@
 import { Component, signal } from '@angular/core';
+import {
+  LucideArrowRight,
+  LucideCheck,
+  LucidePencil,
+  LucidePlus,
+  LucideRefreshCw,
+  LucideSearch,
+  LucideTrash2,
+} from '@lucide/angular';
 import { ButtonComponent } from '@shirkasoft/ui-components';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -41,11 +50,11 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
 
       <showcase-example title="Iconos y posiciones" [snippets]="snippetsIcons">
         <div class="flex flex-wrap gap-3 items-center">
-          <shk-button label="Añadir" icon="plus" />
-          <shk-button label="Editar" icon="pencil" severity="secondary" />
-          <shk-button label="Derecha" icon="arrow-right" iconPos="right" severity="info" />
-          <shk-button icon="trash-2" severity="danger" ariaLabel="Eliminar" />
-          <shk-button icon="search" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
+          <shk-button label="Añadir" [icon]="LucidePlus" />
+          <shk-button label="Editar" [icon]="LucidePencil" severity="secondary" />
+          <shk-button label="Derecha" [icon]="LucideArrowRight" iconPos="right" severity="info" />
+          <shk-button [icon]="LucideTrash2" severity="danger" ariaLabel="Eliminar" />
+          <shk-button [icon]="LucideSearch" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
         </div>
       </showcase-example>
 
@@ -62,11 +71,11 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           <shk-button
             [label]="loading() ? 'Cargando…' : 'Cargar'"
             [loading]="loading()"
-            icon="refresh"
+            [icon]="LucideRefreshCw"
             (onClick)="toggleLoading()"
           />
           <shk-button label="Deshabilitado" [disabled]="true" />
-          <shk-button label="Enviar" type="submit" severity="success" icon="check" />
+          <shk-button label="Enviar" type="submit" severity="success" [icon]="LucideCheck" />
         </div>
       </showcase-example>
     </div>
@@ -75,6 +84,13 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
 export class ButtonPage {
   clicks = signal(0);
   loading = signal(false);
+  protected LucideArrowRight = LucideArrowRight;
+  protected LucideCheck = LucideCheck;
+  protected LucidePencil = LucidePencil;
+  protected LucidePlus = LucidePlus;
+  protected LucideRefreshCw = LucideRefreshCw;
+  protected LucideSearch = LucideSearch;
+  protected LucideTrash2 = LucideTrash2;
 
   snippetsSeverity: ShowcaseSnippet[] = [
     {
@@ -98,9 +114,9 @@ export class ButtonPage {
   snippetsIcons: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<shk-button label="Añadir" icon="plus" />
-<shk-button label="Derecha" icon="arrow-right" iconPos="right" severity="info" />
-<shk-button icon="trash-2" severity="danger" ariaLabel="Eliminar" />`,
+      code: `<shk-button label="Añadir" [icon]="LucidePlus" />
+<shk-button label="Derecha" [icon]="LucideArrowRight" iconPos="right" severity="info" />
+<shk-button [icon]="LucideTrash2" severity="danger" ariaLabel="Eliminar" />`,
     },
   ];
 

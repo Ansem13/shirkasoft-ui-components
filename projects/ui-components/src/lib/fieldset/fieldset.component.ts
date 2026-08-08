@@ -1,32 +1,12 @@
 import { Component, input, model, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  LucideDynamicIcon,
-  LucideChevronDown,
-  LucideChevronRight,
-  LucidePlus,
-  LucidePencil,
-  LucideTrash2,
-  LucideInfo,
-} from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  'chevron-down': LucideChevronDown,
-  'chevron-right': LucideChevronRight,
-  plus: LucidePlus,
-  pencil: LucidePencil,
-  'trash-2': LucideTrash2,
-  info: LucideInfo,
-};
-
-function getIcon(name: string): any {
-  return icons[name] ?? LucideChevronRight;
-}
+import { LucideDynamicIcon, LucideChevronRight } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 /** An action button rendered on the right side of the fieldset header. */
 export interface FieldsetHeaderAction {
   label: string;
-  icon: string;
+  icon: string | any;
   onClick: () => void;
   class?: string;
   isVisible?: () => boolean;
@@ -106,7 +86,7 @@ let fieldsetCounter = 0;
   ],
 })
 export class FieldsetComponent {
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronRight);
 
   /** Title shown in the header. */
   legend = input<string>('');
@@ -117,7 +97,7 @@ export class FieldsetComponent {
   /** Shows the expand/collapse icon button. */
   showToggleIcon = input<boolean>(true);
   /** Optional leading icon shown next to the legend. */
-  icon = input<string>('');
+  icon = input<string | any>('');
   /** Optional badge/count shown after the legend. */
   badge = input<string | number>('');
   /** CSS classes for the badge (override). */

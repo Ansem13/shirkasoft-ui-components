@@ -1,13 +1,8 @@
 import { Component, input, output, signal, computed, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
-import { LucideDynamicIcon, LucideUpload, LucideFile, LucideX } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  upload: LucideUpload,
-  file: LucideFile,
-  x: LucideX,
-};
+import { LucideDynamicIcon, LucideUpload } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 export interface FileUploadError {
   type: 'size' | 'type';
@@ -23,7 +18,7 @@ export interface FileUploadError {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploadComponent {
-  protected getIcon = (name: string) => icons[name] ?? LucideUpload;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
   private transloco = inject(TranslocoService);
 
   label = input<string>('Cargar archivo');

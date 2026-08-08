@@ -1,7 +1,27 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent, SidebarItem } from '@shirkasoft/ui-components';
-import { LucideDynamicIcon, LucideLogOut } from '@lucide/angular';
+import {
+  LucideBot,
+  LucideBox,
+  LucideBuilding2,
+  LucideCalculator,
+  LucideChartLine,
+  LucideDollarSign,
+  LucideDynamicIcon,
+  LucideHome,
+  LucideLogOut,
+  LucidePercent,
+  LucideReceipt,
+  LucideShieldCheck,
+  LucideStar,
+  LucideTag,
+  LucideTags,
+  LucideTruck,
+  LucideUserCog,
+  LucideUsers,
+  LucideWarehouse,
+} from '@lucide/angular';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -117,55 +137,55 @@ export class SidebarPage {
   }
 
   navItems: SidebarItem[] = [
-    { id: 'home', label: 'Inicio', icon: 'home' },
+    { id: 'home', label: 'Inicio', icon: LucideHome },
     {
       id: 'company',
       label: 'Empresa',
-      icon: 'building-2',
+      icon: LucideBuilding2,
       children: [
-        { id: 'company-settings', label: 'Configuración', icon: 'building-2' },
-        { id: 'warehouse', label: 'Almacenes', icon: 'warehouse' },
+        { id: 'company-settings', label: 'Configuración', icon: LucideBuilding2 },
+        { id: 'warehouse', label: 'Almacenes', icon: LucideWarehouse },
       ],
     },
     {
       id: 'contacts',
       label: 'Contactos',
-      icon: 'users',
+      icon: LucideUsers,
       children: [
-        { id: 'client', label: 'Clientes', icon: 'users' },
-        { id: 'provider', label: 'Proveedores', icon: 'truck' },
+        { id: 'client', label: 'Clientes', icon: LucideUsers },
+        { id: 'provider', label: 'Proveedores', icon: LucideTruck },
       ],
     },
     {
       id: 'products',
       label: 'Productos',
-      icon: 'box',
+      icon: LucideBox,
       children: [
-        { id: 'product-category', label: 'Categorías', icon: 'tags' },
-        { id: 'product-subcategory', label: 'Subcategorías', icon: 'tag' },
-        { id: 'product', label: 'Productos', icon: 'box' },
-        { id: 'review', label: 'Reseñas', icon: 'star' },
+        { id: 'product-category', label: 'Categorías', icon: LucideTags },
+        { id: 'product-subcategory', label: 'Subcategorías', icon: LucideTag },
+        { id: 'product', label: 'Productos', icon: LucideBox },
+        { id: 'review', label: 'Reseñas', icon: LucideStar },
       ],
     },
-    { id: 'order', label: 'Pedidos', icon: 'receipt' },
-    { id: 'chatbot', label: 'Chatbot', icon: 'bot' },
+    { id: 'order', label: 'Pedidos', icon: LucideReceipt },
+    { id: 'chatbot', label: 'Chatbot', icon: LucideBot },
     {
       id: 'revenue',
       label: 'Ingresos',
-      icon: 'line-chart',
+      icon: LucideChartLine,
       children: [
-        { id: 'revenue-dashboard', label: 'Dashboard', icon: 'line-chart' },
-        { id: 'revenue-cost-config', label: 'Costos', icon: 'dollar-sign' },
-        { id: 'revenue-profit-rules', label: 'Reglas de ganancia', icon: 'percent' },
-        { id: 'revenue-simulator', label: 'Simulador', icon: 'calculator' },
+        { id: 'revenue-dashboard', label: 'Dashboard', icon: LucideChartLine },
+        { id: 'revenue-cost-config', label: 'Costos', icon: LucideDollarSign },
+        { id: 'revenue-profit-rules', label: 'Reglas de ganancia', icon: LucidePercent },
+        { id: 'revenue-simulator', label: 'Simulador', icon: LucideCalculator },
       ],
     },
     {
       id: 'security',
       label: 'Seguridad',
-      icon: 'shield-check',
+      icon: LucideShieldCheck,
       roles: ['ADMIN'],
-      children: [{ id: 'users', label: 'Usuarios', icon: 'user-cog' }],
+      children: [{ id: 'users', label: 'Usuarios', icon: LucideUserCog }],
     },
   ];
 
@@ -173,19 +193,20 @@ export class SidebarPage {
     {
       file: 'app.component.ts',
       code: `import { SidebarComponent, SidebarItem } from 'shirkasoft-ui-components';
+import { LucideHome, LucideBox, LucideTags, LucideReceipt } from '@lucide/angular';
 
 const items: SidebarItem[] = [
-  { id: 'home', label: 'Inicio', icon: 'home' },
+  { id: 'home', label: 'Inicio', icon: LucideHome },
   {
     id: 'products',
     label: 'Productos',
-    icon: 'box',
+    icon: LucideBox,
     children: [
-      { id: 'product-category', label: 'Categorías', icon: 'tags' },
-      { id: 'product', label: 'Productos', icon: 'box' },
+      { id: 'product-category', label: 'Categorías', icon: LucideTags },
+      { id: 'product', label: 'Productos', icon: LucideBox },
     ],
   },
-  { id: 'order', label: 'Pedidos', icon: 'receipt' },
+  { id: 'order', label: 'Pedidos', icon: LucideReceipt },
 ];`,
     },
     {

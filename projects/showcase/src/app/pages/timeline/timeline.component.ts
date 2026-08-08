@@ -8,6 +8,13 @@ import {
   DEFAULT_SUPPLIER_ICON_COLORS,
   NotificationService,
 } from '@shirkasoft/ui-components';
+import {
+  LucideCalendar,
+  LucideClock,
+  LucidePencil,
+  LucideTag,
+  LucideTrash2,
+} from '@lucide/angular';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -78,7 +85,7 @@ export class TimelinePage {
     {
       id: 1,
       badge: 'Día 1',
-      badgeIcon: 'calendar',
+      badgeIcon: LucideCalendar,
       title: 'Llegada a Madrid',
       description: 'Llegada al aeropuerto y traslado al hotel en el centro de la ciudad.',
       subItems: [
@@ -88,8 +95,8 @@ export class TimelinePage {
           title: 'Traslado aeropuerto',
           subtitle: 'AeroBus S.A.',
           meta: [
-            { icon: 'clock', value: '09:00 - 09:40' },
-            { icon: 'tag', label: 'Pax', value: '2' },
+            { icon: LucideClock, value: '09:00 - 09:40' },
+            { icon: LucideTag, label: 'Pax', value: '2' },
           ],
           price: '$35.00',
         },
@@ -99,8 +106,8 @@ export class TimelinePage {
           title: 'Hotel Central Palace',
           subtitle: 'Palace Hotels',
           meta: [
-            { icon: 'clock', value: 'Check-in 14:00' },
-            { icon: 'tag', label: 'Noches', value: '3' },
+            { icon: LucideClock, value: 'Check-in 14:00' },
+            { icon: LucideTag, label: 'Noches', value: '3' },
           ],
           price: '$120.00',
         },
@@ -109,7 +116,7 @@ export class TimelinePage {
     {
       id: 2,
       badge: 'Día 2',
-      badgeIcon: 'calendar',
+      badgeIcon: LucideCalendar,
       title: 'Visita guiada por el centro',
       description: 'Recorrido a pie por los principales monumentos con guía local.',
       subItems: [
@@ -118,7 +125,7 @@ export class TimelinePage {
           type: 'visit',
           title: 'Tour centro histórico',
           subtitle: 'Madrid Walks',
-          meta: [{ icon: 'clock', value: '10:00 - 13:00' }],
+          meta: [{ icon: LucideClock, value: '10:00 - 13:00' }],
           price: '$25.00',
         },
         {
@@ -128,7 +135,7 @@ export class TimelinePage {
           subtitle: 'Casa Lucio',
           optional: true,
           optionalLabel: 'Opcional',
-          meta: [{ icon: 'clock', value: '14:00' }],
+          meta: [{ icon: LucideClock, value: '14:00' }],
           price: '$18.00',
         },
       ],
@@ -136,7 +143,7 @@ export class TimelinePage {
     {
       id: 3,
       badge: 'Día 3',
-      badgeIcon: 'calendar',
+      badgeIcon: LucideCalendar,
       title: 'Excursión a Toledo',
       description: 'Excursión de día completo con guía y transporte incluido.',
       subItems: [
@@ -145,7 +152,7 @@ export class TimelinePage {
           type: 'excursion',
           title: 'Excursión Toledo',
           subtitle: 'Viajes Toledo',
-          meta: [{ icon: 'clock', value: '08:00 - 19:00' }],
+          meta: [{ icon: LucideClock, value: '08:00 - 19:00' }],
           price: '$60.00',
         },
         {
@@ -153,7 +160,7 @@ export class TimelinePage {
           type: 'guide',
           title: 'Guía local',
           subtitle: 'Guías de Castilla',
-          meta: [{ icon: 'tag', label: 'Pax', value: '2' }],
+          meta: [{ icon: LucideTag, label: 'Pax', value: '2' }],
           price: '$40.00',
         },
         {
@@ -161,7 +168,7 @@ export class TimelinePage {
           type: 'air_tickets',
           title: 'Vuelo de regreso',
           subtitle: 'Iberia',
-          meta: [{ icon: 'clock', value: '20:30' }],
+          meta: [{ icon: LucideClock, value: '20:30' }],
           price: '$150.00',
         },
       ],
@@ -189,12 +196,12 @@ export class TimelinePage {
   itemActions: TimelineItemAction[] = [
     {
       label: 'Editar día',
-      icon: 'pencil',
+      icon: LucidePencil,
       onClick: (day) => this.notify(`Editar día: ${day.title}`),
     },
     {
       label: 'Eliminar día',
-      icon: 'trash-2',
+      icon: LucideTrash2,
       onClick: (day) => this.days.update((list) => list.filter((d) => d.id !== day.id)),
     },
   ];
@@ -202,12 +209,12 @@ export class TimelinePage {
   subItemActions: TimelineSubItemAction[] = [
     {
       label: 'Editar actividad',
-      icon: 'pencil',
+      icon: LucidePencil,
       onClick: (_day, act) => this.notify(`Editar actividad: ${act.title}`),
     },
     {
       label: 'Eliminar actividad',
-      icon: 'trash-2',
+      icon: LucideTrash2,
       onClick: (day, act) => this.removeActivity(day, act),
     },
   ];
@@ -245,13 +252,13 @@ supplierIcons = DEFAULT_SUPPLIER_TYPE_ICONS;
 supplierColors = DEFAULT_SUPPLIER_ICON_COLORS;
 
 itemActions: TimelineItemAction[] = [
-  { label: 'Editar día', icon: 'pencil', onClick: (day) => this.editDay(day) },
-  { label: 'Eliminar día', icon: 'trash-2', onClick: (day) => this.removeDay(day) },
+  { label: 'Editar día', icon: LucidePencil, onClick: (day) => this.editDay(day) },
+  { label: 'Eliminar día', icon: LucideTrash2, onClick: (day) => this.removeDay(day) },
 ];
 
 subItemActions: TimelineSubItemAction[] = [
-  { label: 'Editar actividad', icon: 'pencil', onClick: (day, act) => this.editActivity(day, act) },
-  { label: 'Eliminar actividad', icon: 'trash-2', onClick: (day, act) => this.removeActivity(day, act) },
+  { label: 'Editar actividad', icon: LucidePencil, onClick: (day, act) => this.editActivity(day, act) },
+  { label: 'Eliminar actividad', icon: LucideTrash2, onClick: (day, act) => this.removeActivity(day, act) },
 ];`,
     },
     {
@@ -315,7 +322,7 @@ interface TimelineSubItem {
     const day: TimelineItem = {
       id: Date.now(),
       badge: `Día ${next}`,
-      badgeIcon: 'calendar',
+      badgeIcon: LucideCalendar,
       title: `Nuevo día ${next}`,
       description: 'Descripción del nuevo día.',
       subItems: [],

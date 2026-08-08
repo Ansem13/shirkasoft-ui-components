@@ -33,6 +33,14 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         </div>
       </showcase-example>
 
+      <showcase-example title="Con hora" [snippets]="usageTime">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <shk-date-picker label="Fecha y hora" view="date" [showTime]="true" placeholder="Selecciona fecha y hora..." />
+          <shk-date-picker label="Solo hora" view="date" [timeOnly]="true" placeholder="Selecciona hora..." />
+          <shk-date-picker label="Hora 12h" view="date" [timeOnly]="true" hourFormat="12" placeholder="Selecciona hora..." />
+        </div>
+      </showcase-example>
+
       <showcase-example title="Deshabilitado" [snippets]="usageDisabled">
         <shk-date-picker label="Fecha bloqueada" view="date" [disabled]="true" />
       </showcase-example>
@@ -75,6 +83,15 @@ export class DatePickerPage {
     {
       file: 'app.component.html',
       code: `<shk-date-picker label="Fecha bloqueada" view="date" [disabled]="true" />`,
+    },
+  ];
+
+  usageTime: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<shk-date-picker label="Fecha y hora" view="date" [showTime]="true" />
+<shk-date-picker label="Solo hora" view="date" [timeOnly]="true" />
+<shk-date-picker label="Hora 12h" view="date" [timeOnly]="true" hourFormat="12" />`,
     },
   ];
 }

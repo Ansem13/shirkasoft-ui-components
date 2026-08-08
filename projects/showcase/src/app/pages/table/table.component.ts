@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components';
+import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus } from '@lucide/angular';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -85,12 +86,14 @@ export class TablePage {
   ];
 
   rowActions: RowAction[] = [
-    { label: 'Editar', icon: 'edit', onClick: (row) => alert(`Editar: ${row.name}`) },
-    { label: 'Eliminar', icon: 'delete', onClick: (row) => alert(`Eliminar: ${row.name}`) },
+    { label: 'Ver', icon: LucideEye, onClick: (row) => alert(`Ver: ${row.name}`) },
+    { label: 'Editar', icon: LucidePencil, onClick: (row) => alert(`Editar: ${row.name}`) },
+    { label: 'Eliminar', icon: LucideTrash2, onClick: (row) => alert(`Eliminar: ${row.name}`) },
+    { label: 'Estado (dinámico)', icon: (row: any) => (row.status === 'Activo' ? LucideCheck : LucideX), onClick: (row) => alert(`Estado: ${row.name}`) },
   ];
 
   headerActions: TableAction[] = [
-    { label: 'Nuevo usuario', icon: 'plus', onClick: () => alert('Crear nuevo usuario') },
+    { label: 'Nuevo usuario', icon: LucidePlus, onClick: () => alert('Crear nuevo usuario') },
   ];
 
   usageUsers: ShowcaseSnippet[] = [
@@ -103,11 +106,14 @@ export class TablePage {
   { field: 'status', header: 'Estado', template: 'tag', tagValue: (r) => r.status },
 ];
 rowActions: RowAction[] = [
-  { label: 'Editar', icon: 'edit', onClick: (row) => this.edit(row) },
-  { label: 'Eliminar', icon: 'delete', onClick: (row) => this.remove(row) },
+  { label: 'Ver', icon: LucideEye, onClick: (row) => this.view(row) },
+  { label: 'Editar', icon: LucidePencil, onClick: (row) => this.edit(row) },
+  { label: 'Eliminar', icon: LucideTrash2, onClick: (row) => this.remove(row) },
+  // Icono dinámico según la fila: recibe (row) => Componente
+  { label: 'Estado', icon: (row) => row.status === 'Activo' ? LucideCheck : LucideX, onClick: (row) => this.toggle(row) },
 ];
 headerActions: TableAction[] = [
-  { label: 'Nuevo usuario', icon: 'plus', onClick: () => this.create() },
+  { label: 'Nuevo usuario', icon: LucidePlus, onClick: () => this.create() },
 ];`,
     },
     {

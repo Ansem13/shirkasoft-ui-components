@@ -6,6 +6,7 @@ import {
   Column,
   NotificationService,
 } from '@shirkasoft/ui-components';
+import { LucideInfo, LucidePencil, LucidePlus } from '@lucide/angular';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -36,7 +37,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       </showcase-example>
 
       <showcase-example title="Expandido por defecto" [snippets]="usageExpanded">
-        <shk-fieldset legend="Datos generales" [collapsed]="false" icon="info">
+        <shk-fieldset legend="Datos generales" [collapsed]="false" [icon]="LucideInfo">
           <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">
             Contenido visible desde el inicio. Puedes proyectar cualquier contenido: formularios,
             tablas, gráficos u otros componentes.
@@ -84,6 +85,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 })
 export class FieldsetPage {
   private notificationSrv = inject(NotificationService);
+  protected LucideInfo = LucideInfo;
 
   controlCollapsed = signal(true);
 
@@ -110,12 +112,12 @@ export class FieldsetPage {
   headerActions: FieldsetHeaderAction[] = [
     {
       label: 'Añadir proveedor',
-      icon: 'plus',
+      icon: LucidePlus,
       onClick: () => this.notify('Añadir proveedor'),
     },
     {
       label: 'Editar',
-      icon: 'pencil',
+      icon: LucidePencil,
       onClick: () => this.notify('Editar proveedores'),
     },
   ];
@@ -132,7 +134,7 @@ export class FieldsetPage {
   usageExpanded: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<shk-fieldset legend="Datos generales" [collapsed]="false" icon="info">
+      code: `<shk-fieldset legend="Datos generales" [collapsed]="false" [icon]="LucideInfo">
   <p>Contenido visible desde el inicio.</p>
 </shk-fieldset>`,
     },
@@ -165,12 +167,13 @@ export class FieldsetPage {
     {
       file: 'app.component.ts',
       code: `import { FieldsetComponent, FieldsetHeaderAction } from '@shirkasoft/ui-components';
+import { LucidePlus, LucidePencil } from '@lucide/angular';
 
 controlCollapsed = signal(true);
 
 headerActions: FieldsetHeaderAction[] = [
-  { label: 'Añadir proveedor', icon: 'plus', onClick: () => this.addSupplier() },
-  { label: 'Editar', icon: 'pencil', onClick: () => this.edit() },
+  { label: 'Añadir proveedor', icon: LucidePlus, onClick: () => this.addSupplier() },
+  { label: 'Editar', icon: LucidePencil, onClick: () => this.edit() },
 ];`,
     },
   ];

@@ -213,8 +213,8 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 export class ButtonComponent {
   /** Text shown inside the button. */
   label = input<string>('');
-  /** Optional leading lucide icon name. */
-  icon = input<string>('');
+  /** Optional leading lucide icon name or component. */
+  icon = input<string | any>('');
   /** Position of the icon relative to the label. */
   iconPos = input<ButtonIconPosition>('left');
   /** Color variant. Defaults to 'primary'. */

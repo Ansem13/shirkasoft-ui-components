@@ -57,11 +57,21 @@ export class DatePickerComponent implements ControlValueAccessor {
   minValue = input<string>('');
   maxValue = input<string>('');
   locale = input<string>('es');
+  timeOnly = input<boolean>(false);
+  showTime = input<boolean>(false);
+  hourFormat = input<'12' | '24'>('24');
+  showSeconds = input<boolean>(false);
+  minuteStep = input<number>(1);
 
   isOpen = signal(false);
   viewYear = signal(new Date().getFullYear());
   viewMonth = signal(new Date().getMonth());
   viewDecade = signal(Math.floor(new Date().getFullYear() / 10) * 10);
+  viewHour = signal(0);
+  viewMinute = signal(0);
+  viewSecond = signal(0);
+  viewMeridiem = signal<'AM' | 'PM'>('AM');
+  private pendingDate = signal<string | null>(null);
 
   private _value = signal<string | null>(null);
   private _disabledState = signal<boolean>(false);
@@ -120,29 +130,49 @@ export class DatePickerComponent implements ControlValueAccessor {
     });
   });
 
+  displayedDate = computed(() => {
+    if (this.timeOnly()) return null;
+    const value = this.pendingDate();
+    if (value) return value;
+    const current = this._value();
+    if (!current) return null;
+    return this.datePartOf(current);
+  });
+
   displayLabel = computed(() => {
     const value = this._value();
     if (!value) return '';
-    const v = this.view();
 
-    if (v === 'year') {
-      return value;
+    if (this.timeOnly()) {
+      return this.formatTimeFromValue(value);
     }
 
-    if (v === 'month') {
-      const [y, m] = value.split('-').map(Number);
+    const datePart = this.datePartOf(value);
+    const timePart = value.includes('T') ? value.split('T')[1] : null;
+    const v = this.view();
+
+    let label: string;
+    if (v === 'year') {
+      label = datePart;
+    } else if (v === 'month') {
+      const [y, m] = datePart.split('-').map(Number);
       const fmt = new Intl.DateTimeFormat(this.locale(), {
         month: 'long',
         year: 'numeric',
       });
-      const label = fmt.format(new Date(y, m - 1, 1));
-      return label.charAt(0).toUpperCase() + label.slice(1);
+      label = fmt.format(new Date(y, m - 1, 1));
+      label = label.charAt(0).toUpperCase() + label.slice(1);
+    } else {
+      const fmt = new Intl.DateTimeFormat(this.locale(), {
+        dateStyle: 'long',
+      });
+      label = fmt.format(new Date(datePart + 'T12:00:00'));
     }
 
-    const fmt = new Intl.DateTimeFormat(this.locale(), {
-      dateStyle: 'long',
-    });
-    return fmt.format(new Date(value + 'T12:00:00'));
+    if (this.showTime() && timePart) {
+      label += ' ' + this.formatTimeFromValue(timePart);
+    }
+    return label;
   });
 
   monthNames = computed(() => {
@@ -211,17 +241,17 @@ export class DatePickerComponent implements ControlValueAccessor {
   });
 
   selectedYear = computed(() => {
-    const value = this._value();
+    const value = this.displayedDate();
     return value ? Number(value.split('-')[0]) : null;
   });
 
   selectedMonth = computed(() => {
-    const value = this._value();
+    const value = this.displayedDate();
     return value ? Number(value.split('-')[1]) - 1 : null;
   });
 
   selectedDay = computed(() => {
-    const value = this._value();
+    const value = this.displayedDate();
     return value && this.view() === 'date' ? Number(value.split('-')[2]) : null;
   });
 
@@ -302,17 +332,34 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.viewYear.set(now.getFullYear());
       this.viewMonth.set(now.getMonth());
       this.viewDecade.set(Math.floor(now.getFullYear() / 10) * 10);
+      this.viewHour.set(now.getHours());
+      this.viewMinute.set(now.getMinutes());
+      this.viewSecond.set(now.getSeconds());
+      this.pendingDate.set(this.toISODate(now));
       return;
     }
+    const datePart = this.datePartOf(val);
+    const timePart = val.includes('T') ? val.split('T')[1] : undefined;
     if (v === 'year') {
-      this.viewYear.set(Number(val));
+      this.viewYear.set(Number(datePart));
     } else if (v === 'month') {
-      this.viewYear.set(Number(val.split('-')[0]));
+      this.viewYear.set(Number(datePart.split('-')[0]));
     } else {
-      const d = new Date(val + 'T12:00:00');
+      const d = new Date(datePart + 'T12:00:00');
       this.viewYear.set(d.getFullYear());
       this.viewMonth.set(d.getMonth());
     }
+    const time = timePart ?? (this.timeOnly() ? val : undefined);
+    if (time) {
+      const [h, m, ss] = time.split(':').map(Number);
+      this.viewHour.set(h || 0);
+      this.viewMinute.set(m || 0);
+      this.viewSecond.set(ss || 0);
+      if (this.hourFormat() === '12') {
+        this.viewMeridiem.set(h >= 12 ? 'PM' : 'AM');
+      }
+    }
+    this.pendingDate.set(datePart);
   }
 
   close(): void {
@@ -366,20 +413,32 @@ export class DatePickerComponent implements ControlValueAccessor {
     const m = String(this.viewMonth() + 1).padStart(2, '0');
     const d = String(day).padStart(2, '0');
     const value = `${y}-${m}-${d}`;
+    if (this.showTime()) {
+      this.pendingDate.set(value);
+      return;
+    }
     this.setValue(value);
   }
 
   selectMonth(monthIndex: number): void {
     const value = `${this.viewYear()}-${String(monthIndex + 1).padStart(2, '0')}`;
+    if (this.showTime()) {
+      this.pendingDate.set(value);
+      return;
+    }
     this.setValue(value);
   }
 
   selectYear(year: number): void {
     const value = String(year);
+    if (this.showTime()) {
+      this.pendingDate.set(value);
+      return;
+    }
     this.setValue(value);
   }
 
-  private setValue(value: string): void {
+  private setValue(value: string, close = true): void {
     this._value.set(value);
     this.onChange(value);
     const ctrl = this.actualControl();
@@ -387,7 +446,73 @@ export class DatePickerComponent implements ControlValueAccessor {
       ctrl.setValue(value);
       ctrl.markAsDirty();
     }
-    this.close();
+    if (close) this.close();
+  }
+
+  confirmTime(): void {
+    const h = this.viewHour();
+    const m = this.viewMinute();
+    const s = this.viewSecond();
+    let time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    if (this.showSeconds()) time += `:${String(s).padStart(2, '0')}`;
+
+    if (this.timeOnly()) {
+      this.setValue(time);
+      return;
+    }
+
+    const datePart =
+      this.pendingDate() ??
+      `${this.viewYear()}-${String(this.viewMonth() + 1).padStart(2, '0')}-01`;
+    this.setValue(`${datePart}T${time}`);
+  }
+
+  onHourChange(event: Event): void {
+    this.viewHour.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  onMinuteChange(event: Event): void {
+    this.viewMinute.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  onSecondChange(event: Event): void {
+    this.viewSecond.set(Number((event.target as HTMLSelectElement).value));
+  }
+
+  meridiem(): 'AM' | 'PM' {
+    return this.viewMeridiem();
+  }
+
+  onMeridiemChange(event: Event): void {
+    this.viewMeridiem.set((event.target as HTMLSelectElement).value as 'AM' | 'PM');
+  }
+
+  private datePartOf(value: string): string {
+    const i = value.indexOf('T');
+    return i >= 0 ? value.slice(0, i) : value;
+  }
+
+  private formatTimeFromValue(time: string): string {
+    const [h, m, ss] = time.split(':').map(Number);
+    return this.formatTime(h || 0, m || 0, ss || 0);
+  }
+
+  private formatTime(h: number, m: number, s: number): string {
+    if (this.hourFormat() === '12') {
+      const h12 = h % 12 || 12;
+      const suffix = h < 12 ? ' AM' : ' PM';
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')}${suffix}`;
+    }
+    let label = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    if (this.showSeconds()) label += `:${String(s).padStart(2, '0')}`;
+    return label;
+  }
+
+  private toISODate(date: Date): string {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+      2,
+      '0',
+    )}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   isSelectedDay(day: number): boolean {
@@ -396,6 +521,36 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.selectedMonth() === this.viewMonth() &&
       this.selectedDay() === day
     );
+  }
+
+  hoursRange(): number[] {
+    if (this.hourFormat() === '12') {
+      const oneToTwelve = Array.from({ length: 12 }, (_, i) => i + 1);
+      return this.viewMeridiem() === 'PM'
+        ? oneToTwelve.map((h) => (h === 12 ? 12 : h + 12))
+        : oneToTwelve.map((h) => (h === 12 ? 0 : h));
+    }
+    return Array.from({ length: 24 }, (_, i) => i);
+  }
+
+  minutesRange(): number[] {
+    const step = this.minuteStep();
+    return Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
+  }
+
+  secondsRange(): number[] {
+    return Array.from({ length: 60 }, (_, i) => i);
+  }
+
+  hourDisplay(hour: number): string {
+    if (this.hourFormat() === '12') {
+      return String(hour % 12 || 12).padStart(2, '0');
+    }
+    return String(hour).padStart(2, '0');
+  }
+
+  minutesLabel(value: number): string {
+    return String(value).padStart(2, '0');
   }
 
   isToday(day: number): boolean {

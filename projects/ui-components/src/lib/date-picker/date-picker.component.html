@@ -41,7 +41,7 @@
         class="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 p-4 bg-white dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-xl"
         (click)="$event.stopPropagation()"
       >
-        @if (view() === 'date') {
+        @if (!timeOnly() && view() === 'date') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -98,7 +98,7 @@
           </div>
         }
 
-        @if (view() === 'month') {
+        @if (!timeOnly() && view() === 'month') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -141,7 +141,7 @@
           </div>
         }
 
-        @if (view() === 'year') {
+        @if (!timeOnly() && view() === 'year') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -183,6 +183,65 @@
                 {{ year }}
               </button>
             }
+          </div>
+        }
+
+        @if (timeOnly() || showTime()) {
+          <div class="mt-3 pt-3 _shk-border dark:[border-color:var(--shk-surface-200)]">
+            <div class="flex items-center justify-center gap-1">
+              <select
+                class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
+                [value]="viewHour()"
+                (change)="onHourChange($event)"
+                aria-label="Hora"
+              >
+                @for (h of hoursRange(); track h) {
+                  <option [value]="h">{{ hourDisplay(h) }}</option>
+                }
+              </select>
+              <span class="_shk-text-surface-400">:</span>
+              <select
+                class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
+                [value]="viewMinute()"
+                (change)="onMinuteChange($event)"
+                aria-label="Minutos"
+              >
+                @for (minutes of minutesRange(); track minutes) {
+                  <option [value]="minutes">{{ minutesLabel(minutes) }}</option>
+                }
+              </select>
+              @if (showSeconds()) {
+                <span class="text-sm _shk-text-surface-400">:</span>
+                <select
+                  class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
+                  [value]="viewSecond()"
+                  (change)="onSecondChange($event)"
+                  aria-label="Segundos"
+                >
+                  @for (seconds of secondsRange(); track seconds) {
+                    <option [value]="seconds">{{ minutesLabel(seconds) }}</option>
+                  }
+                </select>
+              }
+              @if (hourFormat() === '12') {
+                <select
+                  class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
+                  [value]="meridiem()"
+                  (change)="onMeridiemChange($event)"
+                  aria-label="AM/PM"
+                >
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              }
+            </div>
+            <button
+              type="button"
+              (click)="confirmTime()"
+              class="mt-3 w-full py-2 text-sm _shk-bg-primary _shk-text-white rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors"
+            >
+              {{ timeOnly() ? 'Confirmar' : 'Introducir hora' }}
+            </button>
           </div>
         }
       </div>

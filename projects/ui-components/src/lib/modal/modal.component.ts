@@ -16,24 +16,13 @@ import { CommonModule } from '@angular/common';
 import {
   LucideDynamicIcon,
   LucideX,
-  LucideCheck,
-  LucideMaximize2,
-  LucideMinimize2,
-  LucideLoaderCircle,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModalService, ModalConfig } from './modal.service';
 import { NotificationService } from '../notification/notification.service';
-
-const icons: Record<string, any> = {
-  x: LucideX,
-  check: LucideCheck,
-  'maximize-2': LucideMaximize2,
-  'minimize-2': LucideMinimize2,
-  'loader-circle': LucideLoaderCircle,
-};
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 @Component({
   selector: 'shk-modal',
@@ -43,7 +32,7 @@ const icons: Record<string, any> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent {
-  protected getIcon = (name: string) => icons[name] ?? LucideX;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideX);
 
   private notificationSrv = inject(NotificationService);
   private destroyRef = inject(DestroyRef);

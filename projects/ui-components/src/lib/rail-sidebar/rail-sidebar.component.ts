@@ -8,98 +8,14 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon } from '@lucide/angular';
-import {
-  LucideShield,
-  LucideBuilding,
-  LucideBuilding2,
-  LucideLayers,
-  LucidePuzzle,
-  LucideChartPie,
-  LucideChartLine,
-  LucideCreditCard,
-  LucideIdCard,
-  LucideBriefcase,
-  LucideTruck,
-  LucideTags,
-  LucideTag,
-  LucidePackage,
-  LucideBox,
-  LucideDollarSign,
-  LucideWallet,
-  LucidePercent,
-  LucideSliders,
-  LucideSearch,
-  LucideCalendar,
-  LucideCalendarCheck,
-  LucideUsers,
-  LucideUserCog,
-  LucideGlobe,
-  LucideLogOut,
-  LucidePanelRight,
-  LucideHome,
-  LucideReceipt,
-  LucideBot,
-  LucideStar,
-  LucideBanknote,
-  LucideFileText,
-  LucideUser,
-  LucideMenu,
-  LucideChevronDown,
-  LucideX,
-} from '@lucide/angular';
+import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 import { TooltipComponent } from '../tooltip/tooltip.component';
-
-const ICONS: Record<string, any> = {
-  shield: LucideShield,
-  building: LucideBuilding,
-  'building-2': LucideBuilding2,
-  'layer-group': LucideLayers,
-  'puzzle-piece': LucidePuzzle,
-  'chart-pie': LucideChartPie,
-  'chart-line': LucideChartLine,
-  'credit-card': LucideCreditCard,
-  'id-card': LucideIdCard,
-  briefcase: LucideBriefcase,
-  truck: LucideTruck,
-  tags: LucideTags,
-  tag: LucideTag,
-  package: LucidePackage,
-  box: LucideBox,
-  'dollar-sign': LucideDollarSign,
-  wallet: LucideWallet,
-  percent: LucidePercent,
-  sliders: LucideSliders,
-  search: LucideSearch,
-  calendar: LucideCalendar,
-  'calendar-check': LucideCalendarCheck,
-  users: LucideUsers,
-  'user-cog': LucideUserCog,
-  globe: LucideGlobe,
-  'log-out': LucideLogOut,
-  logout: LucideLogOut,
-  'panel-right': LucidePanelRight,
-  home: LucideHome,
-  receipt: LucideReceipt,
-  bot: LucideBot,
-  star: LucideStar,
-  'file-invoice-dollar': LucideBanknote,
-  'file-contract': LucideFileText,
-  user: LucideUser,
-  menu: LucideMenu,
-  'chevron-down': LucideChevronDown,
-  x: LucideX,
-};
-
-function getIcon(name?: string): any {
-  if (!name) return null;
-  return ICONS[name] ?? LucideMenu;
-}
 
 export interface RailSidebarItem {
   id: string;
   label: string;
-  icon?: string;
+  icon?: string | any;
   routerLink?: string;
   children?: RailSidebarItem[];
   roles?: string[];
@@ -111,7 +27,7 @@ export interface RailSidebarItem {
 export interface RailSidebarSection {
   key: string;
   label: string;
-  icon?: string;
+  icon?: string | any;
   routerLink?: string;
   matchPrefixes?: string[];
   items?: RailSidebarItem[];
@@ -154,7 +70,7 @@ export class RailSidebarComponent {
   toggleSidebar = output<boolean>();
   workspaceClick = output<void>();
 
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideMenu);
   protected expandedGroups = signal<Set<string>>(new Set());
 
   constructor() {

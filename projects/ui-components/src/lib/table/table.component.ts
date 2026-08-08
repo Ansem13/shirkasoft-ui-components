@@ -18,152 +18,9 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import {
   LucideDynamicIcon,
-  LucideArrowUp,
-  LucideArrowDown,
-  LucideArrowUpDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronsLeft,
-  LucideChevronsRight,
-  LucideSearch,
-  LucideX,
-  LucideLoader,
-  LucideInbox,
-  LucideFunnel,
-  LucidePencil,
-  LucideTrash2,
-  LucideEye,
-  LucideKey,
-  LucideUserPen,
-  LucideToggleRight,
-  LucideToggleLeft,
-  LucideDownload,
-  LucideUpload,
   LucidePlus,
-  LucideEyeOff,
-  LucideRefreshCw,
-  LucideCirclePlus,
-  LucideFileSpreadsheet,
-  LucidePresentation,
-  LucideFile,
-  LucideFileText,
-  LucideArchive,
-  LucideCircleCheck,
-  LucideCircleX,
-  LucideCheck,
-  LucideCopy,
-  LucideShare2,
-  LucidePlay,
-  LucideVideo,
-  LucideStar,
-  LucideClock,
-  LucideSettings,
-  LucideLogOut,
-  LucideUser,
-  LucideUserCheck,
-  LucideUserRoundX,
-  LucideUserPlus,
-  LucideBuilding,
-  LucideLandmark,
-  LucidePackage,
-  LucideBox,
-  LucideTags,
-  LucideTag,
-  LucideTruck,
-  LucideUsers,
-  LucideReceipt,
-  LucideBot,
-  LucideLineChart,
-  LucideDollarSign,
-  LucidePercent,
-  LucideCalculator,
-  LucideShieldCheck,
-  LucideUserCog,
-  LucideWarehouse,
-  LucideList,
 } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  'chevrons-left': LucideChevronsLeft,
-  'chevrons-right': LucideChevronsRight,
-  'chevron-left': LucideChevronLeft,
-  'chevron-right': LucideChevronRight,
-  'arrow-up': LucideArrowUp,
-  'arrow-down': LucideArrowDown,
-  'arrow-up-down': LucideArrowUpDown,
-  search: LucideSearch,
-  x: LucideX,
-  loader: LucideLoader,
-  inbox: LucideInbox,
-  filter: LucideFunnel,
-  funnel: LucideFunnel,
-  pencil: LucidePencil,
-  edit: LucidePencil,
-  'trash-2': LucideTrash2,
-  delete: LucideTrash2,
-  eye: LucideEye,
-  view: LucideEye,
-  key: LucideKey,
-  'change-password': LucideKey,
-  'user-pen': LucideUserPen,
-  'edit-user': LucideUserPen,
-  'toggle-right': LucideToggleRight,
-  activate: LucideToggleRight,
-  'toggle-left': LucideToggleLeft,
-  deactivate: LucideToggleLeft,
-  download: LucideDownload,
-  export: LucideDownload,
-  upload: LucideUpload,
-  import: LucideUpload,
-  plus: LucidePlus,
-  add: LucidePlus,
-  'circle-plus': LucideCirclePlus,
-  'eye-off': LucideEyeOff,
-  'refresh-cw': LucideRefreshCw,
-  'file-spreadsheet': LucideFileSpreadsheet,
-  presentation: LucidePresentation,
-  file: LucideFile,
-  'file-text': LucideFileText,
-  archive: LucideArchive,
-  'circle-check': LucideCircleCheck,
-  'circle-x': LucideCircleX,
-  check: LucideCheck,
-  copy: LucideCopy,
-  'share-2': LucideShare2,
-  play: LucidePlay,
-  video: LucideVideo,
-  star: LucideStar,
-  clock: LucideClock,
-  settings: LucideSettings,
-  'log-out': LucideLogOut,
-  logout: LucideLogOut,
-  user: LucideUser,
-  'user-check': LucideUserCheck,
-  'user-round-x': LucideUserRoundX,
-  'user-plus': LucideUserPlus,
-  building: LucideBuilding,
-  landmark: LucideLandmark,
-  package: LucidePackage,
-  box: LucideBox,
-  tags: LucideTags,
-  tag: LucideTag,
-  truck: LucideTruck,
-  users: LucideUsers,
-  receipt: LucideReceipt,
-  bot: LucideBot,
-  'line-chart': LucideLineChart,
-  'dollar-sign': LucideDollarSign,
-  percent: LucidePercent,
-  calculator: LucideCalculator,
-  'shield-check': LucideShieldCheck,
-  'user-cog': LucideUserCog,
-  warehouse: LucideWarehouse,
-  list: LucideList,
-};
-
-function getIcon(name: string): any {
-  return icons[name] ?? LucidePlus;
-}
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 export interface Column {
   field: string;
@@ -184,7 +41,7 @@ export interface Column {
 
 export interface TableAction {
   label: string;
-  icon: string;
+  icon: string | any;
   onClick: () => void;
   class?: string;
   isVisible?: () => boolean;
@@ -193,7 +50,7 @@ export interface TableAction {
 
 export interface RowAction {
   label: string | ((data: any) => string);
-  icon: string | ((data: any) => string);
+  icon: string | ((data: any) => any) | any;
   onClick: (rowData: any) => void;
   class?: string | ((data: any) => string);
   isVisible?: (rowData: any) => boolean;
@@ -320,7 +177,7 @@ export class TableComponent {
   private transloco = inject(TranslocoService);
   private destroyRef = inject(DestroyRef);
 
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucidePlus);
 
   /**
    * FIX responsive: ancho mínimo que toma cada columna (excepto 'actions',
@@ -835,8 +692,15 @@ export class TableComponent {
     return typeof action.label === 'function' ? action.label(rowData) : action.label;
   }
 
-  getRowActionIconName(action: RowAction, rowData: any): string {
-    return typeof action.icon === 'function' ? action.icon(rowData) : action.icon;
+  getRowActionIconName(action: RowAction, rowData: any): any {
+    const icon = action.icon;
+    if (typeof icon === 'function') {
+      if (icon.prototype === undefined) {
+        return icon(rowData);
+      }
+      return icon;
+    }
+    return icon;
   }
 
   getRowActionClass(action: RowAction, rowData: any): string {

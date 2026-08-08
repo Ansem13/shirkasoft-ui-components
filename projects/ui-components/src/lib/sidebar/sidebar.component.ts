@@ -1,104 +1,24 @@
 import {
   Component,
   HostListener,
-  Inject,
   PLATFORM_ID,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
   signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { LucideDynamicIcon } from '@lucide/angular';
-import {
-  LucideHouse,
-  LucideHome,
-  LucideWarehouse,
-  LucideBuilding,
-  LucideBuilding2,
-  LucideTruck,
-  LucideUsers,
-  LucideUser,
-  LucideBox,
-  LucidePackage,
-  LucideTags,
-  LucideTag,
-  LucideReceipt,
-  LucideBot,
-  LucideSettings,
-  LucideMenu,
-  LucideChevronsLeft,
-  LucideChevronsRight,
-  LucideChevronDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideLogOut,
-  LucideLayoutDashboard,
-  LucideLineChart,
-  LucideBarChart3,
-  LucideStar,
-  LucideDollarSign,
-  LucidePercent,
-  LucideCalculator,
-  LucideSearch,
-  LucideShieldCheck,
-  LucideUserCog,
-  LucideX,
-} from '@lucide/angular';
+import { LucideLayoutDashboard, LucideDynamicIcon, LucideMenu, LucideHouse, LucideWarehouse } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 import { TooltipComponent } from '../tooltip/tooltip.component';
-
-const ICONS: Record<string, any> = {
-  house: LucideHouse,
-  home: LucideHome,
-  dashboard: LucideLayoutDashboard,
-  warehouse: LucideWarehouse,
-  building: LucideBuilding,
-  'building-2': LucideBuilding2,
-  truck: LucideTruck,
-  users: LucideUsers,
-  user: LucideUser,
-  clients: LucideUsers,
-  box: LucideBox,
-  product: LucidePackage,
-  package: LucidePackage,
-  tags: LucideTags,
-  tag: LucideTag,
-  receipt: LucideReceipt,
-  orders: LucideReceipt,
-  bot: LucideBot,
-  settings: LucideSettings,
-  config: LucideSettings,
-  menu: LucideMenu,
-  'line-chart': LucideLineChart,
-  'bar-chart-3': LucideBarChart3,
-  star: LucideStar,
-  'dollar-sign': LucideDollarSign,
-  percent: LucidePercent,
-  calculator: LucideCalculator,
-  search: LucideSearch,
-  'shield-check': LucideShieldCheck,
-  'user-cog': LucideUserCog,
-  'chevrons-left': LucideChevronsLeft,
-  'chevrons-right': LucideChevronsRight,
-  'chevron-down': LucideChevronDown,
-  'chevron-left': LucideChevronLeft,
-  'chevron-right': LucideChevronRight,
-  'log-out': LucideLogOut,
-  logout: LucideLogOut,
-  x: LucideX,
-};
-
-function getIcon(name?: string): any {
-  if (!name) return null;
-  return ICONS[name] ?? LucideMenu;
-}
 
 export interface SidebarItem {
   id: string;
   label: string;
-  icon?: string;
+  icon?: string | any;
   route?: string;
   children?: SidebarItem[];
   roles?: string[];
@@ -144,6 +64,7 @@ export interface SidebarGroup {
   ],
 })
 export class SidebarComponent {
+  private platformId = inject(PLATFORM_ID);
   items = input<SidebarItem[]>([]);
   groups = input<SidebarGroup[]>([]);
   title = input<string>('');
@@ -169,13 +90,17 @@ export class SidebarComponent {
   itemClick = output<SidebarItem>();
   toggle = output<boolean>();
 
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideMenu);
   protected selectedId = signal('');
   protected expandedGroups = signal<Set<string>>(new Set());
 
-  private isBrowser = isPlatformBrowser(this.platformId);
+  private isBrowser = false;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+  constructor() {
+    if (isPlatformBrowser(this.platformId)) {
+      this.isBrowser = isPlatformBrowser(this.platformId);
+    }
+
     effect(() => {
       this.selectedId.set(this.activeItemId());
     });
@@ -183,9 +108,7 @@ export class SidebarComponent {
     effect(() => {
       const active = this.activeItemId();
       if (!active) return;
-      const parent = this.navItems().find((item) =>
-        item.children?.some((c) => c.id === active),
-      );
+      const parent = this.navItems().find((item) => item.children?.some((c) => c.id === active));
       if (parent) {
         this.expandedGroups.update((set) => {
           if (set.has(parent.id)) return set;
@@ -213,9 +136,7 @@ export class SidebarComponent {
 
   protected navItems = computed<SidebarItem[]>(() => {
     const role = this.userRole();
-    const base = this.groups().length
-      ? this.groups().flatMap((g) => g.items)
-      : this.items();
+    const base = this.groups().length ? this.groups().flatMap((g) => g.items) : this.items();
     return base.filter((item) => {
       if (!item.roles || item.roles.length === 0) return true;
       return role ? item.roles.includes(role) : false;

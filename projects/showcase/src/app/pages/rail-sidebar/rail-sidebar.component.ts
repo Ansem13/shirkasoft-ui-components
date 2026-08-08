@@ -1,6 +1,28 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RailSidebarComponent, RailSidebarSection } from '@shirkasoft/ui-components';
+import {
+  LucideBriefcase,
+  LucideBuilding,
+  LucideCalendar,
+  LucideCalendarCheck,
+  LucideChartLine,
+  LucideChartPie,
+  LucideDollarSign,
+  LucideFileSignature,
+  LucideFileText,
+  LucideLayers,
+  LucidePackage,
+  LucidePercent,
+  LucidePuzzle,
+  LucideReceipt,
+  LucideShield,
+  LucideSliders,
+  LucideTags,
+  LucideTruck,
+  LucideUsers,
+  LucideWallet,
+} from '@lucide/angular';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -73,15 +95,15 @@ export class RailSidebarPage {
     {
       key: 'dashboard',
       label: 'Dashboard',
-      icon: 'chart-pie',
+      icon: LucideChartPie,
       routerLink: '/admin/dashboard',
       matchPrefixes: ['/admin/dashboard'],
       items: [
-        { id: 'general', label: 'General', icon: 'chart-pie', routerLink: '/admin/dashboard' },
+        { id: 'general', label: 'General', icon: LucideChartPie, routerLink: '/admin/dashboard' },
         {
           id: 'diagnosis',
           label: 'Diagnóstico',
-          icon: 'chart-line',
+          icon: LucideChartLine,
           routerLink: '/admin/dashboard/diagnosis',
         },
       ],
@@ -89,26 +111,26 @@ export class RailSidebarPage {
     {
       key: 'contracting',
       label: 'Contratos',
-      icon: 'briefcase',
+      icon: LucideBriefcase,
       routerLink: '/admin/contracting',
       matchPrefixes: ['/admin/contracting', '/admin/suppliers', '/admin/contract-gamas'],
       items: [
-        { id: 'suppliers', label: 'Proveedores', icon: 'truck', routerLink: '/admin/suppliers' },
+        { id: 'suppliers', label: 'Proveedores', icon: LucideTruck, routerLink: '/admin/suppliers' },
         {
           id: 'contracts',
           label: 'Contratos',
-          icon: 'file-contract',
+          icon: LucideFileSignature,
           children: [
             {
               id: 'contracts-list',
               label: 'Listado',
-              icon: 'file-text',
+              icon: LucideFileText,
               routerLink: '/admin/contracting/contracts',
             },
             {
               id: 'contracts-offers',
               label: 'Ofertas',
-              icon: 'tags',
+              icon: LucideTags,
               routerLink: '/admin/contracting/ofertas',
             },
           ],
@@ -116,7 +138,7 @@ export class RailSidebarPage {
         {
           id: 'tour-packages',
           label: 'Paquetes Turísticos',
-          icon: 'package',
+          icon: LucidePackage,
           routerLink: '/admin/contracting/tour-packages',
         },
       ],
@@ -124,32 +146,32 @@ export class RailSidebarPage {
     {
       key: 'revenue',
       label: 'Revenue Intelligence',
-      icon: 'dollar-sign',
+      icon: LucideDollarSign,
       routerLink: '/admin/revenue/dashboard',
       matchPrefixes: ['/admin/revenue'],
       items: [
         {
           id: 'revenue-dashboard',
           label: 'Dashboard',
-          icon: 'chart-pie',
+          icon: LucideChartPie,
           routerLink: '/admin/revenue/dashboard',
         },
         {
           id: 'revenue-cost',
           label: 'Config. Costes',
-          icon: 'wallet',
+          icon: LucideWallet,
           routerLink: '/admin/revenue/cost-config',
         },
         {
           id: 'revenue-rules',
           label: 'Reglas de Margen',
-          icon: 'percent',
+          icon: LucidePercent,
           routerLink: '/admin/revenue/profit-rules',
         },
         {
           id: 'revenue-sim',
           label: 'Simulador',
-          icon: 'sliders',
+          icon: LucideSliders,
           routerLink: '/admin/revenue/simulate',
         },
       ],
@@ -157,14 +179,14 @@ export class RailSidebarPage {
     {
       key: 'reservas',
       label: 'Reservas',
-      icon: 'calendar',
+      icon: LucideCalendar,
       routerLink: '/admin/sistemadereservas',
       matchPrefixes: ['/admin/sistemadereservas'],
       items: [
         {
           id: 'reservations',
           label: 'Reservaciones',
-          icon: 'calendar-check',
+          icon: LucideCalendarCheck,
           routerLink: '/admin/sistemadereservas/reservations',
         },
       ],
@@ -172,14 +194,14 @@ export class RailSidebarPage {
     {
       key: 'usuarios',
       label: 'Usuarios',
-      icon: 'users',
+      icon: LucideUsers,
       routerLink: '/admin/user-management',
       matchPrefixes: ['/admin/user-management'],
       items: [
         {
           id: 'user-management',
           label: 'Gestión usuarios',
-          icon: 'users',
+          icon: LucideUsers,
           routerLink: '/admin/user-management',
         },
       ],
@@ -187,31 +209,31 @@ export class RailSidebarPage {
     {
       key: 'admin',
       label: 'Administración',
-      icon: 'shield',
+      icon: LucideShield,
       matchPrefixes: ['/admin/client-management', '/admin/plans'],
       items: [
         {
           id: 'clients',
           label: 'Clientes',
-          icon: 'building',
+          icon: LucideBuilding,
           routerLink: '/admin/client-management',
         },
         {
           id: 'plans-admin',
           label: 'Planes admin',
-          icon: 'layer-group',
+          icon: LucideLayers,
           routerLink: '/admin/plans/plans-admin',
         },
         {
           id: 'subscriptions',
           label: 'Suscripciones',
-          icon: 'file-invoice-dollar',
+          icon: LucideReceipt,
           routerLink: '/admin/plans/subscriptions-admin',
         },
         {
           id: 'modules',
           label: 'Módulos admin',
-          icon: 'puzzle-piece',
+          icon: LucidePuzzle,
           routerLink: '/admin/plans/modules-admin',
         },
       ],
@@ -222,17 +244,18 @@ export class RailSidebarPage {
     {
       file: 'app.component.ts',
       code: `import { RailSidebarComponent, RailSidebarSection } from 'shirkasoft-ui-components';
+import { LucideChartPie, LucideChartLine } from '@lucide/angular';
 
 const sections: RailSidebarSection[] = [
   {
     key: 'dashboard',
     label: 'Dashboard',
-    icon: 'chart-pie',
+    icon: LucideChartPie,
     routerLink: '/admin/dashboard',
     matchPrefixes: ['/admin/dashboard'],
     items: [
-      { id: 'general', label: 'General', icon: 'chart-pie', routerLink: '/admin/dashboard' },
-      { id: 'diagnosis', label: 'Diagnóstico', icon: 'chart-line', routerLink: '/admin/dashboard/diagnosis' },
+      { id: 'general', label: 'General', icon: LucideChartPie, routerLink: '/admin/dashboard' },
+      { id: 'diagnosis', label: 'Diagnóstico', icon: LucideChartLine, routerLink: '/admin/dashboard/diagnosis' },
     ],
   },
 ];`,

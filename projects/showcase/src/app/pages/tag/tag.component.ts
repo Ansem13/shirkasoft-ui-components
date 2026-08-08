@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { LucideCirclePlus, LucideDollarSign } from '@lucide/angular';
 import { TagComponent } from '@shirkasoft/ui-components';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -32,14 +33,17 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           <shk-tag value="Activo" severity="success" [rounded]="true" />
           <shk-tag value="Pendiente" severity="warning" [rounded]="true" />
           <shk-tag value="Inactivo" severity="secondary" [rounded]="true" />
-          <shk-tag value="Plus" severity="info" icon="plus" />
-          <shk-tag value="Precio" severity="contrast" icon="dollar-sign" />
+          <shk-tag value="Plus" severity="info" [icon]="LucideCirclePlus" />
+          <shk-tag value="Precio" severity="contrast" [icon]="LucideDollarSign" />
         </div>
       </showcase-example>
     </div>
   `,
 })
 export class TagPage {
+  protected LucideCirclePlus = LucideCirclePlus;
+  protected LucideDollarSign = LucideDollarSign;
+
   snippetsSeverity: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
@@ -56,7 +60,7 @@ export class TagPage {
     {
       file: 'app.component.html',
       code: `<shk-tag value="Activo" severity="success" [rounded]="true" />
-<shk-tag value="Plus" severity="info" icon="plus" />`,
+<shk-tag value="Plus" severity="info" [icon]="LucidePlus" />`,
     },
   ];
 }

@@ -1,14 +1,7 @@
 import { Component, input, signal, output, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon, LucideInfo, LucideTriangleAlert, LucideX, LucideTrash2, LucideLoader } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  info: LucideInfo,
-  'triangle-alert': LucideTriangleAlert,
-  x: LucideX,
-  'trash-2': LucideTrash2,
-  loader: LucideLoader,
-};
+import { LucideDynamicIcon, LucideTriangleAlert } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 @Component({
   selector: 'shk-confirm-dialog',
@@ -18,7 +11,7 @@ const icons: Record<string, any> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDialogComponent implements OnDestroy {
-  protected getIcon = (name: string) => icons[name] ?? LucideTriangleAlert;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideTriangleAlert);
 
   title = input<string>('Confirmar acción');
   message = input<string>('¿Está seguro de realizar esta acción?');

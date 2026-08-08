@@ -10,55 +10,8 @@ import {
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  LucideDynamicIcon,
-  LucideCheck,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideArrowLeft,
-  LucideX,
-  LucideLoaderCircle,
-  LucideScrollText,
-  LucideBuilding,
-  LucideUserRound,
-  LucideInfo,
-  LucideClipboardCheck,
-  LucidePackage,
-  LucideHotel,
-  LucideMap,
-  LucideTag,
-  LucideUtensils,
-  LucideCoins,
-  LucideStickyNote,
-  LucideCircleAlert,
-} from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  check: LucideCheck,
-  'chevron-left': LucideChevronLeft,
-  'chevron-right': LucideChevronRight,
-  'arrow-left': LucideArrowLeft,
-  x: LucideX,
-  'loader-circle': LucideLoaderCircle,
-  'file-contract': LucideScrollText,
-  building: LucideBuilding,
-  'user-round': LucideUserRound,
-  info: LucideInfo,
-  'clipboard-check': LucideClipboardCheck,
-  package: LucidePackage,
-  hotel: LucideHotel,
-  map: LucideMap,
-  tag: LucideTag,
-  utensils: LucideUtensils,
-  coins: LucideCoins,
-  'sticky-note': LucideStickyNote,
-  'circle-exclamation': LucideCircleAlert,
-  'circle-alert': LucideCircleAlert,
-};
-
-function getIcon(name: string): any {
-  return icons[name] ?? LucideChevronRight;
-}
+import { LucideDynamicIcon, LucideChevronRight } from '@lucide/angular';
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 /** A step of the wizard shown in the stepper. */
 export interface WizardStep {
@@ -209,7 +162,7 @@ let wizardCounter = 0;
   ],
 })
 export class WizardComponent {
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronRight);
 
   /** Steps definition shown in the stepper and used to resolve step content. */
   steps = input<WizardStep[]>([]);

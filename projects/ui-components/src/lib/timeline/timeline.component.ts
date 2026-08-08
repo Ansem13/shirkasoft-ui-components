@@ -2,63 +2,25 @@ import { Component, input, output, ChangeDetectionStrategy } from '@angular/core
 import { CommonModule } from '@angular/common';
 import {
   LucideDynamicIcon,
-  LucidePlus,
-  LucidePencil,
-  LucideTrash2,
-  LucideCirclePlus,
   LucideCircleHelp,
-  LucideCalendar,
-  LucideCalendarDays,
-  LucideClock,
-  LucideTag,
-  LucidePackage,
-  LucideInfo,
-  LucideInbox,
-  LucideHotel,
-  LucideTicket,
-  LucideCar,
-  LucideMountain,
   LucideBus,
-  LucideShip,
-  LucideShield,
-  LucideUtensils,
+  LucideCar,
+  LucideHotel,
   LucideMapPin,
+  LucideMountain,
+  LucidePackage,
+  LucideShield,
+  LucideShip,
+  LucideTag,
+  LucideTicket,
   LucideUserRound,
+  LucideUtensils,
 } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  plus: LucidePlus,
-  pencil: LucidePencil,
-  'trash-2': LucideTrash2,
-  delete: LucideTrash2,
-  'circle-plus': LucideCirclePlus,
-  'circle-help': LucideCircleHelp,
-  calendar: LucideCalendar,
-  'calendar-days': LucideCalendarDays,
-  clock: LucideClock,
-  tag: LucideTag,
-  package: LucidePackage,
-  info: LucideInfo,
-  inbox: LucideInbox,
-  hotel: LucideHotel,
-  ticket: LucideTicket,
-  car: LucideCar,
-  mountain: LucideMountain,
-  bus: LucideBus,
-  ship: LucideShip,
-  shield: LucideShield,
-  utensils: LucideUtensils,
-  'map-pin': LucideMapPin,
-  'user-round': LucideUserRound,
-};
-
-function getIcon(name: string): any {
-  return icons[name] ?? LucideCircleHelp;
-}
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 /** A chip shown under a sub item (time, pricing model, quantity, etc). */
 export interface TimelineMeta {
-  icon: string;
+  icon: string | any;
   label?: string;
   value: string;
 }
@@ -70,8 +32,8 @@ export interface TimelineSubItem {
   subtitle?: string;
   /** Used to look up icon / color in `iconMap` and `iconColors`. */
   type?: string;
-  /** Overrides the resolved icon name. */
-  icon?: string;
+  /** Overrides the resolved icon (name or component). */
+  icon?: string | any;
   /** Hex background for the icon box (fallback). */
   color?: string;
   /** Hex text color for the icon (fallback). */
@@ -94,7 +56,7 @@ export interface TimelineItem {
   description?: string;
   /** Small pill shown above the title (e.g. "Día 1"). */
   badge?: string | number;
-  badgeIcon?: string;
+  badgeIcon?: string | any;
   /** CSS classes for the marker (falls back to the cycled gradient palette). */
   color?: string;
   subItems?: TimelineSubItem[];
@@ -103,7 +65,7 @@ export interface TimelineItem {
 /** A button rendered in the header. */
 export interface TimelineAction {
   label: string;
-  icon: string;
+  icon: string | any;
   onClick: () => void;
   class?: string;
   isVisible?: () => boolean;
@@ -113,7 +75,7 @@ export interface TimelineAction {
 /** An action rendered in the item card footer. */
 export interface TimelineItemAction {
   label: string | ((item: TimelineItem) => string);
-  icon: string | ((item: TimelineItem) => string);
+  icon: string | any | ((item: TimelineItem) => string | any);
   onClick: (item: TimelineItem) => void;
   class?: string | ((item: TimelineItem) => string);
   isVisible?: (item: TimelineItem) => boolean;
@@ -123,7 +85,7 @@ export interface TimelineItemAction {
 /** An action rendered on hover over a sub item. */
 export interface TimelineSubItemAction {
   label: string | ((item: TimelineItem, subItem: TimelineSubItem) => string);
-  icon: string | ((item: TimelineItem, subItem: TimelineSubItem) => string);
+  icon: string | any | ((item: TimelineItem, subItem: TimelineSubItem) => string | any);
   onClick: (item: TimelineItem, subItem: TimelineSubItem) => void;
   isVisible?: (item: TimelineItem, subItem: TimelineSubItem) => boolean;
   isDisabled?: (item: TimelineItem, subItem: TimelineSubItem) => boolean;
@@ -164,20 +126,20 @@ export const DEFAULT_SUPPLIER_ICON_COLORS: Record<
   other: { bg: '#e0fbfc', text: '#293241' },
 };
 
-/** Maps a sub-item `type` to a lucide icon name. */
-export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, string> = {
-  accommodation: 'hotel',
-  air_tickets: 'ticket',
-  rent_a_car: 'car',
-  excursion: 'mountain',
-  transfer: 'bus',
-  cruise: 'ship',
-  insurance: 'shield',
-  restaurant: 'utensils',
-  visit: 'map-pin',
-  guide: 'user-round',
-  package: 'package',
-  other: 'tag',
+/** Maps a sub-item `type` to a lucide icon component. */
+export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
+  accommodation: LucideHotel,
+  air_tickets: LucideTicket,
+  rent_a_car: LucideCar,
+  excursion: LucideMountain,
+  transfer: LucideBus,
+  cruise: LucideShip,
+  insurance: LucideShield,
+  restaurant: LucideUtensils,
+  visit: LucideMapPin,
+  guide: LucideUserRound,
+  package: LucidePackage,
+  other: LucideTag,
 };
 
 @Component({
@@ -230,7 +192,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, string> = {
   ],
 })
 export class TimelineComponent {
-  protected getIcon = getIcon;
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideCircleHelp);
 
   /** Timeline data. */
   items = input<TimelineItem[]>([]);
@@ -275,17 +237,17 @@ export class TimelineComponent {
   subItemActions = input<TimelineSubItemAction[]>([]);
 
   // ---------- Sub-item icon mapping ----------
-  /** Maps a sub-item `type` to a lucide icon name. */
-  iconMap = input<{ [type: string]: string }>({});
+  /** Maps a sub-item `type` to a lucide icon (name or component). */
+  iconMap = input<{ [type: string]: string | any }>({});
   /** Maps a sub-item `type` to its icon-box colors. */
   iconColors = input<{ [type: string]: { bg: string; text: string } }>({});
   /** Icon used when nothing matches. */
-  fallbackIcon = input<string>('circle-help');
+  fallbackIcon = input<string | any>('circle-help');
 
   // ---------- Empty state ----------
   showEmptyState = input<boolean>(true);
   emptyMessage = input<string>('Sin elementos');
-  emptyIcon = input<string>('calendar-days');
+  emptyIcon = input<string | any>('calendar-days');
 
   // ---------- Labels ----------
   editTooltip = input<string>('Editar');
@@ -367,8 +329,15 @@ export class TimelineComponent {
     return typeof action.label === 'function' ? action.label(item) : action.label;
   }
 
-  getItemActionIconName(action: TimelineItemAction, item: TimelineItem): string {
-    return typeof action.icon === 'function' ? action.icon(item) : action.icon;
+  getItemActionIconName(action: TimelineItemAction, item: TimelineItem): any {
+    const icon = action.icon;
+    if (typeof icon === 'function') {
+      if (icon.prototype === undefined) {
+        return icon(item);
+      }
+      return icon;
+    }
+    return icon;
   }
 
   getItemActionClass(action: TimelineItemAction, item: TimelineItem): string {
@@ -389,8 +358,15 @@ export class TimelineComponent {
     return typeof action.label === 'function' ? action.label(item, sub) : action.label;
   }
 
-  getSubItemActionIconName(action: TimelineSubItemAction, item: TimelineItem, sub: TimelineSubItem): string {
-    return typeof action.icon === 'function' ? action.icon(item, sub) : action.icon;
+  getSubItemActionIconName(action: TimelineSubItemAction, item: TimelineItem, sub: TimelineSubItem): any {
+    const icon = action.icon;
+    if (typeof icon === 'function') {
+      if (icon.prototype === undefined) {
+        return icon(item, sub);
+      }
+      return icon;
+    }
+    return icon;
   }
 
   isSubItemActionVisible(action: TimelineSubItemAction, item: TimelineItem, sub: TimelineSubItem): boolean {

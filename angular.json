@@ -44,9 +44,7 @@
             "browser": "projects/showcase/src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "projects/showcase/tsconfig.app.json",
-            "assets": [
-              { "glob": "**/*", "input": "projects/showcase/public" }
-            ],
+            "assets": [{ "glob": "**/*", "input": "projects/showcase/public" }],
             "styles": ["projects/showcase/src/styles.css"],
             "scripts": []
           },
@@ -56,8 +54,8 @@
                 "fonts": false
               },
               "budgets": [
-                { "type": "initial", "maximumWarning": "1.5mb", "maximumError": "2mb" },
-                { "type": "anyComponentStyle", "maximumWarning": "4kb", "maximumError": "8kb" }
+                { "type": "initial", "maximumWarning": "1.293mb", "maximumError": "1.293mb" },
+                { "type": "anyComponentStyle", "maximumWarning": "1kb", "maximumError": "1kb" }
               ],
               "outputHashing": "all"
             },

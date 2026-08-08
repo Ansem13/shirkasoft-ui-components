@@ -34,6 +34,9 @@ import {
   LucidePalette,
   LucideShieldCheck,
   LucideCpu,
+  LucideCopy,
+  LucideRocket,
+  LucideSparkles,
 } from '@lucide/angular';
 import pkg from '../../../../../../package.json';
 
@@ -77,7 +80,7 @@ interface Feature {
           <shk-tag
             severity="success"
             [rounded]="true"
-            icon="sparkles"
+            [icon]="LucideSparkles"
             styleClass="px-3 py-1 text-xs"
           >
             Angular {{ ngVersion }} · Standalone · Tree-shakable
@@ -96,7 +99,7 @@ interface Feature {
 
         <div class="relative flex flex-wrap items-center justify-center gap-3 mt-8">
           <shk-button
-            icon="rocket"
+            [icon]="LucideRocket"
             size="large"
             [raised]="true"
             (onClick)="go('/button')"
@@ -142,7 +145,7 @@ interface Feature {
               </code>
               <shk-button
                 severity="secondary"
-                icon="copy"
+                [icon]="LucideCopy"
                 ariaLabel="Copiar comando"
                 (onClick)="copy(command)"
               />
@@ -232,6 +235,9 @@ export class HomePage {
 
   protected pkg = pkg;
   protected ngVersion = '21';
+  protected LucideSparkles = LucideSparkles;
+  protected LucideRocket = LucideRocket;
+  protected LucideCopy = LucideCopy;
 
   cards: Card[] = [
     { path: '/text-field', label: 'Text Field', desc: 'Input con validación, password, textarea y modo búsqueda', icon: LucideType },

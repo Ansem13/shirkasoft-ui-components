@@ -25,16 +25,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   LucideDynamicIcon,
-  LucideSearch,
   LucideEye,
-  LucideEyeOff,
 } from '@lucide/angular';
-
-const icons: Record<string, any> = {
-  search: LucideSearch,
-  eye: LucideEye,
-  'eye-off': LucideEyeOff,
-};
+import { getIcon as getIconFromCentral } from '../utils/icons';
 
 @Component({
   selector: 'shk-text-field',
@@ -73,7 +66,7 @@ export class TextFieldComponent implements ControlValueAccessor {
   displayValue = input<string>('');
   autocomplete = input<string>('');
   searchButtonClick = output<void>();
-  protected readonly getIcon = (name: string) => icons[name] ?? LucideEye;
+  protected readonly getIcon = (name: any) => getIconFromCentral(name, LucideEye);
 
   inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
