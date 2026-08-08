@@ -211,6 +211,11 @@ export class TableComponent {
     initialValue: this.transloco.getActiveLang(),
   });
 
+  // FIX: señal reactiva de traducciones cargadas. Emite la Translation del
+  // idioma activo cuando el JSON termina de cargar (async) o cambia de idioma,
+  // para que pageReport no se congele con la clave cruda antes de la carga.
+  private translations = toSignal(this.transloco.selectTranslation());
+
   data = input<any[]>([]);
   columns = input<Column[]>([]);
   rowsPerPage = input<number>(10);
@@ -297,6 +302,7 @@ export class TableComponent {
   // FIX #14: pageReport ahora es un computed reactivo (incluye idioma como
   // dependencia) en vez de un método imperativo llamado desde el template.
   pageReport = computed(() => {
+    this.translations(); // fuerza recálculo cuando terminan de cargar las traducciones
     this.currentLang(); // fuerza recálculo al cambiar de idioma
     const total = this.effectiveTotalRecords();
     if (total === 0) {

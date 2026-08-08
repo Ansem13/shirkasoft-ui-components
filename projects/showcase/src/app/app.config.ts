@@ -74,8 +74,14 @@ export const appConfig: ApplicationConfig = {
       config: {
         availableLangs: ['es', 'en'],
         defaultLang: 'es',
+        fallbackLang: 'es',
         reRenderOnLangChange: true,
         prodMode: false,
+        missingHandler: {
+          logMissingKey: true,
+          allowEmpty: false,
+          useFallbackTranslation: true,
+        },
       },
       loader: TranslocoHttpLoader,
     }),
