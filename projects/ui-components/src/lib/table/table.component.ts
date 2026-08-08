@@ -6,6 +6,7 @@ import {
   signal,
   computed,
   effect,
+  linkedSignal,
   ChangeDetectionStrategy,
   untracked,
   ChangeDetectorRef,
@@ -252,7 +253,7 @@ export class TableComponent {
   searchQuery = signal<string>('');
   sortField = signal<string>('');
   sortOrder = signal<number>(1);
-  rowsPerPageLocal = signal<number>(10);
+  rowsPerPageLocal = linkedSignal(() => this.rowsPerPage());
 
   totalPages = computed(() =>
     Math.max(1, Math.ceil(this.effectiveTotalRecords() / this.rowsPerPageLocal())),
@@ -373,10 +374,6 @@ export class TableComponent {
           this.applySearch();
         }
       });
-    });
-
-    effect(() => {
-      this.rowsPerPageLocal.set(this.rowsPerPage());
     });
   }
 
