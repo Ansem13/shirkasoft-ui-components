@@ -24,6 +24,17 @@ import { ModalService, ModalConfig } from './modal.service';
 import { NotificationService } from '../notification/notification.service';
 import { getIcon as getIconFromCentral } from '../utils/icons';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Modal dialog that renders a dynamically loaded component, tracks its
+ * form validity and submit outputs, and delegates accept/cancel to the
+ * shared ModalService.
+ */
 @Component({
   selector: 'shk-modal',
   standalone: true,
@@ -40,26 +51,41 @@ export class ModalComponent {
   private transloco = inject(TranslocoService);
   private cdr = inject(ChangeDetectorRef);
 
+  /** Reference where the dynamic content is rendered. */
   container = viewChild('dynamicContent', { read: ViewContainerRef });
 
+  /** Configuration of the modal currently open (from the service). */
   currentConfig = signal<ModalConfig | null>(null);
+  /** Modal title. */
   title = signal('');
+  /** Whether the modal is visible. */
   visible = signal(false);
+  /** Generic loading flag for the footer actions. */
   loading = signal(false);
+  /** Whether the accept action is being processed. */
   isProcessing = signal(false);
+  /** Whether the modal is currently expanded to fullscreen. */
   isExpanded = signal(false);
+  /** True when the dynamic component reports a valid form. */
   isFormValid = signal(false);
 
+  /** Reference to the dynamically created component. */
   componentRef: ComponentRef<any> | null = null;
+  /** Subscriptions to the dynamic component outputs. */
   private subscriptions: Subscription[] = [];
 
+  /** Width of the modal (fullscreen when expanded). */
   computedModalWidth = computed(() => {
     return this.isExpanded() ? '100vw' : (this.currentConfig()?.width ?? '560px');
   });
 
+  /** Whether the footer buttons should be rendered. */
   modalButtonsVisible = computed(() => this.currentConfig()?.showButtons ?? true);
+  /** Whether the expand/fullscreen button is shown. */
   showExpandButton = computed(() => this.currentConfig()?.showExpandButton ?? false);
+  /** Resolved cancel button label. */
   cancelLabel = computed(() => this.currentConfig()?.cancelLabel || 'Cancelar');
+  /** Resolved accept button label. */
   acceptLabel = computed(() => this.currentConfig()?.acceptLabel || 'Aceptar');
 
   constructor() {
@@ -86,6 +112,7 @@ export class ModalComponent {
     this.destroyRef.onDestroy(() => this.cleanup());
   }
 
+  /** Updates visibility when the backdrop/close controls change. */
   onVisibleChange(show: boolean) {
     this.visible.set(show);
     if (!show) {
@@ -94,6 +121,7 @@ export class ModalComponent {
     this.cdr.markForCheck();
   }
 
+  /** Creates the dynamic component and wires its form/submit outputs. */
   private loadComponent(config: ModalConfig) {
     const containerRef = this.container();
     if (!containerRef) return;
@@ -126,12 +154,14 @@ export class ModalComponent {
     this.cdr.markForCheck();
   }
 
+  /** Subscribes to a dynamic component output if it exists. */
   private subscribeToOutput(output: any, callback: (value: any) => void) {
     if (output?.subscribe) {
       this.subscriptions.push(output.subscribe(callback));
     }
   }
 
+  /** Finalizes the submit flow, accepting the modal on success. */
   private handleSubmit(success: boolean) {
     this.isProcessing.set(false);
     this.loading.set(false);
@@ -141,6 +171,7 @@ export class ModalComponent {
     }
   }
 
+  /** Closes the modal, calling the dynamic component's `handleCancel` if any. */
   closeModal() {
     if (this.componentRef?.instance?.handleCancel) {
       this.componentRef.instance.handleCancel();
@@ -148,6 +179,7 @@ export class ModalComponent {
     this.doClose();
   }
 
+  /** Performs the actual close sequence and cleanup. */
   doClose() {
     this.visible.set(false);
     this.isProcessing.set(false);
@@ -162,11 +194,13 @@ export class ModalComponent {
     }, 100);
   }
 
+  /** Toggles between normal width and fullscreen. */
   toggleExpand() {
     this.isExpanded.update((v) => !v);
     this.cdr.markForCheck();
   }
 
+  /** Validates the dynamic component form and triggers its `onSubmit`. */
   onAccept() {
     if (!this.componentRef || !this.isDynamicComponent(this.componentRef.instance)) return;
 
@@ -195,6 +229,7 @@ export class ModalComponent {
     instance.onSubmit();
   }
 
+  /** Resolves the dynamic component's form (property or getter function). */
   private getForm(instance: any): FormGroup | null {
     if (!instance['form']) return null;
     return typeof instance['form'] === 'function'
@@ -202,6 +237,7 @@ export class ModalComponent {
       : instance['form'];
   }
 
+  /** Recursively checks for real validation errors (ignoring 'warning'). */
   private hasRealErrors(control: FormGroup | FormControl): boolean {
     if (control instanceof FormControl) {
       const errors = control.errors;
@@ -223,6 +259,7 @@ export class ModalComponent {
     );
   }
 
+  /** Marks a form (and all its descendants) as touched. */
   private markAllAsTouched(control: FormGroup | FormControl): void {
     control.markAsTouched();
     control.updateValueAndValidity({ onlySelf: true, emitEvent: true });
@@ -234,10 +271,12 @@ export class ModalComponent {
     }
   }
 
+  /** True when the component exposes both `onSubmit` and a `form`. */
   private isDynamicComponent(instance: any): boolean {
     return typeof instance?.onSubmit === 'function' && instance?.form !== undefined;
   }
 
+  /** Unsubscribes outputs and destroys the dynamic component. */
   private cleanup() {
     this.subscriptions.forEach((sub) => sub.unsubscribe());
     this.subscriptions = [];

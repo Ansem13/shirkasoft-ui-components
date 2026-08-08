@@ -3,6 +3,12 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 export type SkeletonShape = 'rectangle' | 'circle';
 export type SkeletonAnimation = 'wave' | 'pulse' | 'none';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Placeholder block shown while content is loading. */
 @Component({
   selector: 'shk-skeleton',

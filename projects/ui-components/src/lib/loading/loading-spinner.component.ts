@@ -1,5 +1,11 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Circular indeterminate spinner. */
 @Component({
   selector: 'shk-loading-spinner',

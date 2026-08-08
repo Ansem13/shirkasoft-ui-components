@@ -1,5 +1,11 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Horizontal bar that contains the shk-tab headers. */
 @Component({
   selector: 'shk-tablist',

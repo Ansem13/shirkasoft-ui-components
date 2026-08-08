@@ -15,6 +15,16 @@ export interface FieldsetHeaderAction {
 
 let fieldsetCounter = 0;
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Collapsible content group with a legend header, optional leading icon,
+ * badge and action buttons on the right side.
+ */
 @Component({
   selector: 'shk-fieldset',
   standalone: true,
@@ -110,17 +120,24 @@ export class FieldsetComponent {
   headerActions = input<FieldsetHeaderAction[]>([]);
   /** Custom content templates: key 'legend' (context: $implicit collapsed, expanded). */
   customTemplates = input<{ [key: string]: any }>({});
+  /** CSS classes for the extra shadow styling of the panel. */
   hasShadow = input<boolean>(true);
+  /** Accessible label for the expand action. */
   expandLabel = input<string>('Expandir');
+  /** Accessible label for the collapse action. */
   collapseLabel = input<string>('Colapsar');
 
   /** Emits the new expanded state when toggled. */
   toggle = output<boolean>();
+  /** Emitted when the fieldset is expanded. */
   expand = output<void>();
+  /** Emitted when the fieldset is collapsed. */
   collapse = output<void>();
 
+  /** Stable id linking the header button and the content region. */
   contentId = `shk-fieldset-content-${++fieldsetCounter}`;
 
+  /** Toggles the collapsed state and emits the new state (unless not toggleable). */
   onToggle(): void {
     if (!this.toggleable()) return;
     const wasCollapsed = this.collapsed();
@@ -134,10 +151,12 @@ export class FieldsetComponent {
     }
   }
 
+  /** Whether a header action can be rendered. */
   isHeaderActionVisible(action: FieldsetHeaderAction): boolean {
     return action.isVisible ? action.isVisible() : true;
   }
 
+  /** Whether a header action should be disabled. */
   isHeaderActionDisabled(action: FieldsetHeaderAction): boolean {
     return action.isDisabled ? action.isDisabled() : false;
   }

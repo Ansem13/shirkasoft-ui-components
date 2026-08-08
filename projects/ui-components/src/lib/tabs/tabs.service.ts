@@ -1,10 +1,18 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Shared state between shk-tabs and its projected tab/tabpanel children. */
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/** Shared state between shk-abs and its tab/tabpanel children. */
 @Injectable()
 export class TabsService {
+  /** Currently active tab value. */
   readonly active = signal<any>(undefined);
 
+  /** Sets the active tab to the given value. */
   select(value: any): void {
     this.active.set(value);
   }

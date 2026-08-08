@@ -1,7 +1,14 @@
 import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { LoadingSpinnerComponent } from './loading-spinner.component';
 
+/** Backdrop style behind the overlay: none, light or dark. */
 export type LoadingOverlayBackdrop = 'transparent' | 'light' | 'dark';
+
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
 
 /** Wraps content and shows a centered spinner over it while `visible` is true. */
 @Component({

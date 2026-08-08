@@ -12,6 +12,12 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** SVG radial knob with drag and keyboard support. Implements ControlValueAccessor. */
 @Component({
   selector: 'shk-knob',

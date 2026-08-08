@@ -2,6 +2,12 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 import { LucideDynamicIcon } from '@lucide/angular';
 import { getIcon } from '../utils/icons';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 export type TagSeverity = 'secondary' | 'success' | 'info' | 'warning' | 'danger' | 'contrast';
 
 const SEVERITY_CLASS: Record<TagSeverity, string> = {

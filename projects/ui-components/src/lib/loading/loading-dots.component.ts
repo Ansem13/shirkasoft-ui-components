@@ -1,5 +1,11 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Bouncing dots loading indicator. */
 @Component({
   selector: 'shk-loading-dots',
@@ -69,5 +75,6 @@ export class LoadingDotsComponent {
   /** Optional text shown next to the dots. */
   label = input<string>('');
 
+  /** Array of dot indices to render based on the `count` input. */
   protected dots = computed(() => Array.from({ length: Math.max(1, this.count()) }));
 }

@@ -33,6 +33,16 @@ export interface SidebarGroup {
   items: SidebarItem[];
 }
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Collapsible vertical navigation sidebar with groups, icons, badges,
+ * role-based filtering, responsive mobile drawer and tooltips.
+ */
 @Component({
   selector: 'shk-sidebar',
   standalone: true,
@@ -65,33 +75,57 @@ export interface SidebarGroup {
 })
 export class SidebarComponent {
   private platformId = inject(PLATFORM_ID);
+  /** Flat list of navigation items (used when no groups are provided). */
   items = input<SidebarItem[]>([]);
+  /** Grouped navigation items; takes precedence over `items`. */
   groups = input<SidebarGroup[]>([]);
+  /** Brand title shown at the top of the sidebar. */
   title = input<string>('');
+  /** Subtitle under the title. */
   subtitle = input<string>('');
+  /** Brand logo image/url shown at the top. */
   logo = input<string>('');
+  /** id of the item currently highlighted as active. */
   activeItemId = input<string>('');
+  /** Role used to filter items that declare `roles`. */
   userRole = input<string>('');
+  /** Whether the sidebar can collapse into a rail. */
   collapsible = input<boolean>(true);
+  /** Shows the expand/collapse toggle button. */
   showToggle = input<boolean>(true);
+  /** Enables the mobile drawer behaviour below lg breakpoint. */
   responsive = input<boolean>(true);
+  /** Keeps the sidebar fixed while the page scrolls. */
   fixed = input<boolean>(false);
+  /** Adds a drop shadow to the sidebar. */
   hasShadow = input<boolean>(true);
+  /** Width in expanded state. */
   expandedWidth = input<string>('16rem');
+  /** Width when collapsed. */
   collapsedWidth = input<string>('5rem');
+  /** Group ids opened by default on load. */
   defaultExpanded = input<string[]>([]);
+  /** Optional transform applied to item labels (e.g. i18n). */
   labelPipe = input<(label: string) => string>((label: string) => label);
+  /** Tooltip for the expand action. */
   expandTooltip = input<string>('Expandir');
+  /** Tooltip for the collapse action. */
   collapseTooltip = input<string>('Colapsar');
 
+  /** Collapsed state, bindable with [(collapsed)]. */
   collapsed = model<boolean>(false);
+  /** Mobile drawer open state, bindable with [(mobileOpen)]. */
   mobileOpen = model<boolean>(false);
 
+  /** Emitted when a navigation item is clicked. */
   itemClick = output<SidebarItem>();
+  /** Emitted with the new collapsed state after toggling. */
   toggle = output<boolean>();
 
   protected getIcon = (name: any) => getIconFromCentral(name, LucideMenu);
+  /** Currently selected item id. */
   protected selectedId = signal('');
+  /** Set of group ids currently expanded. */
   protected expandedGroups = signal<Set<string>>(new Set());
 
   private isBrowser = false;
@@ -130,10 +164,12 @@ export class SidebarComponent {
     });
   }
 
+  /** Current sidebar width depending on the collapsed state. */
   protected width = computed(() =>
     this.collapsed() ? this.collapsedWidth() : this.expandedWidth(),
   );
 
+  /** Navigation items after group flattening and role filtering. */
   protected navItems = computed<SidebarItem[]>(() => {
     const role = this.userRole();
     const base = this.groups().length ? this.groups().flatMap((g) => g.items) : this.items();
@@ -143,6 +179,7 @@ export class SidebarComponent {
     });
   });
 
+  /** Closes the mobile drawer when the window grows below lg. */
   @HostListener('window:resize', ['$event'])
   onResize(_event: Event): void {
     if (this.responsive() && this.isBrowser && window.innerWidth < 1024) {
@@ -150,22 +187,27 @@ export class SidebarComponent {
     }
   }
 
+  /** Applies the `labelPipe` transform to an item label. */
   protected label(item: SidebarItem): string {
     return this.labelPipe()(item.label);
   }
 
+  /** Whether the item matches the selected id. */
   protected isItemActive(item: SidebarItem): boolean {
     return !!item.id && item.id === this.selectedId();
   }
 
+  /** Whether one of the item's children is currently active. */
   protected isGroupActive(item: SidebarItem): boolean {
     return item.children?.some((c) => c.id === this.selectedId()) ?? false;
   }
 
+  /** Whether a group is expanded. */
   protected isGroupExpanded(item: SidebarItem): boolean {
     return this.expandedGroups().has(item.id);
   }
 
+  /** Toggles the expanded state of a group. */
   protected toggleGroup(item: SidebarItem): void {
     this.expandedGroups.update((set) => {
       const next = new Set(set);
@@ -178,6 +220,7 @@ export class SidebarComponent {
     });
   }
 
+  /** Selects an item, emits `itemClick` and closes the mobile drawer when needed. */
   protected onItemClick(item: SidebarItem): void {
     if (item.disabled) return;
     this.selectedId.set(item.id);
@@ -187,6 +230,7 @@ export class SidebarComponent {
     }
   }
 
+  /** Toggles collapse (desktop) or the mobile drawer (below lg). */
   protected onToggle(): void {
     if (this.responsive() && this.isBrowser && window.innerWidth < 1024) {
       this.mobileOpen.update((v) => !v);

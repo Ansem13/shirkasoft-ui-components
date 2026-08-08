@@ -1,3 +1,8 @@
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
 import {
   LucideArrowLeft,
   LucideArrowUpDown,
@@ -33,6 +38,7 @@ import {
   LucideX,
 } from '@lucide/angular';
 
+/** Maps the icon names used across the library to their Lucide component. */
 export const ICONS: Record<string, any> = {
   'arrow-left': LucideArrowLeft,
   'arrow-up-down': LucideArrowUpDown,
@@ -68,6 +74,10 @@ export const ICONS: Record<string, any> = {
   x: LucideX,
 };
 
+/**
+ * Resolves the icon passed to a component into a lucide component.
+ * Accepts a registered string name, an existing lucide component or a LucideIconData object.
+ */
 export function getIcon(icon?: any, fallback: any = LucideCircleQuestionMark): any {
   if (!icon) return null;
   if (typeof icon === 'string') {

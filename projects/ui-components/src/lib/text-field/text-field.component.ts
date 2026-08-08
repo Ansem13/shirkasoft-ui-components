@@ -29,6 +29,16 @@ import {
 } from '@lucide/angular';
 import { getIcon as getIconFromCentral } from '../utils/icons';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Text input (or textarea) that implements ControlValueAccessor with built-in
+ * validation messages, card/number formatting, password reveal and search mode.
+ */
 @Component({
   selector: 'shk-text-field',
   standalone: true,
@@ -46,49 +56,81 @@ import { getIcon as getIconFromCentral } from '../utils/icons';
 export class TextFieldComponent implements ControlValueAccessor {
   private cdr = inject(ChangeDetectorRef);
 
+  /** id attribute applied to the native input. */
   id = input<string>('');
+  /** Formats the value as a credit card number (XXXX-XXXX-XXXX-XXXX). */
   formatCard = input<boolean>(false);
+  /** Blocks the minus sign from being typed. */
   preventNegative = input<boolean>(false);
+  /** Label rendered above the field. */
   label = input<string>('');
+  /** Native input type ('text', 'password', 'number', etc.). */
   type = input<string>('text');
+  /** Allows digits only, stripping any other character. */
   numbersOnly = input<boolean>(false);
+  /** When true, allows decimals and normalizes ',' to '.'. */
   allowDecimals = input<boolean>(false);
+  /** Maximum number of characters the user can type. */
   maxLength = input<number | undefined>(undefined);
+  /** Placeholder text of the native input. */
   placeholder = input<string>('');
+  /** Custom messages keyed by validation error name. */
   errorMessages = input<{ [key: string]: string }>({});
+  /** Parent reactive form used to resolve the control by label. */
   formGroup = input<FormGroup | undefined>(undefined);
+  /** Reactive control bound directly to this field. */
   control = input<FormControl | undefined>(undefined);
+  /** Disables the field. */
   disabled = input<boolean>(false);
+  /** Custom error message shown regardless of validation errors. */
   errorMessage = input<string>('');
+  /** Renders a textarea instead of an input. */
   isTextArea = input<boolean>(false);
+  /** Height classes applied when `isTextArea` is true. */
   textAreaHeight = input<string>('h-28');
+  /** Renders the field as a read-only search trigger. */
   searchMode = input<boolean>(false);
+  /** Value shown when `searchMode` is enabled. */
   displayValue = input<string>('');
+  /** Native autocomplete attribute. */
   autocomplete = input<string>('');
+  /** Emitted when the search button is clicked (search mode). */
   searchButtonClick = output<void>();
   protected readonly getIcon = (name: any) => getIconFromCentral(name, LucideEye);
 
+  /** Reference to the native input element. */
   inputElement = viewChild<ElementRef<HTMLInputElement>>('input');
+  /** Reference to the native textarea element. */
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
 
+  /** Internal raw value of the field. */
   private _value = signal<any>('');
+  /** Reactive disabled state from the form control. */
   private _disabledState = signal<boolean>(false);
+  /** Whether the password is currently revealed. */
   showPassword = signal<boolean>(false);
+  /** Tracks whether the control was in error at some point (for "was fixed" UX). */
   hadError = signal<boolean>(false);
+  /** Counter bumped to trigger recomputation of derived error signals. */
   private errorTracker = signal<number>(0);
 
+  /** Text displayed in search mode when `displayValue` is set. */
   displayLabel = computed(() => {
     if (this.searchMode() && this.displayValue()) {
       return this.displayValue();
     }
     return '';
   });
+  /** Prevents re-subscribing to the same form control. */
   private subscribed = signal<boolean>(false);
 
+  /** Effective disabled state combining the input and the form binding. */
   isDisabled = computed(() => this.disabled() || this._disabledState());
 
+  /** Current field value. */
   value = computed(() => this._value());
 
+  /** Resolves the reactive control: explicit `control` or `formGroup.get(label)`. */
   actualControl = computed(() => {
     const ctrl = this.control();
     if (ctrl) return ctrl;
@@ -101,6 +143,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     return undefined;
   });
 
+  /** True when the resolved control is invalid and dirty or touched. */
   shouldShowError = computed(() => {
     this.errorTracker();
 
@@ -108,6 +151,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     return ctrl?.invalid && (ctrl?.dirty || ctrl?.touched);
   });
 
+  /** True when the control had an error before and is now valid (success state). */
   wasFixedError = computed(() => {
     this.errorTracker();
 
@@ -115,6 +159,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     return this.hadError() && ctrl?.valid && ctrl?.touched;
   });
 
+  /** Resolved list of error messages for the current control state. */
   getErrorMessages = computed(() => {
     this.errorTracker();
 
@@ -153,6 +198,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     });
   });
 
+  /** Effective input type (handles textarea and password reveal). */
   effectiveType = computed(() => {
     if (this.isTextArea()) return 'text';
     if (this.type() === 'password' && this.showPassword()) return 'text';
@@ -160,7 +206,10 @@ export class TextFieldComponent implements ControlValueAccessor {
   });
 
   private transloco = inject(TranslocoService);
+  /** Callback notified with the new value (ControlValueAccessor). */
   private onChange: (value: any) => void = () => {};
+
+  /** Callback notified when the field is touched (ControlValueAccessor). */
   private onTouched: () => void = () => {};
   private destroyRef = inject(DestroyRef);
 
@@ -212,6 +261,7 @@ export class TextFieldComponent implements ControlValueAccessor {
       });
   }
 
+  /** Prevents disallowed characters based on the `numbersOnly`/`allowDecimals` config. */
   numberValidation(event: KeyboardEvent) {
     const allowedKeys = [
       'Backspace',
@@ -260,6 +310,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     event.preventDefault();
   }
 
+  /** Marks the field as touched and refreshes the error state. */
   onBlur(): void {
     this.onTouched();
 
@@ -271,6 +322,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     }
   }
 
+  /** Formats the raw input as a credit card number and notifies the control. */
   onCardInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let value = input.value.replace(/[^0-9]/g, '');
@@ -291,6 +343,7 @@ export class TextFieldComponent implements ControlValueAccessor {
     this.onChange(formatted);
   }
 
+  /** Handles raw input: applies number/card/max-length formatting and notifies the control. */
   onInput(event: Event): void {
     const input = event.target as HTMLInputElement | HTMLTextAreaElement;
     let newValue = input.value;
@@ -331,10 +384,12 @@ export class TextFieldComponent implements ControlValueAccessor {
     }
   }
 
+  /** Toggles the visibility of a password field. */
   togglePasswordVisibility(): void {
     this.showPassword.update((v) => !v);
   }
 
+  /** Sets the value from the form control applying the same formatting rules. */
   writeValue(value: any): void {
     let processedValue = value;
 
@@ -364,14 +419,17 @@ export class TextFieldComponent implements ControlValueAccessor {
     }
   }
 
+  /** Registers the callback invoked on value changes (ControlValueAccessor). */
   registerOnChange(fn: any): void {
     this.onChange = fn;
   }
 
+  /** Registers the callback invoked when the field is touched. */
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
   }
 
+  /** Reflects the disabled state of the form control. */
   setDisabledState(isDisabled: boolean): void {
     this._disabledState.set(isDisabled);
     this.cdr.markForCheck();

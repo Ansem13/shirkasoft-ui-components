@@ -14,6 +14,16 @@ import { BreadcrumbItem, BreadcrumbService } from './breadcrumb.service';
 
 export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Navigation breadcrumb showing the current page hierarchy. Can be fed with
+ * static items or driven by the shared BreadcrumbService.
+ */
 @Component({
   selector: 'shk-breadcrumb',
   standalone: true,
@@ -126,12 +136,17 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
 export class BreadcrumbComponent implements OnInit, OnDestroy {
   private readonly breadcrumbService = inject(BreadcrumbService);
 
+  /** Static list of breadcrumb items. Takes precedence over the service items. */
   items = input<BreadcrumbItem[]>([]);
+  /** Visual separator between items: 'chevron', 'slash' or 'arrow'. */
   separator = input<BreadcrumbSeparator>('chevron');
+  /** When true, subscribes to the BreadcrumbService to resolve items. */
   useService = input<boolean>(true);
 
+  /** Items received from the BreadcrumbService. */
   protected serviceItems = signal<BreadcrumbItem[]>([]);
 
+  /** Final items: static `items` if provided, otherwise the service items. */
   protected resolvedItems = computed<BreadcrumbItem[]>(() => {
     const staticItems = this.items();
     if (staticItems.length > 0) return staticItems;
@@ -139,6 +154,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     return [];
   });
 
+  /** Active subscription to the breadcrumb stream. */
   private serviceSub: { unsubscribe(): void } | null = null;
 
   constructor() {
@@ -147,6 +163,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Subscribes to the BreadcrumbService when `useService` is enabled. */
   ngOnInit(): void {
     if (this.useService()) {
       this.serviceSub = this.breadcrumbService.breadcrumbs$.subscribe((items) => {
@@ -155,6 +172,7 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Unsubscribes from the breadcrumb stream to avoid leaks. */
   ngOnDestroy(): void {
     this.serviceSub?.unsubscribe();
   }

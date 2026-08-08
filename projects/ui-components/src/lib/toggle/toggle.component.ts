@@ -2,6 +2,16 @@ import { Component, forwardRef, input, output, signal, effect } from '@angular/c
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Switch / checkbox component that implements ControlValueAccessor so it can
+ * be used with reactive and template-driven forms.
+ */
 @Component({
   selector: 'shk-toggle',
   standalone: true,
@@ -59,15 +69,24 @@ import { CommonModule } from '@angular/common';
   ],
 })
 export class ToggleComponent implements ControlValueAccessor {
+  /** Text displayed next to the control. */
   label = input<string>('');
+  /** Visual style: 'toggle' (switch) or 'checkbox'. Defaults to 'toggle'. */
   mode = input<'toggle' | 'checkbox'>('toggle');
+  /** Manually controlled checked state (supports one-way binding). */
   checked = input<boolean | undefined>(undefined);
+  /** Emitted with the new value when the user toggles the control. */
   checkedChange = output<boolean>();
 
+  /** Internal controlled/reactive value. */
   _value = signal(false);
+  /** Reactive disabled state. */
   _disabled = signal(false);
 
+  /** Callback notified with the new value on change (ControlValueAccessor). */
   private onChange: (value: boolean) => void = () => {};
+
+  /** Callback notified when the control loses focus or is touched. */
   private onTouched: () => void = () => {};
 
   constructor() {
@@ -79,22 +98,30 @@ export class ToggleComponent implements ControlValueAccessor {
     });
   }
 
+  /** Sets the value from the form control. */
   writeValue(value: any): void {
     this._value.set(!!value);
   }
 
+  /** Registers the callback invoked on value changes (ControlValueAccessor). */
   registerOnChange(fn: any): void {
     this.onChange = fn;
   }
 
+  /** Registers the callback invoked when the control is touched. */
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
   }
 
+  /** Reflects the disabled state of the form control. */
   setDisabledState(isDisabled: boolean): void {
     this._disabled.set(isDisabled);
   }
 
+  /**
+   * Inverts the current value (unless disabled), notifies the form control,
+   * marks the control as touched and emits `checkedChange`.
+   */
   toggle(): void {
     if (this._disabled()) return;
     const newValue = !this._value();

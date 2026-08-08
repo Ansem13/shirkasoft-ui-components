@@ -1,6 +1,12 @@
 import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { TabsService } from './tabs.service';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** A single tab header. Clicking it activates the matching panel. */
 @Component({
   selector: 'shk-tab',
@@ -69,9 +75,12 @@ export class TabComponent {
   /** Extra CSS classes. */
   styleClass = input<string>('');
 
+  /** Shared service used to read the active tab value. */
   protected tabsSvc = inject(TabsService);
+  /** Whether this tab is the active one. */
   protected active = computed(() => this.tabsSvc.active() === this.value());
 
+  /** Activates this tab through the shared service. */
   select(): void {
     if (this.disabled()) return;
     this.tabsSvc.select(this.value());

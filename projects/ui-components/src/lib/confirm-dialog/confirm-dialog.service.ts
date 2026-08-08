@@ -9,6 +9,13 @@ import {
 } from '@angular/core';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/** Options for opening a confirmation dialog. */
 export interface ConfirmConfig {
   title?: string;
   message: string;
@@ -20,8 +27,13 @@ export interface ConfirmConfig {
   loading?: boolean;
 }
 
+/**
+ * Programmatically opens the confirmation dialog and resolves a Promise
+ * with the user's decision (true = confirm, false = cancel).
+ */
 @Injectable({ providedIn: 'root' })
 export class ConfirmDialogService {
+  /** Reference to the currently open dialog, if any. */
   private dialogRef: ComponentRef<ConfirmDialogComponent> | null = null;
 
   private destroyRef  = inject(DestroyRef);
@@ -32,6 +44,10 @@ export class ConfirmDialogService {
     this.destroyRef.onDestroy(() => this.cleanupDialog());
   }
 
+  /**
+   * Opens a confirmation dialog with the given configuration and returns a
+   * promise resolving with the user's choice.
+   */
   async confirm(config: ConfirmConfig): Promise<boolean> {
     if (this.dialogRef) this.cleanupDialog();
 
@@ -57,6 +73,7 @@ export class ConfirmDialogService {
     }
   }
 
+  /** Detaches and destroys the mounted dialog if present. */
   private cleanupDialog(): void {
     if (this.dialogRef) {
       this.appRef.detachView(this.dialogRef.hostView);

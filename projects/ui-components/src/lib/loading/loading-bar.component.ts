@@ -1,5 +1,11 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Progress bar with an indeterminate sweep or a determinate percentage. */
 @Component({
   selector: 'shk-loading-bar',
@@ -62,6 +68,7 @@ export class LoadingBarComponent {
   /** Renders fully rounded ends. */
   rounded = input<boolean>(true);
 
+  /** Fill width/style for the determinate mode, empty for indeterminate. */
   protected fillStyle = computed(() => {
     if (this.indeterminate()) return {};
     return { width: `${Math.max(0, Math.min(100, this.progress()))}%` };

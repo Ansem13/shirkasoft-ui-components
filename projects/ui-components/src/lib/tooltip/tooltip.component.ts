@@ -11,10 +11,15 @@ import { DOCUMENT } from '@angular/common';
 const TOOLTIP_Z_INDEX = '2147483647';
 
 /**
- * Tooltip que se renderiza en `document.body` con `position: fixed`, de modo
- * que siempre flota por encima de cualquier contenedor (tablas con
- * `overflow: hidden`, modales, scroll wrappers, etc.) y nunca queda
- * recortado ni pasa por debajo de su elemento ancla.
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Tooltip rendered in `document.body` with `position: fixed`, so it always
+ * floats above any container (tables with `overflow: hidden`, modals, scroll
+ * wrappers, etc.) and never gets clipped or hidden behind its anchor element.
  */
 @Component({
   selector: 'shk-tooltip',
@@ -26,17 +31,24 @@ const TOOLTIP_Z_INDEX = '2147483647';
   `,
 })
 export class TooltipComponent implements OnDestroy {
+  /** Content of the tooltip. */
   readonly text = input<string>('');
+  /** Preferred placement relative to the trigger. */
   readonly position = input<'top' | 'bottom' | 'right'>('bottom');
+  /** 'hover' shows on mouse enter; 'fixed' stays pinned to the content. */
   readonly mode = input<'hover' | 'fixed'>('hover');
+  /** Distance (px) between the tooltip and the trigger. */
   readonly offset = input(8);
 
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly document = inject(DOCUMENT);
 
+  /** The dynamically created tooltip element. */
   private tooltipEl: HTMLElement | null = null;
+  /** Unsubscribe callbacks for the scroll/resize listeners. */
   private cleanup: (() => void) | null = null;
 
+  /** Shows the tooltip over the host trigger on mouseenter. */
   @HostListener('mouseenter')
   onMouseEnter(): void {
     if (!this.text()) return;
@@ -47,11 +59,13 @@ export class TooltipComponent implements OnDestroy {
     this.show(trigger);
   }
 
+  /** Hides the tooltip on mouseleave. */
   @HostListener('mouseleave')
   onMouseLeave(): void {
     this.hide();
   }
 
+  /** Creates and positions the tooltip element on `document.body`. */
   private show(trigger: HTMLElement): void {
     this.removeTooltip();
 
@@ -104,6 +118,7 @@ export class TooltipComponent implements OnDestroy {
     };
   }
 
+  /** Computes the tooltip position, clamped to the viewport. */
   private computePosition(
     rect: DOMRect,
     width: number,
@@ -139,6 +154,7 @@ export class TooltipComponent implements OnDestroy {
     return { left, top };
   }
 
+  /** Fades the tooltip out and removes it from the DOM. */
   private hide(): void {
     if (!this.tooltipEl) return;
     const el = this.tooltipEl;
@@ -149,6 +165,7 @@ export class TooltipComponent implements OnDestroy {
     }, 150);
   }
 
+  /** Removes the tooltip and its listeners. */
   private removeTooltip(): void {
     this.cleanup?.();
     this.cleanup = null;
@@ -156,6 +173,7 @@ export class TooltipComponent implements OnDestroy {
     this.tooltipEl = null;
   }
 
+  /** Cleans up the tooltip on component destroy. */
   ngOnDestroy(): void {
     this.removeTooltip();
   }

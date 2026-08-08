@@ -1,22 +1,42 @@
 import { Injectable, signal } from '@angular/core';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/** Toast-style notification entry. */
 export interface Notification {
   id: string;
   message: string;
   type: 'success' | 'error' | 'warning' | 'info';
+  /** Current progress 0-100 when `showProgress` is true. */
   progress?: number;
+  /** Whether the notification renders a progress indicator. */
   showProgress?: boolean;
 }
 
+/**
+ * Central notification store. Components push/update/remove notifications
+ * reactively through signals for the notification component to render.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class NotificationService {
+  /** Reactive list of visible notifications. */
   private notificationsSignal = signal<Notification[]>([]);
+  /** Monotonic id counter for new notifications. */
   private currentId = 0;
 
+  /** Readonly reactive list of visible notifications. */
   notifications = this.notificationsSignal.asReadonly();
 
+  /**
+   * Adds a notification and returns its id. When `showProgress` is false and
+   * `duration` is positive, it auto-removes after that many ms.
+   */
   addNotification(
     message: string,
     type: Notification['type'] = 'info',
@@ -44,6 +64,7 @@ export class NotificationService {
     return id;
   }
 
+  /** Updates a progress notification; auto-removes when progress hits 100. */
   updateProgress(notificationId: string, progress: number) {
     const currentNotifications = this.notificationsSignal();
     const index = currentNotifications.findIndex(
@@ -65,16 +86,19 @@ export class NotificationService {
     }
   }
 
+  /** Removes the given notification. */
   removeNotification(notification: Notification): void {
     this.removeNotificationById(notification.id);
   }
 
+  /** Removes the notification with the given id. */
   removeNotificationById(notificationId: string): void {
     this.notificationsSignal.update((notifications) =>
       notifications.filter((n) => n.id !== notificationId)
     );
   }
 
+  /** Removes every visible notification. */
   clearAll(): void {
     this.notificationsSignal.set([]);
   }

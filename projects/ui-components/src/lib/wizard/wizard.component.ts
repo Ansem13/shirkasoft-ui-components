@@ -37,6 +37,16 @@ export class ShkWizardStepContent {
 
 let wizardCounter = 0;
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Multi-step wizard with a progress stepper, header, footer actions and
+ * content templates declared with `shkWizardStepContent`.
+ */
 @Component({
   selector: 'shk-wizard',
   standalone: true,

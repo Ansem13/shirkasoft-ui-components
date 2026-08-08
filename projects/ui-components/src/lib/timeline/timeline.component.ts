@@ -18,6 +18,12 @@ import {
 } from '@lucide/angular';
 import { getIcon as getIconFromCentral } from '../utils/icons';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** A chip shown under a sub item (time, pricing model, quantity, etc). */
 export interface TimelineMeta {
   icon: string | any;

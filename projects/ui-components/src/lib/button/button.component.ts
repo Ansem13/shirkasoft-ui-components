@@ -7,6 +7,12 @@ export type ButtonSeverity =
 export type ButtonSize = 'small' | 'large';
 export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
 /** Generic button with icon, severity variants, loading state and sizes. */
 @Component({
   selector: 'shk-button',

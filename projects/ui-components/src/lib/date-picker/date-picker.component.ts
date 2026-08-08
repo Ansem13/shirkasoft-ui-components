@@ -23,8 +23,20 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 
+/** Which granularity the picker edits: a day, a month or a year. */
 export type DatePickerView = 'date' | 'month' | 'year';
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Date/time picker implemented as a ControlValueAccessor. Supports choosing a
+ * day, month or year, optional time selection (with seconds/12-hour format),
+ * min/max constraints and locale-aware labels.
+ */
 @Component({
   selector: 'shk-date-picker',
   standalone: true,
@@ -45,48 +57,83 @@ export class DatePickerComponent implements ControlValueAccessor {
   private destroyRef = inject(DestroyRef);
   private transloco = inject(TranslocoService);
 
+  /** HTML id for the input (for label/for pairing). */
   id = input<string>('');
+  /** Granularity of the picker ('date' | 'month' | 'year'). */
   view = input<DatePickerView>('date');
+  /** Label shown above the input. */
   label = input<string>('');
+  /** Placeholder of the input. */
   placeholder = input<string>('');
+  /** FormGroup used to resolve the control from `label`. */
   formGroup = input<FormGroup | undefined>(undefined);
+  /** Directly bound FormControl. */
   control = input<FormControl | undefined>(undefined);
+  /** Disables the picker. */
   disabled = input<boolean>(false);
+  /** Custom error message displayed (overrides translated ones). */
   errorMessage = input<string>('');
+  /** Per-validation-key custom error messages. */
   errorMessages = input<{ [key: string]: string }>({});
+  /** Minimum allowed date (YYYY-MM-DD) or year/month string. */
   minValue = input<string>('');
+  /** Maximum allowed date (YYYY-MM-DD) or year/month string. */
   maxValue = input<string>('');
+  /** Locale used for month/day names and formatted labels. */
   locale = input<string>('es');
+  /** Edits only the time portion of the value. */
   timeOnly = input<boolean>(false);
+  /** Shows the time selectors alongside the date. */
   showTime = input<boolean>(false);
+  /** Hour format: '12' or '24'. */
   hourFormat = input<'12' | '24'>('24');
+  /** Whether the seconds selector is shown. */
   showSeconds = input<boolean>(false);
+  /** Step (in minutes) for the minute selector. */
   minuteStep = input<number>(1);
 
+  /** Whether the dropdown calendar is open. */
   isOpen = signal(false);
+  /** Year currently displayed in the calendar. */
   viewYear = signal(new Date().getFullYear());
+  /** Month currently displayed in the calendar (0-based). */
   viewMonth = signal(new Date().getMonth());
+  /** Starting year of the decade shown in year view. */
   viewDecade = signal(Math.floor(new Date().getFullYear() / 10) * 10);
+  /** Hour selected in the time selectors. */
   viewHour = signal(0);
+  /** Minute selected in the time selectors. */
   viewMinute = signal(0);
+  /** Second selected in the time selectors. */
   viewSecond = signal(0);
+  /** Meridiem selected in 12-hour format. */
   viewMeridiem = signal<'AM' | 'PM'>('AM');
+  /** Date part selected but not yet committed until the time is confirmed. */
   private pendingDate = signal<string | null>(null);
 
+  /** Underlying value (mirrors the reactive control). */
   private _value = signal<string | null>(null);
+  /** Disabled state coming from the reactive form infrastructure. */
   private _disabledState = signal<boolean>(false);
+  /** Whether status subscriptions have been attached to the control. */
   private subscribed = signal(false);
   private valueSubscribed = signal(false);
+  /** Counter used to recompute the error helpers reactively. */
   private errorTracker = signal(0);
+  /** Whether an error was displayed at some point. */
   hadError = signal(false);
 
+  /** ControlValueAccessor callbacks. */
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
 
+  /** Current value of the picker. */
   value = computed(() => this._value());
 
+  /** Whether the picker is disabled (input or reactive form). */
   isDisabled = computed(() => this.disabled() || this._disabledState());
 
+  /** Resolves the control from `control` input or `formGroup`+`label`. */
   actualControl = computed(() => {
     const ctrl = this.control();
     if (ctrl) return ctrl;
@@ -96,18 +143,21 @@ export class DatePickerComponent implements ControlValueAccessor {
     return undefined;
   });
 
+  /** Whether the bound control should show its error message. */
   shouldShowError = computed(() => {
     this.errorTracker();
     const ctrl = this.actualControl();
     return ctrl?.invalid && (ctrl?.dirty || ctrl?.touched);
   });
 
+  /** Whether an error was fixed (invalid before, now valid and touched). */
   wasFixedError = computed(() => {
     this.errorTracker();
     const ctrl = this.actualControl();
     return this.hadError() && ctrl?.valid && ctrl?.touched;
   });
 
+  /** Validation error messages to display, custom or translated. */
   getErrorMessages = computed(() => {
     this.errorTracker();
     const customError = this.errorMessage();
@@ -130,6 +180,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     });
   });
 
+  /** Date part displayed in the calendar (pending date or committed value). */
   displayedDate = computed(() => {
     if (this.timeOnly()) return null;
     const value = this.pendingDate();
@@ -139,6 +190,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     return this.datePartOf(current);
   });
 
+  /** Human-readable label for the selected value in the input. */
   displayLabel = computed(() => {
     const value = this._value();
     if (!value) return '';
@@ -175,6 +227,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     return label;
   });
 
+  /** Localized short month names for the year view. */
   monthNames = computed(() => {
     const fmt = new Intl.DateTimeFormat(this.locale(), { month: 'short' });
     return Array.from({ length: 12 }, (_, i) => {
@@ -183,6 +236,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     });
   });
 
+  /** Localized short weekday names for the calendar header. */
   dayNames = computed(() => {
     const fmt = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });
     return Array.from({ length: 7 }, (_, i) => {
@@ -191,14 +245,17 @@ export class DatePickerComponent implements ControlValueAccessor {
     });
   });
 
+  /** Number of days in the currently viewed month. */
   daysInMonth = computed(() => {
     return new Date(this.viewYear(), this.viewMonth() + 1, 0).getDate();
   });
 
+  /** Weekday index (0=Sunday) of the first day of the viewed month. */
   firstDayOfMonth = computed(() => {
     return new Date(this.viewYear(), this.viewMonth(), 1).getDay();
   });
 
+  /** Calendar grid: nulls for leading blanks then the days of the month. */
   calendarDays = computed(() => {
     const totalDays = this.daysInMonth();
     const firstDay = this.firstDayOfMonth();
@@ -208,6 +265,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     return days;
   });
 
+  /** Whether the prev navigation button is allowed by `minValue`. */
   canGoPrev = computed(() => {
     const v = this.view();
     const min = this.minValue();
@@ -224,6 +282,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     return minY === undefined || this.viewYear() > minY;
   });
 
+  /** Whether the next navigation button is allowed by `maxValue`. */
   canGoNext = computed(() => {
     const v = this.view();
     const max = this.maxValue();
@@ -240,29 +299,35 @@ export class DatePickerComponent implements ControlValueAccessor {
     return maxY === undefined || this.viewYear() < maxY;
   });
 
+  /** Year of the displayed date, if any. */
   selectedYear = computed(() => {
     const value = this.displayedDate();
     return value ? Number(value.split('-')[0]) : null;
   });
 
+  /** Month index (0-based) of the displayed date, if any. */
   selectedMonth = computed(() => {
     const value = this.displayedDate();
     return value ? Number(value.split('-')[1]) - 1 : null;
   });
 
+  /** Day of the displayed date, if any (date view only). */
   selectedDay = computed(() => {
     const value = this.displayedDate();
     return value && this.view() === 'date' ? Number(value.split('-')[2]) : null;
   });
 
+  /** 12 years of the viewed decade for the year view. */
   decadeYears = computed(() => {
     const start = this.viewDecade();
     return Array.from({ length: 12 }, (_, i) => start + i);
   });
 
+  /** (Unused legacy placeholder) plain year list. */
   years: number[] = [];
 
   constructor() {
+    // Attach error-state subscriptions to the validated control once found.
     effect(() => {
       const ctrl = this.actualControl();
       if (!ctrl) {
@@ -283,6 +348,7 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.subscribed.set(true);
     });
 
+    // One-way sync from the reactive control to the internal value signal.
     effect(() => {
       const ctrl = this.actualControl();
       if (!ctrl) return;
@@ -301,6 +367,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     });
   }
 
+  /** Closes the dropdown when clicking outside the component. */
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
@@ -309,11 +376,13 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
+  /** Closes the dropdown on Escape. */
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.close();
   }
 
+  /** Opens/closes the dropdown, syncing the calendar to the current value. */
   toggle(): void {
     if (this.isDisabled()) return;
     if (this.isOpen()) {
@@ -324,6 +393,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
+  /** Aligns the calendar view signals with the current value (or today). */
   private syncViewToValue(): void {
     const val = this._value();
     const v = this.view();
@@ -362,6 +432,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.pendingDate.set(datePart);
   }
 
+  /** Closes the dropdown, marks the control as touched and refreshes errors. */
   close(): void {
     if (!this.isOpen()) return;
     this.isOpen.set(false);
@@ -372,6 +443,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (ctrl?.invalid && ctrl?.touched) this.hadError.set(true);
   }
 
+  /** Navigates the calendar to the previous year/month/decade. */
   prev(): void {
     const v = this.view();
     if (v === 'year') {
@@ -390,6 +462,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
+  /** Navigates the calendar to the next year/month/decade. */
   next(): void {
     const v = this.view();
     if (v === 'year') {
@@ -408,6 +481,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
+  /** Selects a day of the month (pending if time is shown). */
   selectDay(day: number): void {
     const y = this.viewYear();
     const m = String(this.viewMonth() + 1).padStart(2, '0');
@@ -420,6 +494,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.setValue(value);
   }
 
+  /** Selects a month of the year (pending if time is shown). */
   selectMonth(monthIndex: number): void {
     const value = `${this.viewYear()}-${String(monthIndex + 1).padStart(2, '0')}`;
     if (this.showTime()) {
@@ -429,6 +504,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.setValue(value);
   }
 
+  /** Selects a year (pending if time is shown). */
   selectYear(year: number): void {
     const value = String(year);
     if (this.showTime()) {
@@ -438,6 +514,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.setValue(value);
   }
 
+  /** Commits a value, updates the component, the control and the outputs. */
   private setValue(value: string, close = true): void {
     this._value.set(value);
     this.onChange(value);
@@ -449,6 +526,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (close) this.close();
   }
 
+  /** Confirms the selected time and commits the combined date+time value. */
   confirmTime(): void {
     const h = this.viewHour();
     const m = this.viewMinute();
@@ -467,36 +545,44 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.setValue(`${datePart}T${time}`);
   }
 
+  /** Reads the hour selected in the time selector. */
   onHourChange(event: Event): void {
     this.viewHour.set(Number((event.target as HTMLSelectElement).value));
   }
 
+  /** Reads the minute selected in the time selector. */
   onMinuteChange(event: Event): void {
     this.viewMinute.set(Number((event.target as HTMLSelectElement).value));
   }
 
+  /** Reads the second selected in the time selector. */
   onSecondChange(event: Event): void {
     this.viewSecond.set(Number((event.target as HTMLSelectElement).value));
   }
 
+  /** Current meridiem ("AM"/"PM") for the 12-hour format. */
   meridiem(): 'AM' | 'PM' {
     return this.viewMeridiem();
   }
 
+  /** Reads the meridiem selected in the time selector. */
   onMeridiemChange(event: Event): void {
     this.viewMeridiem.set((event.target as HTMLSelectElement).value as 'AM' | 'PM');
   }
 
+  /** Splits the date part from a full ISO "date" or "dateTtime" value. */
   private datePartOf(value: string): string {
     const i = value.indexOf('T');
     return i >= 0 ? value.slice(0, i) : value;
   }
 
+  /** Formats a raw time string ("HH:mm[:ss]") using the configured format. */
   private formatTimeFromValue(time: string): string {
     const [h, m, ss] = time.split(':').map(Number);
     return this.formatTime(h || 0, m || 0, ss || 0);
   }
 
+  /** Formats hour/minute/second according to hour format and seconds option. */
   private formatTime(h: number, m: number, s: number): string {
     if (this.hourFormat() === '12') {
       const h12 = h % 12 || 12;
@@ -508,6 +594,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     return label;
   }
 
+  /** Formats a Date as a YYYY-MM-DD ISO string. */
   private toISODate(date: Date): string {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
       2,
@@ -515,6 +602,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     )}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
+  /** Whether the given day matches the currently selected date. */
   isSelectedDay(day: number): boolean {
     return (
       this.selectedYear() === this.viewYear() &&
@@ -523,6 +611,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     );
   }
 
+  /** Hours available in the time selector ('12' maps to 0..11 or 12..23). */
   hoursRange(): number[] {
     if (this.hourFormat() === '12') {
       const oneToTwelve = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -533,15 +622,18 @@ export class DatePickerComponent implements ControlValueAccessor {
     return Array.from({ length: 24 }, (_, i) => i);
   }
 
+  /** Minutes available in the time selector, stepped by `minuteStep`. */
   minutesRange(): number[] {
     const step = this.minuteStep();
     return Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
   }
 
+  /** Seconds available in the time selector (0..59). */
   secondsRange(): number[] {
     return Array.from({ length: 60 }, (_, i) => i);
   }
 
+  /** Formats an hour for display in the selector (12-hour aware). */
   hourDisplay(hour: number): string {
     if (this.hourFormat() === '12') {
       return String(hour % 12 || 12).padStart(2, '0');
@@ -549,10 +641,12 @@ export class DatePickerComponent implements ControlValueAccessor {
     return String(hour).padStart(2, '0');
   }
 
+  /** Pads a minute value with a leading zero. */
   minutesLabel(value: number): string {
     return String(value).padStart(2, '0');
   }
 
+  /** Whether the given day is today's date. */
   isToday(day: number): boolean {
     const now = new Date();
     return (
@@ -562,6 +656,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     );
   }
 
+  /** Whether the given month matches the selected month and year. */
   isSelectedMonth(monthIndex: number): boolean {
     return (
       this.selectedYear() === this.viewYear() &&

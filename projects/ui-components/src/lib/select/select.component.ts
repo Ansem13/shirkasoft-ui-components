@@ -27,12 +27,24 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideChevronDown } from '@lucide/angular';
 import { getIcon as getIconFromCentral } from '../utils/icons';
 
+/** Option rendered by the select, optionally prefixed with a "new entry" badge. */
 export interface SelectOption {
   label: string;
   value: any;
   custom?: boolean;
 }
 
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * Custom select that works as a ControlValueAccessor: single/multiple
+ * selection, searchable, keyboard navigation, pagination, custom entries and
+ * reactive-form integration.
+ */
 @Component({
   selector: 'shk-select',
   standalone: true,
@@ -62,57 +74,97 @@ export interface SelectOption {
   ],
 })
 export class SelectComponent implements ControlValueAccessor {
+  /** Resolves icon names to lucide components, falling back to a chevron. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronDown);
 
+  /** Available options. */
   options = input<SelectOption[]>([]);
+  /** Enables multi-select mode. */
   multiple = input<boolean>(false);
+  /** Restricts multi-selection to the given value combinations. */
   validCombinations = input<string[][] | undefined>(undefined);
+  /** Placeholder shown when there is no selection. */
   placeholder = input<string>('Seleccionar...');
+  /** Label used to bind the control inside a `formGroup`. */
   label = input<string | undefined>(undefined);
+  /** Shows a loading state while options are being fetched. */
   isLoading = input<boolean>(false);
+  /** Marks that all options have been loaded (used with pagination + search). */
   isAllDataLoaded = input<boolean>(false);
+  /** Allows creating new entries from the typed search term. */
   allowCustomEntries = input<boolean>(false);
+  /** Parent form group to resolve the control from `label`. */
   formGroup = input<FormGroup | undefined>(undefined);
+  /** Enables the search input inside the dropdown. */
   isSearchable = input<boolean>(false);
+  /** Number of options loaded per page when pagination is enabled. */
   itemsPerPage = input<number>(10);
+  /** FormControl bound externally (used instead of `formGroup`/`label`). */
   control = input<FormControl | undefined>(undefined);
+  /** Paginates the option list instead of rendering it all at once. */
   usePagination = input<boolean>(false);
+  /** Disables the whole select. */
   disabled = input<boolean>(false);
+  /** Custom per-validation-error messages shown under the select. */
   errorMessages = input<{ [key: string]: string }>({
     required: 'Este campo es requerido',
   });
+  /** Keeps the search term when options reload. */
   preserveSearchOnLoad = input<boolean>(false);
+  /** Translation key of the "no records" empty message. */
   emptyMessageKey = input<string>('common.no_records');
+  /** Opens the dropdown above the trigger instead of below. */
   dropdownUpward = input<boolean>(false);
+  /** Shows the "no selection" option in single-select mode. */
   showEmptyOption = input<boolean>(true);
 
+  /** Emits when the selection changes (new value or array in multiple mode). */
   selectionChange = output<any>();
+  /** Emits the debounced search term while typing. */
   search = output<string>();
 
+  /** Reference to the filter input inside the dropdown (when searchable). */
   filterInput = viewChild<ElementRef>('filterInput');
+  /** Reference to the select container element. */
   private selectContainer = viewChild<ElementRef>('selectContainer');
+  /** Reference to the trigger button. */
   private selectTrigger = viewChild<ElementRef>('selectTrigger');
+  /** Reference to the dropdown list container. */
   private dropdownContainer = viewChild<ElementRef>('dropdownContainer');
 
+  /** Underlying selection value (mirrors the reactive control). */
   private _value = signal<any>(null);
+  /** Whether the dropdown is open. */
   isOpen = signal<boolean>(false);
+  /** Index of the currently focused option for keyboard navigation. */
   focusedIndex = signal<number>(-1);
+  /** Current search term (searchable mode). */
   searchTerm = signal<string>('');
+  /** Current page of the paginated dropdown. */
   currentPage = signal<number>(1);
+  /** Tracks whether the user typed in the search input. */
   private searchTermChanged = signal<boolean>(false);
+  /** Internal disabled state from the reactive form (setDisabledState). */
   private _isDisabled = signal<boolean>(false);
 
+  /** Debounce timer handle for the search output. */
   private debounceTimer: any = null;
 
+  /** Error-state counter used to recompute error helpers reactively. */
   private errorTracker = signal<number>(0);
+  /** Whether an error has been shown at some point (for "fixed" messaging). */
   hadError = signal<boolean>(false);
+  /** Whether control status/value subscriptions have been attached. */
   private subscribed = signal<boolean>(false);
   private valueSubscribed = signal<boolean>(false);
 
+  /** Current selection value. */
   value = computed(() => this._value());
 
+  /** True when the select is disabled via input or by the reactive form. */
   isDisabled = computed(() => this.disabled() || this._isDisabled());
 
+  /** Resolves the form control from `control` or from `formGroup`+`label`. */
   actualControl = computed(() => {
     const ctrl = this.control();
     if (ctrl) return ctrl;
@@ -125,6 +177,7 @@ export class SelectComponent implements ControlValueAccessor {
     return undefined;
   });
 
+  /** Whether the bound control should display its error (invalid + touched/dirty). */
   shouldShowError = computed(() => {
     this.errorTracker();
 
@@ -132,6 +185,7 @@ export class SelectComponent implements ControlValueAccessor {
     return ctrl?.invalid && (ctrl?.dirty || ctrl?.touched);
   });
 
+  /** Whether an error was shown before and the control is now valid + touched. */
   wasFixedError = computed(() => {
     this.errorTracker();
 
@@ -139,6 +193,7 @@ export class SelectComponent implements ControlValueAccessor {
     return this.hadError() && ctrl?.valid && ctrl?.touched;
   });
 
+  /** Text shown in the trigger: the selected label(s) or the placeholder. */
   displayValue = computed(() => {
     const val = this._value();
     const opts = this.options();
@@ -165,6 +220,7 @@ export class SelectComponent implements ControlValueAccessor {
     return selectedOption ? selectedOption.label : val;
   });
 
+  /** List of validation error messages for the bound control. */
   getErrorMessages = computed(() => {
     this.errorTracker();
 
@@ -198,6 +254,7 @@ export class SelectComponent implements ControlValueAccessor {
     });
   });
 
+  /** Options filtered by the search term (matches first, then contains). */
   filteredOptions = computed(() => {
     const opts = this.options();
     const term = this.searchTerm();
@@ -223,6 +280,7 @@ export class SelectComponent implements ControlValueAccessor {
     });
   });
 
+  /** Options for the current page, with a synthetic custom entry when allowed. */
   paginatedOptions = computed(() => {
     let filtered = this.filteredOptions();
     const term = this.searchTerm();
@@ -250,6 +308,7 @@ export class SelectComponent implements ControlValueAccessor {
     return filtered.slice(startIndex, endIndex);
   });
 
+  /** Non-custom options, including the empty option in single-select mode. */
   regularOptions = computed(() => {
     const opts = this.paginatedOptions().filter((option) => !option.custom);
 
@@ -260,6 +319,7 @@ export class SelectComponent implements ControlValueAccessor {
     return opts;
   });
 
+  /** Total pages of the filtered option list (1 when pagination is off). */
   totalPages = computed(() => {
     if (!this.usePagination()) {
       return 1;
@@ -270,6 +330,7 @@ export class SelectComponent implements ControlValueAccessor {
     return Math.ceil(filtered.length / perPage);
   });
 
+  /** Whether there is at least one selected value. */
   hasSelectedValues = computed(() => {
     const val = this._value();
     if (this.multiple()) {
@@ -278,6 +339,7 @@ export class SelectComponent implements ControlValueAccessor {
     return !!val;
   });
 
+  /** Whether the custom optional entry should be offered for the current term. */
   showCustomOption = computed(() => {
     const term = this.searchTerm();
     const opts = this.options();
@@ -289,11 +351,14 @@ export class SelectComponent implements ControlValueAccessor {
   });
 
   private transloco = inject(TranslocoService);
+  /** ControlValueAccessor onChange callback. */
   private onChange = (_: any) => {};
+  /** ControlValueAccessor onTouched callback. */
   private onTouched = () => {};
   private destroyRef = inject(DestroyRef);
 
   constructor(private elementRef: ElementRef) {
+    // Debounced search emission whenever the term changes (searchable mode).
     effect(() => {
       const term = this.searchTerm();
 
@@ -308,6 +373,7 @@ export class SelectComponent implements ControlValueAccessor {
       }
     });
 
+    // Normalizes the value to arrays in multiple mode when empty.
     effect(() => {
       const isMultiple = this.multiple();
       if (this._value() === null || this._value() === undefined) {
@@ -315,6 +381,8 @@ export class SelectComponent implements ControlValueAccessor {
       }
     });
 
+    // Resets to the first page when options reload, clearing the search
+    // term unless it must be preserved.
     effect(() => {
       this.options();
       this.currentPage.set(1);
@@ -324,6 +392,7 @@ export class SelectComponent implements ControlValueAccessor {
       }
     });
 
+    // Subscribes to the bound control status/value changes to track errors.
     effect(() => {
       const ctrl = this.actualControl();
 
@@ -357,12 +426,14 @@ export class SelectComponent implements ControlValueAccessor {
       this.subscribed.set(true);
     });
 
+    // Forces error recomputation when the active translation changes.
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.errorTracker.update((v) => v + 1);
       });
 
+    // One-way sync from the reactive control to the internal value signal.
     effect(() => {
       const ctrl = this.actualControl();
       if (!ctrl) return;
@@ -379,10 +450,12 @@ export class SelectComponent implements ControlValueAccessor {
     });
   }
 
+  /** Sets the disabled state coming from the reactive form infrastructure. */
   setDisabledState(isDisabled: boolean): void {
     this._isDisabled.set(isDisabled);
   }
 
+  /** Marks the control as touched and updates validity and error state. */
   private markAsTouchedAndUpdate(): void {
     const ctrl = this.actualControl();
     if (ctrl) {
@@ -398,6 +471,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Strips accents and lowercases text for accent-insensitive matching. */
   normalizeText(text: string): string {
     return text
       .normalize('NFD')
@@ -405,6 +479,7 @@ export class SelectComponent implements ControlValueAccessor {
       .toLowerCase();
   }
 
+  /** Keyboard handler for the trigger element (open/close/navigate/select). */
   onKeydown(event: KeyboardEvent) {
     if (this.isDisabled()) return;
 
@@ -456,6 +531,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Keyboard handler for the search input inside a searchable dropdown. */
   handleKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case 'Enter':
@@ -495,6 +571,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Moves the focused option index by `direction`, skipping disabled ones. */
   private moveFocus(direction: number) {
     const options = this.regularOptions();
     if (!options.length) return;
@@ -526,6 +603,7 @@ export class SelectComponent implements ControlValueAccessor {
     });
   }
 
+  /** Index of the currently selected option, or -1. */
   private getSelectedIndex(): number {
     const currentVal = this._value();
     const options = this.regularOptions();
@@ -534,6 +612,7 @@ export class SelectComponent implements ControlValueAccessor {
     return index >= 0 ? index : -1;
   }
 
+  /** Whether an option is disabled based on the valid combinations rule. */
   isOptionDisabled(option: SelectOption): boolean {
     if (option.value === null) return false;
 
@@ -563,6 +642,7 @@ export class SelectComponent implements ControlValueAccessor {
     });
   }
 
+  /** Whether an option is currently selected. */
   isSelected(option: SelectOption): boolean {
     const val = this._value();
     if (this.multiple()) {
@@ -571,6 +651,7 @@ export class SelectComponent implements ControlValueAccessor {
     return val === option.value;
   }
 
+  /** Goes to the next options page when possible. */
   nextPage() {
     const total = this.totalPages();
     const current = this.currentPage();
@@ -579,6 +660,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Goes to the previous options page when possible. */
   previousPage() {
     const current = this.currentPage();
     if (current > 1) {
@@ -586,6 +668,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Closes the dropdown when a click happens outside the component. */
   @HostListener('document:mousedown', ['$event'])
   onClickOutside(event: MouseEvent): void {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
@@ -597,6 +680,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Selects a typed free-text value as a new custom entry. */
   onCustomOptionClick() {
     const term = this.searchTerm();
     const customOption: SelectOption = {
@@ -618,6 +702,7 @@ export class SelectComponent implements ControlValueAccessor {
     this.markAsTouchedAndUpdate();
   }
 
+  /** Handles typing in the search input (updates term and emits search). */
   onInputChange(event: Event) {
     const previousSearch = this.searchTerm();
     const target = event.target as HTMLInputElement;
@@ -637,6 +722,7 @@ export class SelectComponent implements ControlValueAccessor {
     this.currentPage.set(1);
   }
 
+  /** Selects or toggles the clicked option (custom entries included). */
   onOptionClick(option: SelectOption) {
     if (this.isDisabled()) return;
 
@@ -668,6 +754,7 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Selects a single option and updates the control/outputs. */
   selectOption(option: SelectOption) {
     if (this.multiple()) {
       this.toggleOption(option);
@@ -689,6 +776,7 @@ export class SelectComponent implements ControlValueAccessor {
     this.selectTrigger()?.nativeElement.focus();
   }
 
+  /** Toggles an option in multiple mode, honoring the valid combinations. */
   toggleOption(option: SelectOption) {
     if (this.isOptionDisabled(option)) return;
     if (!this.multiple()) return;
@@ -715,6 +803,7 @@ export class SelectComponent implements ControlValueAccessor {
     this.markAsTouchedAndUpdate();
   }
 
+  /** Opens/closes the dropdown and manages focus/selection state. */
   toggleDropdown() {
     if (this.isDisabled()) return;
 
@@ -738,10 +827,12 @@ export class SelectComponent implements ControlValueAccessor {
     this.onTouched();
   }
 
+  /** trackBy for rendered options so Angular reuses DOM nodes by value. */
   trackByFn(index: number, option: SelectOption): any {
     return option.value;
   }
 
+  /** Writes an external value into the internal signal (ControlValueAccessor). */
   writeValue(value: any): void {
     if (
       value === null ||
@@ -755,10 +846,12 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Stores the onChange callback (ControlValueAccessor). */
   registerOnChange(fn: any): void {
     this.onChange = fn;
   }
 
+  /** Stores the onTouched callback (ControlValueAccessor). */
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
   }
