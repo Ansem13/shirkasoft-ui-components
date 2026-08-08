@@ -77,8 +77,9 @@
                 class="hidden lg:flex lg:items-center"
                 [class.lg:order-2]="$even"
                 [class.lg:order-1]="!$even"
-                [class.lg:justify-end]="$even"
-                [class.lg:pl-12]="!$even"
+                [class.lg:pl-12]="$even"
+                [class.lg:justify-end]="!$even"
+                [class.lg:pr-12]="!$even"
               >
                 <ng-container
                   *ngTemplateOutlet="customTemplates()['opposite'] || itemInfo; context: { $implicit: item, index: i }"
