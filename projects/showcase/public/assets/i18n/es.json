@@ -8,25 +8,25 @@
   "validation": {
     "required": "Este campo es requerido",
     "email": "Correo electrónico inválido",
-    "minlength": "Debe tener al menos {requiredLength} caracteres",
-    "maxlength": "Debe tener máximo {requiredLength} caracteres",
+    "minlength": "Debe tener al menos {{requiredLength}} caracteres",
+    "maxlength": "Debe tener máximo {{requiredLength}} caracteres",
     "pattern": "Formato inválido",
     "invalid": "Valor inválido"
   },
   "table": {
     "rows": "Filas por página",
     "filterAll": "Todos",
-    "pageReport": "Mostrando {from} a {to} de {total} registros",
+    "pageReport": "Mostrando {{from}} a {{to}} de {{total}} registros",
     "tooltips": {
       "sort": "Ordenar",
       "filter": "Filtrar"
     }
   },
   "fileUpload": {
-    "maxFiles": "Máximo {max} archivos permitidos",
-    "invalidType": "Tipo de archivo no válido. Formatos aceptados: {accept}",
-    "fileTooLarge": "El archivo excede el tamaño máximo de {size}",
-    "sizeWarning": "El archivo está cerca del límite de tamaño ({size})"
+    "maxFiles": "Máximo {{max}} archivos permitidos",
+    "invalidType": "Tipo de archivo no válido. Formatos aceptados: {{accept}}",
+    "fileTooLarge": "El archivo excede el tamaño máximo de {{size}}",
+    "sizeWarning": "El archivo está cerca del límite de tamaño ({{size}})"
   },
   "modal": {
     "formInvalid": "Corrige los errores del formulario antes de continuar"

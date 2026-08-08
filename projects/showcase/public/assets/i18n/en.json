@@ -8,25 +8,25 @@
   "validation": {
     "required": "This field is required",
     "email": "Invalid email",
-    "minlength": "Must be at least {requiredLength} characters",
-    "maxlength": "Must be at most {requiredLength} characters",
+    "minlength": "Must be at least {{requiredLength}} characters",
+    "maxlength": "Must be at most {{requiredLength}} characters",
     "pattern": "Invalid format",
     "invalid": "Invalid value"
   },
   "table": {
     "rows": "Rows per page",
     "filterAll": "All",
-    "pageReport": "Showing {from} to {to} of {total} records",
+    "pageReport": "Showing {{from}} to {{to}} of {{total}} records",
     "tooltips": {
       "sort": "Sort",
       "filter": "Filter"
     }
   },
   "fileUpload": {
-    "maxFiles": "Maximum {max} files allowed",
-    "invalidType": "Invalid file type. Accepted formats: {accept}",
-    "fileTooLarge": "File exceeds maximum size of {size}",
-    "sizeWarning": "File is near the size limit ({size})"
+    "maxFiles": "Maximum {{max}} files allowed",
+    "invalidType": "Invalid file type. Accepted formats: {{accept}}",
+    "fileTooLarge": "File exceeds maximum size of {{size}}",
+    "sizeWarning": "File is near the size limit ({{size}})"
   },
   "modal": {
     "formInvalid": "Fix form errors before continuing"
