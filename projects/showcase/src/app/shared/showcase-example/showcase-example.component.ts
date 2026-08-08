@@ -7,6 +7,7 @@ export type ShowcaseExampleLayout = 'stacked' | 'grid-2' | 'inline';
   selector: 'showcase-example',
   standalone: true,
   imports: [ShowcaseUsage],
+  styles: [':host { display: block; }'],
   template: `
     <section class="space-y-2">
       <h3 class="text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-600)] uppercase tracking-wide">
