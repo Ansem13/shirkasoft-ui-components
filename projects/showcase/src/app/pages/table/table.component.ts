@@ -28,6 +28,7 @@ interface User {
           [data]="users"
           [columns]="cols"
           [rowsPerPage]="5"
+          [rowsPerPageOptions]="[5, 10, 25, 50]"
           [rowActions]="rowActions"
           [headerActions]="headerActions"
           [showSearch]="true"
@@ -40,6 +41,7 @@ interface User {
           [data]="products"
           [columns]="productCols"
           [rowsPerPage]="5"
+          [rowsPerPageOptions]="[5, 10, 25, 50]"
         />
       </showcase-example>
     </div>
@@ -122,6 +124,7 @@ headerActions: TableAction[] = [
   [data]="users"
   [columns]="cols"
   [rowsPerPage]="5"
+  [rowsPerPageOptions]="[5, 10, 25, 50]"
   [rowActions]="rowActions"
   [headerActions]="headerActions"
   [showSearch]="true"
@@ -143,7 +146,7 @@ headerActions: TableAction[] = [
     },
     {
       file: 'app.component.html',
-      code: `<shk-table [data]="products" [columns]="productCols" [rowsPerPage]="5" />`,
+      code: `<shk-table [data]="products" [columns]="productCols" [rowsPerPage]="5" [rowsPerPageOptions]="[5, 10, 25, 50]" />`,
     },
   ];
 }
