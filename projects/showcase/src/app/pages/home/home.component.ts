@@ -30,9 +30,7 @@ import {
   LucideTag,
   LucideType,
   LucideUpload,
-  LucideStar,
   LucidePalette,
-  LucideShieldCheck,
   LucideCpu,
   LucideCopy,
   LucideRocket,
@@ -45,11 +43,6 @@ interface Card {
   label: string;
   desc: string;
   icon: any;
-}
-
-interface Stat {
-  value: string;
-  label: string;
 }
 
 interface Feature {
@@ -83,7 +76,7 @@ interface Feature {
             [icon]="LucideSparkles"
             styleClass="px-3 py-1 text-xs"
           >
-            Angular {{ ngVersion }} · Standalone · Tree-shakable
+            Angular {{ ngVersion }} · Tree-shakable
           </shk-tag>
         </div>
 
@@ -120,14 +113,12 @@ interface Feature {
         </div>
       </section>
 
-      <!-- Stats -->
-      <section class="relative grid grid-cols-2 sm:grid-cols-4 gap-3 my-10">
-        @for (stat of stats; track stat.label) {
-          <div class="rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] px-5 py-4 text-center">
-            <div class="text-2xl font-bold _shk-text-primary gradient-text">{{ stat.value }}</div>
-            <div class="text-xs mt-1 _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">{{ stat.label }}</div>
-          </div>
-        }
+      <!-- Version -->
+      <section class="relative my-8 flex justify-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+          <span>Versión actual</span>
+          <span class="font-semibold _shk-text-primary">{{ pkg.version }}</span>
+        </div>
       </section>
 
       <!-- Install -->
@@ -135,12 +126,12 @@ interface Feature {
         <div class="flex items-center gap-3 justify-center mb-4">
           <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Empieza en segundos</h2>
         </div>
-        <div class="max-w-xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="max-w-2xl mx-auto grid grid-cols-1 gap-3">
           @for (command of installCommands; track command) {
             <div
-              class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)]"
+              class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)]"
             >
-              <code class="text-xs sm:text-sm truncate _shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-mono">
+              <code class="flex-1 min-w-0 text-xs sm:text-sm whitespace-nowrap overflow-x-auto _shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-mono [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {{ command }}
               </code>
               <shk-button
@@ -155,7 +146,7 @@ interface Feature {
       </section>
 
       <!-- Features -->
-      <section class="relative grid grid-cols-1 sm:grid-cols-3 gap-4 my-12">
+      <section class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 my-12">
         @for (feature of features; track feature.title) {
           <div class="p-5 rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] hover:shadow-lg hover:-translate-y-0.5 transition-all">
             <div class="w-10 h-10 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary">
@@ -213,7 +204,14 @@ interface Feature {
   styles: [
     `
       .gradient-text {
-        background-image: linear-gradient(92deg, var(--shk-primary-500), var(--shk-info-500));
+        background-image: linear-gradient(92deg, var(--shk-primary-500), var(--shk-info-600));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .dark .gradient-text {
+        background-image: linear-gradient(92deg, var(--shk-primary-400), var(--shk-info-400));
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -263,13 +261,7 @@ export class HomePage {
     { path: '/tag', label: 'Tag', desc: 'Etiquetas con severidades y iconos', icon: LucideTag },
     { path: '/knob', label: 'Knob', desc: 'Dial circular con soporte de formularios', icon: LucideGauge },
     { path: '/loading', label: 'Loading', desc: 'Spinner, barra, overlay y puntos animados', icon: LucideLoader2 },
-  ];
-
-  stats: Stat[] = [
-    { value: `${this.cards.length}+`, label: 'Componentes' },
-    { value: '100%', label: 'Standalone' },
-    { value: 'A+', label: 'Accesibilidad' },
-    { value: `v${pkg.version}`, label: 'Versión actual' },
+    { path: '/breadcrumb', label: 'Breadcrumb', desc: 'Indicador de ruta jerárquica con enlaces', icon: LucideGitBranch },
   ];
 
   features: Feature[] = [
@@ -280,13 +272,8 @@ export class HomePage {
     },
     {
       icon: LucideCpu,
-      title: 'Standalone y ligero',
-      desc: 'Componentes standalone con Angular signals. Solo importas lo que usas, el resto queda fuera del bundle.',
-    },
-    {
-      icon: LucideShieldCheck,
-      title: 'Accesible',
-      desc: 'ARIA, foco visible, navegación por teclado y soporte de dark mode en cada componente.',
+      title: 'Ligero y modular',
+      desc: 'Angular signals y tree-shaking. Solo importas lo que usas, el resto queda fuera del bundle.',
     },
   ];
 

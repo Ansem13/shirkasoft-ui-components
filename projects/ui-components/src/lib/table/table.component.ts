@@ -16,10 +16,9 @@ import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, Subject, Subscription } from 'rxjs';
-import {
-  LucideDynamicIcon,
-  LucidePlus,
-} from '@lucide/angular';
+import { LucideDynamicIcon, LucidePlus } from '@lucide/angular';
+import { TagComponent, TagSeverity } from '../tag/tag.component';
+import { TooltipComponent } from '../tooltip/tooltip.component';
 import { getIcon as getIconFromCentral } from '../utils/icons';
 
 export interface Column {
@@ -35,8 +34,10 @@ export interface Column {
   template?: 'text' | 'tag';
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
-  tagSeverity?: (row: any) => 'success' | 'danger' | 'warn' | 'info' | undefined;
-  tagStyle?: (row: any) => { [key: string]: string } | undefined;
+  tagSeverity?: (row: any) => TagSeverity | undefined;
+  tagRounded?: boolean | ((row: any) => boolean);
+  tagIcon?: string | ((row: any) => string);
+  tagStyle?: (row: any) => Record<string, string | number> | undefined;
 }
 
 export interface TableAction {
@@ -72,7 +73,14 @@ export interface FilterChangeEvent {
   selector: 'shk-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, LucideDynamicIcon],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    LucideDynamicIcon,
+    TagComponent,
+    TooltipComponent,
+  ],
   templateUrl: './table.component.html',
   styles: [
     `
@@ -730,19 +738,35 @@ export class TableComponent {
     return str.length > limit ? str.slice(0, limit) + '\u2026' : str;
   }
 
-  getTagClass(severity?: string): string {
-    switch (severity) {
-      case 'success':
-        return '_shk-tag-success';
-      case 'danger':
-        return '_shk-tag-danger';
-      case 'warn':
-        return '_shk-tag-warn';
-      case 'info':
-        return '_shk-tag-info';
-      default:
-        return '_shk-tag-default';
-    }
+  getTagValue(col: Column, rowData: any): string {
+    return col.tagValue ? col.tagValue(rowData) : String(rowData[col.field] ?? '');
+  }
+
+  getTagSeverity(col: Column, rowData: any): TagSeverity {
+    const raw = col.tagSeverity ? col.tagSeverity(rowData) : 'secondary';
+    const allowed: TagSeverity[] = [
+      'secondary',
+      'success',
+      'info',
+      'warning',
+      'danger',
+      'contrast',
+    ];
+    return allowed.includes(raw as TagSeverity) ? (raw as TagSeverity) : 'secondary';
+  }
+
+  getTagRounded(col: Column, rowData: any): boolean {
+    if (typeof col.tagRounded === 'function') return col.tagRounded(rowData);
+    return col.tagRounded ?? false;
+  }
+
+  getTagIcon(col: Column, rowData: any): string {
+    if (typeof col.tagIcon === 'function') return col.tagIcon(rowData);
+    return col.tagIcon ?? '';
+  }
+
+  getTagStyle(col: Column, rowData: any): Record<string, string | number> {
+    return col.tagStyle ? col.tagStyle(rowData) || {} : {};
   }
 
   /**

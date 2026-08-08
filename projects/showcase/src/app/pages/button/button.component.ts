@@ -17,7 +17,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   standalone: true,
   imports: [ButtonComponent, ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-5xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Button
@@ -27,8 +27,8 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         </p>
       </div>
 
-      <showcase-example title="Severidades" [snippets]="snippetsSeverity">
-        <div class="flex flex-wrap gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <showcase-example title="Severidades" [snippets]="snippetsSeverity" layout="inline">
           <shk-button label="Primary" (onClick)="onClick()" />
           <shk-button label="Secondary" severity="secondary" />
           <shk-button label="Success" severity="success" />
@@ -36,17 +36,14 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           <shk-button label="Warning" severity="warning" />
           <shk-button label="Danger" severity="danger" />
           <shk-button label="Contrast" severity="contrast" />
-        </div>
-      </showcase-example>
+        </showcase-example>
 
-      <showcase-example title="Outlined y Text" [snippets]="snippetsOutlined">
-        <div class="flex flex-wrap gap-3">
+        <showcase-example title="Outlined y Text" [snippets]="snippetsOutlined" layout="inline">
           <shk-button label="Outlined primary" [outlined]="true" />
           <shk-button label="Outlined danger" severity="danger" [outlined]="true" />
           <shk-button label="Text primary" [text]="true" />
           <shk-button label="Text danger" severity="danger" [text]="true" />
-        </div>
-      </showcase-example>
+        </showcase-example>
 
       <showcase-example title="Iconos y posiciones" [snippets]="snippetsIcons">
         <div class="flex flex-wrap gap-3 items-center">
@@ -58,16 +55,13 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         </div>
       </showcase-example>
 
-      <showcase-example title="Tamaños" [snippets]="snippetsSize">
-        <div class="flex flex-wrap gap-3 items-center">
+        <showcase-example title="Tamaños" [snippets]="snippetsSize" layout="inline">
           <shk-button label="Small" size="small" />
           <shk-button label="Normal" />
           <shk-button label="Large" size="large" />
-        </div>
-      </showcase-example>
+        </showcase-example>
 
-      <showcase-example title="Estados" [snippets]="snippetsStates">
-        <div class="flex flex-wrap gap-3 items-center">
+        <showcase-example title="Estados" [snippets]="snippetsStates" layout="inline">
           <shk-button
             [label]="loading() ? 'Cargando…' : 'Cargar'"
             [loading]="loading()"

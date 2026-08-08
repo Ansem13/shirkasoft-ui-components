@@ -8,14 +8,14 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Notification</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Notificaciones toast con distintos tipos y posiciones.</p>
       </div>
 
-      <showcase-example title="Tipos" [snippets]="usageTypes">
-        <div class="flex flex-wrap gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <showcase-example title="Tipos" [snippets]="usageTypes" layout="inline">
           <button (click)="notify('success')" class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
             Success
           </button>
@@ -28,20 +28,20 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <button (click)="notify('warning')" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors">
             Warning
           </button>
-        </div>
-      </showcase-example>
+        </showcase-example>
 
-      <showcase-example title="Con progreso" [snippets]="usageProgress">
-        <button (click)="notifyWithProgress()" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors">
-          Subida con progreso
-        </button>
-      </showcase-example>
+        <showcase-example title="Con progreso" [snippets]="usageProgress" layout="inline">
+          <button (click)="notifyWithProgress()" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors">
+            Subida con progreso
+          </button>
+        </showcase-example>
 
-      <showcase-example title="Limpiar" [snippets]="usageClear">
-        <button (click)="notificationSrv.clearAll()" class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 rounded-lg hover:[background-color:var(--shk-surface-200)] transition-colors">
-          Limpiar todas
-        </button>
-      </showcase-example>
+        <showcase-example title="Limpiar" [snippets]="usageClear" layout="inline">
+          <button (click)="notificationSrv.clearAll()" class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 rounded-lg hover:[background-color:var(--shk-surface-200)] transition-colors">
+            Limpiar todas
+          </button>
+        </showcase-example>
+      </div>
     </div>
   `,
 })

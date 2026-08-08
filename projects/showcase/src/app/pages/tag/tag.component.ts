@@ -9,7 +9,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   standalone: true,
   imports: [TagComponent, ShowcaseExample],
   template: `
-    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="max-w-2xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Tag
@@ -17,15 +17,13 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         <p class="text-sm _shk-text-surface-400 mt-1">Etiqueta de estado o categoría.</p>
       </div>
 
-      <showcase-example title="Severidades" [snippets]="snippetsSeverity">
-        <div class="flex flex-wrap gap-3">
-          <shk-tag value="Secondary" severity="secondary" />
-          <shk-tag value="Success" severity="success" />
-          <shk-tag value="Info" severity="info" />
-          <shk-tag value="Warning" severity="warning" />
-          <shk-tag value="Danger" severity="danger" />
-          <shk-tag value="Contrast" severity="contrast" />
-        </div>
+      <showcase-example title="Severidades" [snippets]="snippetsSeverity" layout="inline">
+        <shk-tag value="Secondary" severity="secondary" />
+        <shk-tag value="Success" severity="success" />
+        <shk-tag value="Info" severity="info" />
+        <shk-tag value="Warning" severity="warning" />
+        <shk-tag value="Danger" severity="danger" />
+        <shk-tag value="Contrast" severity="contrast" />
       </showcase-example>
 
       <showcase-example title="Píldora y con icono" [snippets]="snippetsRounded">

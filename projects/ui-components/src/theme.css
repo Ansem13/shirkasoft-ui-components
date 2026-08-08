@@ -159,6 +159,9 @@
 ._shk-bg-primary-border {
   background-color: var(--shk-primary-200);
 }
+.dark ._shk-bg-primary-soft {
+  background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
+}
 
 /* Active nav child in dark mode (30% primary-900 over transparent).
    Must be a single token (no spaces) so it works with [class.X] bindings. */

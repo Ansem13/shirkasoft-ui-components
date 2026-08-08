@@ -81,3 +81,7 @@ export {
   TabpanelsComponent,
   TabPanelComponent,
 } from './lib/tabs';
+export { BreadcrumbComponent } from './lib/breadcrumb';
+export type { BreadcrumbSeparator } from './lib/breadcrumb';
+export { BreadcrumbService } from './lib/breadcrumb';
+export type { BreadcrumbItem } from './lib/breadcrumb';

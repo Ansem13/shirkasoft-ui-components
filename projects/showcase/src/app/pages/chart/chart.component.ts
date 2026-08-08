@@ -8,7 +8,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [ChartComponent, ShowcaseExample],
   template: `
-    <div class="max-w-4xl mx-auto space-y-8">
+    <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Chart</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.</p>

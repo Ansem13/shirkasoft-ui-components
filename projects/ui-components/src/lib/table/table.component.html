@@ -96,7 +96,7 @@
                     <span>{{ col.header }}</span>
                     <div class="flex items-center gap-1">
                       @if (col.sortable) {
-                        <div class="relative group">
+                        <shk-tooltip [text]="'table.tooltips.sort' | transloco">
                           @if (sortField() === col.field) {
                             <svg
                               [lucideIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
@@ -108,15 +108,10 @@
                               class="w-3.5 h-3.5 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
                             ></svg>
                           }
-                          <span
-                            class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg"
-                          >
-                            {{ 'table.tooltips.sort' | transloco }}
-                          </span>
-                        </div>
+                        </shk-tooltip>
                       }
                       @if (col.filter) {
-                        <div class="relative group">
+                        <shk-tooltip [text]="'table.tooltips.filter' | transloco">
                           <button
                             type="button"
                             (click)="$event.stopPropagation(); toggleFilter(col.field)"
@@ -129,13 +124,8 @@
                               class="w-3.5 h-3.5"
                               [class._shk-text-primary]="hasFilterValue(col.field)"
                             ></svg>
-                            <span
-                              class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg"
-                            >
-                              {{ 'table.tooltips.filter' | transloco }}
-                            </span>
                           </button>
-                        </div>
+                        </shk-tooltip>
                       }
                     </div>
                   </div>
@@ -251,15 +241,13 @@
                   >
                     @if (col.field !== 'actions') {
                       @if (col.template === 'tag') {
-                        <span
-                          class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold"
-                          [class]="
-                            getTagClass(col.tagSeverity ? col.tagSeverity(rowData) : undefined)
-                          "
-                          [style]="col.tagStyle ? col.tagStyle(rowData) : undefined"
-                        >
-                          {{ col.tagValue ? col.tagValue(rowData) : rowData[col.field] }}
-                        </span>
+                        <shk-tag
+                          [value]="getTagValue(col, rowData)"
+                          [severity]="getTagSeverity(col, rowData)"
+                          [rounded]="getTagRounded(col, rowData)"
+                          [icon]="getTagIcon(col, rowData)"
+                          [style]="getTagStyle(col, rowData)"
+                        />
                       } @else if (col.format) {
                         <span>{{ col.format(rowData) }}</span>
                       } @else {
@@ -275,26 +263,26 @@
                         @for (action of rowActions(); track $index) {
                           @if (isRowActionVisible(action, rowData)) {
                             <div class="relative group">
-                              <button
-                                type="button"
-                                (click)="action.onClick(rowData)"
-                                [class]="
-                                  'table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md ' +
-                                  getRowActionClass(action, rowData)
-                                "
-                                [disabled]="isRowActionDisabled(action, rowData) || false"
-                                [attr.aria-label]="getRowActionLabel(action, rowData)"
+                              <shk-tooltip
+                                [text]="getRowActionLabel(action, rowData)"
+                                position="top"
                               >
-                                <svg
-                                  [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
-                                  class="w-4 h-4"
-                                ></svg>
-                              </button>
-                              <span
-                                class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg"
-                              >
-                                {{ getRowActionLabel(action, rowData) }}
-                              </span>
+                                <button
+                                  type="button"
+                                  (click)="action.onClick(rowData)"
+                                  [class]="
+                                    'table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md ' +
+                                    getRowActionClass(action, rowData)
+                                  "
+                                  [disabled]="isRowActionDisabled(action, rowData) || false"
+                                  [attr.aria-label]="getRowActionLabel(action, rowData)"
+                                >
+                                  <svg
+                                    [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
+                                    class="w-4 h-4"
+                                  ></svg>
+                                </button>
+                              </shk-tooltip>
                             </div>
                           }
                         }

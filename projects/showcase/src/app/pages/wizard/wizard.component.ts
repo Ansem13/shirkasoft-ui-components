@@ -32,7 +32,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
     ShowcaseExample,
   ],
   template: `
-    <div class="max-w-3xl mx-auto space-y-8">
+    <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Wizard

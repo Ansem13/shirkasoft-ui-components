@@ -212,6 +212,7 @@ export class LayoutComponent {
     { path: 'tag', label: 'Tag' },
     { path: 'knob', label: 'Knob' },
     { path: 'loading', label: 'Loading' },
+    { path: 'breadcrumb', label: 'Breadcrumb' },
   ];
 
   constructor() {
