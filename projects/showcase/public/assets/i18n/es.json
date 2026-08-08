@@ -2,17 +2,20 @@
   "common": {
     "actions": "Acciones",
     "search_placeholder": "Buscar...",
-    "no_records": "No se encontraron registros"
+    "no_records": "No se encontraron registros",
+    "loading": "Cargando..."
   },
   "validation": {
     "required": "Este campo es requerido",
     "email": "Correo electrónico inválido",
     "minlength": "Debe tener al menos {requiredLength} caracteres",
     "maxlength": "Debe tener máximo {requiredLength} caracteres",
-    "pattern": "Formato inválido"
+    "pattern": "Formato inválido",
+    "invalid": "Valor inválido"
   },
   "table": {
     "rows": "Filas por página",
+    "filterAll": "Todos",
     "pageReport": "Mostrando {from} a {to} de {total} registros",
     "tooltips": {
       "sort": "Ordenar",

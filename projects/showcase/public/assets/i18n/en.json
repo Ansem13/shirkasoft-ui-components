@@ -2,17 +2,20 @@
   "common": {
     "actions": "Actions",
     "search_placeholder": "Search...",
-    "no_records": "No records found"
+    "no_records": "No records found",
+    "loading": "Loading..."
   },
   "validation": {
     "required": "This field is required",
     "email": "Invalid email",
     "minlength": "Must be at least {requiredLength} characters",
     "maxlength": "Must be at most {requiredLength} characters",
-    "pattern": "Invalid format"
+    "pattern": "Invalid format",
+    "invalid": "Invalid value"
   },
   "table": {
     "rows": "Rows per page",
+    "filterAll": "All",
     "pageReport": "Showing {from} to {to} of {total} records",
     "tooltips": {
       "sort": "Sort",
