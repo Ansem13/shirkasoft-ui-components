@@ -2,7 +2,7 @@ import { Component, input, output, ChangeDetectionStrategy } from '@angular/core
 import { CommonModule } from '@angular/common';
 import {
   LucideDynamicIcon,
-  LucideCircleHelp,
+  LucideCircleQuestionMark,
   LucideBus,
   LucideCar,
   LucideHotel,
@@ -192,7 +192,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
   ],
 })
 export class TimelineComponent {
-  protected getIcon = (name: any) => getIconFromCentral(name, LucideCircleHelp);
+  protected getIcon = (name: any) => getIconFromCentral(name, LucideCircleQuestionMark);
 
   /** Timeline data. */
   items = input<TimelineItem[]>([]);

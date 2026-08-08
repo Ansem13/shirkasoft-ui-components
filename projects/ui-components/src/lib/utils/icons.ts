@@ -8,12 +8,12 @@ import {
   LucideChevronRight,
   LucideChevronsLeft,
   LucideChevronsRight,
-  LucideCircleHelp,
+  LucideCircleQuestionMark,
   LucideCirclePlus,
   LucideEye,
   LucideEyeOff,
   LucideFile,
-  LucideFilter,
+  LucideFunnel,
   LucideGlobe,
   LucideInbox,
   LucideInfo,
@@ -43,12 +43,12 @@ export const ICONS: Record<string, any> = {
   'chevron-right': LucideChevronRight,
   'chevrons-left': LucideChevronsLeft,
   'chevrons-right': LucideChevronsRight,
-  'circle-help': LucideCircleHelp,
+  'circle-help': LucideCircleQuestionMark,
   'circle-plus': LucideCirclePlus,
   eye: LucideEye,
   'eye-off': LucideEyeOff,
   file: LucideFile,
-  filter: LucideFilter,
+  filter: LucideFunnel,
   globe: LucideGlobe,
   inbox: LucideInbox,
   info: LucideInfo,
@@ -68,7 +68,7 @@ export const ICONS: Record<string, any> = {
   x: LucideX,
 };
 
-export function getIcon(icon?: any, fallback: any = LucideCircleHelp): any {
+export function getIcon(icon?: any, fallback: any = LucideCircleQuestionMark): any {
   if (!icon) return null;
   if (typeof icon === 'string') {
     return ICONS[icon] ?? fallback;

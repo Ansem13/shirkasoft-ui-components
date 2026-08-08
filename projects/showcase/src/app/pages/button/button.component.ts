@@ -45,7 +45,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           <shk-button label="Text danger" severity="danger" [text]="true" />
         </showcase-example>
 
-      <showcase-example title="Iconos y posiciones" [snippets]="snippetsIcons">
+      <showcase-example title="Iconos y posiciones" [snippets]="snippetsIcons" layout="inline">
         <div class="flex flex-wrap gap-3 items-center">
           <shk-button label="Añadir" [icon]="LucidePlus" />
           <shk-button label="Editar" [icon]="LucidePencil" severity="secondary" />
@@ -70,8 +70,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           />
           <shk-button label="Deshabilitado" [disabled]="true" />
           <shk-button label="Enviar" type="submit" severity="success" [icon]="LucideCheck" />
-        </div>
-      </showcase-example>
+        </showcase-example>
     </div>
   `,
 })
