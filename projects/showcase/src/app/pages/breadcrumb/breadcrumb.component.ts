@@ -1,11 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  BreadcrumbComponent,
-  BreadcrumbItem,
-  BreadcrumbService,
-  ButtonComponent,
-} from '@shirkasoft/ui-components';
+import { BreadcrumbComponent, BreadcrumbItem, BreadcrumbService } from '@shirkasoft/ui-components/breadcrumb';
+
+import { ButtonComponent } from '@shirkasoft/ui-components/button';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';

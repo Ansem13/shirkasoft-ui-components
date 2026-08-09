@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
-import { ToggleComponent } from '@shirkasoft/ui-components';
+import { ToggleComponent } from '@shirkasoft/ui-components/toggle';
+
+
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

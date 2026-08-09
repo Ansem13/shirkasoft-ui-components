@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components';
+import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components/table';
+
+
 import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus } from '@lucide/angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';

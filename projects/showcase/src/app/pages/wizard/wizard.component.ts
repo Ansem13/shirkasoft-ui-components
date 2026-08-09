@@ -7,15 +7,15 @@ import {
   LucideClipboardCheck,
   LucideUserRound,
 } from '@lucide/angular';
-import {
-  WizardComponent,
-  WizardStep,
-  ShkWizardStepContent,
-  TextFieldComponent,
-  SelectComponent,
-  SelectOption,
-  NotificationService,
-} from '@shirkasoft/ui-components';
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+
+import { SelectComponent, SelectOption } from '@shirkasoft/ui-components/select';
+
+import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
+
+import { WizardComponent, WizardStep, ShkWizardStepContent } from '@shirkasoft/ui-components/wizard';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -393,7 +393,13 @@ export class WizardPage {
     },
     {
       file: 'app.component.ts',
-      code: `import { WizardComponent, WizardStep, ShkWizardStepContent, TextFieldComponent, SelectComponent } from '@shirkasoft/ui-components';
+      code: `import { SelectComponent } from '@shirkasoft/ui-components/select';
+
+import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
+
+import { WizardComponent, WizardStep, ShkWizardStepContent } from '@shirkasoft/ui-components/wizard';
+
+
 
 currentStep = signal<string | number>('info');
 

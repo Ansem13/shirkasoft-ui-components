@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { FileUploadComponent } from '@shirkasoft/ui-components';
+import { FileUploadComponent } from '@shirkasoft/ui-components/file-upload';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';

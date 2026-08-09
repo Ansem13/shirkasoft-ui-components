@@ -1,11 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import {
-  ButtonComponent,
-  NotificationService,
-  TagComponent,
-} from '@shirkasoft/ui-components';
+import { ButtonComponent } from '@shirkasoft/ui-components/button';
+
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+
+import { TagComponent } from '@shirkasoft/ui-components/tag';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
   LucideBell,

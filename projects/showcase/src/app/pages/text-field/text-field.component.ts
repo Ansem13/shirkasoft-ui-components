@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { TextFieldComponent } from '@shirkasoft/ui-components';
+import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
+
+
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

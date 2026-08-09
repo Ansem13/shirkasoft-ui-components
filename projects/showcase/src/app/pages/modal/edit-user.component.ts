@@ -1,7 +1,9 @@
 import { Component, inject, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TextFieldComponent } from '@shirkasoft/ui-components';
+import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({

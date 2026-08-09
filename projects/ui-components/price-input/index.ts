@@ -1,0 +1,1 @@
+export { PriceInputComponent } from './price-input.component';

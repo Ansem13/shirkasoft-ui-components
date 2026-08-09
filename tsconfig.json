@@ -23,6 +23,8 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "paths": {
+      "shirkasoft-ui-components": ["./projects/ui-components/src/index.ts"],
+      "shirkasoft-ui-components/*": ["./projects/ui-components/*"],
       "@shirkasoft/ui-components": ["./dist/ui-components"],
       "@shirkasoft/ui-components/*": ["./dist/ui-components/*"]
     }

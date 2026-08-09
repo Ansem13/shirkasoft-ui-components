@@ -1,7 +1,15 @@
 import { Component, signal, inject, computed, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { TextFieldComponent, ToggleComponent, SelectComponent, PriceInputComponent } from '@shirkasoft/ui-components';
+import { PriceInputComponent } from '@shirkasoft/ui-components/price-input';
+
+import { SelectComponent } from '@shirkasoft/ui-components/select';
+
+import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
+
+import { ToggleComponent } from '@shirkasoft/ui-components/toggle';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 @Component({

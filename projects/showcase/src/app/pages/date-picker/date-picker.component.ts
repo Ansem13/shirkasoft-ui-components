@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { DatePickerComponent } from '@shirkasoft/ui-components';
+import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
+
+
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

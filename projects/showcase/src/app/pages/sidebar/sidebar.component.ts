@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SidebarComponent, SidebarItem } from '@shirkasoft/ui-components';
+import { SidebarComponent, SidebarItem } from '@shirkasoft/ui-components/sidebar';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -200,7 +202,7 @@ export class SidebarPage {
   usage: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { SidebarComponent, SidebarItem } from 'shirkasoft-ui-components';
+      code: `import { SidebarComponent, SidebarItem } from 'shirkasoft-ui-components/sidebar';
 import { LucideHome, LucideBox, LucideTags, LucideReceipt } from '@lucide/angular';
 
 const items: SidebarItem[] = [

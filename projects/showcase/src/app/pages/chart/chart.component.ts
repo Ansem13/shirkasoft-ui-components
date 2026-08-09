@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ChartComponent } from '@shirkasoft/ui-components';
+import { ChartComponent } from '@shirkasoft/ui-components/chart';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -100,7 +102,7 @@ export class ChartPage {
   usage: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { ChartComponent } from 'shirkasoft-ui-components';
+      code: `import { ChartComponent } from 'shirkasoft-ui-components/chart';
 
 @Component({
   // ...

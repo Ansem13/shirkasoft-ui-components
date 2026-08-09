@@ -1,0 +1,1 @@
+export { KnobComponent } from './knob.component';

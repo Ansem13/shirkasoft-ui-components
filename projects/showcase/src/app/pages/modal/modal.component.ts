@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { ModalService } from '@shirkasoft/ui-components';
+import { ModalService } from '@shirkasoft/ui-components/modal';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserDetailComponent } from './user-detail.component';
 import { EditUserComponent } from './edit-user.component';
@@ -67,7 +69,7 @@ export class ModalPage {
   usage: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { ModalService } from 'shirkasoft-ui-components';
+      code: `import { ModalService } from 'shirkasoft-ui-components/modal';
 import { UserDetailComponent } from './user-detail.component';
 
 @Component({

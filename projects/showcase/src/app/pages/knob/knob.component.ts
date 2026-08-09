@@ -1,5 +1,7 @@
 import { Component, signal } from '@angular/core';
-import { KnobComponent } from '@shirkasoft/ui-components';
+import { KnobComponent } from '@shirkasoft/ui-components/knob';
+
+
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';

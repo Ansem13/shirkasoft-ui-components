@@ -1,6 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { SelectComponent } from '@shirkasoft/ui-components';
+import { SelectComponent } from '@shirkasoft/ui-components/select';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

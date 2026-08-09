@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RailSidebarComponent, RailSidebarSection } from '@shirkasoft/ui-components';
+import { RailSidebarComponent, RailSidebarSection } from '@shirkasoft/ui-components/rail-sidebar';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -253,7 +255,7 @@ export class RailSidebarPage {
   usage: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { RailSidebarComponent, RailSidebarSection } from 'shirkasoft-ui-components';
+      code: `import { RailSidebarComponent, RailSidebarSection } from 'shirkasoft-ui-components/rail-sidebar';
 import { LucideChartPie, LucideChartLine } from '@lucide/angular';
 
 const sections: RailSidebarSection[] = [

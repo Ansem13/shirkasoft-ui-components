@@ -1,13 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  TimelineComponent,
-  TimelineItem,
-  TimelineItemAction,
-  TimelineSubItemAction,
-  DEFAULT_SUPPLIER_TYPE_ICONS,
-  DEFAULT_SUPPLIER_ICON_COLORS,
-  NotificationService,
-} from '@shirkasoft/ui-components';
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+
+import { TimelineComponent, TimelineItem, TimelineItemAction, TimelineSubItemAction, DEFAULT_SUPPLIER_TYPE_ICONS, DEFAULT_SUPPLIER_ICON_COLORS } from '@shirkasoft/ui-components/timeline';
+
+
 import {
   LucideCalendar,
   LucideClock,
@@ -299,8 +295,9 @@ export class TimelinePage {
     },
     {
       file: 'app.component.ts',
-      code: `import { TimelineComponent, TimelineItem, TimelineItemAction, TimelineSubItemAction,
-  DEFAULT_SUPPLIER_TYPE_ICONS, DEFAULT_SUPPLIER_ICON_COLORS } from '@shirkasoft/ui-components';
+      code: `import { TimelineComponent, TimelineItem, TimelineItemAction, TimelineSubItemAction, DEFAULT_SUPPLIER_TYPE_ICONS, DEFAULT_SUPPLIER_ICON_COLORS } from '@shirkasoft/ui-components/timeline';
+
+
 
 days = signal<TimelineItem[]>([ /* ... */ ]);
 

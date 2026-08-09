@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { SkeletonComponent } from '@shirkasoft/ui-components';
+import { SkeletonComponent } from '@shirkasoft/ui-components/skeleton';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

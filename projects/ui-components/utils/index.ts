@@ -1,0 +1,1 @@
+export { getIcon, ICONS } from './icons';

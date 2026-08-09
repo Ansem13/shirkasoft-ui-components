@@ -1,11 +1,9 @@
 import { Component, signal } from '@angular/core';
-import {
-  LoadingSpinnerComponent,
-  LoadingBarComponent,
-  LoadingOverlayComponent,
-  LoadingDotsComponent,
-  ButtonComponent,
-} from '@shirkasoft/ui-components';
+import { ButtonComponent } from '@shirkasoft/ui-components/button';
+
+import { LoadingSpinnerComponent, LoadingBarComponent, LoadingOverlayComponent, LoadingDotsComponent } from '@shirkasoft/ui-components/loading';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

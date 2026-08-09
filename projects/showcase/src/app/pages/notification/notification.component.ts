@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { NotificationService } from '@shirkasoft/ui-components';
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';

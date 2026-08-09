@@ -8,7 +8,9 @@ import {
   LucideSearch,
   LucideTrash2,
 } from '@lucide/angular';
-import { ButtonComponent } from '@shirkasoft/ui-components';
+import { ButtonComponent } from '@shirkasoft/ui-components/button';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

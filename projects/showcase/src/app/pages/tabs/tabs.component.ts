@@ -1,12 +1,9 @@
 import { Component, signal } from '@angular/core';
-import {
-  TabsComponent,
-  TablistComponent,
-  TabComponent,
-  TabpanelsComponent,
-  TabPanelComponent,
-  TagComponent,
-} from '@shirkasoft/ui-components';
+import { TabsComponent, TablistComponent, TabComponent, TabpanelsComponent, TabPanelComponent } from '@shirkasoft/ui-components/tabs';
+
+import { TagComponent } from '@shirkasoft/ui-components/tag';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

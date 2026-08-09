@@ -2,7 +2,13 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/app",
-    "types": []
+    "types": [],
+    "paths": {
+      "shirkasoft-ui-components": ["dist/ui-components"],
+      "shirkasoft-ui-components/*": ["dist/ui-components/*"],
+      "@shirkasoft/ui-components": ["dist/ui-components"],
+      "@shirkasoft/ui-components/*": ["dist/ui-components/*"]
+    }
   },
   "files": ["src/main.ts"],
   "include": ["src/**/*.d.ts"]

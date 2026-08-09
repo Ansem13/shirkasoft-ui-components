@@ -1,11 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import {
-  FieldsetComponent,
-  FieldsetHeaderAction,
-  TableComponent,
-  Column,
-  NotificationService,
-} from '@shirkasoft/ui-components';
+import { FieldsetComponent, FieldsetHeaderAction } from '@shirkasoft/ui-components/fieldset';
+
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+
+import { TableComponent, Column } from '@shirkasoft/ui-components/table';
+
+
 import { LucideInfo, LucidePencil, LucidePlus } from '@lucide/angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -188,7 +188,9 @@ export class FieldsetPage {
     },
     {
       file: 'app.component.ts',
-      code: `import { FieldsetComponent, FieldsetHeaderAction } from '@shirkasoft/ui-components';
+      code: `import { FieldsetComponent, FieldsetHeaderAction } from '@shirkasoft/ui-components/fieldset';
+
+
 import { LucidePlus, LucidePencil } from '@lucide/angular';
 
 controlCollapsed = signal(true);

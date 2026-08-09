@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { LucideCirclePlus, LucideDollarSign } from '@lucide/angular';
-import { TagComponent } from '@shirkasoft/ui-components';
+import { TagComponent } from '@shirkasoft/ui-components/tag';
+
+
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

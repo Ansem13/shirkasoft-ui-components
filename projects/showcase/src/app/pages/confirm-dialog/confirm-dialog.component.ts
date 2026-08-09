@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { ConfirmDialogService } from '@shirkasoft/ui-components';
+import { ConfirmDialogService } from '@shirkasoft/ui-components/confirm-dialog';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -65,7 +67,7 @@ export class ConfirmDialogPage {
   usage: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { ConfirmDialogService } from 'shirkasoft-ui-components';
+      code: `import { ConfirmDialogService } from 'shirkasoft-ui-components/confirm-dialog';
 
 @Component({
   // ...

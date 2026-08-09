@@ -1,7 +1,11 @@
 import { Component, inject, signal, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { ModalComponent, NotificationComponent } from '@shirkasoft/ui-components';
+import { ModalComponent } from '@shirkasoft/ui-components/modal';
+
+import { NotificationComponent } from '@shirkasoft/ui-components/notification';
+
+
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import pkg from '../../../../../package.json';
 
