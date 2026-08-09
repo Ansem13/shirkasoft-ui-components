@@ -1,48 +1,49 @@
 import { Component } from '@angular/core';
 import { DatePickerComponent } from '@shirkasoft/ui-components';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-date-picker',
   standalone: true,
-  imports: [DatePickerComponent, ReactiveFormsModule, ShowcaseExample],
+  imports: [DatePickerComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-3xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Date Picker</h2>
-        <p class="text-sm _shk-text-surface-400 mt-1">Selección de fecha, mes y año con localización.</p>
+        <p class="text-sm _shk-text-surface-400 mt-1">{{ 'datePicker.desc' | transloco }}</p>
       </div>
 
-      <showcase-example title="Vistas" [snippets]="usageViews">
+      <showcase-example [title]="'datePicker.views' | transloco" [snippets]="usageViews">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <shk-date-picker label="Fecha" view="date" placeholder="Selecciona fecha..." />
-          <shk-date-picker label="Mes" view="month" placeholder="Selecciona mes..." />
-          <shk-date-picker label="Año" view="year" placeholder="Selecciona año..." />
+          <shk-date-picker [label]="'datePicker.date' | transloco" view="date" [placeholder]="'datePicker.selectDate' | transloco" />
+          <shk-date-picker [label]="'datePicker.month' | transloco" view="month" [placeholder]="'datePicker.selectMonth' | transloco" />
+          <shk-date-picker [label]="'datePicker.year' | transloco" view="year" [placeholder]="'datePicker.selectYear' | transloco" />
         </div>
       </showcase-example>
 
-      <showcase-example title="Con reactive forms" [snippets]="usageForms">
+      <showcase-example [title]="'datePicker.forms' | transloco" [snippets]="usageForms">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4" [formGroup]="form">
-          <shk-date-picker label="Fecha de inicio" view="date" [formGroup]="form" controlName="startDate" />
-          <shk-date-picker label="Fecha fin" view="date" [formGroup]="form" controlName="endDate" />
+          <shk-date-picker [label]="'datePicker.startDate' | transloco" view="date" [formGroup]="form" controlName="startDate" />
+          <shk-date-picker [label]="'datePicker.endDate' | transloco" view="date" [formGroup]="form" controlName="endDate" />
         </div>
         <div class="text-sm _shk-text-surface-400">
-          Inicio: <code class="_shk-text-primary">{{ form.get('startDate')?.value || '(sin seleccionar)' }}</code>
+          {{ 'datePicker.start' | transloco }} <code class="_shk-text-primary">{{ form.get('startDate')?.value || ('datePicker.notSelected' | transloco) }}</code>
         </div>
       </showcase-example>
 
-      <showcase-example title="Con hora" [snippets]="usageTime">
+      <showcase-example [title]="'datePicker.withTime' | transloco" [snippets]="usageTime">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <shk-date-picker label="Fecha y hora" view="date" [showTime]="true" placeholder="Selecciona fecha y hora..." />
-          <shk-date-picker label="Solo hora" view="date" [timeOnly]="true" placeholder="Selecciona hora..." />
-          <shk-date-picker label="Hora 12h" view="date" [timeOnly]="true" hourFormat="12" placeholder="Selecciona hora..." />
+          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [placeholder]="'datePicker.selectDateTime' | transloco" />
+          <shk-date-picker [label]="'datePicker.timeOnly' | transloco" view="date" [timeOnly]="true" [placeholder]="'datePicker.selectTime' | transloco" />
+          <shk-date-picker [label]="'datePicker.hour12' | transloco" view="date" [timeOnly]="true" hourFormat="12" [placeholder]="'datePicker.selectTime' | transloco" />
         </div>
       </showcase-example>
 
-      <showcase-example title="Deshabilitado" [snippets]="usageDisabled">
-        <shk-date-picker label="Fecha bloqueada" view="date" [disabled]="true" />
+      <showcase-example [title]="'datePicker.disabled' | transloco" [snippets]="usageDisabled">
+        <shk-date-picker [label]="'datePicker.blockedDate' | transloco" view="date" [disabled]="true" />
       </showcase-example>
     </div>
   `,

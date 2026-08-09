@@ -1,21 +1,22 @@
 import { Component, inject } from '@angular/core';
 import { NotificationService } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-notification',
   standalone: true,
-  imports: [ShowcaseExample],
+  imports: [ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Notification</h2>
-        <p class="text-sm _shk-text-surface-400 mt-1">Notificaciones toast con distintos tipos y posiciones.</p>
+        <p class="text-sm _shk-text-surface-400 mt-1">{{ 'notificationPage.desc' | transloco }}</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <showcase-example title="Tipos" [snippets]="usageTypes" layout="inline">
+        <showcase-example [title]="'notificationPage.types' | transloco" [snippets]="usageTypes" layout="inline">
           <button (click)="notify('success')" class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
             Success
           </button>
@@ -30,15 +31,15 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           </button>
         </showcase-example>
 
-        <showcase-example title="Con progreso" [snippets]="usageProgress" layout="inline">
+        <showcase-example [title]="'notificationPage.withProgress' | transloco" [snippets]="usageProgress" layout="inline">
           <button (click)="notifyWithProgress()" class="px-4 py-2 text-sm font-semibold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors">
-            Subida con progreso
+            {{ 'notificationPage.uploadWithProgress' | transloco }}
           </button>
         </showcase-example>
 
-        <showcase-example title="Limpiar" [snippets]="usageClear" layout="inline">
+        <showcase-example [title]="'notificationPage.clear' | transloco" [snippets]="usageClear" layout="inline">
           <button (click)="notificationSrv.clearAll()" class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 rounded-lg hover:[background-color:var(--shk-surface-200)] transition-colors">
-            Limpiar todas
+            {{ 'notificationPage.clearAll' | transloco }}
           </button>
         </showcase-example>
       </div>
@@ -47,17 +48,18 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 })
 export class NotificationPage {
   notificationSrv = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   notify(type: 'success' | 'error' | 'info' | 'warning') {
     this.notificationSrv.addNotification(
-      `Notificación de tipo ${type}`,
+      this.transloco.translate('notificationPage.notificationOf', { type }),
       type,
     );
   }
 
   notifyWithProgress() {
     const id = this.notificationSrv.addNotification(
-      'Subiendo archivo...',
+      this.transloco.translate('notificationPage.uploadingFile'),
       'info',
       true,
       0,

@@ -1,6 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent, SidebarItem } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   LucideBot,
   LucideBox,
@@ -28,7 +30,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-sidebar',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, ShowcaseExample, LucideDynamicIcon],
+  imports: [CommonModule, SidebarComponent, ShowcaseExample, LucideDynamicIcon, TranslocoModule],
   template: `
     <div class="max-w-5xl mx-auto space-y-6">
       <div>
@@ -36,22 +38,21 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           Sidebar
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
-          Logo, grupos expandibles con hijos, colapso con tooltips, toggle redondo y modo responsive
-          (off-canvas en móvil).
+          {{ 'sidebar.desc' | transloco }}
         </p>
       </div>
 
-      <showcase-example title="Sidebar completo" [snippets]="usage">
+      <showcase-example [title]="'sidebar.full' | transloco" [snippets]="usage">
         <div
           class="relative flex h-[560px] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden"
         >
           <shk-sidebar
-            [items]="navItems"
+            [items]="navItems()"
             [(collapsed)]="collapsed"
             [(mobileOpen)]="mobileOpen"
             [activeItemId]="activeId()"
-            title="WS Admin"
-            subtitle="Panel de control"
+            [title]="'sidebar.appTitle' | transloco"
+            [subtitle]="'sidebar.controlPanel' | transloco"
             logo="/logo-sh.png"
             [defaultExpanded]="['products']"
             (itemClick)="onItemClick($event)"
@@ -67,7 +68,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
                 class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
               >
                 <svg [lucideIcon]="getIcon('log-out')" class="w-5 h-5 shrink-0"></svg>
-                <span [class.hidden]="collapsed()">Cerrar sesión</span>
+                <span [class.hidden]="collapsed()">{{ 'sidebar.logout' | transloco }}</span>
               </button>
             </div>
           </shk-sidebar>
@@ -76,7 +77,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
               <button
                 (click)="mobileOpen.update((v) => !v)"
                 class="p-2 -ml-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-600 transition-colors"
-                [attr.aria-label]="'Abrir menú'"
+                [attr.aria-label]="'sidebar.openMenu' | transloco"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -87,10 +88,10 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
                   />
                 </svg>
               </button>
-              <span class="text-sm font-medium _shk-text-surface-600">Menú</span>
+              <span class="text-sm font-medium _shk-text-surface-600">{{ 'sidebar.menu' | transloco }}</span>
             </div>
             <p class="text-sm _shk-text-surface-400">
-              Seleccionado:
+              {{ 'sidebar.selected' | transloco }}
               <span
                 class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
                 >{{ activeId() }}</span
@@ -125,6 +126,9 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   ],
 })
 export class SidebarPage {
+  private transloco = inject(TranslocoService);
+  private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
+
   collapsed = signal(false);
   mobileOpen = signal(false);
   activeId = signal('home');
@@ -136,58 +140,62 @@ export class SidebarPage {
     return icons[name];
   }
 
-  navItems: SidebarItem[] = [
-    { id: 'home', label: 'Inicio', icon: LucideHome },
-    {
-      id: 'company',
-      label: 'Empresa',
-      icon: LucideBuilding2,
-      children: [
-        { id: 'company-settings', label: 'Configuración', icon: LucideBuilding2 },
-        { id: 'warehouse', label: 'Almacenes', icon: LucideWarehouse },
-      ],
-    },
-    {
-      id: 'contacts',
-      label: 'Contactos',
-      icon: LucideUsers,
-      children: [
-        { id: 'client', label: 'Clientes', icon: LucideUsers },
-        { id: 'provider', label: 'Proveedores', icon: LucideTruck },
-      ],
-    },
-    {
-      id: 'products',
-      label: 'Productos',
-      icon: LucideBox,
-      children: [
-        { id: 'product-category', label: 'Categorías', icon: LucideTags },
-        { id: 'product-subcategory', label: 'Subcategorías', icon: LucideTag },
-        { id: 'product', label: 'Productos', icon: LucideBox },
-        { id: 'review', label: 'Reseñas', icon: LucideStar },
-      ],
-    },
-    { id: 'order', label: 'Pedidos', icon: LucideReceipt },
-    { id: 'chatbot', label: 'Chatbot', icon: LucideBot },
-    {
-      id: 'revenue',
-      label: 'Ingresos',
-      icon: LucideChartLine,
-      children: [
-        { id: 'revenue-dashboard', label: 'Dashboard', icon: LucideChartLine },
-        { id: 'revenue-cost-config', label: 'Costos', icon: LucideDollarSign },
-        { id: 'revenue-profit-rules', label: 'Reglas de ganancia', icon: LucidePercent },
-        { id: 'revenue-simulator', label: 'Simulador', icon: LucideCalculator },
-      ],
-    },
-    {
-      id: 'security',
-      label: 'Seguridad',
-      icon: LucideShieldCheck,
-      roles: ['ADMIN'],
-      children: [{ id: 'users', label: 'Usuarios', icon: LucideUserCog }],
-    },
-  ];
+  protected navItems = computed<SidebarItem[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { id: 'home', label: t('sidebar.items.home'), icon: LucideHome },
+      {
+        id: 'company',
+        label: t('sidebar.items.company'),
+        icon: LucideBuilding2,
+        children: [
+          { id: 'company-settings', label: t('sidebar.items.companySettings'), icon: LucideBuilding2 },
+          { id: 'warehouse', label: t('sidebar.items.warehouse'), icon: LucideWarehouse },
+        ],
+      },
+      {
+        id: 'contacts',
+        label: t('sidebar.items.contacts'),
+        icon: LucideUsers,
+        children: [
+          { id: 'client', label: t('sidebar.items.clients'), icon: LucideUsers },
+          { id: 'provider', label: t('sidebar.items.providers'), icon: LucideTruck },
+        ],
+      },
+      {
+        id: 'products',
+        label: t('sidebar.items.products'),
+        icon: LucideBox,
+        children: [
+          { id: 'product-category', label: t('sidebar.items.categories'), icon: LucideTags },
+          { id: 'product-subcategory', label: t('sidebar.items.subcategories'), icon: LucideTag },
+          { id: 'product', label: t('sidebar.items.products'), icon: LucideBox },
+          { id: 'review', label: t('sidebar.items.reviews'), icon: LucideStar },
+        ],
+      },
+      { id: 'order', label: t('sidebar.items.orders'), icon: LucideReceipt },
+      { id: 'chatbot', label: t('sidebar.items.chatbot'), icon: LucideBot },
+      {
+        id: 'revenue',
+        label: t('sidebar.items.revenue'),
+        icon: LucideChartLine,
+        children: [
+          { id: 'revenue-dashboard', label: t('sidebar.items.dashboard'), icon: LucideChartLine },
+          { id: 'revenue-cost-config', label: t('sidebar.items.costs'), icon: LucideDollarSign },
+          { id: 'revenue-profit-rules', label: t('sidebar.items.profitRules'), icon: LucidePercent },
+          { id: 'revenue-simulator', label: t('sidebar.items.simulator'), icon: LucideCalculator },
+        ],
+      },
+      {
+        id: 'security',
+        label: t('sidebar.items.security'),
+        icon: LucideShieldCheck,
+        roles: ['ADMIN'],
+        children: [{ id: 'users', label: t('sidebar.items.users'), icon: LucideUserCog }],
+      },
+    ];
+  });
 
   usage: ShowcaseSnippet[] = [
     {

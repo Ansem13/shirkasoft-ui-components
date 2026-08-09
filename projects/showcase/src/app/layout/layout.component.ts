@@ -1,7 +1,8 @@
-import { Component, signal, effect } from '@angular/core';
+import { Component, inject, signal, effect } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ModalComponent, NotificationComponent } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import pkg from '../../../../../package.json';
 
 interface NavItem {
@@ -19,6 +20,7 @@ interface NavItem {
     RouterLinkActive,
     ModalComponent,
     NotificationComponent,
+    TranslocoModule,
   ],
   template: `
     <div class="flex h-dvh overflow-hidden" [class.dark]="darkMode()">
@@ -44,7 +46,7 @@ interface NavItem {
               >
                 Shirkasoft UI
               </div>
-              <div class="text-xs _shk-text-surface-400">Components</div>
+              <div class="text-xs _shk-text-surface-400">{{ 'layout.components' | transloco }}</div>
             </div>
           </div>
           <button
@@ -81,7 +83,7 @@ interface NavItem {
             [class.dark:hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             (click)="sidebarOpen.set(false)"
           >
-            <span>{{ item.label }}</span>
+            <span>{{ item.label | transloco }}</span>
           </a>
         </nav>
 
@@ -99,7 +101,7 @@ interface NavItem {
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <img src="logoe.jpg" alt="Shirkasoft" class="w-5 h-5 rounded" />
             <span
-              >Created by
+              >{{ 'layout.createdBy' | transloco }}
               <a
                 href="https://shirkasoft.com"
                 target="_blank"
@@ -130,39 +132,66 @@ interface NavItem {
               </svg>
             </button>
             <div class="flex items-center gap-2 text-sm _shk-text-surface-400">
-              <span>Shirkasoft UI Components</span>
+              <span>{{ 'layout.root' | transloco }}</span>
               <span class="text-xs">/</span>
               <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-medium">{{
-                currentPageLabel()
+                currentPageLabel() | transloco
               }}</span>
             </div>
           </div>
 
-          <button
-            (click)="toggleDarkMode()"
-            class="p-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
-            [attr.title]="darkMode() ? 'Light mode' : 'Dark mode'"
-          >
-            @if (darkMode()) {
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                />
-              </svg>
-            } @else {
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                />
-              </svg>
-            }
-          </button>
+          <div class="flex items-center gap-2">
+            <div
+              class="flex items-center rounded-lg overflow-hidden border _shk-border dark:[border-color:var(--shk-surface-200)] text-xs font-semibold"
+            >
+              <button
+                (click)="setLang('es')"
+                class="px-2.5 py-1.5 transition-colors"
+                [class._shk-bg-primary]="transloco.getActiveLang() === 'es'"
+                [class.text-white]="transloco.getActiveLang() === 'es'"
+                [class._shk-text-surface-500]="transloco.getActiveLang() !== 'es'"
+                [class.hover:[background-color:var(--shk-surface-100)]]="transloco.getActiveLang() !== 'es'"
+              >
+                ES
+              </button>
+              <button
+                (click)="setLang('en')"
+                class="px-2.5 py-1.5 transition-colors"
+                [class._shk-bg-primary]="transloco.getActiveLang() === 'en'"
+                [class.text-white]="transloco.getActiveLang() === 'en'"
+                [class._shk-text-surface-500]="transloco.getActiveLang() !== 'en'"
+                [class.hover:[background-color:var(--shk-surface-100)]]="transloco.getActiveLang() !== 'en'"
+              >
+                EN
+              </button>
+            </div>
+
+            <button
+              (click)="toggleDarkMode()"
+              class="p-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
+              [attr.title]="darkMode() ? ('layout.lightMode' | transloco) : ('layout.darkMode' | transloco)"
+            >
+              @if (darkMode()) {
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                  />
+                </svg>
+              } @else {
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                  />
+                </svg>
+              }
+            </button>
+          </div>
         </header>
 
         <main class="flex-1 overflow-y-auto p-6 _shk-scrollbar">
@@ -186,39 +215,49 @@ export class LayoutComponent {
   sidebarOpen = signal(false);
   darkMode = signal(false);
   protected pkg = pkg;
+  protected transloco = inject(TranslocoService);
 
   navItems: NavItem[] = [
-    { path: '', label: 'Inicio' },
-    { path: 'text-field', label: 'Text Field' },
-    { path: 'toggle', label: 'Toggle' },
-    { path: 'select', label: 'Select' },
-    { path: 'table', label: 'Table' },
-    { path: 'modal', label: 'Modal' },
-    { path: 'notification', label: 'Notification' },
-    { path: 'confirm-dialog', label: 'Confirm Dialog' },
-    { path: 'date-picker', label: 'Date Picker' },
-    { path: 'price-input', label: 'Price Input' },
-    { path: 'file-upload', label: 'File Upload' },
-    { path: 'chart', label: 'Chart' },
-    { path: 'tooltip', label: 'Tooltip' },
-    { path: 'sidebar', label: 'Sidebar' },
-    { path: 'rail-sidebar', label: 'Rail Sidebar' },
-    { path: 'timeline', label: 'Timeline' },
-    { path: 'fieldset', label: 'Fieldset' },
-    { path: 'wizard', label: 'Wizard' },
-    { path: 'button', label: 'Button' },
-    { path: 'tabs', label: 'Tabs' },
-    { path: 'skeleton', label: 'Skeleton' },
-    { path: 'tag', label: 'Tag' },
-    { path: 'knob', label: 'Knob' },
-    { path: 'loading', label: 'Loading' },
-    { path: 'breadcrumb', label: 'Breadcrumb' },
+    { path: '', label: 'layout.nav.home' },
+    { path: 'text-field', label: 'layout.nav.textField' },
+    { path: 'toggle', label: 'layout.nav.toggle' },
+    { path: 'select', label: 'layout.nav.select' },
+    { path: 'table', label: 'layout.nav.table' },
+    { path: 'modal', label: 'layout.nav.modal' },
+    { path: 'notification', label: 'layout.nav.notification' },
+    { path: 'confirm-dialog', label: 'layout.nav.confirmDialog' },
+    { path: 'date-picker', label: 'layout.nav.datePicker' },
+    { path: 'price-input', label: 'layout.nav.priceInput' },
+    { path: 'file-upload', label: 'layout.nav.fileUpload' },
+    { path: 'chart', label: 'layout.nav.chart' },
+    { path: 'tooltip', label: 'layout.nav.tooltip' },
+    { path: 'sidebar', label: 'layout.nav.sidebar' },
+    { path: 'rail-sidebar', label: 'layout.nav.railSidebar' },
+    { path: 'timeline', label: 'layout.nav.timeline' },
+    { path: 'fieldset', label: 'layout.nav.fieldset' },
+    { path: 'wizard', label: 'layout.nav.wizard' },
+    { path: 'button', label: 'layout.nav.button' },
+    { path: 'tabs', label: 'layout.nav.tabs' },
+    { path: 'skeleton', label: 'layout.nav.skeleton' },
+    { path: 'tag', label: 'layout.nav.tag' },
+    { path: 'knob', label: 'layout.nav.knob' },
+    { path: 'loading', label: 'layout.nav.loading' },
+    { path: 'breadcrumb', label: 'layout.nav.breadcrumb' },
   ];
 
   constructor() {
+    const stored = localStorage.getItem('shk-lang');
+    if (stored === 'es' || stored === 'en') {
+      this.transloco.setActiveLang(stored);
+    }
     effect(() => {
       document.documentElement.classList.toggle('dark', this.darkMode());
     });
+  }
+
+  setLang(lang: string) {
+    this.transloco.setActiveLang(lang);
+    localStorage.setItem('shk-lang', lang);
   }
 
   toggleDarkMode() {
@@ -228,6 +267,6 @@ export class LayoutComponent {
   currentPageLabel(): string {
     const path = window.location.pathname.replace('/', '');
     const item = this.navItems.find((n) => n.path === path);
-    return item ? item.label : 'Inicio';
+    return item ? item.label : 'layout.nav.home';
   }
 }

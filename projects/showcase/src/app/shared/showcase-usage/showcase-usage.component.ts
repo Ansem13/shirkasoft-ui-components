@@ -1,5 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { NotificationService } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 export interface ShowcaseSnippet {
   file: string;
@@ -9,6 +10,7 @@ export interface ShowcaseSnippet {
 @Component({
   selector: 'showcase-usage',
   standalone: true,
+  imports: [TranslocoModule],
   template: `
     <div>
       <button
@@ -19,7 +21,7 @@ export interface ShowcaseSnippet {
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l-3 3 3 3m5 0l3-3-3-3m-2-6l-4 12" />
           </svg>
-          Modo de uso
+          {{ 'shared.usage.title' | transloco }}
         </span>
         <svg
           class="w-4 h-4 transition-transform duration-200"
@@ -46,12 +48,12 @@ export interface ShowcaseSnippet {
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    Copiado
+                    {{ 'shared.usage.copied' | transloco }}
                   } @else {
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V5a1 1 0 011-1h10a1 1 0 011 1v10a1 1 0 01-1 1h-2M4 9h10a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V10a1 1 0 011-1z" />
                     </svg>
-                    Copiar
+                    {{ 'shared.usage.copy' | transloco }}
                   }
                 </button>
               </div>
@@ -68,6 +70,7 @@ export class ShowcaseUsage {
   open = signal(false);
   copied = signal('');
   private notificationSrv = inject(NotificationService);
+  private transloco = inject(TranslocoService);
 
   async copy(code: string): Promise<void> {
     try {
@@ -81,7 +84,10 @@ export class ShowcaseUsage {
       document.body.removeChild(ta);
     }
     this.copied.set(code);
-    this.notificationSrv.addNotification('Código copiado', 'success');
+    this.notificationSrv.addNotification(
+      this.transloco.translate('shared.usage.copiedNotification'),
+      'success',
+    );
     setTimeout(() => this.copied.set(''), 1500);
   }
 }

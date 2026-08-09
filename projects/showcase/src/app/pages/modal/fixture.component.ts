@@ -1,19 +1,20 @@
 import { Component, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TextFieldComponent } from '@shirkasoft/ui-components';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'showcase-fixture',
   standalone: true,
-  imports: [TextFieldComponent, ReactiveFormsModule],
+  imports: [TextFieldComponent, ReactiveFormsModule, TranslocoModule],
   template: `
     <div class="space-y-4">
       <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">{{ message() }}</p>
 
       @if (hasForm()) {
         <div [formGroup]="form" class="space-y-3">
-          <shk-text-field label="Nombre" [formGroup]="form" controlName="name" placeholder="Tu nombre..." />
-          <shk-text-field label="Email" type="email" [formGroup]="form" controlName="email" placeholder="email@ejemplo.com" />
+          <shk-text-field [label]="'modalPage.fixtureName' | transloco" [formGroup]="form" controlName="name" [placeholder]="'modalPage.fixtureYourName' | transloco" />
+          <shk-text-field [label]="'modalPage.fixtureEmail' | transloco" type="email" [formGroup]="form" controlName="email" [placeholder]="'modalPage.fixtureEmailPlaceholder' | transloco" />
         </div>
       }
     </div>

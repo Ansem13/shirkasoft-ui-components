@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ModalService } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { UserDetailComponent } from './user-detail.component';
 import { EditUserComponent } from './edit-user.component';
 import { ProductFormComponent } from './product-form.component';
@@ -9,24 +10,24 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-modal',
   standalone: true,
-  imports: [ShowcaseExample],
+  imports: [ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-2xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Modal</h2>
-        <p class="text-sm _shk-text-surface-400 mt-1">Dynamic modal with embedded components and forms.</p>
+        <p class="text-sm _shk-text-surface-400 mt-1">{{ 'modalPage.desc' | transloco }}</p>
       </div>
 
-      <showcase-example title="Examples" [snippets]="usage">
+      <showcase-example [title]="'modalPage.examples' | transloco" [snippets]="usage">
         <div class="flex flex-wrap gap-3">
           <button (click)="openSimple()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">
-            User Detail
+            {{ 'modalPage.userDetail' | transloco }}
           </button>
           <button (click)="openWithForm()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">
-            Edit User
+            {{ 'modalPage.editUser' | transloco }}
           </button>
           <button (click)="openExpanded()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">
-            Product Form
+            {{ 'modalPage.productForm' | transloco }}
           </button>
         </div>
       </showcase-example>
@@ -35,10 +36,11 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 })
 export class ModalPage {
   private modalSrv = inject(ModalService);
+  private transloco = inject(TranslocoService);
 
   openSimple() {
     this.modalSrv.open({
-      title: 'User Detail',
+      title: this.transloco.translate('modalPage.userDetail'),
       component: UserDetailComponent,
       showButtons: false,
       width: '380px',
@@ -47,7 +49,7 @@ export class ModalPage {
 
   openWithForm() {
     this.modalSrv.open({
-      title: 'Edit User',
+      title: this.transloco.translate('modalPage.editUser'),
       component: EditUserComponent,
       width: '500px',
     });
@@ -55,7 +57,7 @@ export class ModalPage {
 
   openExpanded() {
     this.modalSrv.open({
-      title: 'Product Form',
+      title: this.transloco.translate('modalPage.productForm'),
       component: ProductFormComponent,
       showExpandButton: true,
       width: '520px',

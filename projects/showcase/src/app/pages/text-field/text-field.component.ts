@@ -1,45 +1,46 @@
 import { Component } from '@angular/core';
 import { TextFieldComponent } from '@shirkasoft/ui-components';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-text-field',
   standalone: true,
-  imports: [TextFieldComponent, ReactiveFormsModule, ShowcaseExample],
+  imports: [TextFieldComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-3xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Text Field</h2>
-        <p class="text-sm _shk-text-surface-400 mt-1">Campo de texto con multiples modos y validacion.</p>
+        <p class="text-sm _shk-text-surface-400 mt-1">{{ 'textField.desc' | transloco }}</p>
       </div>
 
-      <showcase-example title="Basico" [snippets]="usageBasic">
+      <showcase-example [title]="'textField.basic' | transloco" [snippets]="usageBasic">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <shk-text-field label="Texto" placeholder="Escribe algo..." [control]="$any(form.get('basic'))" />
-          <shk-text-field label="Con valor inicial" [control]="$any(form.get('withValue'))" />
-          <shk-text-field label="Deshabilitado" [control]="$any(form.get('disabled'))" [disabled]="true" />
-          <shk-text-field label="Con placeholder" placeholder="Placeholder personalizado" [control]="$any(form.get('placeholder'))" />
+          <shk-text-field [label]="'textField.text' | transloco" [placeholder]="'textField.writeSomething' | transloco" [control]="$any(form.get('basic'))" />
+          <shk-text-field [label]="'textField.withInitialValue' | transloco" [control]="$any(form.get('withValue'))" />
+          <shk-text-field [label]="'textField.disabled' | transloco" [control]="$any(form.get('disabled'))" [disabled]="true" />
+          <shk-text-field [label]="'textField.withPlaceholder' | transloco" [placeholder]="'textField.customPlaceholder' | transloco" [control]="$any(form.get('placeholder'))" />
         </div>
       </showcase-example>
 
-      <showcase-example title="Modos especiales" [snippets]="usageModes">
+      <showcase-example [title]="'textField.modes' | transloco" [snippets]="usageModes">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <shk-text-field label="Password" type="password" [control]="$any(form.get('password'))" />
-          <shk-text-field label="Textarea" [isTextArea]="true" placeholder="Texto largo..." [control]="$any(form.get('textarea'))" />
-          <shk-text-field label="Solo numeros" [numbersOnly]="true" placeholder="123" [control]="$any(form.get('numbers'))" />
-          <shk-text-field label="Con decimales" [allowDecimals]="true" placeholder="0.00" [control]="$any(form.get('decimals'))" />
-          <shk-text-field label="Formato tarjeta" [formatCard]="true" placeholder="1234-5678-9012-3456" [control]="$any(form.get('card'))" />
-          <shk-text-field label="Email (con validacion)" type="email" [control]="$any(form.get('email'))" />
+          <shk-text-field [label]="'textField.password' | transloco" type="password" [control]="$any(form.get('password'))" />
+          <shk-text-field [label]="'textField.textarea' | transloco" [isTextArea]="true" [placeholder]="'textField.longText' | transloco" [control]="$any(form.get('textarea'))" />
+          <shk-text-field [label]="'textField.numbersOnly' | transloco" [numbersOnly]="true" placeholder="123" [control]="$any(form.get('numbers'))" />
+          <shk-text-field [label]="'textField.withDecimals' | transloco" [allowDecimals]="true" placeholder="0.00" [control]="$any(form.get('decimals'))" />
+          <shk-text-field [label]="'textField.cardFormat' | transloco" [formatCard]="true" placeholder="1234-5678-9012-3456" [control]="$any(form.get('card'))" />
+          <shk-text-field [label]="'textField.email' | transloco" type="email" [control]="$any(form.get('email'))" />
         </div>
       </showcase-example>
 
-      <showcase-example title="Validacion" [snippets]="usageValidation">
+      <showcase-example [title]="'textField.validation' | transloco" [snippets]="usageValidation">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <shk-text-field label="Requerido" [control]="$any(form.get('required'))" />
-          <shk-text-field label="Longitud minima (5)" [control]="$any(form.get('minlength'))" />
-          <shk-text-field label="Con error manual" [control]="$any(form.get('manualError'))" errorMessage="Este campo tiene un error personalizado" />
+          <shk-text-field [label]="'textField.required' | transloco" [control]="$any(form.get('required'))" />
+          <shk-text-field [label]="'textField.minLength' | transloco" [control]="$any(form.get('minlength'))" />
+          <shk-text-field [label]="'textField.manualError' | transloco" [control]="$any(form.get('manualError'))" [errorMessage]="'textField.manualErrorMsg' | transloco" />
         </div>
       </showcase-example>
     </div>

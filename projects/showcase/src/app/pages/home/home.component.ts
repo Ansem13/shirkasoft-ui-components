@@ -6,6 +6,7 @@ import {
   NotificationService,
   TagComponent,
 } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import {
   LucideBell,
   LucideBox,
@@ -54,7 +55,7 @@ interface Feature {
 @Component({
   selector: 'showcase-home',
   standalone: true,
-  imports: [LucideDynamicIcon, ButtonComponent, TagComponent],
+  imports: [LucideDynamicIcon, ButtonComponent, TagComponent, TranslocoModule],
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       <!-- Hero -->
@@ -76,7 +77,7 @@ interface Feature {
             [icon]="LucideSparkles"
             styleClass="px-3 py-1 text-xs"
           >
-            Angular {{ ngVersion }} · Tree-shakable
+            Angular {{ 'home.tag' | transloco: { version: ngVersion } }}
           </shk-tag>
         </div>
 
@@ -86,8 +87,7 @@ interface Feature {
         </h1>
 
         <p class="relative mt-5 max-w-2xl mx-auto text-base sm:text-lg _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
-          Una librería de componentes Angular moderna, tematizable y lista para producción.
-          Construida con standalone components, señales y diseño consistente con dark mode.
+          {{ 'home.hero' | transloco }}
         </p>
 
         <div class="relative flex flex-wrap items-center justify-center gap-3 mt-8">
@@ -97,7 +97,7 @@ interface Feature {
             [raised]="true"
             (onClick)="go('/button')"
           >
-            Explorar componentes
+            {{ 'home.explore' | transloco }}
           </shk-button>
           <shk-button
             severity="secondary"
@@ -116,7 +116,7 @@ interface Feature {
       <!-- Version -->
       <section class="relative my-8 flex justify-center">
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
-          <span>Versión actual</span>
+          <span>{{ 'home.currentVersion' | transloco }}</span>
           <span class="font-semibold _shk-text-primary">{{ pkg.version }}</span>
         </div>
       </section>
@@ -124,7 +124,7 @@ interface Feature {
       <!-- Install -->
       <section class="relative my-10">
         <div class="flex items-center gap-3 justify-center mb-4">
-          <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Empieza en segundos</h2>
+          <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ 'home.startInSeconds' | transloco }}</h2>
         </div>
         <div class="max-w-2xl mx-auto grid grid-cols-1 gap-3">
           @for (command of installCommands; track command) {
@@ -137,7 +137,7 @@ interface Feature {
               <shk-button
                 severity="secondary"
                 [icon]="LucideCopy"
-                ariaLabel="Copiar comando"
+                [ariaLabel]="'home.copyCommand' | transloco"
                 (onClick)="copy(command)"
               />
             </div>
@@ -152,8 +152,8 @@ interface Feature {
             <div class="w-10 h-10 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary">
               <svg [lucideIcon]="feature.icon" class="w-5 h-5"></svg>
             </div>
-            <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ feature.title }}</h3>
-            <p class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">{{ feature.desc }}</p>
+            <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ feature.title | transloco }}</h3>
+            <p class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">{{ feature.desc | transloco }}</p>
           </div>
         }
       </section>
@@ -162,9 +162,9 @@ interface Feature {
       <section class="relative">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
-            Componentes
+            {{ 'home.componentsTitle' | transloco }}
           </h2>
-          <span class="text-xs _shk-text-surface-400">{{ cards.length }} disponibles</span>
+          <span class="text-xs _shk-text-surface-400">{{ 'home.available' | transloco: { count: cards.length } }}</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -180,7 +180,7 @@ interface Feature {
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
-                    {{ card.label }}
+                    {{ card.label | transloco }}
                   </h3>
                   <svg
                     class="w-3.5 h-3.5 _shk-text-primary opacity-0 group-hover:opacity-100 transition-opacity"
@@ -192,7 +192,7 @@ interface Feature {
                   </svg>
                 </div>
                 <p class="text-xs mt-1 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
-                  {{ card.desc }}
+                  {{ card.desc | transloco }}
                 </p>
               </div>
             </a>
@@ -230,6 +230,7 @@ interface Feature {
 export class HomePage {
   private notificationSrv = inject(NotificationService);
   private router = inject(Router);
+  private transloco = inject(TranslocoService);
 
   protected pkg = pkg;
   protected ngVersion = '21';
@@ -238,42 +239,42 @@ export class HomePage {
   protected LucideCopy = LucideCopy;
 
   cards: Card[] = [
-    { path: '/text-field', label: 'Text Field', desc: 'Input con validación, password, textarea y modo búsqueda', icon: LucideType },
-    { path: '/toggle', label: 'Toggle', desc: 'Switch y checkbox con animaciones suaves', icon: LucideSliders },
-    { path: '/select', label: 'Select', desc: 'Dropdown con búsqueda, paginación y selección múltiple', icon: LucideListFilter },
-    { path: '/table', label: 'Table', desc: 'Tabla con paginación, orden, filtros y acciones', icon: LucideTable },
-    { path: '/modal', label: 'Modal', desc: 'Modal dinámico con componentes embebidos', icon: LucidePanelsTopLeft },
-    { path: '/notification', label: 'Notification', desc: 'Notificaciones toast con tipos y posiciones', icon: LucideBell },
-    { path: '/confirm-dialog', label: 'Confirm Dialog', desc: 'Diálogo de confirmación programático', icon: LucideCheckCircle2 },
-    { path: '/date-picker', label: 'Date Picker', desc: 'Selector de fecha, mes y año', icon: LucideCalendar },
-    { path: '/price-input', label: 'Price Input', desc: 'Input de precio con toggle %/$', icon: LucideDollarSign },
-    { path: '/file-upload', label: 'File Upload', desc: 'Subida de archivos con drag & drop', icon: LucideUpload },
-    { path: '/chart', label: 'Chart', desc: 'Gráficos con Chart.js: bar, line, pie, doughnut', icon: LucideChartColumn },
-    { path: '/tooltip', label: 'Tooltip', desc: 'Tooltips con posiciones superior, inferior y derecha', icon: LucideMessageSquare },
-    { path: '/sidebar', label: 'Sidebar', desc: 'Panel lateral con contenido proyectado', icon: LucideLayoutDashboard },
-    { path: '/rail-sidebar', label: 'Rail Sidebar', desc: 'Barra lateral compacta y colapsable', icon: LucidePanelLeft },
-    { path: '/timeline', label: 'Timeline', desc: 'Línea de tiempo vertical con items y plantillas', icon: LucideClock },
-    { path: '/fieldset', label: 'Fieldset', desc: 'Contenedor colapsable con leyenda y acciones', icon: LucideSquareStack },
-    { path: '/wizard', label: 'Wizard', desc: 'Asistente multi-paso con stepper y footer fijo', icon: LucideGitBranch },
-    { path: '/button', label: 'Button', desc: 'Botón con iconos, severidades y estados de carga', icon: LucideMousePointerClick },
-    { path: '/tabs', label: 'Tabs', desc: 'Pestañas con activación por ruta o valor', icon: LucideLayers },
-    { path: '/skeleton', label: 'Skeleton', desc: 'Placeholders con shimmer para estados de carga', icon: LucideBox },
-    { path: '/tag', label: 'Tag', desc: 'Etiquetas con severidades y iconos', icon: LucideTag },
-    { path: '/knob', label: 'Knob', desc: 'Dial circular con soporte de formularios', icon: LucideGauge },
-    { path: '/loading', label: 'Loading', desc: 'Spinner, barra, overlay y puntos animados', icon: LucideLoader2 },
-    { path: '/breadcrumb', label: 'Breadcrumb', desc: 'Indicador de ruta jerárquica con enlaces', icon: LucideGitBranch },
+    { path: '/text-field', label: 'layout.nav.textField', desc: 'home.cards.textField', icon: LucideType },
+    { path: '/toggle', label: 'layout.nav.toggle', desc: 'home.cards.toggle', icon: LucideSliders },
+    { path: '/select', label: 'layout.nav.select', desc: 'home.cards.select', icon: LucideListFilter },
+    { path: '/table', label: 'layout.nav.table', desc: 'home.cards.table', icon: LucideTable },
+    { path: '/modal', label: 'layout.nav.modal', desc: 'home.cards.modal', icon: LucidePanelsTopLeft },
+    { path: '/notification', label: 'layout.nav.notification', desc: 'home.cards.notification', icon: LucideBell },
+    { path: '/confirm-dialog', label: 'layout.nav.confirmDialog', desc: 'home.cards.confirmDialog', icon: LucideCheckCircle2 },
+    { path: '/date-picker', label: 'layout.nav.datePicker', desc: 'home.cards.datePicker', icon: LucideCalendar },
+    { path: '/price-input', label: 'layout.nav.priceInput', desc: 'home.cards.priceInput', icon: LucideDollarSign },
+    { path: '/file-upload', label: 'layout.nav.fileUpload', desc: 'home.cards.fileUpload', icon: LucideUpload },
+    { path: '/chart', label: 'layout.nav.chart', desc: 'home.cards.chart', icon: LucideChartColumn },
+    { path: '/tooltip', label: 'layout.nav.tooltip', desc: 'home.cards.tooltip', icon: LucideMessageSquare },
+    { path: '/sidebar', label: 'layout.nav.sidebar', desc: 'home.cards.sidebar', icon: LucideLayoutDashboard },
+    { path: '/rail-sidebar', label: 'layout.nav.railSidebar', desc: 'home.cards.railSidebar', icon: LucidePanelLeft },
+    { path: '/timeline', label: 'layout.nav.timeline', desc: 'home.cards.timeline', icon: LucideClock },
+    { path: '/fieldset', label: 'layout.nav.fieldset', desc: 'home.cards.fieldset', icon: LucideSquareStack },
+    { path: '/wizard', label: 'layout.nav.wizard', desc: 'home.cards.wizard', icon: LucideGitBranch },
+    { path: '/button', label: 'layout.nav.button', desc: 'home.cards.button', icon: LucideMousePointerClick },
+    { path: '/tabs', label: 'layout.nav.tabs', desc: 'home.cards.tabs', icon: LucideLayers },
+    { path: '/skeleton', label: 'layout.nav.skeleton', desc: 'home.cards.skeleton', icon: LucideBox },
+    { path: '/tag', label: 'layout.nav.tag', desc: 'home.cards.tag', icon: LucideTag },
+    { path: '/knob', label: 'layout.nav.knob', desc: 'home.cards.knob', icon: LucideGauge },
+    { path: '/loading', label: 'layout.nav.loading', desc: 'home.cards.loading', icon: LucideLoader2 },
+    { path: '/breadcrumb', label: 'layout.nav.breadcrumb', desc: 'home.cards.breadcrumb', icon: LucideGitBranch },
   ];
 
   features: Feature[] = [
     {
       icon: LucidePalette,
-      title: 'Tematizable',
-      desc: 'CSS custom properties con una paleta consistente. Ajusta colores, radios y tamaños desde un solo lugar.',
+      title: 'home.features.themable.title',
+      desc: 'home.features.themable.desc',
     },
     {
       icon: LucideCpu,
-      title: 'Ligero y modular',
-      desc: 'Angular signals y tree-shaking. Solo importas lo que usas, el resto queda fuera del bundle.',
+      title: 'home.features.lightweight.title',
+      desc: 'home.features.lightweight.desc',
     },
   ];
 
@@ -304,6 +305,6 @@ export class HomePage {
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
-    this.notificationSrv.addNotification('Comando copiado', 'success');
+    this.notificationSrv.addNotification(this.transloco.translate('home.commandCopied'), 'success');
   }
 }

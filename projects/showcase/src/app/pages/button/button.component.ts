@@ -9,13 +9,14 @@ import {
   LucideTrash2,
 } from '@lucide/angular';
 import { ButtonComponent } from '@shirkasoft/ui-components';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
 @Component({
   selector: 'showcase-button',
   standalone: true,
-  imports: [ButtonComponent, ShowcaseExample],
+  imports: [ButtonComponent, ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-5xl mx-auto space-y-6">
       <div>
@@ -23,53 +24,53 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           Button
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
-          Botón genérico con variantes, iconos lucide y estado de carga.
+          {{ 'button.desc' | transloco }}
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <showcase-example title="Severidades" [snippets]="snippetsSeverity" layout="inline">
-          <shk-button label="Primary" (onClick)="onClick()" />
-          <shk-button label="Secondary" severity="secondary" />
-          <shk-button label="Success" severity="success" />
-          <shk-button label="Info" severity="info" />
-          <shk-button label="Warning" severity="warning" />
-          <shk-button label="Danger" severity="danger" />
-          <shk-button label="Contrast" severity="contrast" />
+        <showcase-example [title]="'button.severities' | transloco" [snippets]="snippetsSeverity" layout="inline">
+          <shk-button [label]="'button.severity.primary' | transloco" (onClick)="onClick()" />
+          <shk-button [label]="'button.severity.secondary' | transloco" severity="secondary" />
+          <shk-button [label]="'button.severity.success' | transloco" severity="success" />
+          <shk-button [label]="'button.severity.info' | transloco" severity="info" />
+          <shk-button [label]="'button.severity.warning' | transloco" severity="warning" />
+          <shk-button [label]="'button.severity.danger' | transloco" severity="danger" />
+          <shk-button [label]="'button.severity.contrast' | transloco" severity="contrast" />
         </showcase-example>
 
-        <showcase-example title="Outlined y Text" [snippets]="snippetsOutlined" layout="inline">
-          <shk-button label="Outlined primary" [outlined]="true" />
-          <shk-button label="Outlined danger" severity="danger" [outlined]="true" />
-          <shk-button label="Text primary" [text]="true" />
-          <shk-button label="Text danger" severity="danger" [text]="true" />
+        <showcase-example [title]="'button.outlinedText' | transloco" [snippets]="snippetsOutlined" layout="inline">
+          <shk-button [label]="'button.outlinedPrimary' | transloco" [outlined]="true" />
+          <shk-button [label]="'button.outlinedDanger' | transloco" severity="danger" [outlined]="true" />
+          <shk-button [label]="'button.textPrimary' | transloco" [text]="true" />
+          <shk-button [label]="'button.textDanger' | transloco" severity="danger" [text]="true" />
         </showcase-example>
 
-      <showcase-example title="Iconos y posiciones" [snippets]="snippetsIcons" layout="inline">
+      <showcase-example [title]="'button.icons' | transloco" [snippets]="snippetsIcons" layout="inline">
         <div class="flex flex-wrap gap-3 items-center">
-          <shk-button label="Añadir" [icon]="LucidePlus" />
-          <shk-button label="Editar" [icon]="LucidePencil" severity="secondary" />
-          <shk-button label="Derecha" [icon]="LucideArrowRight" iconPos="right" severity="info" />
-          <shk-button [icon]="LucideTrash2" severity="danger" ariaLabel="Eliminar" />
-          <shk-button [icon]="LucideSearch" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
+          <shk-button [label]="'button.add' | transloco" [icon]="LucidePlus" />
+          <shk-button [label]="'button.edit' | transloco" [icon]="LucidePencil" severity="secondary" />
+          <shk-button [label]="'button.right' | transloco" [icon]="LucideArrowRight" iconPos="right" severity="info" />
+          <shk-button [icon]="LucideTrash2" severity="danger" [ariaLabel]="'button.delete' | transloco" />
+          <shk-button [icon]="LucideSearch" severity="secondary" [rounded]="true" [ariaLabel]="'button.search' | transloco" />
         </div>
       </showcase-example>
 
-        <showcase-example title="Tamaños" [snippets]="snippetsSize" layout="inline">
-          <shk-button label="Small" size="small" />
-          <shk-button label="Normal" />
-          <shk-button label="Large" size="large" />
+        <showcase-example [title]="'button.sizes' | transloco" [snippets]="snippetsSize" layout="inline">
+          <shk-button [label]="'button.size.small' | transloco" size="small" />
+          <shk-button [label]="'button.size.normal' | transloco" />
+          <shk-button [label]="'button.size.large' | transloco" size="large" />
         </showcase-example>
 
-        <showcase-example title="Estados" [snippets]="snippetsStates" layout="inline">
+        <showcase-example [title]="'button.states' | transloco" [snippets]="snippetsStates" layout="inline">
           <shk-button
-            [label]="loading() ? 'Cargando…' : 'Cargar'"
+            [label]="loading() ? ('button.loading' | transloco) : ('button.load' | transloco)"
             [loading]="loading()"
             [icon]="LucideRefreshCw"
             (onClick)="toggleLoading()"
           />
-          <shk-button label="Deshabilitado" [disabled]="true" />
-          <shk-button label="Enviar" type="submit" severity="success" [icon]="LucideCheck" />
+          <shk-button [label]="'button.disabled' | transloco" [disabled]="true" />
+          <shk-button [label]="'button.submit' | transloco" type="submit" severity="success" [icon]="LucideCheck" />
         </showcase-example>
     </div>
   `,

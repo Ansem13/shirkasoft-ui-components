@@ -16,6 +16,8 @@ import {
   SelectOption,
   NotificationService,
 } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
@@ -30,6 +32,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
     SelectComponent,
     LucideDynamicIcon,
     ShowcaseExample,
+    TranslocoModule,
   ],
   template: `
     <div class="max-w-4xl mx-auto space-y-6">
@@ -38,21 +41,19 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
           Wizard
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
-          Asistente multi-paso con header sticky, stepper de progreso, contenido por paso (vía
-          <code class="_shk-text-primary">ng-template shkWizardStepContent</code>), y footer sticky
-          con navegación, validación y estado de guardado.
+          {{ 'wizard.desc' | transloco }}
         </p>
       </div>
 
       <showcase-example
-        title="Creación de contrato (multi-paso con validación)"
+        [title]="'wizard.createContract' | transloco"
         [snippets]="usageCreate"
       >
         <shk-wizard
-          [steps]="stepsCreate"
+          [steps]="stepsCreate()"
           [(currentStep)]="currentStepCreate"
-          headerTitle="Nuevo contrato"
-          headerSubtitle="Completa los datos del contrato"
+          [headerTitle]="'wizard.newContract' | transloco"
+          [headerSubtitle]="'wizard.contractSubtitle' | transloco"
           headerIcon="file-contract"
           [primaryDisabled]="createStepInvalid()"
           [primaryLoading]="createSaving()"
@@ -75,20 +76,20 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
                 >
-                  Información general
+                  {{ 'wizard.generalInfo' | transloco }}
                 </h3>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <shk-text-field
                   [control]="createInfoForm.controls['contract_name']"
-                  label="Nombre del contrato"
-                  placeholder="Ej. Tarifa hotelera 2026"
-                  [errorMessages]="{ required: 'El nombre es obligatorio' }"
+                  [label]="'wizard.contractName' | transloco"
+                  [placeholder]="'wizard.contractNamePlaceholder' | transloco"
+                  [errorMessages]="nameRequiredErrors()"
                 />
                 <shk-text-field
                   [control]="createInfoForm.controls['contract_number']"
-                  label="Número de contrato"
-                  placeholder="Ej. CT-0001"
+                  [label]="'wizard.contractNumber' | transloco"
+                  [placeholder]="'wizard.contractNumberPlaceholder' | transloco"
                 />
               </div>
             </div>
@@ -109,15 +110,15 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
                 >
-                  Proveedor
+                  {{ 'wizard.supplier' | transloco }}
                 </h3>
               </div>
               <shk-select
                 [options]="supplierOptions"
                 [control]="createSupplierCtrl"
                 [isSearchable]="true"
-                placeholder="Buscar proveedor..."
-                label="Proveedor"
+                [placeholder]="'wizard.searchSupplier' | transloco"
+                [label]="'wizard.supplier' | transloco"
               />
             </div>
           </ng-template>
@@ -137,40 +138,40 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
                 >
-                  Revisión
+                  {{ 'wizard.review' | transloco }}
                 </h3>
               </div>
               <div
                 class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] space-y-1.5"
               >
                 <p>
-                  <span class="font-semibold">Contrato:</span>
+                  <span class="font-semibold">{{ 'wizard.contract' | transloco }}</span>
                   {{ createInfoForm.value.contract_name || '—' }}
                 </p>
                 <p>
-                  <span class="font-semibold">Número:</span>
+                  <span class="font-semibold">{{ 'wizard.number' | transloco }}</span>
                   {{ createInfoForm.value.contract_number || '—' }}
                 </p>
-                <p><span class="font-semibold">Proveedor:</span> {{ selectedSupplierLabel() }}</p>
+                <p><span class="font-semibold">{{ 'wizard.supplier' | transloco }}</span> {{ selectedSupplierLabel() }}</p>
               </div>
               <p class="text-xs _shk-text-surface-400">
-                Pulsa «Crear contrato» para finalizar el asistente.
+                {{ 'wizard.finishHint' | transloco }}
               </p>
             </div>
           </ng-template>
         </shk-wizard>
       </showcase-example>
 
-      <showcase-example title="Modo edición (sin stepper)" [snippets]="usageEdit">
+      <showcase-example [title]="'wizard.editMode' | transloco" [snippets]="usageEdit">
         <shk-wizard
-          [steps]="stepsEdit"
+          [steps]="stepsEdit()"
           [(currentStep)]="currentStepEdit"
           [showStepper]="false"
-          headerTitle="Editar proveedor"
-          headerSubtitle="Hotel Palace S.A."
+          [headerTitle]="'wizard.editSupplier' | transloco"
+          [headerSubtitle]="'wizard.editSubtitle' | transloco"
           headerIcon="user-round"
           [primaryDisabled]="editForm.invalid"
-          primaryLabel="Guardar cambios"
+          [primaryLabel]="'wizard.saveChanges' | transloco"
           primaryIcon="check"
           (finish)="onFinishEdit()"
           (back)="onBack()"
@@ -182,16 +183,13 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <shk-text-field
                   [control]="editForm.controls['name']"
-                  label="Nombre"
-                  [errorMessages]="{ required: 'El nombre es obligatorio' }"
+                  [label]="'wizard.name' | transloco"
+                  [errorMessages]="nameRequiredErrors()"
                 />
                 <shk-text-field
                   [control]="editForm.controls['email']"
-                  label="Email"
-                  [errorMessages]="{
-                    required: 'El email es obligatorio',
-                    email: 'Email no válido',
-                  }"
+                  [label]="'wizard.email' | transloco"
+                  [errorMessages]="emailErrors()"
                 />
               </div>
             </div>
@@ -200,38 +198,37 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
       </showcase-example>
 
       <showcase-example
-        title="Stepper navegable con contador y labels por paso"
+        [title]="'wizard.clickableStepper' | transloco"
         [snippets]="usageClickable"
       >
         <shk-wizard
-          [steps]="stepsClickable"
+          [steps]="stepsClickable()"
           [(currentStep)]="currentStepClickable"
           [stepperClickable]="true"
           [showStepCounter]="true"
-          headerTitle="Tour package"
-          headerSubtitle="Creación asistida"
-          stepCounterPrefix="Paso"
-          (finish)="notify('Wizard finalizado')"
+          [headerTitle]="'wizard.tourPackage' | transloco"
+          [headerSubtitle]="'wizard.assistedCreation' | transloco"
+          [stepCounterPrefix]="'wizard.step' | transloco"
+          (finish)="notify(t('wizard.wizardFinished'))"
         >
           <ng-template shkWizardStepContent="general">
             <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
-              Paso 1 — Información general. Puedes hacer clic en cualquier paso anterior del
-              stepper.
+              {{ 'wizard.step1' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="suppliers">
             <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
-              Paso 2 — Proveedores. El botón primario usa el label propio de este paso.
+              {{ 'wizard.step2' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="days">
             <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
-              Paso 3 — Días del itinerario.
+              {{ 'wizard.step3' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="pax">
             <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
-              Paso 4 — Grupos PAX. Último paso: el botón muestra «Crear paquete».
+              {{ 'wizard.step4' | transloco }}
             </p>
           </ng-template>
         </shk-wizard>
@@ -242,6 +239,8 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
 export class WizardPage {
   private fb = inject(FormBuilder);
   private notificationSrv = inject(NotificationService);
+  private transloco = inject(TranslocoService);
+  private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
   protected readonly LucideInfo = LucideInfo;
   protected readonly LucideBuilding = LucideBuilding;
@@ -278,13 +277,16 @@ export class WizardPage {
     this.createSupplierCtrl.valueChanges.subscribe(() => this.formTick.update((n) => n + 1));
   }
 
-  stepsCreate: WizardStep[] = [
-    { id: 'info', label: 'Información' },
-    { id: 'supplier', label: 'Proveedor' },
-    { id: 'review', label: 'Revisión', primaryLabel: 'Crear contrato', primaryIcon: 'check' },
-  ];
+  protected stepsCreate = computed<WizardStep[]>(() => {
+    void this.translations();
+    return [
+      { id: 'info', label: this.t('wizard.steps.info') },
+      { id: 'supplier', label: this.t('wizard.steps.supplier') },
+      { id: 'review', label: this.t('wizard.steps.review'), primaryLabel: this.t('wizard.steps.createContract'), primaryIcon: 'check' },
+    ];
+  });
 
-  createStepInvalid = computed(() => {
+  protected createStepInvalid = computed(() => {
     this.formTick();
     switch (this.currentStepCreate()) {
       case 'info':
@@ -296,15 +298,24 @@ export class WizardPage {
     }
   });
 
+  protected nameRequiredErrors = computed(() => ({
+    required: this.t('wizard.nameRequired'),
+  }));
+
+  protected emailErrors = computed(() => ({
+    required: this.t('wizard.emailRequired'),
+    email: this.t('wizard.invalidEmail'),
+  }));
+
   onStepChange(label?: string): void {
-    if (label) this.notify(`Cambiaste al paso «${label}»`);
+    if (label) this.notify(this.t('wizard.stepChange', { label }));
   }
 
   onFinishCreate(): void {
     this.createSaving.set(true);
     setTimeout(() => {
       this.createSaving.set(false);
-      this.notify('Contrato creado correctamente');
+      this.notify(this.t('wizard.contractCreated'));
       this.currentStepCreate.set('info');
       this.createInfoForm.reset({ contract_name: '', contract_number: '' });
       this.createSupplierCtrl.setValue(null);
@@ -312,7 +323,7 @@ export class WizardPage {
   }
 
   onCancel(): void {
-    this.notify('Creación cancelada');
+    this.notify(this.t('wizard.creationCanceled'));
   }
 
   // ── Demo 2: edit mode (no stepper) ──
@@ -324,29 +335,35 @@ export class WizardPage {
   });
 
   onFinishEdit(): void {
-    this.notify('Cambios guardados');
+    this.notify(this.t('wizard.changesSaved'));
   }
 
   onBack(): void {
-    this.notify('Volver atrás');
+    this.notify(this.t('wizard.goBack'));
   }
 
-  stepsEdit: WizardStep[] = [{ id: 'edit', label: 'Editar' }];
+  protected stepsEdit = computed<WizardStep[]>(() => {
+    void this.translations();
+    return [{ id: 'edit', label: this.t('wizard.steps.edit') }];
+  });
 
   // ── Demo 3: clickable stepper + counter + per-step labels ──
   currentStepClickable = signal<string | number>('general');
 
-  stepsClickable: WizardStep[] = [
-    { id: 'general', label: 'General' },
-    { id: 'suppliers', label: 'Proveedores', primaryLabel: 'Ir a días' },
-    { id: 'days', label: 'Días' },
-    {
-      id: 'pax',
-      label: 'PAX',
-      primaryLabel: 'Crear paquete',
-      primaryIcon: 'check',
-    },
-  ];
+  protected stepsClickable = computed<WizardStep[]>(() => {
+    void this.translations();
+    return [
+      { id: 'general', label: this.t('wizard.steps.general') },
+      { id: 'suppliers', label: this.t('wizard.steps.suppliers'), primaryLabel: this.t('wizard.steps.goToDays') },
+      { id: 'days', label: this.t('wizard.steps.days') },
+      {
+        id: 'pax',
+        label: this.t('wizard.steps.pax'),
+        primaryLabel: this.t('wizard.steps.createPackage'),
+        primaryIcon: 'check',
+      },
+    ];
+  });
 
   usageCreate: ShowcaseSnippet[] = [
     {
@@ -450,6 +467,10 @@ currentStep = signal<string | number>('edit');
 ];`,
     },
   ];
+
+  t(key: string, params?: Record<string, unknown>): string {
+    return params ? this.transloco.translate(key, params) : this.transloco.translate(key);
+  }
 
   notify(message: string) {
     this.notificationSrv.addNotification(message, 'success');

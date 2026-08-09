@@ -1,41 +1,42 @@
-import { Component, signal, inject, DestroyRef, output } from '@angular/core';
+import { Component, signal, inject, computed, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { TextFieldComponent, ToggleComponent, SelectComponent, PriceInputComponent } from '@shirkasoft/ui-components';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'showcase-product-form',
   standalone: true,
-  imports: [TextFieldComponent, ToggleComponent, SelectComponent, PriceInputComponent, ReactiveFormsModule],
+  imports: [TextFieldComponent, ToggleComponent, SelectComponent, PriceInputComponent, ReactiveFormsModule, TranslocoModule],
   template: `
     <div [formGroup]="form" class="space-y-4">
       <shk-text-field
-        label="Product name"
+        [label]="'modalPage.productName' | transloco"
         [control]="form.controls.name"
-        placeholder="Enter product name"
-        [errorMessages]="{ required: 'Name is required' }"
+        [placeholder]="'modalPage.enterProductName' | transloco"
+        [errorMessages]="{ required: 'modalPage.nameRequired' | transloco }"
       />
       <shk-text-field
-        label="Description"
+        [label]="'modalPage.description' | transloco"
         [isTextArea]="true"
         textAreaHeight="h-24"
         [control]="form.controls.description"
-        placeholder="Enter product description"
+        [placeholder]="'modalPage.enterProductDescription' | transloco"
       />
       <shk-price-input
-        label="Price"
+        [label]="'priceInput.price' | transloco"
         [(value)]="price"
         [(isPercentage)]="isPercentage"
         [min]="0"
       />
       <shk-select
-        label="Category"
-        [options]="categories"
+        [label]="'modalPage.category' | transloco"
+        [options]="categories()"
         [control]="form.controls.category"
         [showEmptyOption]="false"
       />
       <shk-toggle
-        label="Active"
+        [label]="'modalPage.active' | transloco"
         mode="toggle"
         [formControl]="form.controls.active"
       />
@@ -44,6 +45,8 @@ import { TextFieldComponent, ToggleComponent, SelectComponent, PriceInputCompone
 })
 export class ProductFormComponent {
   private destroyRef = inject(DestroyRef);
+  private transloco = inject(TranslocoService);
+  private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
   submitSuccess = output<void>();
   submitError = output<void>();
@@ -52,13 +55,20 @@ export class ProductFormComponent {
   price = signal(149.99);
   isPercentage = signal(false);
 
-  categories = [
-    { label: 'Electronics', value: 'electronics' },
-    { label: 'Clothing', value: 'clothing' },
-    { label: 'Food & Drinks', value: 'food' },
-    { label: 'Furniture', value: 'furniture' },
-    { label: 'Software', value: 'software' },
-  ];
+  protected categories = computed(() => {
+    void this.translations();
+    const labels = this.transloco.translateObject('modalPage.categories') as Record<
+      'electronics' | 'clothing' | 'food' | 'furniture' | 'software',
+      string
+    >;
+    return [
+      { label: labels.electronics, value: 'electronics' },
+      { label: labels.clothing, value: 'clothing' },
+      { label: labels.food, value: 'food' },
+      { label: labels.furniture, value: 'furniture' },
+      { label: labels.software, value: 'software' },
+    ];
+  });
 
   form = new FormGroup({
     name: new FormControl('Wireless Headphones', [Validators.required]),

@@ -2,25 +2,29 @@ import { Component, inject, DestroyRef, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TextFieldComponent } from '@shirkasoft/ui-components';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'showcase-edit-user',
   standalone: true,
-  imports: [TextFieldComponent, ReactiveFormsModule],
+  imports: [TextFieldComponent, ReactiveFormsModule, TranslocoModule],
   template: `
     <div [formGroup]="form" class="space-y-4">
       <shk-text-field
-        label="Name"
+        [label]="'modalPage.name' | transloco"
         [control]="form.controls.name"
-        placeholder="Enter full name"
-        [errorMessages]="{ required: 'Name is required' }"
+        [placeholder]="'modalPage.enterFullName' | transloco"
+        [errorMessages]="{ required: 'modalPage.nameRequired' | transloco }"
       />
       <shk-text-field
-        label="Email"
+        [label]="'modalPage.email' | transloco"
         type="email"
         [control]="form.controls.email"
         placeholder="email@example.com"
-        [errorMessages]="{ required: 'Email is required', email: 'Invalid email format' }"
+        [errorMessages]="{
+          required: 'modalPage.emailRequired' | transloco,
+          email: 'modalPage.invalidEmailFormat' | transloco,
+        }"
       />
     </div>
   `,

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import {
   FieldsetComponent,
   FieldsetHeaderAction,
@@ -7,58 +7,58 @@ import {
   NotificationService,
 } from '@shirkasoft/ui-components';
 import { LucideInfo, LucidePencil, LucidePlus } from '@lucide/angular';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-fieldset',
   standalone: true,
-  imports: [FieldsetComponent, TableComponent, ShowcaseExample],
+  imports: [FieldsetComponent, TableComponent, ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-4xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Fieldset</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
-          Contenedor colapsable con leyenda, badge, acciones y contenido proyectado.
-          Colapsado por defecto (cambiable con <code class="_shk-text-primary">[collapsed]</code>).
+          {{ 'fieldset.desc' | transloco }}
         </p>
       </div>
 
-      <showcase-example title="Colapsados por defecto" [snippets]="usageCollapsed">
+      <showcase-example [title]="'fieldset.collapsedByDefault' | transloco" [snippets]="usageCollapsed">
         <div class="space-y-4">
-          <shk-fieldset legend="Excursiones" badge="2">
-            <shk-table [data]="excursions" [columns]="excursionColumns" [hasShadow]="false" emptyMessage="Sin excursiones" />
+          <shk-fieldset [legend]="'fieldset.excursions' | transloco" badge="2">
+            <shk-table [data]="excursions()" [columns]="excursionColumns()" [hasShadow]="false" [emptyMessage]="'fieldset.noExcursions' | transloco" />
           </shk-fieldset>
 
-          <shk-fieldset legend="Temporadas" badge="1">
-            <shk-table [data]="seasons" [columns]="seasonColumns" [hasShadow]="false" emptyMessage="Sin temporadas" />
+          <shk-fieldset [legend]="'fieldset.seasons' | transloco" badge="1">
+            <shk-table [data]="seasons" [columns]="seasonColumns()" [hasShadow]="false" [emptyMessage]="'fieldset.noSeasons' | transloco" />
           </shk-fieldset>
         </div>
       </showcase-example>
 
-      <showcase-example title="Expandido por defecto" [snippets]="usageExpanded">
-        <shk-fieldset legend="Datos generales" [collapsed]="false" [icon]="LucideInfo">
+      <showcase-example [title]="'fieldset.expandedByDefault' | transloco" [snippets]="usageExpanded">
+        <shk-fieldset [legend]="'fieldset.generalData' | transloco" [collapsed]="false" [icon]="LucideInfo">
           <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">
-            Contenido visible desde el inicio. Puedes proyectar cualquier contenido: formularios,
-            tablas, gráficos u otros componentes.
+            {{ 'fieldset.expandedContent' | transloco }}
           </p>
         </shk-fieldset>
       </showcase-example>
 
-      <showcase-example title="No colapsable" [snippets]="usageNotToggleable">
-        <shk-fieldset legend="Términos y condiciones" [toggleable]="false" [showToggleIcon]="false">
+      <showcase-example [title]="'fieldset.notToggleable' | transloco" [snippets]="usageNotToggleable">
+        <shk-fieldset [legend]="'fieldset.terms' | transloco" [toggleable]="false" [showToggleIcon]="false">
           <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">
-            Este fieldset no se puede colapsar: no hay icono ni es posible hacer clic en la cabecera.
+            {{ 'fieldset.notCollapsible' | transloco }}
           </p>
         </shk-fieldset>
       </showcase-example>
 
-      <showcase-example title="Badge, acciones y binding bidireccional" [snippets]="usageActions">
+      <showcase-example [title]="'fieldset.badgeActions' | transloco" [snippets]="usageActions">
         <div class="space-y-4">
           <shk-fieldset
-            legend="Proveedores"
+            [legend]="'fieldset.suppliers' | transloco"
             badge="3"
-            [headerActions]="headerActions"
+            [headerActions]="headerActions()"
             [(collapsed)]="controlCollapsed"
           >
             <ul class="space-y-1 text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
@@ -68,14 +68,16 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             </ul>
           </shk-fieldset>
           <div class="flex items-center gap-2 text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">
-            <span>Estado:</span>
-            <span class="font-semibold _shk-text-primary">{{ controlCollapsed() ? 'colapsado' : 'expandido' }}</span>
+            <span>{{ 'fieldset.status' | transloco }}</span>
+            <span class="font-semibold _shk-text-primary">
+              {{ controlCollapsed() ? ('fieldset.collapsed' | transloco) : ('fieldset.expanded' | transloco) }}
+            </span>
             <button
               type="button"
               (click)="controlCollapsed.set(!controlCollapsed())"
               class="px-2 py-1 rounded-md text-xs font-medium border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
             >
-              Alternar desde fuera
+              {{ 'fieldset.toggleOutside' | transloco }}
             </button>
           </div>
         </div>
@@ -85,42 +87,62 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 })
 export class FieldsetPage {
   private notificationSrv = inject(NotificationService);
+  private transloco = inject(TranslocoService);
+  private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
   protected LucideInfo = LucideInfo;
 
   controlCollapsed = signal(true);
 
-  excursions = [
-    { name: 'Paseo por el Retiro', description: 'Tour guiado por el parque', min_pax: 2, max_pax: 20 },
-    { name: 'Toledo clásico', description: 'Excursión de día completo', min_pax: 4, max_pax: 30 },
+  private rawExcursions = [
+    { name: 'fieldset.excursionRows.retiro', description: 'fieldset.excursionRows.retiroDesc', min_pax: 2, max_pax: 20 },
+    { name: 'fieldset.excursionRows.toledo', description: 'fieldset.excursionRows.toledoDesc', min_pax: 4, max_pax: 30 },
   ];
+
+  protected excursions = computed(() => {
+    void this.translations();
+    return this.rawExcursions.map((e) => ({
+      ...e,
+      name: this.transloco.translate(e.name),
+      description: this.transloco.translate(e.description),
+    }));
+  });
 
   seasons = [{ code: 'ALTA', start_date: '2026-06-01', end_date: '2026-09-30' }];
 
-  excursionColumns: Column[] = [
-    { field: 'name', header: 'Nombre' },
-    { field: 'description', header: 'Descripción' },
-    { field: 'min_pax', header: 'Mín. pax' },
-    { field: 'max_pax', header: 'Máx. pax' },
-  ];
+  protected excursionColumns = computed<Column[]>(() => {
+    void this.translations();
+    return [
+      { field: 'name', header: this.transloco.translate('fieldset.cols.name') },
+      { field: 'description', header: this.transloco.translate('fieldset.cols.description') },
+      { field: 'min_pax', header: this.transloco.translate('fieldset.cols.minPax') },
+      { field: 'max_pax', header: this.transloco.translate('fieldset.cols.maxPax') },
+    ];
+  });
 
-  seasonColumns: Column[] = [
-    { field: 'code', header: 'Código' },
-    { field: 'start_date', header: 'Inicio' },
-    { field: 'end_date', header: 'Fin' },
-  ];
+  protected seasonColumns = computed<Column[]>(() => {
+    void this.translations();
+    return [
+      { field: 'code', header: this.transloco.translate('fieldset.cols.code') },
+      { field: 'start_date', header: this.transloco.translate('fieldset.cols.start') },
+      { field: 'end_date', header: this.transloco.translate('fieldset.cols.end') },
+    ];
+  });
 
-  headerActions: FieldsetHeaderAction[] = [
-    {
-      label: 'Añadir proveedor',
-      icon: LucidePlus,
-      onClick: () => this.notify('Añadir proveedor'),
-    },
-    {
-      label: 'Editar',
-      icon: LucidePencil,
-      onClick: () => this.notify('Editar proveedores'),
-    },
-  ];
+  protected headerActions = computed<FieldsetHeaderAction[]>(() => {
+    void this.translations();
+    return [
+      {
+        label: this.transloco.translate('fieldset.addSupplier'),
+        icon: LucidePlus,
+        onClick: () => this.notify(this.transloco.translate('fieldset.addSupplier')),
+      },
+      {
+        label: this.transloco.translate('fieldset.edit'),
+        icon: LucidePencil,
+        onClick: () => this.notify(this.transloco.translate('fieldset.editSuppliers')),
+      },
+    ];
+  });
 
   usageCollapsed: ShowcaseSnippet[] = [
     {

@@ -1,8 +1,10 @@
 import { Component, input } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'showcase-user-detail',
   standalone: true,
+  imports: [TranslocoModule],
   template: `
     <div class="flex flex-col items-center gap-4 py-4">
       <div class="w-16 h-16 rounded-full _shk-bg-primary-soft flex items-center justify-center text-2xl font-bold _shk-text-primary-700">
@@ -14,22 +16,22 @@ import { Component, input } from '@angular/core';
       </div>
       <div class="w-full space-y-3 pt-2">
         <div class="flex justify-between text-sm">
-          <span class="_shk-text-surface-400">Role</span>
+          <span class="_shk-text-surface-400">{{ 'modalPage.role' | transloco }}</span>
           <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ role() }}</span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="_shk-text-surface-400">Status</span>
+          <span class="_shk-text-surface-400">{{ 'modalPage.status' | transloco }}</span>
           <span class="inline-flex items-center gap-1.5 font-medium">
             <span class="w-2 h-2 rounded-full" [class]="active() ? 'bg-emerald-500' : '_shk-text-surface-400'"></span>
-            <span [class.text-emerald-600]="active()" [class._shk-text-surface-500]="!active()">{{ active() ? 'Active' : 'Inactive' }}</span>
+            <span [class.text-emerald-600]="active()" [class._shk-text-surface-500]="!active()">{{ active() ? ('modalPage.active' | transloco) : ('modalPage.inactive' | transloco) }}</span>
           </span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="_shk-text-surface-400">Member since</span>
+          <span class="_shk-text-surface-400">{{ 'modalPage.memberSince' | transloco }}</span>
           <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ since() }}</span>
         </div>
         <div class="flex justify-between text-sm">
-          <span class="_shk-text-surface-400">Team</span>
+          <span class="_shk-text-surface-400">{{ 'modalPage.team' | transloco }}</span>
           <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ team() }}</span>
         </div>
       </div>

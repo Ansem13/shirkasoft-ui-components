@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components';
 import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus } from '@lucide/angular';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -15,31 +17,31 @@ interface User {
 @Component({
   selector: 'showcase-table',
   standalone: true,
-  imports: [TableComponent, ShowcaseExample],
+  imports: [TableComponent, ShowcaseExample, TranslocoModule],
   template: `
     <div class="max-w-5xl mx-auto space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Table</h2>
-        <p class="text-sm _shk-text-surface-400 mt-1">Tabla con paginación, sorting, filtros, búsqueda y acciones.</p>
+        <p class="text-sm _shk-text-surface-400 mt-1">{{ 'tablePage.desc' | transloco }}</p>
       </div>
 
-      <showcase-example title="Usuarios" [snippets]="usageUsers">
+      <showcase-example [title]="'tablePage.users' | transloco" [snippets]="usageUsers">
         <shk-table
           [data]="users"
-          [columns]="cols"
+          [columns]="cols()"
           [rowsPerPage]="5"
           [rowsPerPageOptions]="[5, 10, 25, 50]"
-          [rowActions]="rowActions"
-          [headerActions]="headerActions"
+          [rowActions]="rowActions()"
+          [headerActions]="headerActions()"
           [showSearch]="true"
-          searchPlaceholder="Buscar usuarios..."
+          [searchPlaceholder]="'tablePage.searchUsers' | transloco"
         />
       </showcase-example>
 
-      <showcase-example title="Productos" [snippets]="usageProducts">
+      <showcase-example [title]="'tablePage.products' | transloco" [snippets]="usageProducts">
         <shk-table
-          [data]="products"
-          [columns]="productCols"
+          [data]="products()"
+          [columns]="productCols()"
           [rowsPerPage]="5"
           [rowsPerPageOptions]="[5, 10, 25, 50]"
         />
@@ -48,17 +50,8 @@ interface User {
   `,
 })
 export class TablePage {
-  cols: Column[] = [
-    { field: 'id', header: 'ID', width: '70px', sortable: true },
-    { field: 'name', header: 'Nombre', sortable: true, filter: true },
-    { field: 'email', header: 'Email', sortable: true, filter: true },
-    { field: 'role', header: 'Rol', sortable: true, filter: true, filterType: 'select', filterOptions: [
-      { label: 'Admin', value: 'Admin' },
-      { label: 'Editor', value: 'Editor' },
-      { label: 'Viewer', value: 'Viewer' },
-    ]},
-    { field: 'status', header: 'Estado', template: 'tag', tagValue: (r: User) => r.status, tagSeverity: (r: User) => r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warning' },
-  ];
+  private transloco = inject(TranslocoService);
+  private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
   users: User[] = [
     { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo' },
@@ -71,32 +64,82 @@ export class TablePage {
     { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo' },
   ];
 
-  productCols: Column[] = [
-    { field: 'id', header: '#', width: '60px' },
-    { field: 'product', header: 'Producto', sortable: true },
-    { field: 'price', header: 'Precio', sortable: true },
-    { field: 'stock', header: 'Stock', sortable: true },
-    { field: 'category', header: 'Categoría' },
-  ];
+  protected cols = computed<Column[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { field: 'id', header: 'ID', width: '70px', sortable: true },
+      { field: 'name', header: t('tablePage.name'), sortable: true, filter: true },
+      { field: 'email', header: 'Email', sortable: true, filter: true },
+      {
+        field: 'role',
+        header: t('tablePage.role'),
+        sortable: true,
+        filter: true,
+        filterType: 'select',
+        filterOptions: [
+          { label: t('tablePage.roleAdmin'), value: 'Admin' },
+          { label: t('tablePage.roleEditor'), value: 'Editor' },
+          { label: t('tablePage.roleViewer'), value: 'Viewer' },
+        ],
+      },
+      {
+        field: 'status',
+        header: t('tablePage.status'),
+        template: 'tag',
+        tagValue: (r: User) => this.transloco.translate('tablePage.statuses.' + r.status),
+        tagSeverity: (r: User) =>
+          r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warning',
+      },
+    ];
+  });
 
-  products = [
-    { id: 1, product: 'Laptop Pro', price: '$1,299', stock: 15, category: 'Electrónica' },
-    { id: 2, product: 'Monitor 4K', price: '$599', stock: 8, category: 'Electrónica' },
-    { id: 3, product: 'Teclado Mecánico', price: '$149', stock: 42, category: 'Accesorios' },
-    { id: 4, product: 'Mouse Inalámbrico', price: '$79', stock: 33, category: 'Accesorios' },
-    { id: 5, product: 'Audífonos BT', price: '$249', stock: 21, category: 'Audio' },
-  ];
+  protected productCols = computed<Column[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { field: 'id', header: '#', width: '60px' },
+      { field: 'product', header: t('tablePage.product'), sortable: true },
+      { field: 'price', header: t('tablePage.price'), sortable: true },
+      { field: 'stock', header: t('tablePage.stock'), sortable: true },
+      { field: 'category', header: t('tablePage.category') },
+    ];
+  });
 
-  rowActions: RowAction[] = [
-    { label: 'Ver', icon: LucideEye, onClick: (row) => alert(`Ver: ${row.name}`) },
-    { label: 'Editar', icon: LucidePencil, onClick: (row) => alert(`Editar: ${row.name}`) },
-    { label: 'Eliminar', icon: LucideTrash2, onClick: (row) => alert(`Eliminar: ${row.name}`) },
-    { label: 'Estado (dinámico)', icon: (row: any) => (row.status === 'Activo' ? LucideCheck : LucideX), onClick: (row) => alert(`Estado: ${row.name}`) },
-  ];
+  protected products = computed(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { id: 1, product: t('tablePage.products.laptop'), price: '$1,299', stock: 15, category: t('tablePage.products.electronics') },
+      { id: 2, product: t('tablePage.products.monitor'), price: '$599', stock: 8, category: t('tablePage.products.electronics') },
+      { id: 3, product: t('tablePage.products.keyboard'), price: '$149', stock: 42, category: t('tablePage.products.accessories') },
+      { id: 4, product: t('tablePage.products.mouse'), price: '$79', stock: 33, category: t('tablePage.products.accessories') },
+      { id: 5, product: t('tablePage.products.headphones'), price: '$249', stock: 21, category: t('tablePage.products.audio') },
+    ];
+  });
 
-  headerActions: TableAction[] = [
-    { label: 'Nuevo usuario', icon: LucidePlus, onClick: () => alert('Crear nuevo usuario') },
-  ];
+  protected rowActions = computed<RowAction[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { label: t('tablePage.view'), icon: LucideEye, onClick: (row) => alert(t('tablePage.viewAlert', { name: row.name })) },
+      { label: t('tablePage.edit'), icon: LucidePencil, onClick: (row) => alert(t('tablePage.editAlert', { name: row.name })) },
+      { label: t('tablePage.delete'), icon: LucideTrash2, onClick: (row) => alert(t('tablePage.deleteAlert', { name: row.name })) },
+      {
+        label: t('tablePage.dynamicStatus'),
+        icon: (row: any) => (row.status === 'Activo' ? LucideCheck : LucideX),
+        onClick: (row) => alert(t('tablePage.statusAlert', { name: row.name })),
+      },
+    ];
+  });
+
+  protected headerActions = computed<TableAction[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { label: t('tablePage.newUser'), icon: LucidePlus, onClick: () => alert(t('tablePage.createUser')) },
+    ];
+  });
 
   usageUsers: ShowcaseSnippet[] = [
     {
