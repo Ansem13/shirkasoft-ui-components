@@ -2,7 +2,7 @@
 module.exports = {
   content: [
     './projects/showcase/src/**/*.{html,ts}',
-    './projects/ui-components/src/**/*.{html,ts}',
+    './projects/ui-components/*/**/*.{html,ts}',
   ],
   darkMode: 'class',
   theme: {
