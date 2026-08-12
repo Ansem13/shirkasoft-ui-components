@@ -83,6 +83,72 @@
     }
   }
 
+  @if (existingFiles().length > 0) {
+    <div class="flex flex-wrap gap-3">
+      @for (file of existingFiles(); track trackExistingFile(file)) {
+        @if (existingDisplay() === 'tiles') {
+          @let badge = getExistingBadge(file);
+          <div class="relative group w-[80px]">
+            <div
+              class="w-20 h-20 rounded-lg border _shk-border dark:[border-color:var(--shk-surface-700)] overflow-hidden cursor-pointer relative"
+              (click)="onExistingAction(file)"
+              [title]="file.name"
+            >
+              @if (isExistingImage(file) && file.url) {
+                <img [src]="file.url" [alt]="file.name" class="w-full h-full object-cover" />
+              } @else {
+                <div class="w-full h-full flex flex-col items-center justify-center gap-1 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)]">
+                  <svg [lucideIcon]="getIcon(badge.icon)" class="w-6 h-6 _shk-text-surface-400"></svg>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold leading-none" [class]="badge.color">
+                    {{ badge.label }}
+                  </span>
+                </div>
+              }
+              <div
+                class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition rounded-lg"
+              >
+                <svg [lucideIcon]="getIcon('download')" class="w-5 h-5 text-white"></svg>
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="onExistingRemove(file)"
+              class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow"
+              aria-label="Remove"
+            >
+              <svg [lucideIcon]="getIcon('x')" class="w-3 h-3"></svg>
+            </button>
+            <span class="block text-[10px] _shk-text-surface-400 truncate text-center mt-1 max-w-[80px]" [title]="file.name">
+              {{ file.name }}
+            </span>
+          </div>
+        } @else {
+          @let badge = getExistingBadge(file);
+          <div class="flex items-center gap-2 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-full pl-3 pr-1.5 py-1 text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">
+            <svg [lucideIcon]="getIcon(badge.icon)" class="w-4 h-4 _shk-text-surface-400 shrink-0"></svg>
+            <span class="max-w-[200px] truncate" [title]="file.name">{{ file.name }}</span>
+            <button
+              type="button"
+              (click)="onExistingAction(file)"
+              [title]="file.name"
+              class="p-1 rounded-full hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 hover:[color:var(--shk-primary-600)]"
+            >
+              <svg [lucideIcon]="getIcon('download')" class="w-3.5 h-3.5"></svg>
+            </button>
+            <button
+              type="button"
+              (click)="onExistingRemove(file)"
+              class="p-1 rounded-full hover:[background-color:var(--shk-error-50)] _shk-text-surface-500 hover:[color:var(--shk-error-600)]"
+              aria-label="Remove"
+            >
+              <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+
   @if (errorMessage()) {
     <p class="text-xs _shk-text-red-500">{{ errorMessage() }}</p>
   }

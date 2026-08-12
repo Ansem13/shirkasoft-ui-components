@@ -1,6 +1,23 @@
-import { Component, model, input, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  model,
+  input,
+  signal,
+  computed,
+  effect,
+  inject,
+  forwardRef,
+  DestroyRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {
+  ControlValueAccessor,
+  FormControl,
+  NG_VALUE_ACCESSOR,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /**
  * Shirkasoft UI Components.
@@ -9,20 +26,35 @@ import { FormsModule } from '@angular/forms';
  */
 
 /**
- * Numeric input tailored for currency values with a optional percentage mode.
- * Uses two-way bindable models: `value` and `isPercentage`.
+ * Currency/percentage numeric input with reactive forms support.
+ *
+ * Binding modes (highest precedence first):
+ *  - `control`: a FormControl (or use it inside a form with `formControlName`).
+ *  - `value`/`valueChange` or `[(value)]`: two-way model signals.
+ *
+ * Text-based input (`type="text"` + `inputmode="decimal"`) with decimal
+ * precision control, min/max clamping on blur and thousands formatting.
  */
 @Component({
   selector: 'shk-price-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './price-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => PriceInputComponent),
+      multi: true,
+    },
+  ],
 })
-export class PriceInputComponent {
-  /** Numeric value, bindable with [(value)]. */
-  value = model.required<number>();
-  /** Whether the input works as a percentage, bindable with [(isPercentage)]. */
+export class PriceInputComponent implements ControlValueAccessor {
+  /** Reactive control. When provided it takes precedence over `value`/`valueChange`. */
+  control = input<FormControl<number | null> | undefined>(undefined);
+  /** Numeric value (two-way), used when no `control` is bound. */
+  value = model<number | null>(0);
+  /** Whether the input works as a percentage (two-way). */
   isPercentage = model<boolean>(false);
   /** Label displayed above the field. */
   label = input<string>('');
@@ -32,24 +64,202 @@ export class PriceInputComponent {
   required = input<boolean>(false);
   /** Disables the input. */
   disabled = input<boolean>(false);
-  /** Minimum allowed value. */
+  /** Minimum allowed value (clamped on blur). */
   min = input<number>(0);
-  /** Maximum allowed value. */
+  /** Maximum allowed value (clamped on blur). */
   max = input<number>(Infinity);
+  /** Maximum number of decimal places (0 = integer). */
+  decimals = input<number>(2);
+  /** Symbol shown in the mode toggle button when not a percentage. */
+  currency = input<string>('$');
+  /** Placeholder text of the native input. */
+  placeholder = input<string>('');
+  /** Accessible label; falls back to `label`. */
+  ariaLabel = input<string>('');
+  /** Blocks the minus sign from being typed. */
+  preventNegative = input<boolean>(false);
   /** Shows the error styling on the field. */
   showError = input<boolean>(false);
   /** Message rendered when the field is in error state. */
   errorMessage = input<string>('');
 
-  /** Toggles between amount and percentage modes (unless disabled). */
-  toggleMode(): void {
-    if (this.disabled()) return;
-    this.isPercentage.update(v => !v);
+  private destroyRef = inject(DestroyRef);
+
+  /** Text currently shown in the input (raw while focused, formatted on blur). */
+  displayText = signal<string>('');
+  /** Whether the native input currently has focus. */
+  focused = signal<boolean>(false);
+  /** Disabled state coming from the reactive control. */
+  private controlDisabled = signal<boolean>(false);
+  /** Prevents re-subscribing to the same form control. */
+  private ctrlSubscribed = false;
+
+  /** Effective disabled state combining the input and the form binding. */
+  isDisabled = computed(() => this.disabled() || this.controlDisabled());
+
+  /** Callbacks used by the ControlValueAccessor contract. */
+  private onChange: (value: number | null) => void = () => {};
+  private onTouched: () => void = () => {};
+
+  constructor() {
+    // Subscribe once to the bound control for change/status tracking.
+    effect(() => {
+      const ctrl = this.control();
+      if (!ctrl || this.ctrlSubscribed) return;
+      this.ctrlSubscribed = true;
+      this.controlDisabled.set(ctrl.disabled);
+
+      ctrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v) => {
+        if (!this.focused()) {
+          this.displayText.set(this.formatNumber(v ?? 0));
+        }
+      });
+      ctrl.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.controlDisabled.set(ctrl.disabled);
+      });
+    });
+
+    // Reflect the effective value into the display (unless the user is typing).
+    effect(() => {
+      const ctrl = this.control();
+      const v = ctrl ? (ctrl.value as number | null) : this.value();
+      if (!this.focused()) {
+        this.displayText.set(this.formatNumber(v ?? 0));
+      }
+    });
   }
 
-  /** Parses the user input and updates the bound `value`. */
+  /** Toggles between amount and percentage modes (unless disabled). */
+  toggleMode(): void {
+    if (this.isDisabled()) return;
+    this.isPercentage.update((v) => !v);
+  }
+
+  /** Selects the whole value on focus so the user can type over it. */
+  onFocus(event: FocusEvent): void {
+    this.focused.set(true);
+    (event.target as HTMLInputElement).select();
+  }
+
+  /** Clamps, rounds and formats the value when the field loses focus. */
+  onBlur(): void {
+    this.focused.set(false);
+    this.onTouched();
+
+    let v = parseFloat(this.displayText().replace(/,/g, ''));
+    if (isNaN(v)) v = 0;
+
+    const min = this.min();
+    const max = this.max();
+    if (isFinite(min) && v < min) v = min;
+    if (isFinite(max) && v > max) v = max;
+
+    v = this.roundTo(v);
+    this.setValue(v);
+    this.displayText.set(this.formatNumber(v));
+  }
+
+  /** Blocks characters that would break the numeric format. */
+  onKeydown(event: KeyboardEvent): void {
+    const allowed = [
+      'Backspace',
+      'Tab',
+      'End',
+      'Home',
+      'ArrowLeft',
+      'ArrowRight',
+      'Delete',
+      'Enter',
+      'Escape',
+    ];
+    if (allowed.includes(event.key)) return;
+    if (/^\d$/.test(event.key)) return;
+
+    if (event.key === '.' || event.key === ',') {
+      const input = event.target as HTMLInputElement;
+      if (input.value.includes('.') || input.value.includes(',')) event.preventDefault();
+      return;
+    }
+
+    if (event.key === '-') {
+      const input = event.target as HTMLInputElement;
+      if (this.preventNegative() || this.min() >= 0) {
+        event.preventDefault();
+      } else if (input.value.includes('-')) {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    event.preventDefault();
+  }
+
+  /** Sanitizes the raw input (digits + one separator + optional sign) and writes the value once. */
   onInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.value.set(parseFloat(input.value) || 0);
+    const pos = input.selectionStart ?? input.value.length;
+
+    let cleaned = input.value.replace(/[^0-9.,-]/g, '');
+    if (this.preventNegative() || this.min() >= 0) cleaned = cleaned.replace(/-/g, '');
+    cleaned = cleaned.replace(/,/g, '.');
+
+    const dot = cleaned.indexOf('.');
+    if (dot >= 0) {
+      const dec = Math.max(0, this.decimals());
+      const intPart = cleaned.slice(0, dot);
+      const decPart = cleaned.slice(dot + 1, dot + 1 + dec);
+      cleaned = intPart + '.' + decPart;
+    }
+
+    input.value = cleaned;
+    const newPos = Math.min(pos, cleaned.length);
+    input.setSelectionRange(newPos, newPos);
+    this.displayText.set(cleaned);
+
+    const num = parseFloat(cleaned);
+    this.setValue(isNaN(num) ? 0 : num);
+  }
+
+  /** Writes the value to the effective binding source. */
+  private setValue(v: number): void {
+    const ctrl = this.control();
+    if (ctrl) {
+      ctrl.setValue(v, { emitEvent: true });
+    } else {
+      this.value.set(v);
+    }
+    this.onChange(v);
+  }
+
+  private roundTo(v: number): number {
+    const factor = Math.pow(10, Math.max(0, this.decimals()));
+    return Math.round(v * factor) / factor;
+  }
+
+  /** Formats a number with thousands separator and up to `decimals` places. */
+  private formatNumber(v: number): string {
+    if (v == null || isNaN(v)) return '0';
+    const dec = Math.max(0, this.decimals());
+    return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+  }
+
+  // ── ControlValueAccessor ───────────────────────────────────────────────────
+
+  writeValue(value: any): void {
+    if (!this.focused()) {
+      this.displayText.set(this.formatNumber(value ?? 0));
+    }
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.controlDisabled.set(isDisabled);
   }
 }

@@ -1,4 +1,13 @@
-import { Component, input, output, signal, computed, ChangeDetectionStrategy, inject } from '@angular/core';
+import {
+  Component,
+  input,
+  output,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+  inject,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideUpload } from '@lucide/angular';
@@ -8,6 +17,14 @@ export interface FileUploadError {
   type: 'size' | 'type';
   message: string;
   file: File;
+}
+
+export interface ExistingFile {
+  id?: number | string;
+  name: string;
+  url?: string;
+  mimeType?: string;
+  size?: number;
 }
 
 /**
@@ -27,7 +44,7 @@ export interface FileUploadError {
   templateUrl: './file-upload.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FileUploadComponent {
+export class FileUploadComponent implements OnDestroy {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
   private transloco = inject(TranslocoService);
 
@@ -47,6 +64,10 @@ export class FileUploadComponent {
   changeFilesText = input<string>('Cambiar archivos');
   /** Enables selecting more than one file at once. */
   multiple = input<boolean>(false);
+  /** Files already stored by the parent (read-only; the component only emits events). */
+  existingFiles = input<ExistingFile[]>([]);
+  /** How existing files are rendered. */
+  existingDisplay = input<'chips' | 'tiles'>('chips');
 
   /** Emitted with the currently selected files. */
   fileSelected = output<File[]>();
@@ -56,6 +77,10 @@ export class FileUploadComponent {
   fileError = output<FileUploadError>();
   /** Emitted when a file is near the size limit. */
   fileWarning = output<FileUploadError>();
+  /** Emitted when an existing file is requested for download/view. */
+  existingFileAction = output<ExistingFile>();
+  /** Emitted when an existing file should be removed (parent deletes it). */
+  existingFileRemove = output<ExistingFile>();
 
   /** Currently selected files. */
   selectedFiles = signal<File[]>([]);
@@ -254,6 +279,56 @@ export class FileUploadComponent {
       URL.revokeObjectURL(url);
     }
     this.previewUrls.clear();
+  }
+
+  /** Revokes pending preview URLs when the component is destroyed. */
+  ngOnDestroy(): void {
+    this.clearPreviews();
+  }
+
+  /** Emits the action (download/view) for an existing file. */
+  onExistingAction(file: ExistingFile): void {
+    this.existingFileAction.emit(file);
+  }
+
+  /** Emits the removal request for an existing file. */
+  onExistingRemove(file: ExistingFile): void {
+    this.existingFileRemove.emit(file);
+  }
+
+  /** Whether an existing file is an image (by mime type or extension). */
+  isExistingImage(file: ExistingFile): boolean {
+    const mime = (file.mimeType || '').toLowerCase();
+    if (mime.startsWith('image/')) return true;
+    const ext = this.getExtension(file.name).toLowerCase();
+    return ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'].includes(ext);
+  }
+
+  /** Resolves the extension of a file name. */
+  getExtension(name: string): string {
+    return name.split('.').pop()?.toLowerCase() || '';
+  }
+
+  /** Icon + colored badge shown for non-image files, hinting at the type. */
+  getExistingBadge(file: ExistingFile): { label: string; color: string; icon: string } {
+    const ext = this.getExtension(file.name);
+    switch (ext) {
+      case 'pdf':
+        return { label: 'PDF', color: 'bg-red-100 text-red-600', icon: 'file-text' };
+      case 'doc':
+      case 'docx':
+        return { label: 'DOC', color: 'bg-blue-100 text-blue-600', icon: 'file-text' };
+      case 'xls':
+      case 'xlsx':
+        return { label: 'XLS', color: 'bg-green-100 text-green-600', icon: 'file-spreadsheet' };
+      default:
+        return { label: ext.toUpperCase() || 'FILE', color: 'bg-slate-100 text-slate-500', icon: 'file' };
+    }
+  }
+
+  /** trackBy for existing files. */
+  trackExistingFile(file: ExistingFile): any {
+    return file.id ?? file.name;
   }
 
   /** Human readable size (B/KB/MB). */

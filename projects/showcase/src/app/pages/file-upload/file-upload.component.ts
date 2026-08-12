@@ -1,7 +1,5 @@
 import { Component } from '@angular/core';
-import { FileUploadComponent } from '@shirkasoft/ui-components/file-upload';
-
-
+import { FileUploadComponent, ExistingFile } from '@shirkasoft/ui-components/file-upload';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -13,10 +11,13 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="max-w-3xl mx-auto space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">File Upload</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+          File Upload
+        </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'fileUpload.desc' | transloco }}</p>
       </div>
 
+      <!-- Ejemplo 1: Imagen simple -->
       <showcase-example [title]="'fileUpload.simpleImages' | transloco" [snippets]="usageSimple">
         <shk-file-upload
           [label]="'fileUpload.uploadImage' | transloco"
@@ -27,6 +28,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         />
       </showcase-example>
 
+      <!-- Ejemplo 2: Múltiples documentos -->
       <showcase-example [title]="'fileUpload.multipleFiles' | transloco" [snippets]="usageMultiple">
         <shk-file-upload
           [label]="'fileUpload.uploadDocs' | transloco"
@@ -39,6 +41,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         />
       </showcase-example>
 
+      <!-- Ejemplo 3: Sin restricciones -->
       <showcase-example [title]="'fileUpload.noRestrictions' | transloco" [snippets]="usageOpen">
         <shk-file-upload
           [label]="'fileUpload.anyFile' | transloco"
@@ -46,22 +49,90 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           [fileUploadText]="'fileUpload.chooseFile' | transloco"
         />
       </showcase-example>
+
+      <!-- NUEVO: Ejemplo 4 - Existing files en modo TILES -->
+      <showcase-example [title]="'Archivos existentes (tiles)'" [snippets]="usageExistingTiles">
+        <shk-file-upload
+          [label]="'Documentos del contrato'"
+          accept=".pdf,.jpg,.jpeg,.png"
+          [multiple]="true"
+          [existingFiles]="mockExistingFiles"
+          existingDisplay="tiles"
+          (existingFileAction)="handleExistingAction($event)"
+          (existingFileRemove)="handleExistingRemove($event)"
+          (fileSelected)="handleNewFiles($event)"
+        />
+        <div class="mt-2 text-xs text-slate-500">
+          <p>Haz clic en un tile para simular descarga (ver consola).</p>
+          <p>Pulsa la 'X' para eliminar (solo simulación).</p>
+        </div>
+      </showcase-example>
+
+      <!-- NUEVO: Ejemplo 5 - Existing files en modo CHIPS -->
+      <showcase-example [title]="'Archivos existentes (chips)'" [snippets]="usageExistingChips">
+        <shk-file-upload
+          [label]="'Archivos adjuntos'"
+          accept=".pdf,.doc,.docx,.xls,.xlsx"
+          [multiple]="true"
+          [existingFiles]="mockExistingFiles"
+          existingDisplay="chips"
+          (existingFileAction)="handleExistingAction($event)"
+          (existingFileRemove)="handleExistingRemove($event)"
+          (fileSelected)="handleNewFiles($event)"
+        />
+        <div class="mt-2 text-xs text-slate-500">
+          <p>Haz clic en el icono de descarga para simular acción.</p>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class FileUploadPage {
+  // Datos mock de archivos existentes
+  mockExistingFiles: ExistingFile[] = [
+    {
+      id: 1,
+      name: 'contrato_2025.pdf',
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', // URL real para prueba
+      mimeType: 'application/pdf',
+      size: 2048000, // 2 MB
+    },
+    {
+      id: 2,
+      name: 'factura_marzo.jpg',
+      url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400', // imagen de ejemplo
+      mimeType: 'image/jpeg',
+      size: 512000, // 512 KB
+    },
+    {
+      id: 3,
+      name: 'propuesta_comercial.docx',
+      url: undefined, // sin URL, se mostrará badge DOC
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      size: 1024000, // 1 MB
+    },
+    {
+      id: 4,
+      name: 'hoja_calculo.xlsx',
+      url: undefined,
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      size: 1500000, // 1.5 MB
+    },
+  ];
+
+  // Snippets para los ejemplos existentes
   usageSimple: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
       code: `<shk-file-upload
-  label="Subir imagen"
-  accept="image/*"
-  [maxFileSize]="5 * 1024 * 1024"
-  fileUploadText="Seleccionar imagen"
-  fileRecommendation="PNG, JPG hasta 5 MB"
-  (fileSelected)="onFilesSelected($event)"
-  (fileError)="onFileError($event)"
-/>`,
+      label="Subir imagen"
+      accept="image/*"
+      [maxFileSize]="5 * 1024 * 1024"
+      fileUploadText="Seleccionar imagen"
+      fileRecommendation="PNG, JPG hasta 5 MB"
+      (fileSelected)="onFilesSelected($event)"
+      (fileError)="onFileError($event)"
+    />`,
     },
   ];
 
@@ -69,14 +140,14 @@ export class FileUploadPage {
     {
       file: 'app.component.html',
       code: `<shk-file-upload
-  label="Subir documentos"
-  accept=".pdf,.doc,.docx"
-  [maxFileSize]="10 * 1024 * 1024"
-  [multiple]="true"
-  [maxFiles]="5"
-  fileUploadText="Seleccionar documentos"
-  fileRecommendation="PDF, DOC hasta 10 MB, máximo 5 archivos"
-/>`,
+        label="Subir documentos"
+        accept=".pdf,.doc,.docx"
+        [maxFileSize]="10 * 1024 * 1024"
+        [multiple]="true"
+        [maxFiles]="5"
+        fileUploadText="Seleccionar documentos"
+        fileRecommendation="PDF, DOC hasta 10 MB, máximo 5 archivos"
+      />`,
     },
   ];
 
@@ -84,16 +155,93 @@ export class FileUploadPage {
     {
       file: 'app.component.ts',
       code: `onFilesSelected(files: File[]) {
-  console.log('Archivos:', files);
-}
+        console.log('Archivos:', files);
+      }
 
-onFileError(err: { type: 'size' | 'type'; message: string; file: File }) {
-  console.error(err.message);
-}`,
+      onFileError(err: { type: 'size' | 'type'; message: string; file: File }) {
+        console.error(err.message);
+      }`,
     },
     {
       file: 'app.component.html',
       code: `<shk-file-upload label="Cualquier archivo" accept="*" fileUploadText="Elegir archivo" />`,
     },
   ];
+
+  usageExistingTiles: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `// Datos mock (simulan archivos ya subidos)
+      mockExistingFiles: ExistingFile[] = [
+        { id: 1, name: 'contrato.pdf', url: '...', mimeType: 'application/pdf', size: 2048000 },
+        { id: 2, name: 'factura.jpg', url: '...', mimeType: 'image/jpeg', size: 512000 },
+        { id: 3, name: 'propuesta.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size: 1024000 },
+      ];
+
+      // Eventos
+      handleExistingAction(file: ExistingFile) {
+        console.log('Acción sobre archivo existente:', file);
+        // Aquí iría la lógica de descarga/visualización
+      }
+
+      handleExistingRemove(file: ExistingFile) {
+        console.log('Eliminar archivo existente:', file);
+        // Aquí eliminarías del backend y actualizarías la lista
+      }
+
+      handleNewFiles(files: File[]) {
+        console.log('Nuevos archivos seleccionados:', files);
+      }`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-file-upload
+        label="Documentos del contrato"
+        accept=".pdf,.jpg,.jpeg,.png"
+        [multiple]="true"
+        [existingFiles]="mockExistingFiles"
+        existingDisplay="tiles"
+        (existingFileAction)="handleExistingAction($event)"
+        (existingFileRemove)="handleExistingRemove($event)"
+        (fileSelected)="handleNewFiles($event)"
+      />`,
+    },
+  ];
+
+  usageExistingChips: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<shk-file-upload
+        label="Archivos adjuntos"
+        accept=".pdf,.doc,.docx,.xls,.xlsx"
+        [multiple]="true"
+        [existingFiles]="mockExistingFiles"
+        existingDisplay="chips"
+        (existingFileAction)="handleExistingAction($event)"
+        (existingFileRemove)="handleExistingRemove($event)"
+        (fileSelected)="handleNewFiles($event)"
+      />`,
+    },
+  ];
+
+  handleExistingAction(file: ExistingFile): void {
+    console.log('Acción (descarga/visualización) sobre:', file);
+    alert(`Simulando descarga de: ${file.name}`);
+    if (file.url) {
+      window.open(file.url, '_blank');
+    } else {
+      alert('Este archivo no tiene URL de vista previa.');
+    }
+  }
+
+  handleExistingRemove(file: ExistingFile): void {
+    console.log('Eliminar archivo existente:', file);
+    this.mockExistingFiles = this.mockExistingFiles.filter((f) => f.id !== file.id);
+    alert(`Archivo "${file.name}" eliminado (simulación)`);
+  }
+
+  handleNewFiles(files: File[]): void {
+    console.log('Nuevos archivos subidos:', files);
+    alert(`Se seleccionaron ${files.length} archivo(s). Revisa la consola.`);
+  }
 }

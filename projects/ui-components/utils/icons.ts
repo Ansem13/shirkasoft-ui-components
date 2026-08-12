@@ -4,7 +4,9 @@
  * Belongs to Shirkasoft.
  */
 import {
+  LucideArrowDown,
   LucideArrowLeft,
+  LucideArrowUp,
   LucideArrowUpDown,
   LucideCalendarDays,
   LucideCheck,
@@ -15,9 +17,12 @@ import {
   LucideChevronsRight,
   LucideCircleQuestionMark,
   LucideCirclePlus,
+LucideDownload,
   LucideEye,
   LucideEyeOff,
   LucideFile,
+  LucideFileSpreadsheet,
+  LucideFileText,
   LucideFunnel,
   LucideGlobe,
   LucideInbox,
@@ -41,6 +46,8 @@ import {
 /** Maps the icon names used across the library to their Lucide component. */
 export const ICONS: Record<string, any> = {
   'arrow-left': LucideArrowLeft,
+  'arrow-down': LucideArrowDown,
+  'arrow-up': LucideArrowUp,
   'arrow-up-down': LucideArrowUpDown,
   check: LucideCheck,
   'calendar-days': LucideCalendarDays,
@@ -51,9 +58,12 @@ export const ICONS: Record<string, any> = {
   'chevrons-right': LucideChevronsRight,
   'circle-help': LucideCircleQuestionMark,
   'circle-plus': LucideCirclePlus,
+  download: LucideDownload,
   eye: LucideEye,
   'eye-off': LucideEyeOff,
   file: LucideFile,
+  'file-spreadsheet': LucideFileSpreadsheet,
+  'file-text': LucideFileText,
   filter: LucideFunnel,
   globe: LucideGlobe,
   inbox: LucideInbox,
