@@ -97,7 +97,7 @@ export interface TimelineSubItemAction {
   isDisabled?: (item: TimelineItem, subItem: TimelineSubItem) => boolean;
 }
 
-export type TimelineAlignment = 'left' | 'alternate';
+export type TimelineAlignment = 'left' | 'alternate' | 'split';
 export type TimelineMarkerSize = 'sm' | 'md' | 'lg';
 
 export const DEFAULT_MARKER_GRADIENTS: string[] = [
@@ -204,7 +204,7 @@ export class TimelineComponent {
   items = input<TimelineItem[]>([]);
 
   // ---------- Layout ----------
-  /** 'left' = line and markers on the left; 'alternate' = cards alternate around a centered line on lg+. */
+  /** 'left' = line and markers on the left; 'alternate' = cards alternate around a centered line on lg+; 'split' = markers centered with days on the left and activities on the right. */
   alignment = input<TimelineAlignment>('alternate');
   /** Shows/hides the vertical connector line. */
   showLine = input<boolean>(true);
@@ -301,7 +301,7 @@ export class TimelineComponent {
     const pos =
       this.markerSize() === 'sm' ? 'left-4' : this.markerSize() === 'lg' ? 'left-6' : 'left-5';
     const base = `absolute top-4 bottom-4 w-px _shk-bg-surface-200 dark:[background-color:var(--shk-surface-200)] ${pos}`;
-    if (this.alignment() === 'alternate') {
+    if (this.alignment() === 'alternate' || this.alignment() === 'split') {
       return `${base} lg:left-1/2 lg:-translate-x-1/2`;
     }
     return base;

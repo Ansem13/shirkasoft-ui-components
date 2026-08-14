@@ -459,6 +459,7 @@
   "timeline": {
     "desc": "Generic vertical timeline with items, sub-items, actions and customizable templates.",
     "itinerary": "Itinerary (alternate alignment)",
+    "split": "Itinerary (days and activities in columns)",
     "leftAlign": "Left alignment",
     "emptyState": "Empty state",
     "itineraryTitle": "Itinerary",

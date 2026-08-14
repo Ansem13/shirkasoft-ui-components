@@ -459,6 +459,7 @@
   "timeline": {
     "desc": "Línea de tiempo vertical genérica con ítems, sub-ítems, acciones y plantillas personalizables.",
     "itinerary": "Itinerario (alineación alternada)",
+    "split": "Itinerario (días y actividades en columnas)",
     "leftAlign": "Alineación izquierda",
     "emptyState": "Estado vacío",
     "itineraryTitle": "Itinerario",

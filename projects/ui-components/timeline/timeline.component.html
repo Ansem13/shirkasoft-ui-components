@@ -87,6 +87,34 @@
               </div>
             }
           </div>
+        } @else if (alignment() === 'split') {
+          <!-- Split: markers centered, days on the left, activities on the right -->
+          <div class="relative flex items-start gap-4 lg:grid lg:grid-cols-2 lg:gap-0">
+            <!-- Marker (centered on desktop) -->
+            <div [class]="alternateMarkerColumnClass()">
+              <span [class]="markerClass(item, i)">
+                <ng-container
+                  *ngTemplateOutlet="customTemplates()['marker'] || defaultMarker; context: { $implicit: item, index: i }"
+                ></ng-container>
+              </span>
+            </div>
+
+            <!-- Day info (always left) -->
+            @if (showOpposite()) {
+              <div class="hidden lg:flex lg:items-center lg:justify-end lg:pr-12 lg:order-1 lg:text-right">
+                <ng-container
+                  *ngTemplateOutlet="customTemplates()['opposite'] || itemInfo; context: { $implicit: item, index: i, showDescription: true }"
+                ></ng-container>
+              </div>
+            }
+
+            <!-- Content card (always right) -->
+            <div class="flex-1 min-w-0 lg:order-2 lg:pl-12">
+              <ng-container
+                *ngTemplateOutlet="customTemplates()['content'] || card; context: { $implicit: item, index: i }"
+              ></ng-container>
+            </div>
+          </div>
         } @else {
           <!-- Left alignment -->
           <div class="relative flex items-start gap-4">
@@ -126,7 +154,7 @@
     <span class="font-bold">{{ markerText(item, index) }}</span>
   </ng-template>
 
-  <ng-template #itemInfo let-item>
+  <ng-template #itemInfo let-item let-showDescription="showDescription">
     <div>
       @if (item.badge !== undefined && item.badge !== null && item.badge !== '') {
         <div class="mb-2">
@@ -147,14 +175,17 @@
           {{ item.subtitle || (subCount + ' ' + subItemCountLabel()) }}
         </div>
       }
+      @if (showDescription && item.description) {
+        <div class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)] mt-1 leading-relaxed">{{ item.description }}</div>
+      }
     </div>
   </ng-template>
 
   <ng-template #card let-item>
     @let subItems = item.subItems || [];
-    <div class="shk-timeline-card mb-4 bg-white dark:[background-color:var(--shk-surface-50)] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] shadow-sm overflow-hidden">
-      <!-- Header (mobile in alternate, always in left) -->
-      <div class="flex items-center gap-2 px-4 pt-4 pb-2" [class.lg:hidden]="alignment() === 'alternate'">
+    <div class="shk-timeline-card mb-4 bg-white dark:[background-color:var(--shk-surface-50)] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] shadow-sm">
+      <!-- Header (mobile in alternate/split, always in left) -->
+      <div class="flex items-center gap-2 px-4 pt-4 pb-2" [class.lg:hidden]="alignment() === 'alternate' || alignment() === 'split'">
         <ng-container *ngTemplateOutlet="itemInfo; context: { $implicit: item }"></ng-container>
       </div>
 
@@ -174,7 +205,7 @@
         <div class="mt-2">
           @for (sub of subItems; track sub.id) {
             <ng-container
-              *ngTemplateOutlet="customTemplates()['subItem'] || defaultSubItem; context: { $implicit: item, subItem: sub }"
+              *ngTemplateOutlet="customTemplates()['subItem'] || defaultSubItem; context: { $implicit: item, subItem: sub, last: $last, hasFooter: showAddSubItem() || itemActions().length > 0 }"
             ></ng-container>
           }
         </div>
@@ -189,7 +220,7 @@
 
       <!-- Footer actions -->
       @if (showAddSubItem() || itemActions().length > 0) {
-        <div class="flex items-center gap-1 px-4 py-2 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-t _shk-border dark:[border-color:var(--shk-surface-100)]">
+        <div class="flex items-center gap-1 px-4 py-2 rounded-b-xl _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-t _shk-border dark:[border-color:var(--shk-surface-100)]">
           @if (showAddSubItem()) {
             <button
               type="button"
@@ -227,8 +258,8 @@
     </div>
   </ng-template>
 
-  <ng-template #defaultSubItem let-item let-sub="subItem">
-    <div class="px-4 py-3 border-t [border-color:var(--shk-surface-100)] dark:[border-color:var(--shk-surface-700)] hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 group">
+  <ng-template #defaultSubItem let-item let-sub="subItem" let-last="last" let-hasFooter="hasFooter">
+    <div class="px-4 py-3 border-t [border-color:var(--shk-surface-100)] dark:[border-color:var(--shk-surface-700)] hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 group" [class.rounded-b-xl]="last && !hasFooter">
       <div class="flex items-start gap-3">
         <span
           [class]="sub.iconClass || 'flex items-center justify-center w-9 h-9 rounded-lg shrink-0 mt-0.5'"
@@ -271,7 +302,7 @@
           }
           @for (action of subItemActions(); track $index) {
             @if (isSubItemActionVisible(action, item, sub)) {
-              <div class="relative group">
+              <div class="relative group/action">
                 <button
                   type="button"
                   (click)="action.onClick(item, sub)"
@@ -281,7 +312,7 @@
                 >
                   <svg [lucideIcon]="getIcon(getSubItemActionIconName(action, item, sub))" class="w-3.5 h-3.5"></svg>
                 </button>
-                <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+                <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover/action:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
                   {{ getSubItemActionLabel(action, item, sub) }}
                 </span>
               </div>

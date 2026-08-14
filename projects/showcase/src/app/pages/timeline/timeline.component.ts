@@ -50,6 +50,27 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         />
       </showcase-example>
 
+      <showcase-example [title]="'timeline.split' | transloco" [snippets]="usageSplit">
+        <shk-timeline
+          [items]="daysView()"
+          alignment="split"
+          [headerTitle]="'timeline.itineraryTitle' | transloco"
+          [showAddItem]="true"
+          [addItemLabel]="'timeline.addDay' | transloco"
+          [addItemTooltip]="'timeline.addDayTooltip' | transloco"
+          [showAddSubItem]="true"
+          [addSubItemLabel]="'timeline.addActivity' | transloco"
+          [addSubItemTooltip]="'timeline.addActivityTooltip' | transloco"
+          [showSubItemCount]="true"
+          [subItemCountLabel]="'timeline.activities' | transloco"
+          [iconMap]="supplierIcons"
+          [iconColors]="supplierColors"
+          [itemActions]="itemActions()"
+          [subItemActions]="subItemActions()"
+          (addItem)="addDay()"
+        />
+      </showcase-example>
+
       <showcase-example [title]="'timeline.leftAlign' | transloco" [snippets]="usageLeft">
         <shk-timeline
           [items]="leftItemsView()"
@@ -340,6 +361,36 @@ interface TimelineSubItem {
   meta?: { icon: string; label?: string; value: string }[];
   price?: string | number;
 }`,
+    },
+  ];
+
+  usageSplit: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<shk-timeline
+  [items]="days()"
+  alignment="split"
+  headerTitle="Itinerario"
+  [showAddItem]="true"
+  addItemLabel="Añadir día"
+  addItemTooltip="Añadir un día al itinerario"
+  [showAddSubItem]="true"
+  addSubItemLabel="Añadir actividad"
+  addSubItemTooltip="Añadir una actividad"
+  [showSubItemCount]="true"
+  subItemCountLabel="actividades"
+  [iconMap]="supplierIcons"
+  [iconColors]="supplierColors"
+  [itemActions]="itemActions"
+  [subItemActions]="subItemActions"
+  (addItem)="addDay()"
+/>`,
+    },
+    {
+      file: 'app.component.ts',
+      code: `days = signal<TimelineItem[]>([ /* ... */ ]);
+// alignment="split" pone los días a la izquierda
+// y las actividades a la derecha, sin alternar.`,
     },
   ];
 
