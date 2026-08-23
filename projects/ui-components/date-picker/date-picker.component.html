@@ -6,34 +6,45 @@
   }
 
   <div class="relative">
-    <button
-      type="button"
-      [id]="id()"
-      [disabled]="isDisabled()"
-      (click)="toggle()"
-      class="flex items-center justify-between w-full px-3 py-2 text-left _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors sm:text-sm focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-500)]"
-      [ngClass]="{
-        'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
-        'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
-        '_shk-border dark:[border-color:var(--shk-surface-200)] focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError(),
-      }"
-    >
-      <span
-        [ngClass]="value() ? '_shk-text-surface-700 dark:[color:var(--shk-surface-700)]' : '_shk-text-surface-400 dark:[color:var(--shk-surface-400)]'"
+    <div class="relative">
+      <input
+        [id]="id()"
+        type="text"
+        [disabled]="isDisabled()"
+        [placeholder]="inputPlaceholder()"
+        [value]="isTyping() ? typedValue() : displayLabel()"
+        (input)="onInputText($event)"
+        (focus)="onInputFocus()"
+        (blur)="onInputBlur()"
+        (keydown.enter)="$any($event.target).blur()"
+        (keydown.escape)="cancelTyping()"
+        (click)="toggle()"
+        class="date-input-field"
+        [ngClass]="{
+          'input-error': shouldShowError() || typingValid() === false,
+          'input-valid': wasFixedError() || typingValid() === true,
+        }"
+        [attr.aria-invalid]="shouldShowError()"
+        [attr.aria-describedby]="shouldShowError() ? id() + '-error' : null"
+      />
+      <button
+        type="button"
+        [disabled]="isDisabled()"
+        (click)="toggle()"
+        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
       >
-        {{ displayLabel() || placeholder() || label() }}
-      </span>
-      <svg
-        class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] shrink-0"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-        <path d="M16 2v4M8 2v4M3 10h18"></path>
-      </svg>
-    </button>
+        <svg
+          class="w-4 h-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+      </button>
+    </div>
 
     @if (isOpen()) {
       <div class="fixed inset-0 z-40 bg-black/30" (click)="close()"></div>
@@ -41,7 +52,8 @@
         class="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 p-4 bg-white dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-xl"
         (click)="$event.stopPropagation()"
       >
-        @if (!timeOnly() && view() === 'date') {
+        <!-- DATE VIEW -->
+        @if (!timeOnly() && currentView() === 'date') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -53,9 +65,13 @@
                 <path d="M15 18l-6-6 6-6"></path>
               </svg>
             </button>
-            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)]">
+            <button
+              type="button"
+              (click)="drillToMonths()"
+              class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] hover:_shk-text-primary cursor-pointer hover:underline transition-colors"
+            >
               {{ monthNames()[viewMonth()] }} {{ viewYear() }}
-            </span>
+            </button>
             <button
               type="button"
               (click)="next()"
@@ -98,7 +114,8 @@
           </div>
         }
 
-        @if (!timeOnly() && view() === 'month') {
+        <!-- MONTH VIEW -->
+        @if (!timeOnly() && currentView() === 'month') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -110,7 +127,13 @@
                 <path d="M15 18l-6-6 6-6"></path>
               </svg>
             </button>
-            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)]">{{ viewYear() }}</span>
+            <button
+              type="button"
+              (click)="drillToYears()"
+              class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] hover:_shk-text-primary cursor-pointer hover:underline transition-colors"
+            >
+              {{ viewYear() }}
+            </button>
             <button
               type="button"
               (click)="next()"
@@ -127,7 +150,7 @@
             @for (name of monthNames(); track $index) {
               <button
                 type="button"
-                (click)="selectMonth($index)"
+                (click)="drillDownToDate($index)"
                 class="py-2 text-sm rounded transition-colors"
                 [ngClass]="{
                   '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedMonth($index),
@@ -141,7 +164,8 @@
           </div>
         }
 
-        @if (!timeOnly() && view() === 'year') {
+        <!-- YEAR VIEW -->
+        @if (!timeOnly() && currentView() === 'year') {
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
@@ -172,7 +196,7 @@
             @for (year of decadeYears(); track year) {
               <button
                 type="button"
-                (click)="selectYear(year)"
+                (click)="drillDownToMonth(year)"
                 class="py-2 text-sm rounded transition-colors"
                 [ngClass]="{
                   '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedYear(year),
@@ -186,34 +210,142 @@
           </div>
         }
 
+        <!-- ANALOG CLOCK TIME PICKER -->
         @if (timeOnly() || showTime()) {
           <div class="mt-3 pt-3 _shk-border dark:[border-color:var(--shk-surface-200)]">
-            <div class="flex items-center justify-center gap-1">
-              <select
-                class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
-                [value]="viewHour()"
-                (change)="onHourChange($event)"
-                aria-label="Hora"
+            <!-- Clock display time -->
+            <div class="text-center mb-2">
+              <span class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">
+                {{ clockDisplayTime() }}
+              </span>
+            </div>
+
+            <!-- Analog clock face -->
+            <div class="clock-container">
+              <svg
+                viewBox="0 0 200 200"
+                class="w-full h-full cursor-pointer"
+                (click)="onClockClick($event, clockMode())"
               >
-                @for (h of hoursRange(); track h) {
-                  <option [value]="h">{{ hourDisplay(h) }}</option>
+                <!-- Clock face background -->
+                <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="1"
+                  class="_shk-text-surface-200 dark:[color:var(--shk-surface-200)]" />
+
+                <!-- Minute markers -->
+                @if (clockMode() === 'minutes') {
+                  @for (i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59]; track i) {
+                    <line
+                      [attr.x1]="clockMinuteMarker(i).x1"
+                      [attr.y1]="clockMinuteMarker(i).y1"
+                      [attr.x2]="clockMinuteMarker(i).x2"
+                      [attr.y2]="clockMinuteMarker(i).y2"
+                      [attr.stroke-width]="i % 5 === 0 ? 2 : 1"
+                      [class]="i % 5 === 0 ? '_shk-text-surface-500 dark:[color:var(--shk-surface-500)]' : '_shk-text-surface-300 dark:[color:var(--shk-surface-400)]'"
+                      stroke="currentColor"
+                    />
+                  }
+                  <!-- Minute numbers (00, 05, 10, ...) -->
+                  @for (m of [0,5,10,15,20,25,30,35,40,45,50,55]; track m) {
+                    <text
+                      [attr.x]="clockMinutePos(m).x"
+                      [attr.y]="clockMinutePos(m).y"
+                      text-anchor="middle"
+                      dominant-baseline="central"
+                      class="text-[9px] _shk-text-surface-500 dark:[color:var(--shk-surface-400)]"
+                      [class._shk-text-primary]="viewMinute() === m"
+                    >
+                      {{ m.toString().padStart(2, '0') }}
+                    </text>
+                  }
                 }
-              </select>
-              <span class="_shk-text-surface-400">:</span>
-              <select
-                class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
-                [value]="viewMinute()"
-                (change)="onMinuteChange($event)"
-                aria-label="Minutos"
+
+                <!-- Hour numbers -->
+                @if (clockMode() === 'hours') {
+                  @for (h of clockHours(); track h) {
+                    <text
+                      [attr.x]="clockNumberPos(h).x"
+                      [attr.y]="clockNumberPos(h).y"
+                      text-anchor="middle"
+                      dominant-baseline="central"
+                      class="text-sm font-medium"
+                      [class._shk-text-primary]="isClockHourSelected(h)"
+                      [class._shk-text-surface-700]="!isClockHourSelected(h)"
+                    >
+                      {{ h }}
+                    </text>
+                  }
+                }
+
+                <!-- Clock hand -->
+                <line
+                  x1="100" y1="100"
+                  [attr.x2]="clockHandLine(60).x2"
+                  [attr.y2]="clockHandLine(60).y2"
+                  class="_shk-text-primary"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+
+                <!-- Center dot -->
+                <circle cx="100" cy="100" r="4" class="fill-current _shk-text-primary" />
+              </svg>
+            </div>
+
+            <!-- Mode toggle: Hours / Minutes -->
+            <div class="clock-mode-toggle">
+              <button
+                type="button"
+                (click)="clockMode.set('hours')"
+                class="clock-mode-btn"
+                [class.active]="clockMode() === 'hours'"
               >
-                @for (minutes of minutesRange(); track minutes) {
-                  <option [value]="minutes">{{ minutesLabel(minutes) }}</option>
-                }
-              </select>
-              @if (showSeconds()) {
-                <span class="text-sm _shk-text-surface-400">:</span>
+                {{ 'Horas' }}
+              </button>
+              <button
+                type="button"
+                (click)="clockMode.set('minutes')"
+                class="clock-mode-btn"
+                [class.active]="clockMode() === 'minutes'"
+              >
+                {{ 'Minutos' }}
+              </button>
+            </div>
+
+            <!-- AM/PM toggle for 12h format -->
+            @if (hourFormat() === '12') {
+              <div class="flex items-center justify-center gap-2 mt-2">
+                <button
+                  type="button"
+                  (click)="viewMeridiem.set('AM')"
+                  class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
+                  [ngClass]="{
+                    '_shk-bg-primary _shk-text-white': viewMeridiem() === 'AM',
+                    '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'AM'
+                  }"
+                >
+                  AM
+                </button>
+                <button
+                  type="button"
+                  (click)="viewMeridiem.set('PM')"
+                  class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
+                  [ngClass]="{
+                    '_shk-bg-primary _shk-text-white': viewMeridiem() === 'PM',
+                    '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'PM'
+                  }"
+                >
+                  PM
+                </button>
+              </div>
+            }
+
+            <!-- Seconds selector (if enabled) -->
+            @if (showSeconds()) {
+              <div class="flex items-center justify-center gap-1 mt-2">
+                <span class="text-xs _shk-text-surface-400">Seg:</span>
                 <select
-                  class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
+                  class="px-2 py-1 text-xs _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
                   [value]="viewSecond()"
                   (change)="onSecondChange($event)"
                   aria-label="Segundos"
@@ -222,19 +354,10 @@
                     <option [value]="seconds">{{ minutesLabel(seconds) }}</option>
                   }
                 </select>
-              }
-              @if (hourFormat() === '12') {
-                <select
-                  class="px-2 py-1.5 text-sm _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md"
-                  [value]="meridiem()"
-                  (change)="onMeridiemChange($event)"
-                  aria-label="AM/PM"
-                >
-                  <option value="AM">AM</option>
-                  <option value="PM">PM</option>
-                </select>
-              }
-            </div>
+              </div>
+            }
+
+            <!-- Confirm button -->
             <button
               type="button"
               (click)="confirmTime()"
@@ -249,7 +372,7 @@
   </div>
 
   @if (shouldShowError()) {
-    <div class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto _shk-scrollbar">
+    <div [id]="id() + '-error'" class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto _shk-scrollbar">
       <ul class="list-disc pl-4 space-y-1">
         @for (error of getErrorMessages(); track error) {
           <li>{{ error }}</li>

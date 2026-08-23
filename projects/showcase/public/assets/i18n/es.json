@@ -3,7 +3,8 @@
     "actions": "Acciones",
     "search_placeholder": "Buscar...",
     "no_records": "No se encontraron registros",
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "more_options": "Más opciones"
   },
   "validation": {
     "required": "Este campo es requerido",
@@ -308,7 +309,9 @@
     "desc": "Selección de fecha, mes y año con localización.",
     "views": "Vistas",
     "forms": "Con reactive forms",
-    "withTime": "Con hora",
+    "withTime": "Reloj analógico",
+    "typing": "Escritura directa",
+    "navigation": "Navegación drill-down",
     "disabled": "Deshabilitado",
     "date": "Fecha",
     "month": "Mes",

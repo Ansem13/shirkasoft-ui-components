@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components/table';
 
 
-import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus } from '@lucide/angular';
+import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@lucide/angular';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -14,6 +14,7 @@ interface User {
   email: string;
   role: string;
   status: string;
+  bio: string;
 }
 
 @Component({
@@ -56,14 +57,14 @@ export class TablePage {
   private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
   users: User[] = [
-    { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo' },
-    { id: 2, name: 'Carlos López', email: 'carlos@email.com', role: 'Editor', status: 'Activo' },
-    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: 'Viewer', status: 'Inactivo' },
-    { id: 4, name: 'Juan Pérez', email: 'juan@email.com', role: 'Editor', status: 'Activo' },
-    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending' },
-    { id: 6, name: 'Pedro Ramírez', email: 'pedro@email.com', role: 'Viewer', status: 'Activo' },
-    { id: 7, name: 'Sofía Torres', email: 'sofia@email.com', role: 'Editor', status: 'Inactivo' },
-    { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo' },
+    { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo', bio: 'Desarrolladora full stack con 8 años de experiencia en Angular, React y Node.js. Líder técnica del equipo de frontend.' },
+    { id: 2, name: 'Carlos López', email: 'carlos@email.com', role: 'Editor', status: 'Activo', bio: 'Editor de contenido especializado en documentación técnica y tutoriales de programación para desarrolladores junior.' },
+    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: 'Viewer', status: 'Inactivo', bio: 'Viewer con acceso de solo lectura al panel de administración. Cuenta desactivada por cambio de departamento.' },
+    { id: 4, name: 'Juan Pérez', email: 'juan@email.com', role: 'Editor', status: 'Activo', bio: 'Responsable de la sección de blog y publicaciones técnicas. Gestiona el calendario editorial semanal.' },
+    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending', bio: 'Administradora en proceso de verificación de identidad. Pendiente de activación completa de permisos de sistema.' },
+    { id: 6, name: 'Pedro Ramírez', email: 'pedro@email.com', role: 'Viewer', status: 'Activo', bio: 'Consultor externo con acceso temporal para revisión de métricas del dashboard y reportes de analytics.' },
+    { id: 7, name: 'Sofía Torres', email: 'sofia@email.com', role: 'Editor', status: 'Inactivo', bio: 'Ex editora del módulo de productos. Su cuenta fue desactivada tras finalizar el contrato de consultoría.' },
+    { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo', bio: 'Analista de datos con acceso al módulo de reportes. Especializado en visualización de datos con Chart.js y D3.' },
   ];
 
   protected cols = computed<Column[]>(() => {
@@ -93,6 +94,7 @@ export class TablePage {
         tagSeverity: (r: User) =>
           r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warning',
       },
+      { field: 'bio', header: 'Biografía', width: '280px' },
     ];
   });
 
@@ -132,6 +134,10 @@ export class TablePage {
         icon: (row: any) => (row.status === 'Activo' ? LucideCheck : LucideX),
         onClick: (row) => alert(t('tablePage.statusAlert', { name: row.name })),
       },
+      { label: 'Copiar', icon: LucideCopy, onClick: (row) => alert('Copiar: ' + row.name) },
+      { label: 'Exportar', icon: LucideDownload, onClick: (row) => alert('Exportar: ' + row.name) },
+      { label: 'Compartir', icon: LucideShare2, onClick: (row) => alert('Compartir: ' + row.name) },
+      { label: 'Reportar', icon: LucideFlag, onClick: (row) => alert('Reportar: ' + row.name) },
     ];
   });
 
@@ -146,22 +152,18 @@ export class TablePage {
   usageUsers: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `cols: Column[] = [
-  { field: 'id', header: 'ID', width: '70px', sortable: true },
-  { field: 'name', header: 'Nombre', sortable: true, filter: true },
-  { field: 'email', header: 'Email', sortable: true, filter: true },
-  { field: 'status', header: 'Estado', template: 'tag', tagValue: (r) => r.status },
-];
+      code: `// 8 row actions para demostrar el dropdown de "más opciones"
 rowActions: RowAction[] = [
   { label: 'Ver', icon: LucideEye, onClick: (row) => this.view(row) },
   { label: 'Editar', icon: LucidePencil, onClick: (row) => this.edit(row) },
   { label: 'Eliminar', icon: LucideTrash2, onClick: (row) => this.remove(row) },
-  // Icono dinámico según la fila: recibe (row) => Componente
   { label: 'Estado', icon: (row) => row.status === 'Activo' ? LucideCheck : LucideX, onClick: (row) => this.toggle(row) },
+  { label: 'Copiar', icon: LucideCopy, onClick: (row) => this.copy(row) },
+  { label: 'Exportar', icon: LucideDownload, onClick: (row) => this.export(row) },
+  { label: 'Compartir', icon: LucideShare2, onClick: (row) => this.share(row) },
+  { label: 'Reportar', icon: LucideFlag, onClick: (row) => this.report(row) },
 ];
-headerActions: TableAction[] = [
-  { label: 'Nuevo usuario', icon: LucidePlus, onClick: () => this.create() },
-];`,
+// → Se muestran los primeros 4 y el resto en dropdown ⋮`,
     },
     {
       file: 'app.component.html',

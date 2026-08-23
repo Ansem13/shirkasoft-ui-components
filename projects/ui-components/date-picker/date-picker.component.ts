@@ -26,6 +26,9 @@ import { TranslocoService } from '@jsverse/transloco';
 /** Which granularity the picker edits: a day, a month or a year. */
 export type DatePickerView = 'date' | 'month' | 'year';
 
+/** Which time selection mode the analog clock is in. */
+export type ClockMode = 'hours' | 'minutes';
+
 /**
  * Shirkasoft UI Components.
  * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
@@ -49,6 +52,179 @@ export type DatePickerView = 'date' | 'month' | 'year';
       useExisting: forwardRef(() => DatePickerComponent),
       multi: true,
     },
+  ],
+  styles: [
+    `
+      .clock-container {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+      }
+      .clock-face {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 2px solid var(--shk-surface-200);
+        position: relative;
+        background-color: var(--shk-surface-50);
+      }
+      .dark .clock-face {
+        border-color: var(--shk-surface-200);
+        background-color: var(--shk-surface-100);
+      }
+      .clock-number {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s;
+        user-select: none;
+        color: var(--shk-surface-700);
+      }
+      .dark .clock-number {
+        color: var(--shk-surface-700);
+      }
+      .clock-number:hover {
+        background-color: var(--shk-surface-100);
+      }
+      .dark .clock-number:hover {
+        background-color: var(--shk-surface-200);
+      }
+      .clock-number.selected {
+        background-color: var(--shk-primary-500);
+        color: white;
+      }
+      .clock-number.current {
+        font-weight: 700;
+      }
+      .clock-hand {
+        position: absolute;
+        bottom: 50%;
+        left: 50%;
+        width: 2px;
+        background-color: var(--shk-primary-500);
+        transform-origin: bottom center;
+        border-radius: 1px;
+        pointer-events: none;
+        transition: transform 0.2s ease-out;
+      }
+      .clock-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--shk-primary-500);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 2;
+      }
+      .clock-minute-marker {
+        position: absolute;
+        width: 1px;
+        height: 8px;
+        background-color: var(--shk-surface-300);
+        top: 6px;
+        left: 50%;
+        transform-origin: center 94px;
+      }
+      .dark .clock-minute-marker {
+        background-color: var(--shk-surface-400);
+      }
+      .clock-minute-marker.major {
+        width: 2px;
+        height: 12px;
+        background-color: var(--shk-surface-400);
+      }
+      .dark .clock-minute-marker.major {
+        background-color: var(--shk-surface-500);
+      }
+      .clock-mode-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .clock-mode-btn {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s;
+        border: none;
+        background: transparent;
+        color: var(--shk-surface-500);
+      }
+      .dark .clock-mode-btn {
+        color: var(--shk-surface-400);
+      }
+      .clock-mode-btn.active {
+        background-color: var(--shk-primary-500);
+        color: white;
+      }
+      .clock-mode-btn:hover:not(.active) {
+        background-color: var(--shk-surface-100);
+      }
+      .dark .clock-mode-btn:hover:not(.active) {
+        background-color: var(--shk-surface-200);
+      }
+      .date-input-field {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        padding-right: 2.5rem;
+        font-size: 0.875rem;
+        border-radius: 0.5rem;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        background-color: var(--shk-surface-50);
+        color: var(--shk-surface-700);
+        border: 1px solid var(--shk-surface-200);
+      }
+      .dark .date-input-field {
+        background-color: var(--shk-surface-100);
+        color: var(--shk-surface-700);
+        border-color: var(--shk-surface-200);
+      }
+      .date-input-field::placeholder {
+        color: var(--shk-surface-400);
+      }
+      .dark .date-input-field::placeholder {
+        color: var(--shk-surface-400);
+      }
+      .date-input-field:focus {
+        border-color: var(--shk-primary-500);
+        box-shadow: 0 0 0 1px var(--shk-primary-500);
+      }
+      .date-input-field:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .date-input-field.input-error {
+        border-color: #ef4444;
+      }
+      .date-input-field.input-error:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 1px #ef4444;
+      }
+      .date-input-field.input-valid {
+        border-color: #22c55e;
+      }
+      .date-input-field.input-valid:focus {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 1px #22c55e;
+      }
+    `,
   ],
 })
 export class DatePickerComponent implements ControlValueAccessor {
@@ -110,6 +286,17 @@ export class DatePickerComponent implements ControlValueAccessor {
   viewMeridiem = signal<'AM' | 'PM'>('AM');
   /** Date part selected but not yet committed until the time is confirmed. */
   private pendingDate = signal<string | null>(null);
+
+  /** Analog clock mode: 'hours' or 'minutes'. */
+  clockMode = signal<ClockMode>('hours');
+  /** Internal view state for drill-down navigation (separates from input `view`). */
+  currentView = signal<DatePickerView>('date');
+  /** Whether the user is typing in the input field. */
+  isTyping = signal(false);
+  /** The raw text being typed by the user. */
+  typedValue = signal('');
+  /** Whether the typed value is valid. */
+  typingValid = signal<boolean | null>(null);
 
   /** Underlying value (mirrors the reactive control). */
   private _value = signal<string | null>(null);
@@ -323,6 +510,31 @@ export class DatePickerComponent implements ControlValueAccessor {
     return Array.from({ length: 12 }, (_, i) => start + i);
   });
 
+  /** Angle (in degrees) of the analog clock hand based on current mode. */
+  clockHandAngle = computed(() => {
+    if (this.clockMode() === 'hours') {
+      const h = this.viewHour();
+      const display = this.hourFormat() === '12' ? h % 12 || 12 : h % 12 || 12;
+      return (display % 12) * 30;
+    }
+    return this.viewMinute() * 6;
+  });
+
+  /** Hours to display on the analog clock face (1-12). */
+  clockHours = computed(() => Array.from({ length: 12 }, (_, i) => i + 1));
+
+  /** Minutes to display on the analog clock face (0-55, step 5). */
+  clockMinutes = computed(() => Array.from({ length: 12 }, (_, i) => i * 5));
+
+  /** The input format string based on locale. */
+  inputFormat = computed(() => {
+    const loc = this.locale();
+    return loc === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+  });
+
+  /** Whether the drill-down navigation is active (view differs from input). */
+  isDrilledDown = computed(() => this.currentView() !== this.view());
+
   /** (Unused legacy placeholder) plain year list. */
   years: number[] = [];
 
@@ -389,6 +601,9 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.close();
     } else {
       this.syncViewToValue();
+      this.currentView.set(this.view());
+      this.clockMode.set('hours');
+      this.isTyping.set(false);
       this.isOpen.set(true);
     }
   }
@@ -644,6 +859,306 @@ export class DatePickerComponent implements ControlValueAccessor {
   /** Pads a minute value with a leading zero. */
   minutesLabel(value: number): string {
     return String(value).padStart(2, '0');
+  }
+
+  /** Returns the position (x, y) for a clock number at the given index (0-11). */
+  getClockNumberPosition(index: number): { x: number; y: number } {
+    const angle = (index * 30 - 90) * (Math.PI / 180);
+    const radius = 76;
+    const x = 100 + radius * Math.cos(angle);
+    const y = 100 + radius * Math.sin(angle);
+    return { x, y };
+  }
+
+  /** Returns the position (x, y) for a minute marker at the given index (0-59). */
+  getMinuteMarkerPosition(index: number): { x: number; y: number; rotation: number } {
+    const angle = (index * 6 - 90) * (Math.PI / 180);
+    const radius = 88;
+    const x = 100 + radius * Math.cos(angle);
+    const y = 100 + radius * Math.sin(angle);
+    return { x, y, rotation: index * 6 };
+  }
+
+  /** Handles click on the analog clock face. */
+  onClockClick(event: MouseEvent, mode: 'hours' | 'minutes'): void {
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = event.clientX - centerX;
+    const dy = event.clientY - centerY;
+    let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+    if (angle < 0) angle += 360;
+
+    if (mode === 'hours') {
+      let hour = Math.round(angle / 30) % 12;
+      if (hour === 0) hour = 12;
+      let actualHour = hour;
+      if (this.hourFormat() === '12') {
+        if (this.viewMeridiem() === 'PM' && hour !== 12) {
+          actualHour = hour + 12;
+        } else if (this.viewMeridiem() === 'AM' && hour === 12) {
+          actualHour = 0;
+        }
+      } else {
+        actualHour = hour === 12 ? 12 : hour;
+        if (this.viewHour() >= 12 && hour !== 12) {
+          actualHour = hour + 12;
+        } else if (this.viewHour() < 12 && hour === 12) {
+          actualHour = 12;
+        }
+      }
+      this.viewHour.set(actualHour);
+      this.clockMode.set('minutes');
+    } else {
+      const minute = Math.round(angle / 6) % 60;
+      const stepped = Math.round(minute / this.minuteStep()) * this.minuteStep();
+      this.viewMinute.set(stepped % 60);
+    }
+  }
+
+  /** Switches the clock mode between hours and minutes. */
+  toggleClockMode(): void {
+    this.clockMode.update((m) => (m === 'hours' ? 'minutes' : 'hours'));
+  }
+
+  /** Whether the given hour number matches the current selection on the clock face. */
+  isClockHourSelected(hour12: number): boolean {
+    const h = this.viewHour();
+    if (this.hourFormat() === '12') {
+      const display = h % 12 || 12;
+      return display === hour12;
+    }
+    const display = h % 12 || 12;
+    return display === hour12;
+  }
+
+  /** Whether the given minute value matches the current selection. */
+  isClockMinuteSelected(minute: number): boolean {
+    return this.viewMinute() === minute;
+  }
+
+  /** Formats the clock display time for the header above the clock. */
+  clockDisplayTime(): string {
+    return this.formatTime(this.viewHour(), this.viewMinute(), this.viewSecond());
+  }
+
+  /** Returns SVG line coordinates for a clock hand from center to angle. */
+  clockHandLine(length: number = 60): { x2: number; y2: number } {
+    const angle = this.clockHandAngle();
+    // clockHandAngle: 0=12h, 90=3h, 180=6h, 270=9h
+    // SVG cos/sin: 0=3h, 90=6h, 180=9h, 270=12h → offset -90°
+    const rad = ((angle - 90) * Math.PI) / 180;
+    return {
+      x2: 100 + length * Math.cos(rad),
+      y2: 100 + length * Math.sin(rad),
+    };
+  }
+
+  /** Returns SVG text position for a clock number at the given index (0-11). */
+  clockNumberPos(index: number): { x: number; y: number } {
+    const angle = ((index % 12) * 30 - 90) * (Math.PI / 180);
+    return {
+      x: 100 + 68 * Math.cos(angle),
+      y: 100 + 68 * Math.sin(angle),
+    };
+  }
+
+  /** Returns SVG text position for a minute label at the given minute (0-55). */
+  clockMinutePos(minute: number): { x: number; y: number } {
+    const angle = (minute * 6 - 90) * (Math.PI / 180);
+    return {
+      x: 100 + 68 * Math.cos(angle),
+      y: 100 + 68 * Math.sin(angle),
+    };
+  }
+
+  /** Returns SVG line coordinates for a minute marker. */
+  clockMinuteMarker(i: number): { x1: number; y1: number; x2: number; y2: number } {
+    const angle = (i * 6 - 90) * (Math.PI / 180);
+    const outerR = 84;
+    const innerR = i % 5 === 0 ? 78 : 82;
+    return {
+      x1: 100 + outerR * Math.cos(angle),
+      y1: 100 + outerR * Math.sin(angle),
+      x2: 100 + innerR * Math.cos(angle),
+      y2: 100 + innerR * Math.sin(angle),
+    };
+  }
+
+  /** Switches the drill-down view to months (from date view). */
+  drillToMonths(): void {
+    this.currentView.set('month');
+  }
+
+  /** Switches the drill-down view to years (from month view). */
+  drillToYears(): void {
+    this.currentView.set('year');
+  }
+
+  /** Drills down from year view to month view for the selected year. */
+  drillDownToMonth(year: number): void {
+    this.viewYear.set(year);
+    this.currentView.set('month');
+  }
+
+  /** Drills down from month view to date view for the selected month. */
+  drillDownToDate(monthIndex: number): void {
+    this.viewMonth.set(monthIndex);
+    this.currentView.set('date');
+  }
+
+  /** Goes back one level in drill-down navigation. */
+  drillUp(): void {
+    const v = this.currentView();
+    if (v === 'date') {
+      this.currentView.set('month');
+    } else if (v === 'month') {
+      this.currentView.set('year');
+    }
+  }
+
+  /** Returns to the initial view from any drill-down level. */
+  drillToInitial(): void {
+    this.currentView.set(this.view());
+  }
+
+  /** Formats input placeholder based on locale. */
+  inputPlaceholder(): string {
+    if (this.timeOnly()) return this.inputFormat();
+    if (this.view() === 'year') return 'YYYY';
+    if (this.view() === 'month') return 'MM/YYYY';
+    return this.inputFormat();
+  }
+
+  /** Handles text input in the date field. */
+  onInputText(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.typedValue.set(value);
+    this.typingValid.set(null);
+  }
+
+  /** Handles focus on the input field. */
+  onInputFocus(): void {
+    this.isTyping.set(true);
+    const val = this._value();
+    if (val) {
+      if (this.timeOnly()) {
+        this.typedValue.set(val);
+      } else {
+        this.typedValue.set(val);
+      }
+    } else {
+      this.typedValue.set('');
+    }
+    this.typingValid.set(null);
+  }
+
+  /** Validates and commits the typed value on blur or Enter. */
+  onInputBlur(): void {
+    const text = this.typedValue().trim();
+    if (!text) {
+      this.isTyping.set(false);
+      return;
+    }
+    const parsed = this.parseTypedDate(text);
+    if (parsed) {
+      this.setValue(parsed);
+      this.typingValid.set(true);
+    } else {
+      this.typingValid.set(false);
+      setTimeout(() => this.typingValid.set(null), 1500);
+    }
+    this.isTyping.set(false);
+  }
+
+  /** Cancels typing and reverts to the previous value. */
+  cancelTyping(): void {
+    this.isTyping.set(false);
+    this.typedValue.set('');
+    this.typingValid.set(null);
+  }
+
+  /** Parses a typed date string according to the locale format. */
+  private parseTypedDate(text: string): string | null {
+    const clean = text.replace(/[\/\-\.\s]/g, '/').trim();
+    const parts = clean.split('/').filter(Boolean);
+
+    if (this.timeOnly()) {
+      return this.parseTimeOnly(clean);
+    }
+
+    if (this.view() === 'year') {
+      const y = Number(parts[0]);
+      if (parts.length === 1 && y >= 1900 && y <= 2100) return String(y);
+      return null;
+    }
+
+    if (this.view() === 'month') {
+      if (parts.length === 2) {
+        let m: number, y: number;
+        if (this.locale() === 'en') {
+          m = Number(parts[0]);
+          y = Number(parts[1]);
+        } else {
+          m = Number(parts[0]);
+          y = Number(parts[1]);
+        }
+        if (m >= 1 && m <= 12 && y >= 1900 && y <= 2100) {
+          return `${y}-${String(m).padStart(2, '0')}`;
+        }
+      }
+      return null;
+    }
+
+    // date view
+    if (parts.length >= 3) {
+      let d: number, m: number, y: number;
+      if (this.locale() === 'en') {
+        m = Number(parts[0]);
+        d = Number(parts[1]);
+        y = Number(parts[2]);
+      } else {
+        d = Number(parts[0]);
+        m = Number(parts[1]);
+        y = Number(parts[2]);
+      }
+      if (y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        const date = new Date(y, m - 1, d);
+        if (date.getMonth() === m - 1 && date.getDate() === d) {
+          let result = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          if (this.showTime()) {
+            const time = `${String(this.viewHour()).padStart(2, '0')}:${String(this.viewMinute()).padStart(2, '0')}`;
+            result += `T${time}`;
+          }
+          return result;
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Parses time-only input. */
+  private parseTimeOnly(text: string): string | null {
+    const clean = text.replace(/[\.]/g, ':').trim();
+    const parts = clean.split(':').filter(Boolean);
+    if (parts.length >= 2) {
+      let h = Number(parts[0]);
+      const m = Number(parts[1]);
+      const s = parts.length >= 3 ? Number(parts[2]) : 0;
+      if (this.hourFormat() === '12') {
+        const isPM = /pm/i.test(text);
+        const isAM = /am/i.test(text);
+        if (isPM && h < 12) h += 12;
+        if (isAM && h === 12) h = 0;
+      }
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59) {
+        let result = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        if (this.showSeconds()) result += `:${String(s).padStart(2, '0')}`;
+        return result;
+      }
+    }
+    return null;
   }
 
   /** Whether the given day is today's date. */

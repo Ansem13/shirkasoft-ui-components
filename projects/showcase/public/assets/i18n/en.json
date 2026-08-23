@@ -3,7 +3,8 @@
     "actions": "Actions",
     "search_placeholder": "Search...",
     "no_records": "No records found",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "more_options": "More options"
   },
   "validation": {
     "required": "This field is required",
@@ -308,7 +309,9 @@
     "desc": "Date, month and year selection with localization.",
     "views": "Views",
     "forms": "With reactive forms",
-    "withTime": "With time",
+    "withTime": "Analog clock",
+    "typing": "Direct typing",
+    "navigation": "Drill-down navigation",
     "disabled": "Disabled",
     "date": "Date",
     "month": "Month",

@@ -71,7 +71,7 @@
       }
     </div>
   }
-  <div class="card p-0 overflow-hidden" [class.shadow-lg]="hasShadow()">
+  <div class="card p-0 overflow-hidden table-card" [class.shadow-lg]="hasShadow()">
     <div class="table-scroll-wrapper _shk-scrollbar">
       <table>
         <thead>
@@ -234,9 +234,12 @@
                 @for (col of columnsWithActions(); track col.field) {
                   <td
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
-                    class="px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)] whitespace-nowrap"
-                    [style.overflow]="col.field === 'actions' ? 'visible' : 'hidden'"
-                    [style.text-overflow]="col.field === 'actions' ? 'clip' : 'ellipsis'"
+                    [class]="
+                      'px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)] ' +
+                      (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words')
+                    "
+                    [style.overflow]="col.field === 'actions' ? 'visible' : 'visible'"
+                    [style.text-overflow]="'clip'"
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                   >
                     @if (col.field !== 'actions') {
@@ -260,7 +263,7 @@
                       }
                     } @else {
                       <div class="flex items-center justify-start gap-px">
-                        @for (action of rowActions(); track $index) {
+                        @for (action of getVisibleRowActions(rowData); track $index) {
                           @if (isRowActionVisible(action, rowData)) {
                             <div class="relative group">
                               <shk-tooltip
@@ -286,6 +289,50 @@
                             </div>
                           }
                         }
+                        @if (getHiddenRowActions(rowData).length > 0) {
+                          <div class="relative">
+                            <shk-tooltip
+                              [text]="'common.more_options' | transloco"
+                              position="top"
+                            >
+                              <button
+                                type="button"
+                                (click)="$event.stopPropagation(); toggleActionsDropdown(rowData)"
+                                class="table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md"
+                                [attr.aria-label]="'common.more_options' | transloco"
+                                [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
+                              >
+                                <svg
+                                  [lucideIcon]="getIcon('more-vertical')"
+                                  class="w-4 h-4"
+                                ></svg>
+                              </button>
+                            </shk-tooltip>
+                            @if (isActionsDropdownOpen(rowData)) {
+                              <div
+                                class="absolute right-0 z-50 mt-1 min-w-[160px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md shadow-lg py-1"
+                              >
+                                @for (action of getHiddenRowActions(rowData); track $index) {
+                                  <button
+                                    type="button"
+                                    (click)="action.onClick(rowData); toggleActionsDropdown(rowData)"
+                                    [disabled]="isRowActionDisabled(action, rowData) || false"
+                                    [class]="
+                                      'w-full flex items-center gap-2 px-3 py-2 text-xs text-left _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors ' +
+                                      getRowActionClass(action, rowData)
+                                    "
+                                  >
+                                    <svg
+                                      [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
+                                      class="w-3.5 h-3.5 shrink-0"
+                                    ></svg>
+                                    <span>{{ getRowActionLabel(action, rowData) }}</span>
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
                       </div>
                     }
                   </td>
@@ -296,11 +343,11 @@
         }
       </table>
       <ng-template #defaultTemplate let-rowData let-field="field">
-        {{ truncate(rowData[field], 30) }}
+        {{ rowData[field] }}
       </ng-template>
     </div>
     <div
-      class="flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-100)]"
+      class="table-pagination flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-100)]"
     >
       <div class="text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">
         {{ pageReport() }}

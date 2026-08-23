@@ -11,6 +11,7 @@ import {
   untracked,
   ChangeDetectorRef,
   DestroyRef,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -107,9 +108,8 @@ export interface FilterChangeEvent {
         text-overflow: ellipsis;
       }
       table td {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
       }
       td button svg {
         width: 1.125rem !important;
@@ -140,6 +140,22 @@ export interface FilterChangeEvent {
         border-radius: inherit;
         -webkit-overflow-scrolling: touch;
         container-type: inline-size;
+      }
+      .table-card {
+        container-type: inline-size;
+      }
+      .table-pagination {
+        container-type: inline-size;
+      }
+      @container (max-width: 640px) {
+        .table-pagination {
+          flex-direction: column;
+          align-items: center;
+          gap: 0.5rem;
+        }
+        .table-pagination > div {
+          justify-content: center;
+        }
       }
       .table-scroll-wrapper table {
         table-layout: fixed;
@@ -325,8 +341,18 @@ export class TableComponent {
     const rowActionsArray = this.rowActions();
     const translatedHeader = this.actionsHeaderLabel();
     if (showAction && rowActionsArray.length > 0) {
-      const actionsWidth =
-        rowActionsArray.length <= 2 ? '110px' : rowActionsArray.length <= 3 ? '130px' : '170px';
+      const visibleCount = Math.min(rowActionsArray.length, this.MAX_VISIBLE_ACTIONS);
+      const hasDropdown = rowActionsArray.length > this.MAX_VISIBLE_ACTIONS;
+      const extraWidth = hasDropdown ? 40 : 0;
+      let baseWidth: string;
+      if (visibleCount <= 2) {
+        baseWidth = '110px';
+      } else if (visibleCount <= 3) {
+        baseWidth = '130px';
+      } else {
+        baseWidth = '170px';
+      }
+      const actionsWidth = `calc(${baseWidth} + ${extraWidth}px)`;
       return [
         {
           field: 'actions',
@@ -885,5 +911,54 @@ export class TableComponent {
     if (col.field === 'actions' || !col.sortable) return 'none';
     if (this.sortField() !== col.field) return 'none';
     return this.sortOrder() === 1 ? 'ascending' : 'descending';
+  }
+
+  /** Maximum number of row actions shown directly before collapsing into a dropdown. */
+  protected readonly MAX_VISIBLE_ACTIONS = 4;
+
+  /** Tracks which row's "more actions" dropdown is currently open (keyed by row identity). */
+  actionsDropdownOpen = signal<Record<string, boolean>>({});
+
+  /** Returns the row actions that should be displayed as direct icon buttons. */
+  getVisibleRowActions(rowData: any): RowAction[] {
+    const visible = this.rowActions().filter((a) => this.isRowActionVisible(a, rowData));
+    return visible.slice(0, this.MAX_VISIBLE_ACTIONS);
+  }
+
+  /** Returns the row actions that overflow into the "more" dropdown. */
+  getHiddenRowActions(rowData: any): RowAction[] {
+    const visible = this.rowActions().filter((a) => this.isRowActionVisible(a, rowData));
+    return visible.slice(this.MAX_VISIBLE_ACTIONS);
+  }
+
+  /** Toggles the "more actions" dropdown for a given row. */
+  toggleActionsDropdown(rowData: any) {
+    const key = this.getRowKey(rowData);
+    const current = this.actionsDropdownOpen();
+    this.actionsDropdownOpen.set({
+      ...current,
+      [key]: !current[key],
+    });
+  }
+
+  /** Whether the "more actions" dropdown is open for a given row. */
+  isActionsDropdownOpen(rowData: any): boolean {
+    const key = this.getRowKey(rowData);
+    return !!this.actionsDropdownOpen()[key];
+  }
+
+  /** Returns a unique key for a row to track dropdown state. */
+  private getRowKey(rowData: any): string {
+    return String(rowData?.id ?? rowData?._id ?? JSON.stringify(rowData));
+  }
+
+  /** Closes all open action dropdowns when clicking anywhere on the document. */
+  @HostListener('document:click')
+  onDocumentClick() {
+    const current = this.actionsDropdownOpen();
+    const hasOpen = Object.values(current).some((v) => v);
+    if (hasOpen) {
+      this.actionsDropdownOpen.set({});
+    }
   }
 }

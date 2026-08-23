@@ -37,10 +37,27 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       </showcase-example>
 
       <showcase-example [title]="'datePicker.withTime' | transloco" [snippets]="usageTime">
+        <p class="text-xs _shk-text-surface-400 mb-3">Reloj analógico para seleccionar horas y minutos. Haz click en el reloj para elegir, o alterna entre Horas / Minutos.</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [placeholder]="'datePicker.selectDateTime' | transloco" />
           <shk-date-picker [label]="'datePicker.timeOnly' | transloco" view="date" [timeOnly]="true" [placeholder]="'datePicker.selectTime' | transloco" />
           <shk-date-picker [label]="'datePicker.hour12' | transloco" view="date" [timeOnly]="true" hourFormat="12" [placeholder]="'datePicker.selectTime' | transloco" />
+        </div>
+      </showcase-example>
+
+      <showcase-example [title]="'datePicker.typing' | transloco" [snippets]="usageTyping">
+        <p class="text-xs _shk-text-surface-400 mb-3">Escribe la fecha directamente en el campo. Formato: DD/MM/YYYY (es) o MM/DD/YYYY (en). Presiona Enter para confirmar.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-date-picker [label]="'datePicker.date' | transloco" view="date" placeholder="Escribe: 25/12/2026" />
+          <shk-date-picker [label]="'datePicker.month' | transloco" view="month" placeholder="Escribe: 06/2026" />
+        </div>
+      </showcase-example>
+
+      <showcase-example [title]="'datePicker.navigation' | transloco" [snippets]="usageNavigation">
+        <p class="text-xs _shk-text-surface-400 mb-3">Navegación drill-down: haz click en el header del calendario para cambiar entre vistas (Año → Mes → Día).</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-date-picker [label]="'datePicker.date' | transloco" view="date" placeholder="Click en Mes Año para navegar" />
+          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" placeholder="Navegación + reloj analógico" />
         </div>
       </showcase-example>
 
@@ -92,9 +109,28 @@ export class DatePickerPage {
   usageTime: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<shk-date-picker label="Fecha y hora" view="date" [showTime]="true" />
+      code: `<!-- Reloj analógico con selector de horas/minutos -->
+<shk-date-picker label="Fecha y hora" view="date" [showTime]="true" />
 <shk-date-picker label="Solo hora" view="date" [timeOnly]="true" />
 <shk-date-picker label="Hora 12h" view="date" [timeOnly]="true" hourFormat="12" />`,
+    },
+  ];
+
+  usageTyping: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<!-- Escritura directa de fecha -->
+<shk-date-picker label="Fecha" view="date" placeholder="Escribe: 25/12/2026" />
+<shk-date-picker label="Mes" view="month" placeholder="Escribe: 06/2026" />`,
+    },
+  ];
+
+  usageNavigation: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<!-- Navegación drill-down: click en header para cambiar vista -->
+<shk-date-picker label="Fecha" view="date" placeholder='Click en "Mes Año" para navegar' />
+<shk-date-picker label="Fecha y hora" view="date" [showTime]="true" placeholder="Navegación + reloj analógico" />`,
     },
   ];
 }
