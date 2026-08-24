@@ -54,11 +54,10 @@
     <div
       #dropdownContainer
       (keydown)="onKeydown($event)"
-      class="absolute left-0 right-0 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-50 shadow-lg _shk-scrollbar"
-      [class.top-full]="!dropdownUpward()"
-      [class.bottom-full]="dropdownUpward()"
-      [class.mt-1]="!dropdownUpward()"
-      [class.mb-1]="dropdownUpward()"
+      class="fixed _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-[9999] shadow-lg _shk-scrollbar"
+      [style.top]="dropdownPosition().top + 'px'"
+      [style.left]="dropdownPosition().left + 'px'"
+      [style.width]="dropdownPosition().width + 'px'"
     >
       @if (showCustomOption()) {
         <div

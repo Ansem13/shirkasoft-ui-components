@@ -89,7 +89,7 @@
                 [style.width]="col.field === 'actions' ? col.width : null"
                 [style.min-width]="col.field === 'actions' ? col.width : null"
                 [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
-                class="px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 dark:[color:var(--shk-surface-400)] uppercase tracking-wider _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
+                class="relative px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 dark:[color:var(--shk-surface-400)] uppercase tracking-wider _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
               >
                 @if (col.field !== 'actions') {
                   <div class="flex items-center justify-between gap-2">
@@ -131,7 +131,7 @@
                   </div>
                   @if (col.filter && showFilterInput()[col.field]) {
                     <div
-                      class="mt-2"
+                      class="absolute left-0 top-full z-50 mt-1 p-2 min-w-[200px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-lg"
                       [formGroup]="columnFiltersForm"
                       (click)="$event.stopPropagation()"
                     >
@@ -297,20 +297,22 @@
                             >
                               <button
                                 type="button"
-                                (click)="$event.stopPropagation(); toggleActionsDropdown(rowData)"
+                                (click)="$event.stopPropagation(); toggleActionsDropdown(rowData, $event)"
                                 class="table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md"
                                 [attr.aria-label]="'common.more_options' | transloco"
                                 [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
                               >
                                 <svg
-                                  [lucideIcon]="getIcon('more-vertical')"
+                                  [lucideIcon]="getIcon('ellipsis-vertical')"
                                   class="w-4 h-4"
                                 ></svg>
                               </button>
                             </shk-tooltip>
                             @if (isActionsDropdownOpen(rowData)) {
                               <div
-                                class="absolute right-0 z-50 mt-1 min-w-[160px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md shadow-lg py-1"
+                                class="fixed z-[9999] min-w-[160px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md shadow-lg py-1"
+                                [style.top]="dropdownPosition().top + 'px'"
+                                [style.left]="dropdownPosition().left + 'px'"
                               >
                                 @for (action of getHiddenRowActions(rowData); track $index) {
                                   <button

@@ -350,6 +350,34 @@ export class SelectComponent implements ControlValueAccessor {
     );
   });
 
+  /** Fixed position of the dropdown relative to the viewport. */
+  dropdownPosition = signal<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
+
+  /** Computes the fixed position of the dropdown so it's not clipped by overflow. */
+  computeDropdownPosition() {
+    const trigger = this.selectTrigger()?.nativeElement as HTMLElement | undefined;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const dropdownMaxHeight = 240;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    const opensUpward = this.dropdownUpward();
+
+    let top: number;
+    if (opensUpward) {
+      top = rect.top - dropdownMaxHeight - 4;
+      if (top < 8) top = 8;
+    } else {
+      top = rect.bottom + 4;
+      if (top + dropdownMaxHeight > window.innerHeight - 8) {
+        top = rect.top - dropdownMaxHeight - 4;
+        if (top < 8) top = 8;
+      }
+    }
+
+    this.dropdownPosition.set({ top, left: rect.left, width: rect.width });
+  }
+
   private transloco = inject(TranslocoService);
   /** ControlValueAccessor onChange callback. */
   private onChange = (_: any) => {};
@@ -823,6 +851,9 @@ export class SelectComponent implements ControlValueAccessor {
       setTimeout(() => {
         this.filterInput()?.nativeElement?.focus();
       });
+    }
+    if (this.isOpen()) {
+      this.computeDropdownPosition();
     }
     this.onTouched();
   }

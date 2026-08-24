@@ -931,14 +931,39 @@ export class TableComponent {
     return visible.slice(this.MAX_VISIBLE_ACTIONS);
   }
 
-  /** Toggles the "more actions" dropdown for a given row. */
-  toggleActionsDropdown(rowData: any) {
+  /** Toggles the "more actions" dropdown for a given row, closing any other open dropdown. */
+  toggleActionsDropdown(rowData: any, event?: Event) {
     const key = this.getRowKey(rowData);
     const current = this.actionsDropdownOpen();
-    this.actionsDropdownOpen.set({
-      ...current,
-      [key]: !current[key],
-    });
+    const wasOpen = !!current[key];
+    const next: Record<string, boolean> = {};
+    if (!wasOpen) {
+      next[key] = true;
+    }
+    this.actionsDropdownOpen.set(next);
+    if (!wasOpen) {
+      this.computeDropdownPosition(event);
+    }
+  }
+
+  /** Computes the fixed position of the dropdown so it's not clipped by overflow. */
+  dropdownPosition = signal<{ top: number; left: number }>({ top: 0, left: 0 });
+
+  private computeDropdownPosition(event?: Event) {
+    if (!event) return;
+    const target = (event.currentTarget || event.target) as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const dropdownHeight = 180;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    let top = rect.bottom + 4;
+    let left = rect.right - 160;
+    if (spaceBelow < dropdownHeight) {
+      top = rect.top - dropdownHeight - 4;
+    }
+    if (left < 8) {
+      left = 8;
+    }
+    this.dropdownPosition.set({ top, left });
   }
 
   /** Whether the "more actions" dropdown is open for a given row. */
