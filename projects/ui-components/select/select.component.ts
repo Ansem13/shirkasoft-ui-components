@@ -362,6 +362,7 @@ export class SelectComponent implements ControlValueAccessor {
     const spaceBelow = window.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
     const opensUpward = this.dropdownUpward();
+    const inModal = !!trigger.closest('shk-modal');
 
     let top: number;
     if (opensUpward) {
@@ -369,7 +370,7 @@ export class SelectComponent implements ControlValueAccessor {
       if (top < 8) top = 8;
     } else {
       top = rect.bottom + 4;
-      if (top + dropdownMaxHeight > window.innerHeight - 8) {
+      if (!inModal && top + dropdownMaxHeight > window.innerHeight - 8 && rect.top - dropdownMaxHeight - 4 >= 8) {
         top = rect.top - dropdownMaxHeight - 4;
         if (top < 8) top = 8;
       }
@@ -385,7 +386,22 @@ export class SelectComponent implements ControlValueAccessor {
   private onTouched = () => {};
   private destroyRef = inject(DestroyRef);
 
+  /** Closes the dropdown when the page/container scrolls, ignoring scrolls that start inside the component (its own options list). */
+  private readonly scrollCloseHandler = (event: Event): void => {
+    const target = event.target as Node | null;
+    if (target && this.elementRef.nativeElement.contains(target)) return;
+    if (this.isOpen()) {
+      this.isOpen.set(false);
+      this.searchTerm.set('');
+      this.focusedIndex.set(-1);
+    }
+  };
+
   constructor(private elementRef: ElementRef) {
+    const doc = this.elementRef.nativeElement.ownerDocument;
+    doc.addEventListener('scroll', this.scrollCloseHandler, true);
+    this.destroyRef.onDestroy(() => doc.removeEventListener('scroll', this.scrollCloseHandler, true));
+
     // Debounced search emission whenever the term changes (searchable mode).
     effect(() => {
       const term = this.searchTerm();
