@@ -286,11 +286,15 @@ export class DatePickerComponent implements ControlValueAccessor {
   viewMeridiem = signal<'AM' | 'PM'>('AM');
   /** Date part selected but not yet committed until the time is confirmed. */
   private pendingDate = signal<string | null>(null);
+  /** Selected year during the selection flow (year -> month -> day). */
+  selectedYearValue = signal<number | null>(null);
+  /** Selected month during the selection flow. */
+  selectedMonthValue = signal<number | null>(null);
 
   /** Analog clock mode: 'hours' or 'minutes'. */
   clockMode = signal<ClockMode>('hours');
   /** Internal view state for drill-down navigation (separates from input `view`). */
-  currentView = signal<DatePickerView>('date');
+  currentView = signal<DatePickerView>('year');
   /** Whether the user is typing in the input field. */
   isTyping = signal(false);
   /** The raw text being typed by the user. */
@@ -454,7 +458,7 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Whether the prev navigation button is allowed by `minValue`. */
   canGoPrev = computed(() => {
-    const v = this.view();
+    const v = this.currentView();
     const min = this.minValue();
     if (v === 'date') {
       if (!min) return true;
@@ -465,13 +469,14 @@ export class DatePickerComponent implements ControlValueAccessor {
       const minY = min ? Number(min.split('-')[0]) : undefined;
       return minY === undefined || this.viewYear() > minY;
     }
-    const minY = min ? Number(min) : undefined;
+    // year view
+    const minY = min ? Number(min.split('-')[0]) : undefined;
     return minY === undefined || this.viewYear() > minY;
   });
 
   /** Whether the next navigation button is allowed by `maxValue`. */
   canGoNext = computed(() => {
-    const v = this.view();
+    const v = this.currentView();
     const max = this.maxValue();
     if (v === 'date') {
       if (!max) return true;
@@ -482,7 +487,8 @@ export class DatePickerComponent implements ControlValueAccessor {
       const maxY = max ? Number(max.split('-')[0]) : undefined;
       return maxY === undefined || this.viewYear() < maxY;
     }
-    const maxY = max ? Number(max) : undefined;
+    // year view
+    const maxY = max ? Number(max.split('-')[0]) : undefined;
     return maxY === undefined || this.viewYear() < maxY;
   });
 
@@ -531,9 +537,6 @@ export class DatePickerComponent implements ControlValueAccessor {
     const loc = this.locale();
     return loc === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
   });
-
-  /** Whether the drill-down navigation is active (view differs from input). */
-  isDrilledDown = computed(() => this.currentView() !== this.view());
 
   /** (Unused legacy placeholder) plain year list. */
   years: number[] = [];
@@ -601,7 +604,9 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.close();
     } else {
       this.syncViewToValue();
-      this.currentView.set(this.view());
+      this.currentView.set('year');
+      this.selectedYearValue.set(null);
+      this.selectedMonthValue.set(null);
       this.clockMode.set('hours');
       this.isTyping.set(false);
       this.isOpen.set(true);
@@ -627,6 +632,7 @@ export class DatePickerComponent implements ControlValueAccessor {
     const timePart = val.includes('T') ? val.split('T')[1] : undefined;
     if (v === 'year') {
       this.viewYear.set(Number(datePart));
+      this.viewDecade.set(Math.floor(Number(datePart) / 10) * 10);
     } else if (v === 'month') {
       this.viewYear.set(Number(datePart.split('-')[0]));
     } else {
@@ -660,7 +666,7 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Navigates the calendar to the previous year/month/decade. */
   prev(): void {
-    const v = this.view();
+    const v = this.currentView();
     if (v === 'year') {
       this.viewDecade.update((d) => d - 12);
       this.viewYear.update((y) => y - 12);
@@ -679,7 +685,7 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Navigates the calendar to the next year/month/decade. */
   next(): void {
-    const v = this.view();
+    const v = this.currentView();
     if (v === 'year') {
       this.viewDecade.update((d) => d + 12);
       this.viewYear.update((y) => y + 12);
@@ -696,32 +702,27 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
-  /** Selects a day of the month (pending if time is shown). */
-  selectDay(day: number): void {
-    const y = this.viewYear();
-    const m = String(this.viewMonth() + 1).padStart(2, '0');
-    const d = String(day).padStart(2, '0');
-    const value = `${y}-${m}-${d}`;
-    if (this.showTime()) {
-      this.pendingDate.set(value);
-      return;
-    }
-    this.setValue(value);
-  }
-
-  /** Selects a month of the year (pending if time is shown). */
-  selectMonth(monthIndex: number): void {
-    const value = `${this.viewYear()}-${String(monthIndex + 1).padStart(2, '0')}`;
-    if (this.showTime()) {
-      this.pendingDate.set(value);
-      return;
-    }
-    this.setValue(value);
-  }
-
-  /** Selects a year (pending if time is shown). */
+  /** Selects a year - stores it and navigates to month selection. */
   selectYear(year: number): void {
-    const value = String(year);
+    this.selectedYearValue.set(year);
+    this.viewYear.set(year);
+    this.currentView.set('month');
+  }
+
+  /** Selects a month - stores it and navigates to day selection. */
+  selectMonth(monthIndex: number): void {
+    this.selectedMonthValue.set(monthIndex);
+    this.viewMonth.set(monthIndex);
+    this.currentView.set('date');
+  }
+
+  /** Selects a day - completes the date selection. */
+  selectDay(day: number): void {
+    const year = this.selectedYearValue() ?? this.viewYear();
+    const month = this.selectedMonthValue() ?? this.viewMonth();
+    const m = String(month + 1).padStart(2, '0');
+    const d = String(day).padStart(2, '0');
+    const value = `${year}-${m}-${d}`;
     if (this.showTime()) {
       this.pendingDate.set(value);
       return;
@@ -986,24 +987,16 @@ export class DatePickerComponent implements ControlValueAccessor {
     };
   }
 
-  /** Switches the drill-down view to months (from date view). */
-  drillToMonths(): void {
-    this.currentView.set('month');
-  }
-
-  /** Switches the drill-down view to years (from month view). */
-  drillToYears(): void {
-    this.currentView.set('year');
-  }
-
   /** Drills down from year view to month view for the selected year. */
   drillDownToMonth(year: number): void {
+    this.selectedYearValue.set(year);
     this.viewYear.set(year);
     this.currentView.set('month');
   }
 
   /** Drills down from month view to date view for the selected month. */
   drillDownToDate(monthIndex: number): void {
+    this.selectedMonthValue.set(monthIndex);
     this.viewMonth.set(monthIndex);
     this.currentView.set('date');
   }
@@ -1012,15 +1005,19 @@ export class DatePickerComponent implements ControlValueAccessor {
   drillUp(): void {
     const v = this.currentView();
     if (v === 'date') {
+      this.selectedMonthValue.set(null);
       this.currentView.set('month');
     } else if (v === 'month') {
+      this.selectedYearValue.set(null);
       this.currentView.set('year');
     }
   }
 
-  /** Returns to the initial view from any drill-down level. */
+  /** Returns to the initial view (year selection). */
   drillToInitial(): void {
-    this.currentView.set(this.view());
+    this.selectedYearValue.set(null);
+    this.selectedMonthValue.set(null);
+    this.currentView.set('year');
   }
 
   /** Formats input placeholder based on locale. */
@@ -1173,21 +1170,16 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Whether the given month matches the selected month and year. */
   isSelectedMonth(monthIndex: number): boolean {
-    return (
-      this.selectedYear() === this.viewYear() &&
-      this.selectedMonth() === monthIndex
-    );
+    return this.selectedMonthValue() === monthIndex;
   }
 
   isCurrentMonth(monthIndex: number): boolean {
     const now = new Date();
-    return (
-      this.viewYear() === now.getFullYear() && monthIndex === now.getMonth()
-    );
+    return this.viewYear() === now.getFullYear() && monthIndex === now.getMonth();
   }
 
   isSelectedYear(year: number): boolean {
-    return this.selectedYear() === year;
+    return this.selectedYearValue() === year;
   }
 
   isCurrentYear(year: number): boolean {

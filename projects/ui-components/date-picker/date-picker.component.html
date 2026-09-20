@@ -57,26 +57,20 @@
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
-              (click)="prev()"
-              [disabled]="!canGoPrev()"
-              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+              (click)="drillUp()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M15 18l-6-6 6-6"></path>
               </svg>
             </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)]">
+              {{ monthNames()[viewMonth()] }} {{ selectedYearValue() ?? viewYear() }}
+            </span>
             <button
               type="button"
-              (click)="drillToMonths()"
-              class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] hover:_shk-text-primary cursor-pointer hover:underline transition-colors"
-            >
-              {{ monthNames()[viewMonth()] }} {{ viewYear() }}
-            </button>
-            <button
-              type="button"
-              (click)="next()"
-              [disabled]="!canGoNext()"
-              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+              (click)="drillToInitial()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 18l6-6-6-6"></path>
@@ -119,26 +113,20 @@
           <div class="flex items-center justify-between mb-3">
             <button
               type="button"
-              (click)="prev()"
-              [disabled]="!canGoPrev()"
-              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+              (click)="drillUp()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M15 18l-6-6 6-6"></path>
               </svg>
             </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)]">
+              {{ selectedYearValue() ?? viewYear() }}
+            </span>
             <button
               type="button"
-              (click)="drillToYears()"
-              class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] hover:_shk-text-primary cursor-pointer hover:underline transition-colors"
-            >
-              {{ viewYear() }}
-            </button>
-            <button
-              type="button"
-              (click)="next()"
-              [disabled]="!canGoNext()"
-              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+              (click)="drillToInitial()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 18l6-6-6-6"></path>
@@ -150,12 +138,12 @@
             @for (name of monthNames(); track $index) {
               <button
                 type="button"
-                (click)="drillDownToDate($index)"
+                (click)="selectMonth($index)"
                 class="py-2 text-sm rounded transition-colors"
                 [ngClass]="{
-                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedMonth($index),
-                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]': isCurrentMonth($index) && !isSelectedMonth($index),
-                  '_shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': !isSelectedMonth($index) && !isCurrentMonth($index),
+                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': selectedMonthValue() === $index,
+                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]': isCurrentMonth($index) && selectedMonthValue() !== $index,
+                  '_shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': selectedMonthValue() !== $index && !isCurrentMonth($index),
                 }"
               >
                 {{ name }}
@@ -196,12 +184,12 @@
             @for (year of decadeYears(); track year) {
               <button
                 type="button"
-                (click)="drillDownToMonth(year)"
+                (click)="selectYear(year)"
                 class="py-2 text-sm rounded transition-colors"
                 [ngClass]="{
-                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedYear(year),
-                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]': isCurrentYear(year) && !isSelectedYear(year),
-                  '_shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': !isSelectedYear(year) && !isCurrentYear(year),
+                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': selectedYearValue() === year,
+                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]': isCurrentYear(year) && selectedYearValue() !== year,
+                  '_shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': selectedYearValue() !== year && !isCurrentYear(year),
                 }"
               >
                 {{ year }}
