@@ -67,7 +67,7 @@ jobs:
 
       - name: Build showcase
         if: steps.check_version.outputs.existing != 'true'
-        run: npx ng build showcase --base-href="/shirkasoft-ui-components/" --configuration production
+        run: npx ng build showcase --base-href "./" --configuration production
 
       - name: Copy index.html as 404.html for SPA routing
         if: steps.check_version.outputs.existing != 'true'

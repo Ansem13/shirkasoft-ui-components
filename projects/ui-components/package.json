@@ -19,7 +19,7 @@
   "bugs": {
     "url": "https://github.com/Ansem13/shirkasoft-ui-components/issues"
   },
-  "homepage": "https://ansem13.github.io/shirkasoft-ui-components/",
+  "homepage": "https://ui-library.shirkasoft.com/",
   "peerDependencies": {
     "@angular/common": "^21.2.0",
     "@angular/core": "^21.2.0",
