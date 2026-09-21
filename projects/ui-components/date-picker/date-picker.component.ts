@@ -24,7 +24,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 
 /** Which granularity the picker edits: a day, a month or a year. */
-export type DatePickerView = 'date' | 'month' | 'year';
+export type DatePickerView = 'date' | 'week' | 'month' | 'year';
 
 /** Which time selection mode the analog clock is in. */
 export type ClockMode = 'hours' | 'minutes';
@@ -235,8 +235,10 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** HTML id for the input (for label/for pairing). */
   id = input<string>('');
-  /** Granularity of the picker ('date' | 'month' | 'year'). */
+  /** Granularity of the picker ('date' | 'week' | 'month' | 'year'). */
   view = input<DatePickerView>('date');
+  /** First day of the week (0=Sunday ... 6=Saturday), used by week view. */
+  weekStart = input<number>(0);
   /** Label shown above the input. */
   label = input<string>('');
   /** Placeholder of the input. */
@@ -405,6 +407,12 @@ export class DatePickerComponent implements ControlValueAccessor {
       });
       label = fmt.format(new Date(y, m - 1, 1));
       label = label.charAt(0).toUpperCase() + label.slice(1);
+    } else if (v === 'week') {
+      const start = new Date(datePart + 'T12:00:00');
+      label = this.formatWeekRange(
+        start,
+        new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6),
+      );
     } else {
       const fmt = new Intl.DateTimeFormat(this.locale(), {
         dateStyle: 'long',
@@ -456,11 +464,54 @@ export class DatePickerComponent implements ControlValueAccessor {
     return days;
   });
 
+  /** Weeks of the viewed month (rows aligned to `weekStart`), for week view. */
+  monthWeeks = computed(() => {
+    const year = this.viewYear();
+    const month = this.viewMonth();
+    const ws = this.weekStart();
+    const first = new Date(year, month, 1);
+    const last = new Date(year, month + 1, 0);
+    const anchor = new Date(
+      first.getFullYear(),
+      first.getMonth(),
+      first.getDate() - ((first.getDay() - ws + 7) % 7),
+    );
+    const weeks: { index: number; start: Date; end: Date; range: string }[] = [];
+    let cursor = anchor;
+    let index = 0;
+    while (cursor.getTime() <= last.getTime()) {
+      index++;
+      const start = cursor;
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      weeks.push({ index, start, end, range: this.formatWeekRange(start, end) });
+      cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    }
+    return weeks;
+  });
+
+  /** Localized range label for a week (e.g. '2 — 8 feb'). */
+  formatWeekRange(start: Date, end: Date): string {
+    const loc = this.locale();
+    const dayFmt = new Intl.DateTimeFormat(loc, { day: 'numeric' });
+    const monthFmt = new Intl.DateTimeFormat(loc, { month: 'short' });
+    const startLabel = `${dayFmt.format(start)} ${monthFmt.format(start).replace('.', '')}`;
+    if (start.getMonth() !== end.getMonth() || start.getFullYear() !== end.getFullYear()) {
+      const year = start.getFullYear() !== end.getFullYear() ? ` ${end.getFullYear()}` : '';
+      return `${startLabel} — ${dayFmt.format(end)} ${monthFmt.format(end).replace('.', '')}${year}`;
+    }
+    return `${startLabel} — ${dayFmt.format(end)}`;
+  }
+
+  /** Localized label for a week row ('Semana N' / 'Week N'). */
+  weekLabel(index: number): string {
+    return this.locale() === 'en' ? `Week ${index}` : `Semana ${index}`;
+  }
+
   /** Whether the prev navigation button is allowed by `minValue`. */
   canGoPrev = computed(() => {
     const v = this.currentView();
     const min = this.minValue();
-    if (v === 'date') {
+    if (v === 'date' || v === 'week') {
       if (!min) return true;
       const prev = new Date(this.viewYear(), this.viewMonth() - 1, 1);
       return prev >= new Date(min + 'T12:00:00');
@@ -478,7 +529,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   canGoNext = computed(() => {
     const v = this.currentView();
     const max = this.maxValue();
-    if (v === 'date') {
+    if (v === 'date' || v === 'week') {
       if (!max) return true;
       const next = new Date(this.viewYear(), this.viewMonth() + 1, 1);
       return next <= new Date(max + 'T12:00:00');
@@ -604,7 +655,7 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.close();
     } else {
       this.syncViewToValue();
-      this.currentView.set('year');
+      this.currentView.set(this.view() === 'week' ? 'week' : 'year');
       this.selectedYearValue.set(null);
       this.selectedMonthValue.set(null);
       this.clockMode.set('hours');
@@ -635,6 +686,10 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.viewDecade.set(Math.floor(Number(datePart) / 10) * 10);
     } else if (v === 'month') {
       this.viewYear.set(Number(datePart.split('-')[0]));
+    } else if (v === 'week') {
+      const d = new Date(datePart + 'T12:00:00');
+      this.viewYear.set(d.getFullYear());
+      this.viewMonth.set(d.getMonth());
     } else {
       const d = new Date(datePart + 'T12:00:00');
       this.viewYear.set(d.getFullYear());
@@ -730,7 +785,18 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.setValue(value);
   }
 
-  /** Commits a value, updates the component, the control and the outputs. */
+  /** Selects a week - emits its start date (YYYY-MM-DD). */
+  selectWeek(start: Date): void {
+    const value =
+      `${start.getFullYear()}-` +
+      `${String(start.getMonth() + 1).padStart(2, '0')}-` +
+      `${String(start.getDate()).padStart(2, '0')}`;
+    if (this.showTime()) {
+      this.pendingDate.set(value);
+      return;
+    }
+    this.setValue(value);
+  }
   private setValue(value: string, close = true): void {
     this._value.set(value);
     this.onChange(value);
@@ -1025,6 +1091,9 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (this.timeOnly()) return this.inputFormat();
     if (this.view() === 'year') return 'YYYY';
     if (this.view() === 'month') return 'MM/YYYY';
+    if (this.view() === 'week') {
+      return this.locale() === 'en' ? 'Week · MM/YYYY' : 'Semana · MM/YYYY';
+    }
     return this.inputFormat();
   }
 
@@ -1084,6 +1153,8 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (this.timeOnly()) {
       return this.parseTimeOnly(clean);
     }
+
+    if (this.view() === 'week') return null;
 
     if (this.view() === 'year') {
       const y = Number(parts[0]);
@@ -1166,6 +1237,33 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.viewMonth() === now.getMonth() &&
       day === now.getDate()
     );
+  }
+
+  /** ISO date (YYYY-MM-DD) of the week start containing the given date. */
+  private weekStartISO(date: Date): string {
+    const ws = this.weekStart();
+    const start = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate() - ((date.getDay() - ws + 7) % 7),
+    );
+    return (
+      `${start.getFullYear()}-` +
+      `${String(start.getMonth() + 1).padStart(2, '0')}-` +
+      `${String(start.getDate()).padStart(2, '0')}`
+    );
+  }
+
+  /** Whether the given week row contains the displayed/selected date. */
+  isSelectedWeek(start: Date): boolean {
+    const date = this.displayedDate();
+    if (!date) return false;
+    return this.weekStartISO(new Date(date + 'T12:00:00')) === this.weekStartISO(start);
+  }
+
+  /** Whether the given week row contains today's date. */
+  isCurrentWeek(start: Date): boolean {
+    return this.weekStartISO(new Date()) === this.weekStartISO(start);
   }
 
   /** Whether the given month matches the selected month and year. */

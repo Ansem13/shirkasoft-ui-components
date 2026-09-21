@@ -8,7 +8,7 @@ on:
       base-href:
         description: 'Base href for deployment'
         required: false
-        default: '/shirkasoft-ui-components/'
+        default: './'
 
 jobs:
   deploy:
@@ -34,7 +34,7 @@ jobs:
         run: pnpm build
 
       - name: Build showcase
-        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || '/shirkasoft-ui-components/' }}" --configuration production
+        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || './' }}" --configuration production
 
       - name: Copy index.html as 404.html for SPA routing
         run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html

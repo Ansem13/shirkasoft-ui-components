@@ -108,6 +108,53 @@
           </div>
         }
 
+        <!-- WEEK VIEW -->
+        @if (!timeOnly() && currentView() === 'week') {
+          <div class="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              (click)="prev()"
+              [disabled]="!canGoPrev()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+            </button>
+            <span class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)]">
+              {{ monthNames()[viewMonth()] }} {{ viewYear() }}
+            </span>
+            <button
+              type="button"
+              (click)="next()"
+              [disabled]="!canGoNext()"
+              class="p-1 rounded hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            @for (week of monthWeeks(); track week.index) {
+              <button
+                type="button"
+                (click)="selectWeek(week.start)"
+                class="w-full flex items-center justify-between py-1.5 px-2 text-sm rounded transition-colors"
+                [ngClass]="{
+                  '_shk-bg-primary _shk-text-white hover:[background-color:var(--shk-primary-700)]': isSelectedWeek(week.start),
+                  'ring-1 [--tw-ring-color:var(--shk-primary-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]': isCurrentWeek(week.start) && !isSelectedWeek(week.start),
+                  '_shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': !isSelectedWeek(week.start) && !isCurrentWeek(week.start),
+                }"
+              >
+                <span class="font-medium">{{ weekLabel(week.index) }}</span>
+                <span class="text-xs opacity-80">{{ week.range }}</span>
+              </button>
+            }
+          </div>
+        }
+
         <!-- MONTH VIEW -->
         @if (!timeOnly() && currentView() === 'month') {
           <div class="flex items-center justify-between mb-3">

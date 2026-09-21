@@ -19,10 +19,14 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       </div>
 
       <showcase-example [title]="'datePicker.views' | transloco" [snippets]="usageViews">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4" [formGroup]="weekForm">
           <shk-date-picker [label]="'datePicker.date' | transloco" view="date" [placeholder]="'datePicker.selectDate' | transloco" />
           <shk-date-picker [label]="'datePicker.month' | transloco" view="month" [placeholder]="'datePicker.selectMonth' | transloco" />
           <shk-date-picker [label]="'datePicker.year' | transloco" view="year" [placeholder]="'datePicker.selectYear' | transloco" />
+          <shk-date-picker [label]="'datePicker.week' | transloco" view="week" [weekStart]="1" [formGroup]="weekForm" controlName="week" [placeholder]="'datePicker.selectWeek' | transloco" />
+        </div>
+        <div class="text-sm _shk-text-surface-400 mt-2">
+          {{ 'datePicker.start' | transloco }} <code class="_shk-text-primary">{{ weekForm.get('week')?.value || ('datePicker.notSelected' | transloco) }}</code>
         </div>
       </showcase-example>
 
@@ -73,12 +77,17 @@ export class DatePickerPage {
     endDate: new FormControl(''),
   });
 
+  weekForm = new FormGroup({
+    week: new FormControl(''),
+  });
+
   usageViews: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
       code: `<shk-date-picker label="Fecha" view="date" placeholder="Selecciona fecha..." />
 <shk-date-picker label="Mes" view="month" placeholder="Selecciona mes..." />
-<shk-date-picker label="Año" view="year" placeholder="Selecciona año..." />`,
+<shk-date-picker label="Año" view="year" placeholder="Selecciona año..." />
+<shk-date-picker label="Semana" view="week" [weekStart]="1" placeholder="Selecciona semana..." />`,
     },
   ];
 
