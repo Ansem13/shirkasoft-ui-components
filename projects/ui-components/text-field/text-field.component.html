@@ -22,13 +22,14 @@
             (keydown.enter)="!isDisabledSearch && searchButtonClick.emit()"
             (blur)="onBlur()"
             autocomplete="off"
+            [attr.aria-invalid]="(shouldShowError() && !isDisabledSearch) || null"
             [class.cursor-pointer]="!isDisabledSearch"
             [class.cursor-not-allowed]="isDisabledSearch"
             [class._shk-bg-surface-50]="isDisabledSearch"
             [class.dark:[background-color:var(--shk-surface-100)]]="isDisabledSearch"
             [class._shk-text-surface-400]="isDisabledSearch"
             [class.dark:[color:var(--shk-surface-400)]]="isDisabledSearch"
-            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-l-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] sm:text-sm"
+            class="shk-control shk-control-addon block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-l-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] sm:text-sm"
             [ngClass]="{
               'border-red-500': shouldShowError() && !isDisabledSearch,
               '_shk-border': !shouldShowError() || isDisabledSearch,
@@ -60,7 +61,9 @@
             (input)="onInput($event)"
             [autocomplete]="autocomplete()"
             (blur)="onBlur()"
-            class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed sm:text-sm"
+            [attr.aria-invalid]="shouldShowError() || null"
+            [class.shk-control-valid]="wasFixedError()"
+            class="shk-control block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed sm:text-sm"
             [ngClass]="{
               'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
               'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
@@ -97,7 +100,9 @@
         (input)="onInput($event)"
         (blur)="onBlur()"
         [class]="isTextArea() ? textAreaHeight() : 'h-28'"
-        class="block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 resize-none disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-400)] sm:text-sm"
+        [attr.aria-invalid]="shouldShowError() || null"
+        [class.shk-control-valid]="wasFixedError()"
+        class="shk-control block w-full px-3 py-2 _shk-text-surface-700 dark:[color:var(--shk-surface-700)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border rounded-lg transition-colors placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-400)] focus:outline-none focus:[background-color:var(--shk-surface-50)] dark:focus:[background-color:var(--shk-surface-100)] focus:ring-1 resize-none disabled:[background-color:var(--shk-surface-50)] dark:disabled:[background-color:var(--shk-surface-100)] disabled:cursor-not-allowed disabled:[color:var(--shk-surface-400)] dark:disabled:[color:var(--shk-surface-400)] sm:text-sm"
         [ngClass]="{
           'border-red-500 focus:border-red-500 focus:ring-red-500': shouldShowError(),
           'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),

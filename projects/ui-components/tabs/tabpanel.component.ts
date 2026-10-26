@@ -19,6 +19,20 @@ import { TabsService } from './tabs.service';
       </div>
     }
   `,
+  styles: [
+    `
+      /* Breathing room between the tab strip and the panel content. */
+      .shk-tabpanel {
+        padding-top: 0.75rem;
+        animation: shk-tabpanel-in 0.15s ease-out;
+      }
+      @keyframes shk-tabpanel-in {
+        from {
+          opacity: 0;
+        }
+      }
+    `,
+  ],
 })
 export class TabPanelComponent {
   /** Value that links this panel to its tab. */

@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { TableComponent, Column, TableAction, RowAction } from '@shirkasoft/ui-components/table';
+import { Component, computed, inject, signal } from '@angular/core';
+import { TableComponent, Column, TableAction, RowAction, BulkAction } from '@shirkasoft/ui-components/table';
 
 
 import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@lucide/angular';
@@ -41,6 +41,20 @@ interface User {
         />
       </showcase-example>
 
+      <showcase-example [title]="'tablePage.selection' | transloco" [snippets]="usageSelection">
+        <shk-table
+          [data]="selectableUsers()"
+          [columns]="cols()"
+          [rowsPerPage]="5"
+          [rowsPerPageOptions]="[5, 10, 25, 50]"
+          [selectable]="true"
+          [isRowSelectable]="isUserSelectable"
+          [bulkActions]="bulkActions()"
+          [(selection)]="selectedUsers"
+          [showActionRow]="false"
+        />
+      </showcase-example>
+
       <showcase-example [title]="'tablePage.products' | transloco" [snippets]="usageProducts">
         <shk-table
           [data]="products()"
@@ -66,6 +80,32 @@ export class TablePage {
     { id: 7, name: 'Sofía Torres', email: 'sofia@email.com', role: 'Editor', status: 'Inactivo', bio: 'Ex editora del módulo de productos. Su cuenta fue desactivada tras finalizar el contrato de consultoría.' },
     { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo', bio: 'Analista de datos con acceso al módulo de reportes. Especializado en visualización de datos con Chart.js y D3.' },
   ];
+
+  protected selectableUsers = signal<User[]>([...this.users]);
+  protected selectedUsers = signal<User[]>([]);
+  protected isUserSelectable = (row: User) => row.role !== 'Admin';
+
+  protected bulkActions = computed<BulkAction[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      {
+        label: t('tablePage.exportSelected'),
+        icon: LucideDownload,
+        onClick: (rows: User[]) => alert(t('tablePage.bulkExportAlert', { count: rows.length })),
+      },
+      {
+        label: t('tablePage.deleteSelected'),
+        icon: LucideTrash2,
+        class: '!bg-red-600 hover:!bg-red-700',
+        onClick: (rows: User[]) => {
+          if (!confirm(t('tablePage.bulkDeleteAlert', { count: rows.length, names: rows.map((r) => r.name).join(', ') }))) return;
+          const ids = new Set(rows.map((r) => r.id));
+          this.selectableUsers.update((users) => users.filter((u) => !ids.has(u.id)));
+        },
+      },
+    ];
+  });
 
   protected cols = computed<Column[]>(() => {
     void this.translations();
@@ -176,6 +216,36 @@ rowActions: RowAction[] = [
   [headerActions]="headerActions"
   [showSearch]="true"
   searchPlaceholder="Buscar usuarios..."
+/>`,
+    },
+  ];
+
+  usageSelection: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `selectedUsers = signal<User[]>([]);
+isUserSelectable = (row: User) => row.role !== 'Admin';
+
+bulkActions: BulkAction[] = [
+  { label: 'Exportar', icon: LucideDownload, onClick: (rows) => this.export(rows) },
+  {
+    label: 'Eliminar',
+    icon: LucideTrash2,
+    class: '!bg-red-600 hover:!bg-red-700',
+    onClick: (rows) => this.deleteMany(rows), // al quitar filas de [data] se limpian de la selección
+  },
+];`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-table
+  [data]="users()"
+  [columns]="cols"
+  [selectable]="true"
+  dataKey="id"
+  [isRowSelectable]="isUserSelectable"
+  [bulkActions]="bulkActions"
+  [(selection)]="selectedUsers"
 />`,
     },
   ];

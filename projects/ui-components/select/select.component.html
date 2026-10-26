@@ -10,12 +10,14 @@
 
   <div
     #selectTrigger
-    class="flex justify-between items-center w-full px-3 py-2 border _shk-border rounded-lg _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] transition-colors duration-150 cursor-pointer min-h-[2.5rem] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus-within:outline-none focus-within:[background-color:var(--shk-surface-50)] dark:focus-within:[background-color:var(--shk-surface-100)] focus-within:ring-1 focus-within:[--tw-ring-color:var(--shk-primary-500)] focus-within:[border-color:var(--shk-primary-500)] focus:outline-none focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] focus:[border-color:var(--shk-primary-500)] sm:text-sm"
+    class="shk-control flex justify-between items-center w-full px-3 py-2 border _shk-border rounded-lg _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] transition-colors duration-150 cursor-pointer min-h-[2.5rem] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus-within:outline-none focus-within:[background-color:var(--shk-surface-50)] dark:focus-within:[background-color:var(--shk-surface-100)] focus-within:ring-1 focus-within:[--tw-ring-color:var(--shk-primary-500)] focus-within:[border-color:var(--shk-primary-500)] focus:outline-none focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] focus:[border-color:var(--shk-primary-500)] sm:text-sm"
     [attr.tabindex]="isDisabled() ? -1 : 0"
     (keydown)="onKeydown($event)"
     (click)="toggleDropdown()"
     [class.open]="isOpen()"
     [class.disabled-select]="isDisabled()"
+    [class.shk-control-disabled]="isDisabled()"
+    [attr.aria-invalid]="shouldShowError() || null"
     [class._shk-border-red]="shouldShowError()"
   >
     <div class="selected-value truncate">
@@ -54,14 +56,14 @@
     <div
       #dropdownContainer
       (keydown)="onKeydown($event)"
-      class="fixed _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-[9999] shadow-lg _shk-scrollbar"
+      class="shk-select-panel fixed _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-[9999] shadow-lg _shk-scrollbar"
       [style.top]="dropdownPosition().top + 'px'"
       [style.left]="dropdownPosition().left + 'px'"
       [style.width]="dropdownPosition().width + 'px'"
     >
       @if (showCustomOption()) {
         <div
-          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm"
+          class="shk-select-option flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm"
           (click)="onCustomOptionClick()"
         >
           <span class="font-semibold _shk-text-primary">Crear nuevo:</span>
@@ -71,7 +73,9 @@
 
       @for (option of regularOptions(); track trackByFn($index, option); let i = $index) {
         <div
-          class="flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+          class="shk-select-option flex items-center gap-2 px-3 py-2 cursor-pointer hover:[background-color:var(--shk-surface-50)] dark:hover:[background-color:var(--shk-surface-200)] text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+          [class.shk-select-option-disabled]="isOptionDisabled(option)"
+          [class.shk-select-option-selected]="!multiple() && option.value !== null && isSelected(option)"
           [class.opacity-50]="isOptionDisabled(option)"
           [class.select-option-active]="focusedIndex() === i"
           [class._shk-text-surface-400]="option.value === null"
@@ -88,7 +92,10 @@
             />
             {{ option.label }}
           } @else {
-            {{ option.label }}
+            <span class="shk-select-option-label flex-1 min-w-0">{{ option.label }}</span>
+            @if (option.value !== null && isSelected(option)) {
+              <svg [lucideIcon]="getIcon('check')" class="shk-select-check w-4 h-4 shrink-0"></svg>
+            }
           }
         </div>
       }

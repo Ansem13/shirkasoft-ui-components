@@ -23,7 +23,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <div class="flex flex-col gap-4 w-full">
             <shk-toggle [label]="'toggle.simpleToggle' | transloco" mode="toggle" (checkedChange)="onToggleChange($event)" />
             <shk-toggle [label]="'toggle.activeToggle' | transloco" [checked]="true" mode="toggle" />
-            <shk-toggle [label]="'toggle.disabledToggle' | transloco" [checked]="false" mode="toggle" />
+            <shk-toggle [label]="'toggle.disabledToggle' | transloco" [checked]="false" [disabled]="true" mode="toggle" />
           </div>
         </showcase-example>
 
@@ -31,7 +31,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <div class="flex flex-col gap-4 w-full">
             <shk-toggle [label]="'toggle.simpleCheckbox' | transloco" mode="checkbox" />
             <shk-toggle [label]="'toggle.activeCheckbox' | transloco" [checked]="true" mode="checkbox" />
-            <shk-toggle [label]="'toggle.disabledCheckbox' | transloco" [checked]="false" mode="checkbox" />
+            <shk-toggle [label]="'toggle.disabledCheckbox' | transloco" [checked]="false" [disabled]="true" mode="checkbox" />
           </div>
         </showcase-example>
 
@@ -66,7 +66,7 @@ export class TogglePage {
       file: 'app.component.html',
       code: `<shk-toggle label="Toggle simple" mode="toggle" (checkedChange)="onToggleChange($event)" />
 <shk-toggle label="Toggle activo" [checked]="true" mode="toggle" />
-<shk-toggle label="Toggle deshabilitado" [checked]="false" mode="toggle" />`,
+<shk-toggle label="Toggle deshabilitado" [checked]="false" [disabled]="true" mode="toggle" />`,
     },
   ];
 
@@ -75,7 +75,7 @@ export class TogglePage {
       file: 'app.component.html',
       code: `<shk-toggle label="Checkbox simple" mode="checkbox" />
 <shk-toggle label="Checkbox activo" [checked]="true" mode="checkbox" />
-<shk-toggle label="Checkbox deshabilitado" [checked]="false" mode="checkbox" />`,
+<shk-toggle label="Checkbox deshabilitado" [checked]="false" [disabled]="true" mode="checkbox" />`,
     },
   ];
 

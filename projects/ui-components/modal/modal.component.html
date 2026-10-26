@@ -1,19 +1,17 @@
 @if (visible()) {
   <div
-    class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto _shk-scrollbar"
+    class="shk-dialog-backdrop fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto _shk-scrollbar"
     (click)="closeModal()"
   >
     <div
-      class="bg-white dark:[background-color:var(--shk-surface-100)] rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200"
+      class="shk-dialog-panel bg-white dark:[background-color:var(--shk-surface-100)] rounded-xl shadow-2xl overflow-hidden flex flex-col"
       [class.w-[95vw]]="isExpanded()"
       [class.h-[90vh]]="isExpanded()"
       [class.w-full]="!isExpanded()"
       [style.max-width]="isExpanded() ? undefined : computedModalWidth()"
       (click)="$event.stopPropagation()"
     >
-      <div class="h-1.5 w-full _shk-gradient-emerald shrink-0"></div>
-
-      <div class="flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
+      <div class="shk-modal-header flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
         <span class="font-semibold text-lg _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ title() }}</span>
         <div class="flex items-center gap-2">
           @if (showExpandButton()) {

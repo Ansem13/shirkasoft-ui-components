@@ -69,7 +69,7 @@ export type ClockMode = 'hours' | 'minutes';
         position: relative;
         background-color: var(--shk-surface-50);
       }
-      .dark .clock-face {
+      :host-context(.dark) .clock-face {
         border-color: var(--shk-surface-200);
         background-color: var(--shk-surface-100);
       }
@@ -89,13 +89,13 @@ export type ClockMode = 'hours' | 'minutes';
         user-select: none;
         color: var(--shk-surface-700);
       }
-      .dark .clock-number {
+      :host-context(.dark) .clock-number {
         color: var(--shk-surface-700);
       }
       .clock-number:hover {
         background-color: var(--shk-surface-100);
       }
-      .dark .clock-number:hover {
+      :host-context(.dark) .clock-number:hover {
         background-color: var(--shk-surface-200);
       }
       .clock-number.selected {
@@ -137,7 +137,7 @@ export type ClockMode = 'hours' | 'minutes';
         left: 50%;
         transform-origin: center 94px;
       }
-      .dark .clock-minute-marker {
+      :host-context(.dark) .clock-minute-marker {
         background-color: var(--shk-surface-400);
       }
       .clock-minute-marker.major {
@@ -145,7 +145,7 @@ export type ClockMode = 'hours' | 'minutes';
         height: 12px;
         background-color: var(--shk-surface-400);
       }
-      .dark .clock-minute-marker.major {
+      :host-context(.dark) .clock-minute-marker.major {
         background-color: var(--shk-surface-500);
       }
       .clock-mode-toggle {
@@ -166,7 +166,7 @@ export type ClockMode = 'hours' | 'minutes';
         background: transparent;
         color: var(--shk-surface-500);
       }
-      .dark .clock-mode-btn {
+      :host-context(.dark) .clock-mode-btn {
         color: var(--shk-surface-400);
       }
       .clock-mode-btn.active {
@@ -176,7 +176,7 @@ export type ClockMode = 'hours' | 'minutes';
       .clock-mode-btn:hover:not(.active) {
         background-color: var(--shk-surface-100);
       }
-      .dark .clock-mode-btn:hover:not(.active) {
+      :host-context(.dark) .clock-mode-btn:hover:not(.active) {
         background-color: var(--shk-surface-200);
       }
       .date-input-field {
@@ -191,7 +191,7 @@ export type ClockMode = 'hours' | 'minutes';
         color: var(--shk-surface-700);
         border: 1px solid var(--shk-surface-200);
       }
-      .dark .date-input-field {
+      :host-context(.dark) .date-input-field {
         background-color: var(--shk-surface-100);
         color: var(--shk-surface-700);
         border-color: var(--shk-surface-200);
@@ -199,30 +199,39 @@ export type ClockMode = 'hours' | 'minutes';
       .date-input-field::placeholder {
         color: var(--shk-surface-400);
       }
-      .dark .date-input-field::placeholder {
+      :host-context(.dark) .date-input-field::placeholder {
         color: var(--shk-surface-400);
       }
       .date-input-field:focus {
         border-color: var(--shk-primary-500);
-        box-shadow: 0 0 0 1px var(--shk-primary-500);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-primary-500) 22%, transparent);
       }
       .date-input-field:disabled {
-        opacity: 0.5;
+        background-color: var(--shk-surface-100);
+        border-color: var(--shk-surface-200);
+        color: var(--shk-surface-500);
         cursor: not-allowed;
+      }
+      :host-context(.dark) .date-input-field:disabled {
+        background-color: var(--shk-surface-50);
+        color: var(--shk-surface-400);
       }
       .date-input-field.input-error {
         border-color: #ef4444;
       }
       .date-input-field.input-error:focus {
         border-color: #ef4444;
-        box-shadow: 0 0 0 1px #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
       }
       .date-input-field.input-valid {
         border-color: #22c55e;
       }
       .date-input-field.input-valid:focus {
         border-color: #22c55e;
-        box-shadow: 0 0 0 1px #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+      }
+      .date-input-field {
+        text-overflow: ellipsis;
       }
     `,
   ],

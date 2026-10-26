@@ -87,8 +87,16 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
           opacity 0.15s ease-in-out;
       }
       .shk-button:focus-visible {
-        outline: 2px solid var(--shk-primary-400);
-        outline-offset: 2px;
+        outline: none;
+        box-shadow:
+          0 0 0 2px var(--shk-focus-offset, #fff),
+          0 0 0 4px color-mix(in srgb, var(--shk-btn-accent, var(--shk-primary-500)) 55%, transparent);
+      }
+      :host-context(.dark) .shk-button:focus-visible {
+        --shk-focus-offset: var(--shk-surface-50);
+      }
+      .shk-button:active:not(:disabled) {
+        transform: translateY(0.5px);
       }
       .shk-button:disabled {
         opacity: 0.55;
@@ -104,64 +112,89 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
         --shk-btn-bg: var(--shk-primary-600);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-primary-600);
+        --shk-btn-accent: var(--shk-primary-600);
       }
       .shk-button-secondary {
         --shk-btn-bg: var(--shk-surface-100);
         --shk-btn-color: var(--shk-surface-700);
         --shk-btn-border: var(--shk-surface-200);
+        --shk-btn-accent: var(--shk-surface-600);
       }
       .shk-button-success {
         --shk-btn-bg: var(--shk-success-600);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-success-600);
+        --shk-btn-accent: var(--shk-success-600);
       }
       .shk-button-info {
         --shk-btn-bg: var(--shk-info-600);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-info-600);
+        --shk-btn-accent: var(--shk-info-600);
       }
       .shk-button-warning {
         --shk-btn-bg: var(--shk-warning-600);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-warning-600);
+        --shk-btn-accent: var(--shk-warning-600);
       }
       .shk-button-danger {
         --shk-btn-bg: var(--shk-error-600);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-error-600);
+        --shk-btn-accent: var(--shk-error-600);
       }
       .shk-button-help {
         --shk-btn-bg: var(--shk-primary-500);
         --shk-btn-color: #ffffff;
         --shk-btn-border: var(--shk-primary-500);
+        --shk-btn-accent: var(--shk-primary-500);
       }
       .shk-button-contrast {
         --shk-btn-bg: var(--shk-surface-900);
         --shk-btn-color: var(--shk-surface-50);
         --shk-btn-border: var(--shk-surface-900);
+        --shk-btn-accent: var(--shk-surface-900);
       }
 
       .shk-button {
         background-color: var(--shk-btn-bg);
         color: var(--shk-btn-color);
         border-color: var(--shk-btn-border);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
       }
       .shk-button:hover:not(:disabled) {
         background-color: color-mix(in srgb, var(--shk-btn-bg) 88%, #000000);
       }
+      /* Outlined/text use the severity accent (not the solid text color, which
+         is white for most severities and made them invisible on light bg). */
       .shk-button-outlined,
       .shk-button-text {
         background-color: transparent;
+        color: var(--shk-btn-accent);
+        box-shadow: none;
       }
       .shk-button-outlined {
-        border-color: var(--shk-btn-color);
+        border-color: color-mix(in srgb, var(--shk-btn-accent) 45%, transparent);
+      }
+      /* Lighter accent on dark backgrounds to keep text contrast. */
+      :host-context(.dark) .shk-button-outlined,
+      :host-context(.dark) .shk-button-text {
+        --shk-btn-accent-dark: color-mix(in srgb, var(--shk-btn-accent) 65%, #ffffff);
+        color: var(--shk-btn-accent-dark);
+      }
+      :host-context(.dark) .shk-button-outlined {
+        border-color: color-mix(in srgb, var(--shk-btn-accent-dark) 40%, transparent);
       }
       .shk-button-text {
         border-color: transparent;
       }
       .shk-button-text:hover:not(:disabled),
       .shk-button-outlined:hover:not(:disabled) {
-        background-color: color-mix(in srgb, var(--shk-btn-color) 12%, transparent);
+        background-color: color-mix(in srgb, var(--shk-btn-accent) 10%, transparent);
+      }
+      .shk-button-outlined:hover:not(:disabled) {
+        border-color: var(--shk-btn-accent);
       }
       .shk-button-raised {
         box-shadow:

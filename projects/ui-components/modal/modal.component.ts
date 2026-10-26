@@ -40,6 +40,41 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
   standalone: true,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './modal.component.html',
+  styles: [
+    `
+      /* Own enter animation (the animate-in/zoom-in utilities used before
+         need a Tailwind plugin that isn't part of the library). */
+      .shk-dialog-backdrop {
+        animation: shk-dialog-fade 0.15s ease-out;
+      }
+      .shk-dialog-panel {
+        border: 1px solid var(--shk-surface-200);
+        box-shadow:
+          0 24px 48px -12px rgba(0, 0, 0, 0.25),
+          0 8px 16px -8px rgba(0, 0, 0, 0.1);
+        animation: shk-dialog-in 0.2s cubic-bezier(0.21, 1.02, 0.73, 1);
+      }
+      :host-context(.dark) .shk-dialog-panel {
+        box-shadow:
+          0 24px 48px -12px rgba(0, 0, 0, 0.7),
+          0 8px 16px -8px rgba(0, 0, 0, 0.5);
+      }
+      @keyframes shk-dialog-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes shk-dialog-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.97);
+        }
+      }
+      .shk-modal-header {
+        padding-top: 1.25rem;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent {

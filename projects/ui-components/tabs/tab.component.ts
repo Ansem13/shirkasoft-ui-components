@@ -56,7 +56,7 @@ import { TabsService } from './tabs.service';
         border-bottom-color: var(--shk-primary-600);
         font-weight: 600;
       }
-      .dark .shk-tab-active {
+      :host-context(.dark) .shk-tab-active {
         color: var(--shk-primary-400);
         border-bottom-color: var(--shk-primary-400);
       }

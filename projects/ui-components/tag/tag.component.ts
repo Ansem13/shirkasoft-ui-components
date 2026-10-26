@@ -38,6 +38,14 @@ const SEVERITY_CLASS: Record<TagSeverity, string> = {
   `,
   styles: [
     `
+      /* Same vertical alignment with or without icon (an inline-flex box
+         starting with an svg has no text baseline and rose a few px), and
+         never wraps inside narrow table cells. */
+      .shk-tag {
+        vertical-align: middle;
+        white-space: nowrap;
+        line-height: 1rem;
+      }
       .shk-tag-icon {
         width: 0.875rem;
         height: 0.875rem;
@@ -63,7 +71,7 @@ export class TagComponent {
   protected getIcon = getIcon;
 
   protected tagClass = computed(() => {
-    const base = 'inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium';
+    const base = 'shk-tag inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium';
     const severity = SEVERITY_CLASS[this.severity()] ?? SEVERITY_CLASS.secondary;
     const radius = this.rounded() ? 'rounded-full' : 'rounded-md';
     return `${base} ${radius} ${severity} ${this.styleClass()}`.trim();

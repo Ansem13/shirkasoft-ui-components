@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, output, signal, effect } from '@angular/core';
+import { Component, forwardRef, input, output, signal, effect, computed } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -20,11 +20,21 @@ import { CommonModule } from '@angular/common';
     <div class="relative">
       <label
         class="inline-flex items-center gap-3 cursor-pointer select-none"
-        [class.opacity-50]="_disabled()"
-        [class.cursor-not-allowed]="_disabled()"
+        [class.opacity-50]="isDisabled()"
+        [class.cursor-not-allowed]="isDisabled()"
+        [class.shk-toggle-disabled]="isDisabled()"
       >
         @if (mode() === 'toggle') {
-          <div class="relative flex-shrink-0" (click)="toggle()">
+          <div
+            class="shk-toggle-control relative flex-shrink-0 rounded-full"
+            role="switch"
+            [attr.aria-checked]="_value()"
+            [attr.aria-disabled]="isDisabled() || null"
+            [attr.aria-label]="label() || null"
+            [attr.tabindex]="isDisabled() ? -1 : 0"
+            (keydown)="onKeydown($event)"
+            (click)="toggle()"
+          >
             <div
               class="w-10 h-6 rounded-full transition-colors duration-200"
               [class._shk-bg-primary]="_value()"
@@ -32,13 +42,19 @@ import { CommonModule } from '@angular/common';
               [class._shk-dark-bg-surface-600]="!_value()"
             ></div>
             <div
-              class="absolute top-0.5 left-0.5 w-5 h-5 _shk-bg-white rounded-full shadow transition-transform duration-200"
+              class="shk-toggle-thumb absolute top-0.5 left-0.5 w-5 h-5 _shk-bg-white rounded-full shadow transition-transform duration-200"
               [class.translate-x-4]="_value()"
             ></div>
           </div>
         } @else {
           <div
-            class="flex-shrink-0 w-4 h-4 rounded border-2 transition-colors duration-200 flex items-center justify-center"
+            class="shk-toggle-control shk-toggle-box flex-shrink-0 w-4 h-4 rounded border-2 transition-colors duration-200 flex items-center justify-center"
+            role="checkbox"
+            [attr.aria-checked]="_value()"
+            [attr.aria-disabled]="isDisabled() || null"
+            [attr.aria-label]="label() || null"
+            [attr.tabindex]="isDisabled() ? -1 : 0"
+            (keydown)="onKeydown($event)"
             [class._shk-bg-primary]="_value()"
             [class._shk-border-primary]="_value()"
             [class._shk-border-surface-300]="!_value()"
@@ -60,6 +76,23 @@ import { CommonModule } from '@angular/common';
       </label>
     </div>
   `,
+  styles: [
+    `
+      .shk-toggle-control {
+        outline: none;
+        transition: box-shadow 0.15s ease;
+      }
+      .shk-toggle-control:focus-visible {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-primary-500) 30%, transparent);
+      }
+      .shk-toggle-box {
+        border-radius: 0.3rem;
+      }
+      label:not(.shk-toggle-disabled):hover .shk-toggle-box[aria-checked='false'] {
+        border-color: var(--shk-primary-400);
+      }
+    `,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -77,11 +110,15 @@ export class ToggleComponent implements ControlValueAccessor {
   checked = input<boolean | undefined>(undefined);
   /** Emitted with the new value when the user toggles the control. */
   checkedChange = output<boolean>();
+  /** Disables the control (also settable through reactive forms). */
+  disabled = input<boolean>(false);
 
   /** Internal controlled/reactive value. */
   _value = signal(false);
   /** Reactive disabled state. */
   _disabled = signal(false);
+  /** Disabled through the `disabled` input or the form control. */
+  isDisabled = computed(() => this.disabled() || this._disabled());
 
   /** Callback notified with the new value on change (ControlValueAccessor). */
   private onChange: (value: boolean) => void = () => {};
@@ -122,8 +159,16 @@ export class ToggleComponent implements ControlValueAccessor {
    * Inverts the current value (unless disabled), notifies the form control,
    * marks the control as touched and emits `checkedChange`.
    */
+  /** Space/Enter toggles the focused switch or checkbox. */
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      this.toggle();
+    }
+  }
+
   toggle(): void {
-    if (this._disabled()) return;
+    if (this.isDisabled()) return;
     const newValue = !this._value();
     this._value.set(newValue);
     this.onChange(newValue);

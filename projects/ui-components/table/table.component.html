@@ -1,10 +1,15 @@
 <div class="space-y-2 min-[1440px]:space-y-3 mt-2 min-[1440px]:mt-3 animate-fade-in pb-8">
-  @if (showSearch() || filters().length > 0 || headerActions().length > 0) {
+  @if (
+    showSearch() ||
+    filters().length > 0 ||
+    headerActions().length > 0 ||
+    (selectable() && bulkActions().length > 0 && selection().length > 0)
+  ) {
     <div class="card p-2 min-[1440px]:p-2.5 flex flex-row items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
         @if (showSearch()) {
           <div class="relative w-full md:w-52 min-[1440px]:w-56">
-            <label [for]="'shk-table-search'" class="sr-only">{{
+            <label [for]="uid + '-search'" class="sr-only">{{
               searchPlaceholder() || ('common.search_placeholder' | transloco)
             }}</label>
             <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
@@ -14,7 +19,7 @@
               ></svg>
             </div>
             <input
-              id="shk-table-search"
+              [id]="uid + '-search'"
               type="text"
               [value]="searchQuery()"
               (input)="onSearchInput($any($event.target).value)"
@@ -46,6 +51,44 @@
           </div>
         }
       </div>
+      @if (selectable() && selection().length > 0 && bulkActions().length > 0) {
+        <div
+          class="flex items-center gap-1.5 shrink-0"
+          role="toolbar"
+          [attr.aria-label]="'table.selected' | transloco: { count: selection().length }"
+        >
+          <span
+            class="text-xs font-medium _shk-text-surface-600 dark:[color:var(--shk-surface-400)] whitespace-nowrap"
+            aria-live="polite"
+            >{{ 'table.selected' | transloco: { count: selection().length } }}</span
+          >
+          <button
+            type="button"
+            (click)="clearSelection()"
+            [attr.aria-label]="'table.clearSelection' | transloco"
+            class="table-action-btn rounded-md _shk-text-surface-500 dark:[color:var(--shk-surface-400)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+          >
+            <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+          </button>
+          @for (action of visibleBulkActions(); track $index) {
+            <button
+              type="button"
+              [class]="
+                'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed ' +
+                (action.class || '')
+              "
+              [disabled]="isBulkActionDisabled(action)"
+              [attr.aria-label]="action.label"
+              (click)="runBulkAction(action)"
+            >
+              @if (action.icon) {
+                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+              }
+              {{ action.label }}
+            </button>
+          }
+        </div>
+      }
       @if (headerActions().length > 0) {
         <div class="flex items-center gap-1.5 shrink-0">
           @for (action of headerActions(); track $index) {
@@ -76,6 +119,23 @@
       <table>
         <thead>
           <tr>
+            @if (selectable()) {
+              <th
+                scope="col"
+                data-shk-select
+                class="w-10 px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-center _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+              >
+                <input
+                  type="checkbox"
+                  class="shk-table-checkbox"
+                  [checked]="allPageSelected()"
+                  [indeterminate]="somePageSelected()"
+                  [disabled]="loading() || selectablePageRows().length === 0"
+                  (change)="toggleSelectAllPage()"
+                  [attr.aria-label]="'table.selectAll' | transloco"
+                />
+              </th>
+            }
             @for (col of columnsWithActions(); track col.field) {
               <th
                 scope="col"
@@ -94,7 +154,7 @@
                 @if (col.field !== 'actions') {
                   <div class="flex items-center justify-between gap-2">
                     <span>{{ col.header }}</span>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 shrink-0">
                       @if (col.sortable) {
                         <shk-tooltip [text]="'table.tooltips.sort' | transloco">
                           @if (sortField() === col.field) {
@@ -114,7 +174,7 @@
                         <shk-tooltip [text]="'table.tooltips.filter' | transloco">
                           <button
                             type="button"
-                            (click)="$event.stopPropagation(); toggleFilter(col.field)"
+                            (click)="$event.stopPropagation(); toggleFilter(col.field, $event)"
                             [attr.aria-label]="'table.tooltips.filter' | transloco"
                             [attr.aria-expanded]="showFilterInput()[col.field] || false"
                             class="_shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
@@ -131,17 +191,21 @@
                   </div>
                   @if (col.filter && showFilterInput()[col.field]) {
                     <div
-                      class="absolute left-0 top-full z-50 mt-1 p-2 min-w-[200px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-lg"
+                      class="fixed z-[9999] p-2 w-[200px] normal-case tracking-normal font-normal bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-lg"
+                      [style.top]="filterPopupPosition().top + 'px'"
+                      [style.left]="filterPopupPosition().left + 'px'"
                       [formGroup]="columnFiltersForm"
                       (click)="$event.stopPropagation()"
+                      (keydown)="$event.stopPropagation()"
+                      (keydown.escape)="closeFilters()"
                     >
                       <div class="relative">
                         @if (col.filterType !== 'select') {
-                          <label [for]="'shk-filter-' + col.field" class="sr-only">{{
+                          <label [for]="uid + '-filter-' + col.field" class="sr-only">{{
                             col.filterPlaceholder || ('common.search_placeholder' | transloco)
                           }}</label>
                           <input
-                            [id]="'shk-filter-' + col.field"
+                            [id]="uid + '-filter-' + col.field"
                             type="text"
                             [formControlName]="col.field"
                             class="w-full px-3 py-1.5 text-sm rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)]"
@@ -151,11 +215,11 @@
                           />
                         }
                         @if (col.filterType === 'select') {
-                          <label [for]="'shk-filter-' + col.field" class="sr-only">{{
+                          <label [for]="uid + '-filter-' + col.field" class="sr-only">{{
                             col.filterPlaceholder || ('common.search_placeholder' | transloco)
                           }}</label>
                           <select
-                            [id]="'shk-filter-' + col.field"
+                            [id]="uid + '-filter-' + col.field"
                             [formControlName]="col.field"
                             class="w-full px-2 py-1 text-xs rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] appearance-none"
                           >
@@ -189,7 +253,7 @@
         @if (loading()) {
           <tbody class="border-b _shk-border dark:[border-color:var(--shk-surface-100)]">
             <tr>
-              <td [attr.colspan]="columnsWithActions().length" class="text-center py-12">
+              <td [attr.colspan]="totalColspan()" class="text-center py-12">
                 <div
                   class="flex items-center justify-center"
                   role="status"
@@ -206,7 +270,7 @@
         } @else if (effectiveDisplayedData().length === 0) {
           <tbody class="border-b _shk-border dark:[border-color:var(--shk-surface-100)]">
             <tr>
-              <td [attr.colspan]="columnsWithActions().length" class="text-center py-12">
+              <td [attr.colspan]="totalColspan()" class="text-center py-12">
                 <div class="flex flex-col items-center">
                   <div
                     class="w-16 h-16 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-100)] rounded-full flex items-center justify-center mb-4"
@@ -229,8 +293,22 @@
           <tbody>
             @for (rowData of effectiveDisplayedData(); track trackByRow(rowData, $index)) {
               <tr
+                [attr.aria-selected]="selectable() ? isRowSelected(rowData) : null"
+                [class.shk-row-selected]="selectable() && isRowSelected(rowData)"
                 class="hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-100)]"
               >
+                @if (selectable()) {
+                  <td data-shk-select class="w-10 px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-center">
+                    <input
+                      type="checkbox"
+                      class="shk-table-checkbox"
+                      [checked]="isRowSelected(rowData)"
+                      [disabled]="!canSelectRow(rowData)"
+                      (change)="toggleRowSelection(rowData)"
+                      [attr.aria-label]="'table.selectRow' | transloco: { index: first() + $index + 1 }"
+                    />
+                  </td>
+                }
                 @for (col of columnsWithActions(); track col.field) {
                   <td
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
@@ -362,7 +440,7 @@
           type="button"
           (click)="goToFirst()"
           [disabled]="isFirstPage()"
-          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
         </button>
@@ -370,7 +448,7 @@
           type="button"
           (click)="prev()"
           [disabled]="isFirstPage()"
-          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
         </button>
@@ -382,7 +460,7 @@
           type="button"
           (click)="next()"
           [disabled]="isLastPage()"
-          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
         </button>
@@ -390,7 +468,7 @@
           type="button"
           (click)="goToLast()"
           [disabled]="isLastPage()"
-          class="p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
         </button>
@@ -398,9 +476,9 @@
       <div
         class="flex items-center gap-1.5 text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]"
       >
-        <label [for]="'shk-rows-per-page'">{{ 'table.rows' | transloco }}</label>
+        <label [for]="uid + '-rows-per-page'">{{ 'table.rows' | transloco }}</label>
         <select
-          id="shk-rows-per-page"
+          [id]="uid + '-rows-per-page'"
           [value]="rowsPerPageLocal()"
           (change)="onRowsPerPageChange($any($event.target).value)"
           class="border _shk-border dark:[border-color:var(--shk-surface-200)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"

@@ -31,7 +31,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         flex-wrap: wrap;
         border-bottom: 1px solid var(--shk-surface-200);
       }
-      .dark .shk-tablist {
+      :host-context(.dark) .shk-tablist {
         border-bottom-color: var(--shk-surface-200);
       }
       .shk-tablist-scrollable {

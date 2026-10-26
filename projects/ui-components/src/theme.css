@@ -460,3 +460,83 @@
 ._shk-scrollbar::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* ============================================================
+   Form controls (text-field, price-input, select trigger…)
+   Soft focus ring + clearly distinguishable disabled state.
+   Element-qualified selectors so they win over the Tailwind
+   utilities used in the templates regardless of import order.
+   ============================================================ */
+:root {
+  --shk-ring: color-mix(in srgb, var(--shk-primary-500) 22%, transparent);
+  --shk-ring-error: color-mix(in srgb, var(--shk-error-500) 22%, transparent);
+}
+input.shk-control,
+textarea.shk-control,
+div.shk-control {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+input.shk-control:focus,
+textarea.shk-control:focus,
+div.shk-control:focus,
+div.shk-control:focus-within,
+div.shk-control.open {
+  outline: none;
+  border-color: var(--shk-primary-500);
+  box-shadow: 0 0 0 3px var(--shk-ring);
+}
+/* Lift the focused field over an attached button (search, currency…) so
+   the ring isn't hidden on that side. */
+input.shk-control.shk-control-addon:focus {
+  position: relative;
+  z-index: 1;
+}
+/* Field whose error was just fixed keeps its green state while focused. */
+input.shk-control.shk-control-valid:focus,
+textarea.shk-control.shk-control-valid:focus {
+  border-color: var(--shk-success-600);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-success-600) 22%, transparent);
+}
+input.shk-control[aria-invalid='true']:focus,
+textarea.shk-control[aria-invalid='true']:focus,
+div.shk-control[aria-invalid='true']:focus-within,
+div.shk-control[aria-invalid='true'].open {
+  border-color: var(--shk-error-500);
+  box-shadow: 0 0 0 3px var(--shk-ring-error);
+}
+input.shk-control:disabled,
+textarea.shk-control:disabled,
+div.shk-control.shk-control-disabled {
+  background-color: var(--shk-surface-100);
+  border-color: var(--shk-surface-200);
+  color: var(--shk-surface-500);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.dark input.shk-control:disabled,
+.dark textarea.shk-control:disabled,
+.dark div.shk-control.shk-control-disabled {
+  background-color: var(--shk-surface-50);
+  color: var(--shk-surface-400);
+}
+div.shk-control.shk-control-disabled * {
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   Reduced motion: honour the OS setting in every component.
+   Loading indicators (spinners, dots, bars) are essential feedback
+   and keep animating, otherwise the UI looks frozen.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  [class*='shk-']:not([class*='spin']):not([class*='shk-loading']),
+  [class*='shk-']:not([class*='spin']):not([class*='shk-loading'])::before,
+  [class*='shk-']:not([class*='spin']):not([class*='shk-loading'])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

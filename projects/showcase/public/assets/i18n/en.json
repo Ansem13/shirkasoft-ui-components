@@ -18,6 +18,10 @@
     "rows": "Rows per page",
     "filterAll": "All",
     "pageReport": "Showing {{from}} to {{to}} of {{total}} records",
+    "selected": "{{count}} selected",
+    "selectAll": "Select all",
+    "selectRow": "Select row {{index}}",
+    "clearSelection": "Clear selection",
     "tooltips": {
       "sort": "Sort",
       "filter": "Filter"
@@ -202,6 +206,11 @@
     }
   },
   "tablePage": {
+    "selection": "Multiple selection",
+    "deleteSelected": "Delete selected",
+    "exportSelected": "Export selected",
+    "bulkDeleteAlert": "Delete {{count}} user(s): {{names}}",
+    "bulkExportAlert": "Export {{count}} user(s)",
     "desc": "Table with pagination, sorting, filters, search and actions.",
     "users": "Users",
     "products": "Products",

@@ -151,11 +151,12 @@ Switch or checkbox. Implements `ControlValueAccessor`.
 />
 ```
 
-| Input     | Type                     | Default     |
-| --------- | ------------------------ | ----------- |
-| `label`   | `string`                 | `''`        |
-| `mode`    | `'toggle' \| 'checkbox'` | `'toggle'`  |
-| `checked` | `boolean`                | `undefined` |
+| Input      | Type                     | Default     |
+| ---------- | ------------------------ | ----------- |
+| `label`    | `string`                 | `''`        |
+| `mode`     | `'toggle' \| 'checkbox'` | `'toggle'`  |
+| `checked`  | `boolean`                | `undefined` |
+| `disabled` | `boolean`                | `false`     |
 
 | Output          | Type      |
 | --------------- | --------- |
@@ -393,6 +394,15 @@ interface RowAction {
   isDisabled?: (rowData: any) => boolean;
 }
 
+interface BulkAction {
+  label: string;
+  icon?: string;
+  onClick: (selectedRows: any[]) => void;
+  class?: string;
+  isVisible?: (selectedRows: any[]) => boolean;
+  isDisabled?: (selectedRows: any[]) => boolean;
+}
+
 interface PageChangeEvent {
   first: number;
   rows: number;
@@ -426,14 +436,29 @@ interface FilterChangeEvent {
 | `filters`            | `{ label: string; value: string }[]` | `[]`           |
 | `activeFilter`       | `string`                             | `''`           |
 | `customTemplates`    | `{ [key: string]: any }`             | `{}`           |
+| `selectable`         | `boolean`                            | `false`        |
+| `dataKey`            | `string`                             | `'id'`         |
+| `isRowSelectable`    | `(row: any) => boolean`              | `undefined`    |
+| `bulkActions`        | `BulkAction[]`                       | `[]`           |
+| `selection`          | `any[]` (two-way `[(selection)]`)    | `[]`           |
 
-| Output         | Type                |
-| -------------- | ------------------- |
-| `pageChange`   | `PageChangeEvent`   |
-| `filterChange` | `FilterChangeEvent` |
-| `searchChange` | `string`            |
-| `filterClick`  | `string`            |
-| `refresh`      | `void`              |
+| Output            | Type                |
+| ----------------- | ------------------- |
+| `pageChange`      | `PageChangeEvent`   |
+| `filterChange`    | `FilterChangeEvent` |
+| `searchChange`    | `string`            |
+| `filterClick`     | `string`            |
+| `refresh`         | `void`              |
+| `selectionChange` | `any[]`             |
+
+**Row selection.** With `[selectable]="true"` a leading checkbox column is rendered. The header checkbox selects/deselects the rows of the current page (indeterminate when partially selected); selection persists across pages and is keyed by `dataKey`. While rows are selected, `bulkActions` appear in the header and receive the selected rows. In client mode, rows removed from `data` are dropped from the selection automatically (not while `loading` is true, nor while `data` is still empty before the first load); in server mode, reset it via `[(selection)]` or `clearSelection()`. The selection is independent of the global search and column filters: rows hidden by a filter stay selected and are passed to `bulkActions` too.
+
+```html
+<shk-table [data]="users()" [columns]="columns" [selectable]="true"
+  [bulkActions]="bulkActions" [(selection)]="selectedUsers" />
+```
+
+i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.selectRow` (`{{index}}`), `table.clearSelection`.
 
 ---
 

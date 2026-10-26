@@ -2,6 +2,7 @@ import {
   Component,
   input,
   output,
+  model,
   inject,
   signal,
   computed,
@@ -12,6 +13,7 @@ import {
   ChangeDetectorRef,
   DestroyRef,
   HostListener,
+  afterEveryRender,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -60,6 +62,15 @@ export interface RowAction {
   isDisabled?: (rowData: any) => boolean;
 }
 
+export interface BulkAction {
+  label: string;
+  icon?: string | any;
+  onClick: (selectedRows: any[]) => void;
+  class?: string;
+  isVisible?: (selectedRows: any[]) => boolean;
+  isDisabled?: (selectedRows: any[]) => boolean;
+}
+
 export interface PageChangeEvent {
   first: number;
   rows: number;
@@ -76,6 +87,9 @@ export interface FilterChangeEvent {
  * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
  * Belongs to Shirkasoft.
  */
+
+/** Counter used to generate unique element ids per table instance. */
+let nextTableId = 0;
 
 /**
  * Data table with sorting, column filters, global search, pagination,
@@ -102,14 +116,41 @@ export interface FilterChangeEvent {
       input[type='text'] {
         font-weight: normal !important;
       }
+      /*
+        Headers never wrap or clip: the column grows to fit the title plus the
+        sort/filter icons (table-layout: auto), so the icons can't end up
+        under the next column.
+      */
       table th {
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
+      /* Wrap only at spaces; a long unbroken word (email, URL) widens its
+         column instead of being cut mid-word, and is only broken if it
+         still can't fit. */
       table td {
         white-space: normal;
-        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      .shk-page-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 0.375rem;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .shk-page-btn:hover:not(:disabled) {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-page-btn:hover:not(:disabled) {
+        background-color: var(--shk-surface-200);
+      }
+      .shk-page-btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--shk-primary-500) 45%, transparent);
       }
       td button svg {
         width: 1.125rem !important;
@@ -158,20 +199,19 @@ export interface FilterChangeEvent {
         }
       }
       .table-scroll-wrapper table {
-        table-layout: fixed;
+        table-layout: auto;
         width: 100%;
       }
 
       /*
-        On wide screens the table behaves as before (auto columns stretching to
-        100% of the container, no horizontal scroll). Only when the real
-        container is narrow (container query, not a viewport media query, so it
-        also works inside sidebars/panels) columns get a fixed width (see
-        getColumnWidth in the TS) so the table's intrinsic width exceeds the
-        container and horizontal scrolling actually works, snapping column by
-        column. table-layout: auto is used in compact mode because with
-        table-layout: fixed the table is forced to the container width and
-        cannot overflow (dead scroll).
+        On wide screens columns stretch to 100% of the container, sized by
+        their content (each one at least as wide as its header). Only when the
+        real container is narrow (container query, not a viewport media query,
+        so it also works inside sidebars/panels) columns get a minimum width
+        (see getColumnWidth in the TS) so the table's intrinsic width exceeds
+        the container and horizontal scrolling actually works, snapping column
+        by column. Headers only get a min-width (no max-width) so a long title
+        still widens its column instead of overflowing it.
       */
       @container (max-width: 768px) {
         .table-scroll-wrapper {
@@ -181,8 +221,10 @@ export interface FilterChangeEvent {
           table-layout: auto;
           width: 100%;
         }
-        .table-scroll-wrapper th:not([data-shk-actions]),
-        .table-scroll-wrapper td:not([data-shk-actions]) {
+        .table-scroll-wrapper th:not([data-shk-actions]):not([data-shk-select]) {
+          min-width: var(--shk-col-width, 140px);
+        }
+        .table-scroll-wrapper td:not([data-shk-actions]):not([data-shk-select]) {
           min-width: var(--shk-col-width, 140px);
           max-width: var(--shk-col-width, 140px);
         }
@@ -190,6 +232,34 @@ export interface FilterChangeEvent {
         .table-scroll-wrapper td {
           scroll-snap-align: start;
         }
+      }
+      th[data-shk-select],
+      td[data-shk-select] {
+        width: 2.5rem;
+        min-width: 2.5rem;
+      }
+      .shk-table-checkbox {
+        width: 0.875rem;
+        height: 0.875rem;
+        cursor: pointer;
+        vertical-align: middle;
+        accent-color: var(--shk-primary-500);
+      }
+      .shk-table-checkbox:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      tr.shk-row-selected {
+        background-color: color-mix(in srgb, var(--shk-primary-50) 60%, transparent);
+      }
+      tr.shk-row-selected:hover {
+        background-color: color-mix(in srgb, var(--shk-primary-50) 90%, transparent);
+      }
+      :host-context(.dark) tr.shk-row-selected {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 20%, transparent);
+      }
+      :host-context(.dark) tr.shk-row-selected:hover {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
       }
       .sr-only {
         position: absolute;
@@ -206,6 +276,9 @@ export interface FilterChangeEvent {
   ],
 })
 export class TableComponent {
+  /** Unique id prefix so several tables on the same page don't share element ids. */
+  protected readonly uid = `shk-table-${nextTableId++}`;
+
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private transloco = inject(TranslocoService);
@@ -278,6 +351,20 @@ export class TableComponent {
   filters = input<{ label: string; value: string }[]>([]);
   /** Currently active filter chip value. */
   activeFilter = input<string>('');
+
+  /** Whether to render the leading checkbox column for multi-row selection. */
+  selectable = input<boolean>(false);
+  /**
+   * Field used to identify rows in the selection (keeps it stable across
+   * pages and data reloads). Falls back to the row reference when missing.
+   */
+  dataKey = input<string>('id');
+  /** Optional predicate to disable the checkbox of specific rows. */
+  isRowSelectable = input<((row: any) => boolean) | undefined>(undefined);
+  /** Actions shown in the header while at least one row is selected. */
+  bulkActions = input<BulkAction[]>([]);
+  /** Selected rows. Supports two-way binding via `[(selection)]`. */
+  selection = model<any[]>([]);
 
   /** Emits when the user clicks the refresh button. */
   refresh = output<void>();
@@ -366,6 +453,44 @@ export class TableComponent {
     return [...columnsArray];
   });
 
+  /** Keys of the selected rows, for O(1) lookups in the template. */
+  private selectedKeys = computed(
+    () => new Set(this.selection().map((row) => this.getSelectionKey(row))),
+  );
+
+  /** Whether non-empty data has been received (see the selection pruning effect). */
+  private hasReceivedData = false;
+
+  /** Selectable rows of the current page. */
+  protected selectablePageRows = computed(() =>
+    this.effectiveDisplayedData().filter((row) => this.canSelectRow(row)),
+  );
+
+  /** Whether every selectable row of the current page is selected. */
+  allPageSelected = computed(() => {
+    const rows = this.selectablePageRows();
+    const keys = this.selectedKeys();
+    return rows.length > 0 && rows.every((row) => keys.has(this.getSelectionKey(row)));
+  });
+
+  /** Whether only part of the current page is selected (header checkbox indeterminate). */
+  somePageSelected = computed(() => {
+    const keys = this.selectedKeys();
+    return (
+      !this.allPageSelected() &&
+      this.selectablePageRows().some((row) => keys.has(this.getSelectionKey(row)))
+    );
+  });
+
+  /** Visible bulk actions for the current selection. */
+  visibleBulkActions = computed(() => {
+    const selected = this.selection();
+    return this.bulkActions().filter((a) => (a.isVisible ? a.isVisible(selected) : true));
+  });
+
+  /** Number of rendered columns, including the selection column. */
+  totalColspan = computed(() => this.columnsWithActions().length + (this.selectable() ? 1 : 0));
+
   /** Total records: server-provided in server mode, locally computed otherwise. */
   effectiveTotalRecords = computed(() => {
     return this.serverSide() ? this.totalRecords() : this.localTotalRecords();
@@ -400,6 +525,16 @@ export class TableComponent {
 
   constructor() {
     this.columnFiltersForm = this.fb.group({});
+    this.destroyRef.onDestroy(() => this.filterListenersCleanup?.());
+
+    // Close the filter popup if its header cell was removed (e.g. the column
+    // disappeared). Re-renders of the same columns keep the cell (tracked by
+    // field), so new `columns` references alone don't close it.
+    afterEveryRender(() => {
+      if (this.filterAnchor && !this.filterAnchor.isConnected) {
+        this.closeFilters();
+      }
+    });
 
     // Debounced column-filter changes (server-side mode only).
     this.filterSubject
@@ -426,6 +561,19 @@ export class TableComponent {
         if (!this.serverSide()) {
           this.applyFilters();
         }
+      });
+    });
+
+    // Drop selected rows that disappeared from the data (client mode). Skipped
+    // while loading and until the first non-empty data arrives, so a temporary
+    // `[]` (initial value, async load, reload) doesn't wipe the selection.
+    effect(() => {
+      const newData = this.data();
+      const loading = this.loading();
+      untracked(() => {
+        if (this.serverSide() || loading) return;
+        if (newData.length > 0) this.hasReceivedData = true;
+        if (this.hasReceivedData) this.pruneSelection(newData);
       });
     });
 
@@ -576,12 +724,12 @@ export class TableComponent {
           } else if (col.filterType === 'exact') {
             const searchTerm = String(filterValue).toLowerCase();
             filtered = filtered.filter(
-              (item) => String(item[col.field]).toLowerCase() === searchTerm,
+              (item) => String(item[col.field] ?? '').toLowerCase() === searchTerm,
             );
           } else {
             const searchTerm = String(filterValue).toLowerCase();
             filtered = filtered.filter((item) =>
-              String(item[col.field]).toLowerCase().includes(searchTerm),
+              String(item[col.field] ?? '').toLowerCase().includes(searchTerm),
             );
           }
         }
@@ -600,6 +748,77 @@ export class TableComponent {
     const rows = this.rowsPerPageLocal();
     const displayed = filtered.slice(firstIndex, firstIndex + rows);
     this.displayedData.set(displayed);
+  }
+
+  /** Identity used for a row inside the selection. */
+  private getSelectionKey(row: any): any {
+    const key = this.dataKey();
+    return key && row?.[key] !== undefined ? row[key] : row;
+  }
+
+  /** Whether the row's checkbox is enabled. */
+  canSelectRow(row: any): boolean {
+    const predicate = this.isRowSelectable();
+    return predicate ? predicate(row) : true;
+  }
+
+  /** Whether the row is currently selected. */
+  isRowSelected(row: any): boolean {
+    return this.selectedKeys().has(this.getSelectionKey(row));
+  }
+
+  /** Selects/deselects a single row. */
+  toggleRowSelection(row: any) {
+    if (!this.canSelectRow(row)) return;
+    const key = this.getSelectionKey(row);
+    if (this.isRowSelected(row)) {
+      this.selection.set(this.selection().filter((r) => this.getSelectionKey(r) !== key));
+    } else {
+      this.selection.set([...this.selection(), row]);
+    }
+  }
+
+  /**
+   * Header checkbox: selects every selectable row of the current page or,
+   * when all of them are already selected, removes them from the selection.
+   * Rows selected on other pages are kept.
+   */
+  toggleSelectAllPage() {
+    const pageRows = this.selectablePageRows();
+    const pageKeys = new Set(pageRows.map((row) => this.getSelectionKey(row)));
+    const rest = this.selection().filter((r) => !pageKeys.has(this.getSelectionKey(r)));
+    this.selection.set(this.allPageSelected() ? rest : [...rest, ...pageRows]);
+  }
+
+  /** Clears the whole selection. */
+  clearSelection() {
+    this.selection.set([]);
+  }
+
+  /** Runs a bulk action with the current selection. */
+  runBulkAction(action: BulkAction) {
+    action.onClick([...this.selection()]);
+  }
+
+  /** Whether a bulk action is disabled for the current selection. */
+  isBulkActionDisabled(action: BulkAction): boolean {
+    return action.isDisabled ? action.isDisabled(this.selection()) : false;
+  }
+
+  /**
+   * Drops selected rows that no longer exist in the data (client mode, e.g.
+   * after a bulk delete) and refreshes kept rows with their new references.
+   */
+  private pruneSelection(data: any[]) {
+    const current = this.selection();
+    if (current.length === 0) return;
+    const byKey = new Map(data.map((row) => [this.getSelectionKey(row), row]));
+    const next = current
+      .map((row) => byKey.get(this.getSelectionKey(row)))
+      .filter((row) => row !== undefined);
+    if (next.length !== current.length || next.some((row, i) => row !== current[i])) {
+      this.selection.set(next);
+    }
   }
 
   /** Emits the filter chip clicked in the template. */
@@ -658,16 +877,66 @@ export class TableComponent {
     const column = this.columns().find((col) => col.field === field);
     const value = column?.filterType === 'select' ? null : '';
     this.columnFiltersForm.get(field)?.setValue(value);
-    const visibility = this.showFilterInput();
-    this.showFilterInput.set({ ...visibility, [field]: false });
+    this.closeFilters();
+  }
+
+  /** Width (px) of the column filter popup, used to keep it inside the viewport. */
+  private readonly FILTER_POPUP_WIDTH = 200;
+
+  /** Viewport position of the open column filter popup. */
+  filterPopupPosition = signal<{ top: number; left: number }>({ top: 0, left: 0 });
+
+  /** Filter button the open popup is anchored to, and its scroll/resize listener cleanup. */
+  private filterAnchor: HTMLElement | null = null;
+  private filterListenersCleanup: (() => void) | null = null;
+
+  /**
+   * Toggles a column filter popup. Only one popup is open at a time. The
+   * popup uses `position: fixed` anchored to the filter button, so the
+   * header cell (`overflow: hidden`) and the scroll wrapper can't clip it.
+   */
+  toggleFilter(field: string, event?: Event) {
+    const wasOpen = !!this.showFilterInput()[field];
+    this.closeFilters();
+    if (wasOpen) return;
+
+    this.filterAnchor = (event?.currentTarget as HTMLElement | null) ?? null;
+    this.updateFilterPopupPosition();
+    this.showFilterInput.set({ ...this.showFilterInput(), [field]: true });
+
+    const reposition = () => this.updateFilterPopupPosition();
+    window.addEventListener('scroll', reposition, true);
+    window.addEventListener('resize', reposition);
+    this.filterListenersCleanup = () => {
+      window.removeEventListener('scroll', reposition, true);
+      window.removeEventListener('resize', reposition);
+    };
+
+    setTimeout(() => document.getElementById(`${this.uid}-filter-${field}`)?.focus());
     this.cdr.markForCheck();
   }
 
-  /** Toggles the visibility of a column filter input. */
-  toggleFilter(field: string) {
+  /** Closes every column filter popup (values are kept). */
+  closeFilters() {
+    this.filterListenersCleanup?.();
+    this.filterListenersCleanup = null;
+    this.filterAnchor = null;
     const visibility = this.showFilterInput();
-    this.showFilterInput.set({ ...visibility, [field]: !visibility[field] });
-    this.cdr.markForCheck();
+    if (Object.values(visibility).some((v) => v)) {
+      const closed: { [key: string]: boolean } = {};
+      Object.keys(visibility).forEach((key) => (closed[key] = false));
+      this.showFilterInput.set(closed);
+      this.cdr.markForCheck();
+    }
+  }
+
+  /** Places the filter popup under its button, clamped to the viewport. */
+  private updateFilterPopupPosition() {
+    if (!this.filterAnchor) return;
+    const rect = this.filterAnchor.getBoundingClientRect();
+    const maxLeft = window.innerWidth - this.FILTER_POPUP_WIDTH - 8;
+    const left = Math.max(8, Math.min(rect.right - this.FILTER_POPUP_WIDTH, maxLeft));
+    this.filterPopupPosition.set({ top: rect.bottom + 6, left });
   }
 
   /**
@@ -900,6 +1169,8 @@ export class TableComponent {
   /** Keyboard support (Enter/Space) for sorting a column header. */
   onHeaderKeydown(event: KeyboardEvent, col: Column) {
     if (col.field === 'actions' || !col.sortable) return;
+    // Ignore keys typed inside the filter popup (e.g. spaces in the input).
+    if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       this.toggleSort(col.field);
@@ -985,5 +1256,12 @@ export class TableComponent {
     if (hasOpen) {
       this.actionsDropdownOpen.set({});
     }
+    this.closeFilters();
+  }
+
+  /** Closes the column filter popup with Escape. */
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.closeFilters();
   }
 }

@@ -57,11 +57,57 @@ export interface SelectOption {
   ],
   templateUrl: './select.component.html',
   styles: [`
+    .shk-select-panel {
+      padding: 0.25rem;
+      border-radius: 0.625rem;
+      box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.12),
+        0 4px 8px -4px rgba(0, 0, 0, 0.06);
+      animation: shk-select-in 0.12s ease-out;
+    }
+    @keyframes shk-select-in {
+      from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+      }
+    }
+    .shk-select-option {
+      border-radius: 0.375rem;
+      transition: background-color 0.1s ease;
+    }
+    .shk-select-option:hover:not(.shk-select-option-disabled) {
+      background-color: var(--shk-surface-100);
+    }
+    :host-context(.dark) .shk-select-option:hover:not(.shk-select-option-disabled) {
+      background-color: var(--shk-surface-200);
+    }
+    .shk-select-option-label {
+      overflow-wrap: anywhere;
+    }
+    .shk-select-option-disabled {
+      cursor: not-allowed;
+    }
+    .shk-select-option-selected {
+      color: var(--shk-primary-700);
+      font-weight: 500;
+    }
+    :host-context(.dark) .shk-select-option-selected {
+      color: var(--shk-primary-400);
+    }
+    .shk-select-check {
+      color: var(--shk-primary-600);
+    }
+    :host-context(.dark) .shk-select-check {
+      color: var(--shk-primary-400);
+    }
     .select-option-active {
       background-color: var(--shk-primary-50);
-      outline: 2px solid var(--shk-primary-500);
-      outline-offset: -2px;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shk-primary-500) 35%, transparent);
       color: var(--shk-primary-700);
+    }
+    :host-context(.dark) .select-option-active {
+      background-color: color-mix(in srgb, var(--shk-primary-900) 40%, transparent);
+      color: var(--shk-primary-300);
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,

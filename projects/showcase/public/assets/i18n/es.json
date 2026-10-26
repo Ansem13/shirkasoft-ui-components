@@ -18,6 +18,10 @@
     "rows": "Filas por página",
     "filterAll": "Todos",
     "pageReport": "Mostrando {{from}} a {{to}} de {{total}} registros",
+    "selected": "{{count}} seleccionado(s)",
+    "selectAll": "Seleccionar todos",
+    "selectRow": "Seleccionar fila {{index}}",
+    "clearSelection": "Limpiar selección",
     "tooltips": {
       "sort": "Ordenar",
       "filter": "Filtrar"
@@ -202,6 +206,11 @@
     }
   },
   "tablePage": {
+    "selection": "Selección múltiple",
+    "deleteSelected": "Eliminar seleccionados",
+    "exportSelected": "Exportar seleccionados",
+    "bulkDeleteAlert": "Eliminar {{count}} usuario(s): {{names}}",
+    "bulkExportAlert": "Exportar {{count}} usuario(s)",
     "desc": "Tabla con paginación, sorting, filtros, búsqueda y acciones.",
     "users": "Usuarios",
     "products": "Productos",

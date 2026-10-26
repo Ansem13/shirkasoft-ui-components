@@ -50,7 +50,7 @@ export type LoadingOverlayBackdrop = 'transparent' | 'light' | 'dark';
       .shk-loading-overlay-light .shk-loading-overlay-layer {
         background-color: rgba(255, 255, 255, 0.65);
       }
-      .dark .shk-loading-overlay-light .shk-loading-overlay-layer {
+      :host-context(.dark) .shk-loading-overlay-light .shk-loading-overlay-layer {
         background-color: rgba(0, 0, 0, 0.55);
       }
       .shk-loading-overlay-dark .shk-loading-overlay-layer {
