@@ -25,7 +25,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideChevronDown } from '@lucide/angular';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
 
 /** Option rendered by the select, optionally prefixed with a "new entry" badge. */
 export interface SelectOption {
@@ -49,6 +49,7 @@ export interface SelectOption {
   selector: 'shk-select',
   standalone: true,
   imports: [
+    PortalDirective,
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
@@ -78,7 +79,8 @@ export interface SelectOption {
     .shk-select-option:hover:not(.shk-select-option-disabled) {
       background-color: var(--shk-surface-100);
     }
-    :host-context(.dark) .shk-select-option:hover:not(.shk-select-option-disabled) {
+    :host-context(.dark) .shk-select-option:hover:not(.shk-select-option-disabled),
+    .dark .shk-select-option:hover:not(.shk-select-option-disabled) {
       background-color: var(--shk-surface-200);
     }
     .shk-select-option-label {
@@ -91,13 +93,15 @@ export interface SelectOption {
       color: var(--shk-primary-700);
       font-weight: 500;
     }
-    :host-context(.dark) .shk-select-option-selected {
+    :host-context(.dark) .shk-select-option-selected,
+    .dark .shk-select-option-selected {
       color: var(--shk-primary-400);
     }
     .shk-select-check {
       color: var(--shk-primary-600);
     }
-    :host-context(.dark) .shk-select-check {
+    :host-context(.dark) .shk-select-check,
+    .dark .shk-select-check {
       color: var(--shk-primary-400);
     }
     .select-option-active {
@@ -105,7 +109,8 @@ export interface SelectOption {
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shk-primary-500) 35%, transparent);
       color: var(--shk-primary-700);
     }
-    :host-context(.dark) .select-option-active {
+    :host-context(.dark) .select-option-active,
+    .dark .select-option-active {
       background-color: color-mix(in srgb, var(--shk-primary-900) 40%, transparent);
       color: var(--shk-primary-300);
     }
@@ -435,7 +440,7 @@ export class SelectComponent implements ControlValueAccessor {
   /** Closes the dropdown when the page/container scrolls, ignoring scrolls that start inside the component (its own options list). */
   private readonly scrollCloseHandler = (event: Event): void => {
     const target = event.target as Node | null;
-    if (target && this.elementRef.nativeElement.contains(target)) return;
+    if (target && this.isInsideComponent(target)) return;
     if (this.isOpen()) {
       this.isOpen.set(false);
       this.searchTerm.set('');
@@ -758,10 +763,18 @@ export class SelectComponent implements ControlValueAccessor {
     }
   }
 
+  /** Whether a node belongs to the component or to its (portaled) dropdown panel. */
+  private isInsideComponent(target: Node | null): boolean {
+    if (!target) return false;
+    if (this.elementRef.nativeElement.contains(target)) return true;
+    const panel = this.dropdownContainer()?.nativeElement as HTMLElement | undefined;
+    return !!panel && panel.contains(target);
+  }
+
   /** Closes the dropdown when a click happens outside the component. */
   @HostListener('document:mousedown', ['$event'])
   onClickOutside(event: MouseEvent): void {
-    const clickedInside = this.elementRef.nativeElement.contains(event.target);
+    const clickedInside = this.isInsideComponent(event.target as Node | null);
     if (!clickedInside && this.isOpen()) {
       this.markAsTouchedAndUpdate();
       this.isOpen.set(false);

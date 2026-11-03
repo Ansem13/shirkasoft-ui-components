@@ -18,6 +18,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 
 /**
  * Shirkasoft UI Components.
@@ -84,6 +85,7 @@ export class PriceInputComponent implements ControlValueAccessor {
   errorMessage = input<string>('');
 
   private destroyRef = inject(DestroyRef);
+  private transloco = inject(TranslocoService);
 
   /** Text currently shown in the input (raw while focused, formatted on blur). */
   displayText = signal<string>('');
@@ -93,6 +95,31 @@ export class PriceInputComponent implements ControlValueAccessor {
   private controlDisabled = signal<boolean>(false);
   /** Prevents re-subscribing to the same form control. */
   private ctrlSubscribed = false;
+
+  /** Bumped on control status changes / blur so error computeds refresh. */
+  private statusTick = signal(0);
+
+  /**
+   * Whether the error state is shown: forced with `showError`, or when the
+   * bound `control` is invalid and has been touched or modified.
+   */
+  hasError = computed(() => {
+    this.statusTick();
+    if (this.showError()) return true;
+    const ctrl = this.control();
+    return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
+  });
+
+  /** Message shown under the field: `errorMessage` or one derived from the control errors. */
+  errorText = computed(() => {
+    this.statusTick();
+    const custom = this.errorMessage();
+    if (custom) return custom;
+    const errors = this.control()?.errors;
+    if (!errors) return '';
+    if (errors['required']) return this.transloco.translate('validation.required');
+    return this.transloco.translate('validation.invalid');
+  });
 
   /** Effective disabled state combining the input and the form binding. */
   isDisabled = computed(() => this.disabled() || this.controlDisabled());
@@ -116,6 +143,11 @@ export class PriceInputComponent implements ControlValueAccessor {
       });
       ctrl.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
         this.controlDisabled.set(ctrl.disabled);
+        this.statusTick.update((v) => v + 1);
+      });
+      // Also refresh on touched/pristine changes (e.g. markAllAsTouched()).
+      ctrl.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.statusTick.update((v) => v + 1);
       });
     });
 
@@ -157,6 +189,8 @@ export class PriceInputComponent implements ControlValueAccessor {
     v = this.roundTo(v);
     this.setValue(v);
     this.displayText.set(this.formatNumber(v));
+    this.control()?.markAsTouched();
+    this.statusTick.update((n) => n + 1);
   }
 
   /** Blocks characters that would break the numeric format. */

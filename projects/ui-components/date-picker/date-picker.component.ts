@@ -12,6 +12,7 @@ import {
   input,
   signal,
   effect,
+  viewChild,
 } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -22,6 +23,7 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
+import { PortalDirective } from 'shirkasoft-ui-components/utils';
 
 /** Which granularity the picker edits: a day, a month or a year. */
 export type DatePickerView = 'date' | 'week' | 'month' | 'year';
@@ -43,7 +45,7 @@ export type ClockMode = 'hours' | 'minutes';
 @Component({
   selector: 'shk-date-picker',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PortalDirective],
   templateUrl: './date-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -69,7 +71,8 @@ export type ClockMode = 'hours' | 'minutes';
         position: relative;
         background-color: var(--shk-surface-50);
       }
-      :host-context(.dark) .clock-face {
+      :host-context(.dark) .clock-face,
+      .dark .clock-face {
         border-color: var(--shk-surface-200);
         background-color: var(--shk-surface-100);
       }
@@ -89,13 +92,15 @@ export type ClockMode = 'hours' | 'minutes';
         user-select: none;
         color: var(--shk-surface-700);
       }
-      :host-context(.dark) .clock-number {
+      :host-context(.dark) .clock-number,
+      .dark .clock-number {
         color: var(--shk-surface-700);
       }
       .clock-number:hover {
         background-color: var(--shk-surface-100);
       }
-      :host-context(.dark) .clock-number:hover {
+      :host-context(.dark) .clock-number:hover,
+      .dark .clock-number:hover {
         background-color: var(--shk-surface-200);
       }
       .clock-number.selected {
@@ -137,7 +142,8 @@ export type ClockMode = 'hours' | 'minutes';
         left: 50%;
         transform-origin: center 94px;
       }
-      :host-context(.dark) .clock-minute-marker {
+      :host-context(.dark) .clock-minute-marker,
+      .dark .clock-minute-marker {
         background-color: var(--shk-surface-400);
       }
       .clock-minute-marker.major {
@@ -145,7 +151,8 @@ export type ClockMode = 'hours' | 'minutes';
         height: 12px;
         background-color: var(--shk-surface-400);
       }
-      :host-context(.dark) .clock-minute-marker.major {
+      :host-context(.dark) .clock-minute-marker.major,
+      .dark .clock-minute-marker.major {
         background-color: var(--shk-surface-500);
       }
       .clock-mode-toggle {
@@ -166,7 +173,8 @@ export type ClockMode = 'hours' | 'minutes';
         background: transparent;
         color: var(--shk-surface-500);
       }
-      :host-context(.dark) .clock-mode-btn {
+      :host-context(.dark) .clock-mode-btn,
+      .dark .clock-mode-btn {
         color: var(--shk-surface-400);
       }
       .clock-mode-btn.active {
@@ -176,7 +184,8 @@ export type ClockMode = 'hours' | 'minutes';
       .clock-mode-btn:hover:not(.active) {
         background-color: var(--shk-surface-100);
       }
-      :host-context(.dark) .clock-mode-btn:hover:not(.active) {
+      :host-context(.dark) .clock-mode-btn:hover:not(.active),
+      .dark .clock-mode-btn:hover:not(.active) {
         background-color: var(--shk-surface-200);
       }
       .date-input-field {
@@ -191,7 +200,8 @@ export type ClockMode = 'hours' | 'minutes';
         color: var(--shk-surface-700);
         border: 1px solid var(--shk-surface-200);
       }
-      :host-context(.dark) .date-input-field {
+      :host-context(.dark) .date-input-field,
+      .dark .date-input-field {
         background-color: var(--shk-surface-100);
         color: var(--shk-surface-700);
         border-color: var(--shk-surface-200);
@@ -199,7 +209,8 @@ export type ClockMode = 'hours' | 'minutes';
       .date-input-field::placeholder {
         color: var(--shk-surface-400);
       }
-      :host-context(.dark) .date-input-field::placeholder {
+      :host-context(.dark) .date-input-field::placeholder,
+      .dark .date-input-field::placeholder {
         color: var(--shk-surface-400);
       }
       .date-input-field:focus {
@@ -212,21 +223,32 @@ export type ClockMode = 'hours' | 'minutes';
         color: var(--shk-surface-500);
         cursor: not-allowed;
       }
-      :host-context(.dark) .date-input-field:disabled {
+      :host-context(.dark) .date-input-field:disabled,
+      .dark .date-input-field:disabled {
         background-color: var(--shk-surface-50);
         color: var(--shk-surface-400);
       }
-      .date-input-field.input-error {
-        border-color: #ef4444;
+      /* Also qualified with the dark selectors so the red border wins over
+         the dark-theme border color (same specificity, declared later). */
+      .date-input-field.input-error,
+      :host-context(.dark) .date-input-field.input-error,
+      .dark .date-input-field.input-error {
+        border-color: var(--shk-error-500);
       }
-      .date-input-field.input-error:focus {
-        border-color: #ef4444;
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+      .date-input-field.input-error:focus,
+      :host-context(.dark) .date-input-field.input-error:focus,
+      .dark .date-input-field.input-error:focus {
+        border-color: var(--shk-error-500);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-error-500) 22%, transparent);
       }
-      .date-input-field.input-valid {
+      .date-input-field.input-valid,
+      :host-context(.dark) .date-input-field.input-valid,
+      .dark .date-input-field.input-valid {
         border-color: #22c55e;
       }
-      .date-input-field.input-valid:focus {
+      .date-input-field.input-valid:focus,
+      :host-context(.dark) .date-input-field.input-valid:focus,
+      .dark .date-input-field.input-valid:focus {
         border-color: #22c55e;
         box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
       }
@@ -252,8 +274,10 @@ export class DatePickerComponent implements ControlValueAccessor {
   label = input<string>('');
   /** Placeholder of the input. */
   placeholder = input<string>('');
-  /** FormGroup used to resolve the control from `label`. */
+  /** FormGroup used to resolve the control from `controlName` (or `label`). */
   formGroup = input<FormGroup | undefined>(undefined);
+  /** Name of the control inside `formGroup`. Takes precedence over `label`. */
+  controlName = input<string>('');
   /** Directly bound FormControl. */
   control = input<FormControl | undefined>(undefined);
   /** Disables the picker. */
@@ -278,6 +302,16 @@ export class DatePickerComponent implements ControlValueAccessor {
   showSeconds = input<boolean>(false);
   /** Step (in minutes) for the minute selector. */
   minuteStep = input<number>(1);
+  /**
+   * Format of the value received from and emitted to the form control.
+   * Tokens: YYYY, MM, DD, HH, mm, ss (e.g. 'DD-MM-YYYY', 'DD/MM/YYYY HH:mm').
+   * Empty (default) keeps the ISO format ('YYYY-MM-DD', 'YYYY-MM', 'YYYY',
+   * 'YYYY-MM-DDTHH:mm', 'HH:mm').
+   */
+  valueFormat = input<string>('');
+
+  /** Overlay (backdrop + calendar), rendered in <body> while open (shkPortal). */
+  private overlay = viewChild<ElementRef>('overlay');
 
   /** Whether the dropdown calendar is open. */
   isOpen = signal(false);
@@ -340,9 +374,10 @@ export class DatePickerComponent implements ControlValueAccessor {
     const ctrl = this.control();
     if (ctrl) return ctrl;
     const fg = this.formGroup();
-    const lbl = this.label();
-    if (fg && lbl) return fg.get(lbl) as FormControl;
-    return undefined;
+    if (!fg) return undefined;
+    const name = this.controlName() || this.label();
+    if (!name) return undefined;
+    return (fg.get(name) as FormControl) ?? undefined;
   });
 
   /** Whether the bound control should show its error message. */
@@ -646,7 +681,9 @@ export class DatePickerComponent implements ControlValueAccessor {
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
-    if (!this.elementRef.nativeElement.contains(event.target)) {
+    const target = event.target as Node | null;
+    const overlay = this.overlay()?.nativeElement as HTMLElement | undefined;
+    if (!this.elementRef.nativeElement.contains(target) && !overlay?.contains(target)) {
       this.close();
     }
   }
@@ -808,10 +845,11 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
   private setValue(value: string, close = true): void {
     this._value.set(value);
-    this.onChange(value);
+    const output = this.toOutputValue(value);
+    this.onChange(output);
     const ctrl = this.actualControl();
     if (ctrl) {
-      ctrl.setValue(value);
+      ctrl.setValue(output);
       ctrl.markAsDirty();
     }
     if (close) this.close();
@@ -1294,7 +1332,184 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   writeValue(value: any): void {
-    this._value.set(value || null);
+    this._value.set(this.normalizeValue(value));
+  }
+
+  /**
+   * Normalizes an incoming value to the internal ISO string format expected
+   * for the current configuration:
+   * - date/week: "YYYY-MM-DD" (or "YYYY-MM-DDTHH:mm[:ss]" with showTime)
+   * - month: "YYYY-MM"
+   * - year: "YYYY"
+   * - timeOnly: "HH:mm[:ss]"
+   *
+   * Accepts ISO strings, `Date` objects, timestamps and day-first strings
+   * ("DD-MM-YYYY", "DD/MM/YYYY", "DD.MM.YYYY"; month-first when locale is
+   * 'en'). Values that cannot be interpreted are discarded (returns null)
+   * instead of breaking the formatted label.
+   */
+  private normalizeValue(value: any): string | null {
+    if (value === null || value === undefined || value === '') return null;
+
+    if (value instanceof Date || typeof value === 'number') {
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? this.invalidValue(value) : this.fromDate(d);
+    }
+
+    if (typeof value !== 'string') return this.invalidValue(value);
+
+    const str = value.trim();
+    if (!str) return null;
+
+    if (this.valueFormat()) {
+      const parsed = this.parseWithFormat(str, this.valueFormat());
+      if (parsed) return parsed;
+    }
+
+    if (this.timeOnly()) {
+      const time = str.includes('T') ? str.split('T')[1] : str;
+      const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(time);
+      if (!m) return this.invalidValue(value);
+      return this.buildTime(Number(m[1]), Number(m[2]), Number(m[3] ?? 0));
+    }
+
+    const [rawDate, rawTime] = str.split(/[T\s]/);
+    const parts = rawDate.split(/[-\/.]/).filter(Boolean);
+    let y: number;
+    let mo = 1;
+    let d = 1;
+
+    if (parts.length === 1 && /^\d{4}$/.test(parts[0])) {
+      // "YYYY"
+      y = Number(parts[0]);
+    } else if (parts.length === 2) {
+      // "YYYY-MM" or "MM-YYYY"
+      if (parts[0].length === 4) {
+        y = Number(parts[0]);
+        mo = Number(parts[1]);
+      } else {
+        mo = Number(parts[0]);
+        y = Number(parts[1]);
+      }
+    } else if (parts.length === 3) {
+      if (parts[0].length === 4) {
+        // "YYYY-MM-DD"
+        [y, mo, d] = parts.map(Number);
+      } else if (this.locale() === 'en') {
+        // "MM-DD-YYYY"
+        [mo, d, y] = parts.map(Number);
+      } else {
+        // "DD-MM-YYYY"
+        [d, mo, y] = parts.map(Number);
+      }
+    } else {
+      return this.invalidValue(value);
+    }
+
+    const date = new Date(y, mo - 1, d);
+    if (
+      isNaN(date.getTime()) ||
+      date.getFullYear() !== y ||
+      date.getMonth() !== mo - 1 ||
+      date.getDate() !== d
+    ) {
+      return this.invalidValue(value);
+    }
+
+    const t = rawTime ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(rawTime) : null;
+    if (t) {
+      date.setHours(Number(t[1]), Number(t[2]), Number(t[3] ?? 0));
+    }
+    return this.fromDate(date, !!t);
+  }
+
+  /** Matches the tokens supported by `valueFormat`. */
+  private static readonly FORMAT_TOKENS = /YYYY|MM|DD|HH|mm|ss/g;
+
+  /**
+   * Parses a string using the `valueFormat` pattern and returns the internal
+   * ISO value, or null if it does not match.
+   */
+  private parseWithFormat(str: string, format: string): string | null {
+    const tokens: string[] = [];
+    const pattern = format
+      .split(DatePickerComponent.FORMAT_TOKENS)
+      .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const found = format.match(DatePickerComponent.FORMAT_TOKENS) ?? [];
+    let source = pattern[0];
+    found.forEach((tok, i) => {
+      tokens.push(tok);
+      source += (tok === 'YYYY' ? '(\\d{4})' : '(\\d{1,2})') + pattern[i + 1];
+    });
+
+    const match = new RegExp(`^${source}$`).exec(str);
+    if (!match) return null;
+
+    const get = (tok: string, def: number) => {
+      const i = tokens.indexOf(tok);
+      return i >= 0 ? Number(match[i + 1]) : def;
+    };
+    const now = new Date();
+    const y = get('YYYY', now.getFullYear());
+    const mo = get('MM', 1);
+    const d = get('DD', 1);
+    const h = get('HH', 0);
+    const mi = get('mm', 0);
+    const s = get('ss', 0);
+
+    if (h > 23 || mi > 59 || s > 59) return null;
+    const date = new Date(y, mo - 1, d, h, mi, s);
+    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) {
+      return null;
+    }
+    return this.fromDate(date, tokens.includes('HH'));
+  }
+
+  /** Converts the internal ISO value to the configured `valueFormat`. */
+  private toOutputValue(value: string): string {
+    const format = this.valueFormat();
+    if (!format || !value) return value;
+
+    let y = '', mo = '01', d = '01', h = '00', mi = '00', s = '00';
+    if (this.timeOnly()) {
+      [h, mi, s = '00'] = value.split(':');
+    } else {
+      const [datePart, timePart] = value.split('T');
+      [y, mo = '01', d = '01'] = datePart.split('-');
+      if (timePart) [h, mi, s = '00'] = timePart.split(':');
+    }
+    const map: Record<string, string> = {
+      YYYY: y, MM: mo, DD: d, HH: h, mm: mi, ss: s,
+    };
+    return format.replace(DatePickerComponent.FORMAT_TOKENS, (tok) => map[tok]);
+  }
+
+  /** Builds the internal value from a Date according to the configuration. */
+  private fromDate(date: Date, hasTime = true): string {
+    if (this.timeOnly()) {
+      return this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds());
+    }
+    const iso = this.toISODate(date);
+    const v = this.view();
+    if (v === 'year') return iso.slice(0, 4);
+    if (v === 'month') return iso.slice(0, 7);
+    if (this.showTime() && hasTime) {
+      return `${iso}T${this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds())}`;
+    }
+    return iso;
+  }
+
+  /** Formats "HH:mm[:ss]" honoring the showSeconds option. */
+  private buildTime(h: number, m: number, s: number): string {
+    let time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    if (this.showSeconds()) time += `:${String(s).padStart(2, '0')}`;
+    return time;
+  }
+
+  /** Warns about an unparseable value and discards it. */
+  private invalidValue(value: unknown): null {
+    console.warn('[shk-date-picker] Valor de fecha no válido, se ignora:', value);
+    return null;
   }
 
   registerOnChange(fn: any): void {

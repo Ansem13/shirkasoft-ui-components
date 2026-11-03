@@ -203,7 +203,15 @@
       "lemon": "Limón",
       "mango": "Mango",
       "orange": "Naranja"
-    }
+    },
+    "validation": "Validación",
+    "validationDesc": "El borde se pone rojo cuando el control es inválido y ya fue tocado. Pulsa \"Validar\" para marcarlos como tocados.",
+    "required": "País (requerido)",
+    "requiredMultiple": "Países (al menos uno)",
+    "manualError": "Con error manual",
+    "manualErrorMsg": "Este país no está disponible",
+    "validate": "Validar",
+    "reset": "Limpiar"
   },
   "tablePage": {
     "selection": "Selección múltiple",
@@ -339,7 +347,17 @@
     "hour12": "Hora 12h",
     "selectDateTime": "Selecciona fecha y hora...",
     "selectTime": "Selecciona hora...",
-    "blockedDate": "Fecha bloqueada"
+    "blockedDate": "Fecha bloqueada",
+    "valueFormat": "Formato del valor",
+    "valueFormatDesc": "Con valueFormat defines en qué formato recibe y devuelve la fecha el FormControl. Tokens: YYYY, MM, DD, HH, mm, ss.",
+    "value": "Valor:",
+    "validation": "Validación",
+    "validationDesc": "El borde se pone rojo cuando la fecha es requerida y está vacía, cuando hay un error manual o cuando escribes una fecha inválida.",
+    "required": "Fecha (requerida)",
+    "manualError": "Con error manual",
+    "manualErrorMsg": "La fecha no está disponible",
+    "validate": "Validar",
+    "reset": "Limpiar"
   },
   "priceInput": {
     "desc": "Input de precio con toggle entre moneda y porcentaje.",
@@ -351,7 +369,11 @@
     "required": "Requerido",
     "thisFieldRequired": "Este campo es requerido",
     "withMinimum": "Con mínimo",
-    "fixedPrice": "Precio fijo"
+    "fixedPrice": "Precio fijo",
+    "validationDesc": "Sin control, el error se activa con [showError]. Con [control], el borde se pone rojo cuando el FormControl es inválido y ya fue tocado.",
+    "greaterThanZero": "Mayor que 0",
+    "greaterThanZeroMsg": "El monto debe ser mayor que 0",
+    "validate": "Validar"
   },
   "fileUpload": {
     "desc": "Subida de archivos con drag & drop, vista previa y validación.",
@@ -365,7 +387,10 @@
     "selectDocs": "Seleccionar documentos",
     "recommendDocs": "PDF, DOC hasta 10 MB, máximo 5 archivos",
     "anyFile": "Cualquier archivo",
-    "chooseFile": "Elegir archivo"
+    "chooseFile": "Elegir archivo",
+    "validation": "Validación",
+    "validationDesc": "Sube un archivo que no sea PDF o que pese más de 100 KB para ver el borde rojo y el mensaje de error.",
+    "validationLabel": "Solo PDF de hasta 100 KB"
   },
   "chart": {
     "desc": "Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.",

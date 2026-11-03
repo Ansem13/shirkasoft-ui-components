@@ -66,7 +66,11 @@ export class TextFieldPage {
   });
 
   constructor() {
-    this.form.get('manualError')?.markAsTouched();
+    // Manual error (e.g. returned by the backend): the control must be invalid
+    // for the red border and the custom message to show.
+    const manual = this.form.get('manualError');
+    manual?.markAsTouched();
+    manual?.setErrors({ manual: true });
   }
 
   usageBasic: ShowcaseSnippet[] = [
@@ -102,6 +106,7 @@ export class TextFieldPage {
       file: 'app.component.html',
       code: `<shk-text-field label="Requerido" [control]="$any(form.get('required'))" />
 <shk-text-field label="Longitud minima" [control]="$any(form.get('minlength'))" />
+<!-- El control debe ser inválido: form.get('manualError')?.setErrors({ manual: true }) -->
 <shk-text-field label="Error manual" errorMessage="Mensaje personalizado" [control]="$any(form.get('manualError'))" />`,
     },
   ];

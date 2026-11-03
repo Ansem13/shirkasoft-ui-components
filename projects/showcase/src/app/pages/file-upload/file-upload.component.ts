@@ -50,6 +50,18 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         />
       </showcase-example>
 
+      <!-- Validación: tipo y tamaño -->
+      <showcase-example [title]="'fileUpload.validation' | transloco" [snippets]="usageValidation">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'fileUpload.validationDesc' | transloco }}</p>
+        <shk-file-upload
+          [label]="'fileUpload.validationLabel' | transloco"
+          accept=".pdf"
+          [maxFileSize]="100 * 1024"
+          [fileUploadText]="'fileUpload.chooseFile' | transloco"
+          [fileRecommendation]="'fileUpload.validationLabel' | transloco"
+        />
+      </showcase-example>
+
       <!-- NUEVO: Ejemplo 4 - Existing files en modo TILES -->
       <showcase-example [title]="'Archivos existentes (tiles)'" [snippets]="usageExistingTiles">
         <shk-file-upload
@@ -148,6 +160,19 @@ export class FileUploadPage {
         fileUploadText="Seleccionar documentos"
         fileRecommendation="PDF, DOC hasta 10 MB, máximo 5 archivos"
       />`,
+    },
+  ];
+
+  usageValidation: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.html',
+      code: `<!-- Un archivo de otro tipo o de más de 100 KB marca la zona en rojo -->
+<shk-file-upload
+  label="Solo PDF de hasta 100 KB"
+  accept=".pdf"
+  [maxFileSize]="100 * 1024"
+  (fileError)="onError($event)"
+/>`,
     },
   ];
 

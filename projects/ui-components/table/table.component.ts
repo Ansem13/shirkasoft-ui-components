@@ -23,7 +23,7 @@ import { debounceTime, Subject, Subscription } from 'rxjs';
 import { LucideDynamicIcon, LucidePlus } from '@lucide/angular';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
 
 export interface Column {
   field: string;
@@ -100,6 +100,7 @@ let nextTableId = 0;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PortalDirective,
     CommonModule,
     ReactiveFormsModule,
     TranslocoModule,

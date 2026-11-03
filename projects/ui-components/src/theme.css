@@ -500,6 +500,15 @@ textarea.shk-control.shk-control-valid:focus {
   border-color: var(--shk-success-600);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-success-600) 22%, transparent);
 }
+/* Invalid field (validation error): red border in every state and theme.
+   Specificity (0,2,1) beats Tailwind `dark:[border-color:…]` utilities. */
+input.shk-control[aria-invalid='true'],
+textarea.shk-control[aria-invalid='true'],
+div.shk-control[aria-invalid='true'],
+div.shk-dropzone[aria-invalid='true'],
+div.shk-dropzone[aria-invalid='true']:hover {
+  border-color: var(--shk-error-500);
+}
 input.shk-control[aria-invalid='true']:focus,
 textarea.shk-control[aria-invalid='true']:focus,
 div.shk-control[aria-invalid='true']:focus-within,

@@ -224,7 +224,7 @@ interface SelectOption {
 
 ### DatePicker (`shk-date-picker`)
 
-Date, month, or year picker. Implements `ControlValueAccessor`. Supports `'date'`, `'month'`, `'year'` views.
+Date, week, month, or year picker with optional time selection. Implements `ControlValueAccessor`. Supports `'date'`, `'week'`, `'month'`, `'year'` views.
 
 ```html
 <shk-date-picker
@@ -245,18 +245,39 @@ Date, month, or year picker. Implements `ControlValueAccessor`. Supports `'date'
 | `view`          | `'date' \| 'month' \| 'year'` | `'date'`    |
 | `control`       | `FormControl`                 | `undefined` |
 | `formGroup`     | `FormGroup`                   | `undefined` |
+| `controlName`   | `string`                      | `''`        |
 | `disabled`      | `boolean`                     | `false`     |
 | `errorMessage`  | `string`                      | `''`        |
 | `errorMessages` | `{ [key: string]: string }`   | `{}`        |
 | `minValue`      | `string`                      | `''`        |
 | `maxValue`      | `string`                      | `''`        |
 | `locale`        | `string`                      | `'es'`      |
+| `valueFormat`   | `string`                      | `''`        |
 
-**Return value** depends on `view`:
+**Return value** (when `valueFormat` is empty) depends on `view`:
 
 - `'date'` → `'YYYY-MM-DD'`
 - `'month'` → `'YYYY-MM'`
 - `'year'` → `'YYYY'`
+
+#### Custom value format (`valueFormat`)
+
+Use `valueFormat` to set the format in which the form control **receives and returns** the date. Supported tokens: `YYYY`, `MM`, `DD`, `HH`, `mm`, `ss`, with any separator.
+
+```html
+<!-- control value: '05-05-2026' -->
+<shk-date-picker [control]="dateControl" valueFormat="DD-MM-YYYY" />
+
+<!-- control value: '05/05/2026 14:30' -->
+<shk-date-picker [control]="dateTimeControl" [showTime]="true" valueFormat="DD/MM/YYYY HH:mm" />
+
+<!-- control value: '05/2026' -->
+<shk-date-picker [control]="monthControl" view="month" valueFormat="MM/YYYY" />
+```
+
+- Without `valueFormat`, the ISO formats above are used (backwards compatible).
+- `minValue` / `maxValue` still use ISO (`YYYY-MM-DD`).
+- Values that cannot be parsed are ignored (a `console.warn` is logged) instead of breaking the component.
 
 ---
 

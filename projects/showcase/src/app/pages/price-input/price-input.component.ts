@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PriceInputComponent } from '@shirkasoft/ui-components/price-input';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -87,7 +87,8 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <!-- 3. Validación y mínimo -->
       <showcase-example [title]="'priceInput.validation' | transloco" [snippets]="usageValidation">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'priceInput.validationDesc' | transloco }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <shk-price-input
             [label]="'priceInput.required' | transloco"
             [(value)]="requiredVal"
@@ -97,11 +98,20 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             inputId="required"
           />
           <shk-price-input
+            [label]="'priceInput.greaterThanZero' | transloco"
+            [control]="positiveCtrl"
+            [errorMessage]="'priceInput.greaterThanZeroMsg' | transloco"
+            inputId="positivectrl"
+          />
+          <shk-price-input
             [label]="'priceInput.withMinimum' | transloco"
             [(value)]="minVal"
             [min]="10"
             inputId="minprice"
           />
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button type="button" (click)="validate()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">{{ 'priceInput.validate' | transloco }}</button>
         </div>
       </showcase-example>
 
@@ -155,6 +165,16 @@ export class PriceInputPage {
   // Validación
   requiredVal = 0;
   requiredError = false;
+  positiveCtrl = new FormControl<number | null>(0, Validators.min(0.01));
+
+  /** Shows the errors of the validation examples. */
+  validate() {
+    // Without a control the error is driven by the parent with [showError].
+    this.requiredError = !this.requiredVal;
+    // With a control the red border follows its validity once touched.
+    this.positiveCtrl.markAsTouched();
+    this.positiveCtrl.updateValueAndValidity();
+  }
   minVal = 25;
 
   // Prevenir negativos
@@ -196,15 +216,35 @@ export class PriceInputPage {
   usageValidation: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<shk-price-input
-        label="Requerido"
-        [(value)]="requiredVal"
-        [required]="true"
-        [showError]="hasError"
-        errorMessage="Este campo es requerido"
-        inputId="required"
-      />
-      <shk-price-input label="Con mínimo" [(value)]="minVal" [min]="10" inputId="minprice" />`,
+      code: `<!-- Sin control: el error lo decide el padre con [showError] -->
+<shk-price-input
+  label="Requerido"
+  [(value)]="requiredVal"
+  [required]="true"
+  [showError]="requiredError"
+  errorMessage="Este campo es requerido"
+  inputId="required"
+/>
+<!-- Con control: el borde rojo sigue la validez del FormControl al tocarlo -->
+<shk-price-input
+  label="Mayor que 0"
+  [control]="positiveCtrl"
+  errorMessage="El monto debe ser mayor que 0"
+  inputId="positivectrl"
+/>
+<shk-price-input label="Con mínimo" [(value)]="minVal" [min]="10" inputId="minprice" />`,
+    },
+    {
+      file: 'app.component.ts',
+      code: `requiredVal = 0;
+requiredError = false;
+positiveCtrl = new FormControl<number | null>(0, Validators.min(0.01));
+
+validate() {
+  this.requiredError = !this.requiredVal;
+  this.positiveCtrl.markAsTouched();
+  this.positiveCtrl.updateValueAndValidity();
+}`,
     },
   ];
 

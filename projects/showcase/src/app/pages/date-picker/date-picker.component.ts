@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
 
 
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -65,6 +65,43 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         </div>
       </showcase-example>
 
+      <showcase-example [title]="'datePicker.valueFormat' | transloco" [snippets]="usageValueFormat">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'datePicker.valueFormatDesc' | transloco }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <shk-date-picker label="DD-MM-YYYY" view="date" [control]="fmtDate" valueFormat="DD-MM-YYYY" />
+            <div class="text-sm _shk-text-surface-400 mt-2">
+              {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ fmtDate.value || ('datePicker.notSelected' | transloco) }}</code>
+            </div>
+          </div>
+          <div>
+            <shk-date-picker label="DD/MM/YYYY HH:mm" view="date" [showTime]="true" [control]="fmtDateTime" valueFormat="DD/MM/YYYY HH:mm" />
+            <div class="text-sm _shk-text-surface-400 mt-2">
+              {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ fmtDateTime.value || ('datePicker.notSelected' | transloco) }}</code>
+            </div>
+          </div>
+          <div>
+            <shk-date-picker label="MM/YYYY" view="month" [control]="fmtMonth" valueFormat="MM/YYYY" />
+            <div class="text-sm _shk-text-surface-400 mt-2">
+              {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ fmtMonth.value || ('datePicker.notSelected' | transloco) }}</code>
+            </div>
+          </div>
+        </div>
+      </showcase-example>
+
+      <showcase-example [title]="'datePicker.validation' | transloco" [snippets]="usageValidation">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'datePicker.validationDesc' | transloco }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <shk-date-picker [label]="'datePicker.required' | transloco" view="date" [control]="requiredDate" [placeholder]="'datePicker.selectDate' | transloco" />
+          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [control]="requiredDateTime" [placeholder]="'datePicker.selectDateTime' | transloco" />
+          <shk-date-picker [label]="'datePicker.manualError' | transloco" view="date" [control]="manualErrorDate" [errorMessages]="{ notAvailable: 'datePicker.manualErrorMsg' | transloco }" />
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button type="button" (click)="validate()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">{{ 'datePicker.validate' | transloco }}</button>
+          <button type="button" (click)="resetValidation()" class="px-4 py-2 text-sm font-semibold rounded-lg border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] transition-colors">{{ 'datePicker.reset' | transloco }}</button>
+        </div>
+      </showcase-example>
+
       <showcase-example [title]="'datePicker.disabled' | transloco" [snippets]="usageDisabled">
         <shk-date-picker [label]="'datePicker.blockedDate' | transloco" view="date" [disabled]="true" />
       </showcase-example>
@@ -105,6 +142,70 @@ export class DatePickerPage {
   <shk-date-picker label="Fecha de inicio" [formGroup]="form" controlName="startDate" />
   <shk-date-picker label="Fecha fin" [formGroup]="form" controlName="endDate" />
 </form>`,
+    },
+  ];
+
+  fmtDate = new FormControl('05-05-2026');
+  fmtDateTime = new FormControl('');
+  fmtMonth = new FormControl('');
+
+  requiredDate = new FormControl('', Validators.required);
+  requiredDateTime = new FormControl('', Validators.required);
+  manualErrorDate = new FormControl('2026-05-05');
+
+  /** Marks the validation examples as touched so their errors are shown. */
+  validate() {
+    for (const ctrl of [this.requiredDate, this.requiredDateTime]) {
+      ctrl.markAsTouched();
+      ctrl.updateValueAndValidity();
+    }
+    // Manual error (e.g. returned by the backend); cleared when the value changes.
+    this.manualErrorDate.markAsTouched();
+    this.manualErrorDate.setErrors({ notAvailable: true });
+  }
+
+  /** Clears the validation examples. */
+  resetValidation() {
+    this.requiredDate.reset('');
+    this.requiredDateTime.reset('');
+    this.manualErrorDate.reset('2026-05-05');
+  }
+
+  usageValidation: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `fecha = new FormControl('', Validators.required);
+reserva = new FormControl('2026-05-05');
+
+validate() {
+  this.fecha.markAsTouched();
+  this.fecha.updateValueAndValidity();
+  // Error manual (p. ej. devuelto por el backend)
+  this.reserva.markAsTouched();
+  this.reserva.setErrors({ notAvailable: true });
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-date-picker label="Fecha (requerida)" [control]="fecha" />
+<shk-date-picker label="Con error manual" [control]="reserva"
+  [errorMessages]="{ notAvailable: 'La fecha no está disponible' }" />`,
+    },
+  ];
+
+  usageValueFormat: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `// El control recibe y devuelve la fecha en el formato indicado
+fecha = new FormControl('05-05-2026');
+fechaHora = new FormControl('');
+mes = new FormControl('');`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-date-picker label="Fecha" [control]="fecha" valueFormat="DD-MM-YYYY" />
+<shk-date-picker label="Fecha y hora" [showTime]="true" [control]="fechaHora" valueFormat="DD/MM/YYYY HH:mm" />
+<shk-date-picker label="Mes" view="month" [control]="mes" valueFormat="MM/YYYY" />`,
     },
   ];
 

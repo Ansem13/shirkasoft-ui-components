@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { SelectComponent } from '@shirkasoft/ui-components/select';
 
 
@@ -38,6 +38,19 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'select.multiple' | transloco" [snippets]="usageMultiple">
         <shk-select [label]="'select.multipleSelection' | transloco" [options]="countries()" [multiple]="true" [placeholder]="'select.chooseSeveral' | transloco" />
       </showcase-example>
+
+      <showcase-example [title]="'select.validation' | transloco" [snippets]="usageValidation">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'select.validationDesc' | transloco }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <shk-select [label]="'select.required' | transloco" [options]="countries()" [control]="requiredCtrl" [placeholder]="'select.chooseCountry' | transloco" />
+          <shk-select [label]="'select.requiredMultiple' | transloco" [options]="countries()" [multiple]="true" [control]="requiredMultipleCtrl" [placeholder]="'select.chooseSeveral' | transloco" />
+          <shk-select [label]="'select.manualError' | transloco" [options]="countries()" [control]="manualErrorCtrl" [errorMessages]="{ notAvailable: 'select.manualErrorMsg' | transloco }" />
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button type="button" (click)="validate()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">{{ 'select.validate' | transloco }}</button>
+          <button type="button" (click)="resetValidation()" class="px-4 py-2 text-sm font-semibold rounded-lg border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] transition-colors">{{ 'select.reset' | transloco }}</button>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
@@ -46,6 +59,53 @@ export class SelectPage {
   private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
   initialCtrl = new FormControl('mx');
+
+  requiredCtrl = new FormControl<string | null>(null, Validators.required);
+  requiredMultipleCtrl = new FormControl<string[]>([], (c) => (c.value?.length ? null : { required: true }));
+  manualErrorCtrl = new FormControl<string | null>('ar');
+
+  /** Marks the validation examples as touched so their errors are shown. */
+  validate() {
+    for (const ctrl of [this.requiredCtrl, this.requiredMultipleCtrl]) {
+      ctrl.markAsTouched();
+      ctrl.updateValueAndValidity();
+    }
+    // Manual error (e.g. returned by the backend); cleared when the value changes.
+    this.manualErrorCtrl.markAsTouched();
+    this.manualErrorCtrl.setErrors({ notAvailable: true });
+  }
+
+  /** Clears the validation examples. */
+  resetValidation() {
+    this.requiredCtrl.reset(null);
+    this.requiredMultipleCtrl.reset([]);
+    this.manualErrorCtrl.reset('ar');
+  }
+
+  usageValidation: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `country = new FormControl<string | null>(null, Validators.required);
+countries = new FormControl<string[]>([], (c) => (c.value?.length ? null : { required: true }));
+other = new FormControl('ar');
+
+validate() {
+  this.country.markAsTouched();
+  this.country.updateValueAndValidity();
+  // Error manual (p. ej. devuelto por el backend)
+  this.other.markAsTouched();
+  this.other.setErrors({ notAvailable: true });
+}`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-select label="País (requerido)" [options]="options" [control]="country" />
+<shk-select label="Países" [options]="options" [multiple]="true" [control]="countries" />
+<!-- Error manual con setErrors(): mensaje por clave de error -->
+<shk-select label="Con error manual" [options]="options" [control]="other"
+  [errorMessages]="{ notAvailable: 'Este país no está disponible' }" />`,
+    },
+  ];
 
   protected countries = computed(() => {
     void this.translations();

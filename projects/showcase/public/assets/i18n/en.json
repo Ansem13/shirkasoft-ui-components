@@ -203,7 +203,15 @@
       "lemon": "Lemon",
       "mango": "Mango",
       "orange": "Orange"
-    }
+    },
+    "validation": "Validation",
+    "validationDesc": "The border turns red when the control is invalid and has been touched. Press \"Validate\" to mark them as touched.",
+    "required": "Country (required)",
+    "requiredMultiple": "Countries (at least one)",
+    "manualError": "With manual error",
+    "manualErrorMsg": "This country is not available",
+    "validate": "Validate",
+    "reset": "Reset"
   },
   "tablePage": {
     "selection": "Multiple selection",
@@ -339,7 +347,17 @@
     "hour12": "12h time",
     "selectDateTime": "Select date and time...",
     "selectTime": "Select time...",
-    "blockedDate": "Blocked date"
+    "blockedDate": "Blocked date",
+    "valueFormat": "Value format",
+    "valueFormatDesc": "Use valueFormat to set the format in which the FormControl receives and returns the date. Tokens: YYYY, MM, DD, HH, mm, ss.",
+    "value": "Value:",
+    "validation": "Validation",
+    "validationDesc": "The border turns red when a required date is empty, when there is a manual error or when you type an invalid date.",
+    "required": "Date (required)",
+    "manualError": "With manual error",
+    "manualErrorMsg": "The date is not available",
+    "validate": "Validate",
+    "reset": "Reset"
   },
   "priceInput": {
     "desc": "Price input with toggle between currency and percentage.",
@@ -351,7 +369,11 @@
     "required": "Required",
     "thisFieldRequired": "This field is required",
     "withMinimum": "With minimum",
-    "fixedPrice": "Fixed price"
+    "fixedPrice": "Fixed price",
+    "validationDesc": "Without a control, the error is enabled with [showError]. With [control], the border turns red when the FormControl is invalid and has been touched.",
+    "greaterThanZero": "Greater than 0",
+    "greaterThanZeroMsg": "The amount must be greater than 0",
+    "validate": "Validate"
   },
   "fileUpload": {
     "desc": "File upload with drag & drop, preview and validation.",
@@ -365,7 +387,10 @@
     "selectDocs": "Select documents",
     "recommendDocs": "PDF, DOC up to 10 MB, max 5 files",
     "anyFile": "Any file",
-    "chooseFile": "Choose file"
+    "chooseFile": "Choose file",
+    "validation": "Validation",
+    "validationDesc": "Upload a file that is not a PDF or is larger than 100 KB to see the red border and the error message.",
+    "validationLabel": "PDF only, up to 100 KB"
   },
   "chart": {
     "desc": "Charts with Chart.js: bar, line, pie, doughnut, polarArea.",

@@ -55,6 +55,7 @@
   @if (isOpen()) {
     <div
       #dropdownContainer
+      shkPortal
       (keydown)="onKeydown($event)"
       class="shk-select-panel fixed _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg max-h-[240px] overflow-y-auto z-[9999] shadow-lg _shk-scrollbar"
       [style.top]="dropdownPosition().top + 'px'"
