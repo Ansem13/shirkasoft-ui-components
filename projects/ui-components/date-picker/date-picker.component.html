@@ -6,7 +6,7 @@
   }
 
   <div class="relative">
-    <div class="relative">
+    <div #anchor class="relative">
       <input
         [id]="id()"
         type="text"
@@ -48,9 +48,14 @@
 
     @if (isOpen()) {
       <div #overlay shkPortal class="shk-date-picker-overlay">
-      <div class="fixed inset-0 z-40 bg-black/30" (click)="close()"></div>
+      <div class="fixed inset-0 z-40" (click)="close()"></div>
+      <!-- Calendario junto al campo que lo abrio: debajo, o encima si no cabe -->
       <div
-        class="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 p-4 bg-white dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-xl"
+        #panel
+        class="fixed z-50 w-72 p-4 bg-white dark:[background-color:var(--shk-surface-100)] _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-xl"
+        [style.top.px]="panelPosition()?.top ?? 0"
+        [style.left.px]="panelPosition()?.left ?? 0"
+        [style.visibility]="panelPosition() ? 'visible' : 'hidden'"
         (click)="$event.stopPropagation()"
       >
         <!-- DATE VIEW -->

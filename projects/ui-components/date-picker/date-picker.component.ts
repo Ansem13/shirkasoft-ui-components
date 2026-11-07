@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   ElementRef,
+  Injector,
+  afterNextRender,
   DestroyRef,
   HostListener,
   ChangeDetectionStrategy,
@@ -12,6 +14,7 @@ import {
   input,
   signal,
   effect,
+  untracked,
   viewChild,
 } from '@angular/core';
 import {
@@ -262,6 +265,7 @@ export class DatePickerComponent implements ControlValueAccessor {
   private elementRef = inject(ElementRef);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
   private transloco = inject(TranslocoService);
 
   /** HTML id for the input (for label/for pairing). */
@@ -312,6 +316,12 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Overlay (backdrop + calendar), rendered in <body> while open (shkPortal). */
   private overlay = viewChild<ElementRef>('overlay');
+  /** Field the calendar is anchored to. */
+  private anchor = viewChild<ElementRef>('anchor');
+  /** Calendar panel, measured to place it below or above the field. */
+  private panel = viewChild<ElementRef>('panel');
+  /** Fixed position of the calendar next to its field (null until measured). */
+  panelPosition = signal<{ top: number; left: number } | null>(null);
 
   /** Whether the dropdown calendar is open. */
   isOpen = signal(false);
@@ -637,6 +647,20 @@ export class DatePickerComponent implements ControlValueAccessor {
   years: number[] = [];
 
   constructor() {
+    // Scroll de la pagina o de cualquier contenedor (modal, tabla...): el
+    // calendario sigue a su campo. En captura porque el scroll no burbujea.
+    const doc = this.elementRef.nativeElement.ownerDocument as Document;
+    const onScroll = () => this.onViewportChange();
+    doc.addEventListener('scroll', onScroll, true);
+    this.destroyRef.onDestroy(() => doc.removeEventListener('scroll', onScroll, true));
+
+    // Cada vista (anio, mes, dia, hora) tiene otro alto: se recoloca al cambiar.
+    effect(() => {
+      this.currentView();
+      this.clockMode();
+      if (untracked(() => this.isOpen())) this.schedulePosition();
+    });
+
     // Attach error-state subscriptions to the validated control once found.
     effect(() => {
       const ctrl = this.actualControl();
@@ -688,6 +712,43 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
+  /** Keeps the calendar next to its field when the page scrolls or resizes. */
+  @HostListener('window:resize')
+  onViewportChange(): void {
+    if (this.isOpen()) this.positionPanel();
+  }
+
+  /**
+   * Positions the panel right after Angular renders it. A bare
+   * requestAnimationFrame can run before the render (e.g. with eventCoalescing),
+   * find no panel and leave the calendar hidden forever.
+   */
+  private schedulePosition(): void {
+    afterNextRender(() => this.positionPanel(), { injector: this.injector });
+  }
+
+  /**
+   * Places the calendar right below the field; above it when there is no room
+   * below, and always inside the viewport (8px margin).
+   */
+  private positionPanel(): void {
+    const anchor = this.anchor()?.nativeElement as HTMLElement | undefined;
+    const panel = this.panel()?.nativeElement as HTMLElement | undefined;
+    if (!anchor || !panel) return;
+    const margin = 8;
+    const gap = 4;
+    const rect = anchor.getBoundingClientRect();
+    const height = panel.offsetHeight;
+    const width = panel.offsetWidth;
+    let top = rect.bottom + gap;
+    if (top + height > window.innerHeight - margin && rect.top - gap - height >= margin) {
+      top = rect.top - gap - height;
+    }
+    top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    this.panelPosition.set({ top, left });
+  }
+
   /** Closes the dropdown on Escape. */
   @HostListener('document:keydown.escape')
   onEscape(): void {
@@ -706,7 +767,10 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.selectedMonthValue.set(null);
       this.clockMode.set('hours');
       this.isTyping.set(false);
+      this.panelPosition.set(null);
       this.isOpen.set(true);
+      // Se mide cuando el panel ya esta en el DOM (oculto hasta entonces).
+      this.schedulePosition();
     }
   }
 

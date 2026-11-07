@@ -306,9 +306,12 @@ export class ModalComponent {
     }
   }
 
-  /** True when the component exposes both `onSubmit` and a `form`. */
+  /**
+   * True when the component exposes `onSubmit`. The `form` is optional:
+   * without it, validation is skipped and `onSubmit` runs directly.
+   */
   private isDynamicComponent(instance: any): boolean {
-    return typeof instance?.onSubmit === 'function' && instance?.form !== undefined;
+    return typeof instance?.onSubmit === 'function';
   }
 
   /** Unsubscribes outputs and destroys the dynamic component. */
