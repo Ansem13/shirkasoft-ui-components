@@ -179,8 +179,8 @@
                 [attr.aria-sort]="getAriaSort(col)"
                 [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
                 [style.cursor]="col.field !== 'actions' && col.sortable ? 'pointer' : 'default'"
-                [style.width]="col.field === 'actions' ? col.width : resizedWidth(col)"
-                [style.min-width]="col.field === 'actions' ? col.width : resizedWidth(col) || col.minWidth || null"
+                [style.width]="resizedWidth(col) || (col.field === 'actions' ? col.width : null)"
+                [style.min-width]="resizedWidth(col) || (col.field === 'actions' ? col.width : col.minWidth) || null"
                 [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                 class="relative px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 dark:[color:var(--shk-surface-400)] uppercase tracking-wider _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
               >
@@ -224,21 +224,6 @@
                     </div>
                   </div>
 
-                  @if (isResizable()) {
-                    <span
-                      class="shk-col-resizer"
-                      [class.shk-resizing]="resizingField() === col.field"
-                      role="separator"
-                      aria-orientation="vertical"
-                      tabindex="0"
-                      [attr.aria-label]="tr('table.resizeColumn', 'Redimensionar columna') + ': ' + col.header"
-                      [attr.aria-valuenow]="resizedWidthPx(col)"
-                      (pointerdown)="startResize($event, col)"
-                      (click)="$event.stopPropagation()"
-                      (dblclick)="$event.stopPropagation(); resetColumnWidth(col)"
-                      (keydown)="onResizerKeydown($event, col)"
-                    ></span>
-                  }
 
                   <!-- Column filter menu -->
                   @if (col.filter && openFilterField() === col.field && filterDraft(); as draft) {
@@ -441,6 +426,21 @@
                   <div class="flex items-center justify-center">
                     <span>{{ col.header }}</span>
                   </div>
+                }
+                @if (isResizable()) {
+                  <span
+                    class="shk-col-resizer"
+                    [class.shk-resizing]="resizingField() === col.field"
+                    role="separator"
+                    aria-orientation="vertical"
+                    tabindex="0"
+                    [attr.aria-label]="tr('table.resizeColumn', 'Redimensionar columna') + ': ' + col.header"
+                    [attr.aria-valuenow]="resizedWidthPx(col)"
+                    (pointerdown)="startResize($event, col)"
+                    (click)="$event.stopPropagation()"
+                    (dblclick)="$event.stopPropagation(); resetColumnWidth(col)"
+                    (keydown)="onResizerKeydown($event, col)"
+                  ></span>
                 }
               </th>
             }

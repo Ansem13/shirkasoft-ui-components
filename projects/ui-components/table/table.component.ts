@@ -854,18 +854,21 @@ export class TableComponent {
     const rowActionsArray = this.rowActions();
     const translatedHeader = this.actionsHeaderLabel();
     if (showAction && rowActionsArray.length > 0) {
-      const visibleCount = Math.min(rowActionsArray.length, this.MAX_VISIBLE_ACTIONS);
-      const hasDropdown = rowActionsArray.length > this.MAX_VISIBLE_ACTIONS;
-      const extraWidth = hasDropdown ? 40 : 0;
-      let baseWidth: string;
-      if (visibleCount <= 2) {
-        baseWidth = '110px';
-      } else if (visibleCount <= 3) {
-        baseWidth = '130px';
+      // Width from the actions really shown on the current page (each row can
+      // hide some with `isVisible`), not from every action defined.
+      const rows = this.effectiveDisplayedData();
+      let buttons = 0;
+      if (rows.length) {
+        for (const row of rows) {
+          const n = rowActionsArray.filter((a) => this.isRowActionVisible(a, row)).length;
+          const shown = n > this.MAX_VISIBLE_ACTIONS ? this.MAX_VISIBLE_ACTIONS + 1 : n; // +1 = "more" button
+          if (shown > buttons) buttons = shown;
+        }
       } else {
-        baseWidth = '170px';
+        const n = rowActionsArray.length;
+        buttons = n > this.MAX_VISIBLE_ACTIONS ? this.MAX_VISIBLE_ACTIONS + 1 : n;
       }
-      const actionsWidth = `calc(${baseWidth} + ${extraWidth}px)`;
+      const actionsWidth = `${Math.max(this.MIN_ACTIONS_WIDTH, this.ACTIONS_CELL_PADDING + buttons * this.ACTION_BUTTON_WIDTH)}px`;
       return [
         {
           field: 'actions',
@@ -1545,6 +1548,10 @@ export class TableComponent {
 
   /** Minimum width (px) a column can be resized to. */
   private readonly MIN_COLUMN_WIDTH = 60;
+  /** Actions column auto width: button (2rem) + 1px gap, cell padding, header room. */
+  private readonly ACTION_BUTTON_WIDTH = 33;
+  private readonly ACTIONS_CELL_PADDING = 24;
+  private readonly MIN_ACTIONS_WIDTH = 84;
 
   /** Field being resized right now (for the active handle style). */
   resizingField = signal<string | null>(null);
