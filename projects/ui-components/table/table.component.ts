@@ -14,28 +14,145 @@ import {
   DestroyRef,
   HostListener,
   afterEveryRender,
+  afterNextRender,
+  Injector,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { debounceTime, Subject, Subscription } from 'rxjs';
-import { LucideDynamicIcon, LucidePlus } from '@lucide/angular';
+import { debounceTime, Subject } from 'rxjs';
+import {
+  LucideDynamicIcon,
+  LucidePlus,
+  LucideFunnelX,
+  LucideCircleCheck,
+  LucideCircleX,
+  LucideTrash2,
+} from '@lucide/angular';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
 
+/** Match modes available in the column filter menu. */
+export type FilterMatchMode =
+  | 'startsWith'
+  | 'contains'
+  | 'notContains'
+  | 'endsWith'
+  | 'equals'
+  | 'notEquals'
+  | 'lt'
+  | 'lte'
+  | 'gt'
+  | 'gte'
+  | 'dateIs'
+  | 'dateIsNot'
+  | 'dateBefore'
+  | 'dateAfter'
+  | 'in'
+  | 'between';
+
+/** How the rules of a column filter are combined ("Match All" / "Match Any"). */
+export type FilterOperator = 'and' | 'or';
+
+/** A single rule (constraint) of a column filter. */
+export interface FilterRule {
+  matchMode: FilterMatchMode;
+  value: any;
+}
+
+/** Full filter state of a column: operator + one or more rules. */
+export interface ColumnFilterState {
+  operator: FilterOperator;
+  rules: FilterRule[];
+}
+
+/**
+ * Column filter types:
+ * - `text`: text input with match modes (starts with, contains...). `exact` is
+ *   a `text` filter whose default match mode is `equals`.
+ * - `numeric`: number input with match modes (=, ≠, <, ≤, >, ≥).
+ * - `date`: date input with match modes (is, is not, before, after).
+ * - `select`: single option, applied immediately.
+ * - `multiselect`: several options (match mode `in`), applied immediately.
+ * - `boolean`: tri-state checkbox (any / true / false), applied immediately.
+ * - `range`: two-thumb slider (match mode `between`), applied on release.
+ */
+export type ColumnFilterType =
+  | 'text'
+  | 'exact'
+  | 'select'
+  | 'multiselect'
+  | 'numeric'
+  | 'date'
+  | 'boolean'
+  | 'range';
+
+/** Option of a `select` / `multiselect` filter. */
+export interface FilterOption {
+  label: string;
+  value: any;
+  /** Optional image (avatar, flag...) shown next to the label. */
+  image?: string;
+}
+
 export interface Column {
+  /** Row property to display. Supports dot paths (e.g. `'country.name'`). */
   field: string;
   header: string;
   sortable?: boolean;
   filter?: boolean;
   filterPlaceholder?: string;
+  /** Minimum column width used on narrow containers (horizontal scroll). */
   width?: string;
+  /** Minimum column width applied always (e.g. `'12rem'`). */
+  minWidth?: string;
   defaultSort?: true;
-  filterType?: 'text' | 'exact' | 'select';
-  filterOptions?: { label: string; value: any }[];
-  template?: 'text' | 'tag';
+  filterType?: ColumnFilterType;
+  filterOptions?: FilterOption[];
+  /** Row property used to filter (and sort), when different from `field`. Supports dot paths. */
+  filterField?: string;
+  /** Initial match mode of the filter (defaults depend on `filterType`). */
+  filterMatchMode?: FilterMatchMode;
+  /** Shows the match mode selector (default true for text/numeric/date). */
+  showMatchModes?: boolean;
+  /** Shows the "Match All / Match Any" selector (default true for text/numeric/date). */
+  showOperator?: boolean;
+  /** Shows the "Add Rule" button (default true for text/numeric/date). */
+  showAddButton?: boolean;
+  /** Maximum number of rules in the filter menu (default 2). */
+  maxConstraints?: number;
+  /** Title shown at the top of the filter menu (e.g. `'Agent Picker'`). */
+  filterMenuTitle?: string;
+  /** Lower bound of a `range` filter (default 0). */
+  filterMin?: number;
+  /** Upper bound of a `range` filter (default 100). */
+  filterMax?: number;
+  /** Step of a `range` filter (default 1). */
+  filterStep?: number;
+  /**
+   * Cell template:
+   * - `text` (default) · `tag` · `progress` (0-100 bar) · `boolean` (check / cross icon)
+   * - `date` (uses `dateFormat`) · `currency` (uses `currency`)
+   */
+  template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
+  /**
+   * Marks the field as mandatory: with the table's `validateRequired`, rows
+   * where it is empty are highlighted and the cell shows a warning.
+   */
+  required?: boolean;
+  /** Text shown in an empty required cell (default "Falta <header>"). */
+  missingMessage?: string;
+  /** Custom rule to decide whether the value is missing (default: empty value). */
+  isMissing?: (row: any) => boolean;
+  /** Angular date format for `template: 'date'` (default `'dd/MM/yyyy'`). */
+  dateFormat?: string;
+  /** ISO currency code for `template: 'currency'` (default `'USD'`). */
+  currency?: string;
+  /** Image (avatar, flag...) rendered before the text of the cell. */
+  image?: (row: any) => string | undefined;
+  /** Width in px of the cell image (default 28). */
+  imageWidth?: number;
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
   tagSeverity?: (row: any) => TagSeverity | undefined;
@@ -79,8 +196,49 @@ export interface PageChangeEvent {
 }
 
 export interface FilterChangeEvent {
+  /** Value of the first active rule of each filtered column (simple mode). */
   filters: { [key: string]: any };
+  /** Full state (operator + active rules) of each filtered column. */
+  filterMeta: { [key: string]: ColumnFilterState };
 }
+
+/** Internal filter kind (`exact` is a `text` filter). */
+type FilterKind = 'text' | 'numeric' | 'date' | 'select' | 'multiselect' | 'boolean' | 'range';
+
+/** Match modes offered by each filter kind that has a match mode selector. */
+const MATCH_MODES: Partial<Record<FilterKind, FilterMatchMode[]>> = {
+  text: ['startsWith', 'contains', 'notContains', 'endsWith', 'equals', 'notEquals'],
+  numeric: ['equals', 'notEquals', 'lt', 'lte', 'gt', 'gte'],
+  date: ['dateIs', 'dateIsNot', 'dateBefore', 'dateAfter'],
+};
+
+/** Fallback labels used when the `table.filter.*` translations are missing. */
+const FILTER_LABELS: Record<string, string> = {
+  startsWith: 'Empieza con',
+  contains: 'Contiene',
+  notContains: 'No contiene',
+  endsWith: 'Termina con',
+  equals: 'Igual a',
+  notEquals: 'Distinto de',
+  lt: 'Menor que',
+  lte: 'Menor o igual que',
+  gt: 'Mayor que',
+  gte: 'Mayor o igual que',
+  dateIs: 'La fecha es',
+  dateIsNot: 'La fecha no es',
+  dateBefore: 'La fecha es anterior a',
+  dateAfter: 'La fecha es posterior a',
+  matchAll: 'Coincidir todas',
+  matchAny: 'Coincidir alguna',
+  addRule: 'Agregar regla',
+  removeRule: 'Quitar regla',
+  apply: 'Aplicar',
+  clear: 'Limpiar',
+  any: 'Cualquiera',
+  selectedCount: '{{count}} seleccionados',
+  yes: 'Sí',
+  no: 'No',
+};
 
 /**
  * Shirkasoft UI Components.
@@ -92,8 +250,9 @@ export interface FilterChangeEvent {
 let nextTableId = 0;
 
 /**
- * Data table with sorting, column filters, global search, pagination,
- * row/header actions, tag cells and optional server-side mode.
+ * Data table with sorting, column filter menus (match modes,
+ * multiple rules, typed filters), global search, pagination, row/header
+ * actions, tag/progress/boolean cells and optional server-side mode.
  */
 @Component({
   selector: 'shk-table',
@@ -102,7 +261,6 @@ let nextTableId = 0;
   imports: [
     PortalDirective,
     CommonModule,
-    ReactiveFormsModule,
     TranslocoModule,
     LucideDynamicIcon,
     TagComponent,
@@ -222,10 +380,10 @@ let nextTableId = 0;
           table-layout: auto;
           width: 100%;
         }
-        .table-scroll-wrapper th:not([data-shk-actions]):not([data-shk-select]) {
+        .table-scroll-wrapper th:not([data-shk-actions]):not([data-shk-select]):not([data-shk-status]) {
           min-width: var(--shk-col-width, 140px);
         }
-        .table-scroll-wrapper td:not([data-shk-actions]):not([data-shk-select]) {
+        .table-scroll-wrapper td:not([data-shk-actions]):not([data-shk-select]):not([data-shk-status]) {
           min-width: var(--shk-col-width, 140px);
           max-width: var(--shk-col-width, 140px);
         }
@@ -273,6 +431,219 @@ let nextTableId = 0;
         white-space: nowrap;
         border: 0;
       }
+
+      /* ---------- Required fields validation ---------- */
+      th[data-shk-status],
+      td[data-shk-status] {
+        width: 2rem;
+        min-width: 2rem;
+      }
+      tr.shk-row-missing {
+        background-color: color-mix(in srgb, var(--shk-warning-400) 9%, transparent);
+      }
+      tr.shk-row-missing > td:first-child {
+        box-shadow: inset 3px 0 0 var(--shk-warning-400);
+      }
+      table.shk-row-hover tbody tr.shk-row-missing.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-warning-400) 15%, transparent);
+      }
+      .shk-missing-icon,
+      .shk-missing-cell {
+        color: var(--shk-warning-600);
+      }
+      :host-context(.dark) .shk-missing-icon,
+      :host-context(.dark) .shk-missing-cell {
+        color: var(--shk-warning-400);
+      }
+      .shk-missing-summary {
+        color: var(--shk-warning-800);
+        background-color: var(--shk-warning-50);
+        border: 1px solid color-mix(in srgb, var(--shk-warning-400) 45%, transparent);
+      }
+
+      /* ---------- Row hover / optional gridlines ---------- */
+      table.shk-row-hover tbody tr.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-primary-50) 30%, transparent);
+      }
+      :host-context(.dark) table.shk-row-hover tbody tr.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 10%, transparent);
+      }
+      table.shk-gridlines th,
+      table.shk-gridlines td {
+        border-right: 1px solid var(--shk-surface-200);
+      }
+      table.shk-gridlines th:last-child,
+      table.shk-gridlines td:last-child {
+        border-right: 0;
+      }
+      :host-context(.dark) table.shk-gridlines th,
+      :host-context(.dark) table.shk-gridlines td {
+        border-right-color: var(--shk-surface-200);
+      }
+
+      /* Column resize handle (gridlines + resizableColumns). */
+      .shk-col-resizer {
+        position: absolute;
+        top: 0;
+        right: -4px;
+        z-index: 1;
+        width: 8px;
+        height: 100%;
+        cursor: col-resize;
+        touch-action: none;
+      }
+      .shk-col-resizer::after {
+        content: '';
+        position: absolute;
+        top: 20%;
+        bottom: 20%;
+        left: 3px;
+        width: 2px;
+        border-radius: 1px;
+        background-color: transparent;
+        transition: background-color 0.15s ease;
+      }
+      .shk-col-resizer:hover::after,
+      .shk-col-resizer:focus-visible::after,
+      .shk-col-resizer.shk-resizing::after {
+        background-color: var(--shk-primary-500);
+      }
+      .shk-col-resizer:focus-visible {
+        outline: none;
+      }
+      th:last-child .shk-col-resizer {
+        right: 0;
+      }
+
+      /* ---------- Filter menu controls (library input look) ---------- */
+      .shk-filter-input,
+      .shk-filter-select {
+        width: 100%;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+        border-radius: 0.375rem;
+        border: 1px solid var(--shk-surface-200);
+        background-color: #fff;
+        color: var(--shk-surface-700);
+      }
+      .dark .shk-filter-input,
+      .dark .shk-filter-select {
+        background-color: var(--shk-surface-100);
+        border-color: var(--shk-surface-200);
+        color-scheme: dark;
+      }
+      .shk-filter-input::placeholder {
+        color: var(--shk-surface-400);
+      }
+      select.shk-filter-select {
+        appearance: none;
+        padding-right: 1.75rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5rem center;
+        cursor: pointer;
+      }
+      button.shk-filter-select {
+        cursor: pointer;
+      }
+      .shk-filter-input:focus,
+      .shk-filter-select:focus {
+        outline: none;
+        border-color: var(--shk-primary-500);
+        box-shadow: 0 0 0 1px var(--shk-primary-500);
+      }
+
+      /* Checkbox box (multiselect options and boolean filter). */
+      .shk-checkbox-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 0.1875rem;
+        border: 1px solid var(--shk-surface-300);
+        background-color: #fff;
+        color: #fff;
+      }
+      .dark .shk-checkbox-box {
+        background-color: var(--shk-surface-100);
+      }
+      .shk-checkbox-box.shk-checked {
+        background-color: var(--shk-primary-500);
+        border-color: var(--shk-primary-500);
+      }
+      .shk-checkbox-box svg {
+        width: 0.625rem;
+        height: 0.625rem;
+      }
+
+      /* Two-thumb range slider. */
+      .shk-range {
+        position: relative;
+        height: 1rem;
+        margin: 0.5rem 0.375rem 0.375rem;
+      }
+      .shk-range-track,
+      .shk-range-fill {
+        position: absolute;
+        top: 50%;
+        height: 0.1875rem;
+        transform: translateY(-50%);
+        border-radius: 9999px;
+      }
+      .shk-range-track {
+        left: 0;
+        right: 0;
+        background-color: var(--shk-surface-200);
+      }
+      .shk-range-fill {
+        background-color: var(--shk-primary-500);
+      }
+      .shk-range input[type='range'] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        margin: 0;
+        background: transparent;
+        pointer-events: none;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+      .shk-range input[type='range']::-webkit-slider-thumb {
+        pointer-events: auto;
+        -webkit-appearance: none;
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 9999px;
+        background: #fff;
+        border: 2px solid var(--shk-primary-500);
+        cursor: grab;
+      }
+      .shk-range input[type='range']::-moz-range-thumb {
+        pointer-events: auto;
+        width: 0.625rem;
+        height: 0.625rem;
+        border-radius: 9999px;
+        background: #fff;
+        border: 2px solid var(--shk-primary-500);
+        cursor: grab;
+      }
+
+      /* Progress cell. */
+      .shk-progress {
+        height: 0.375rem;
+        min-width: 5rem;
+        border-radius: 9999px;
+        background-color: var(--shk-surface-200);
+        overflow: hidden;
+      }
+      .shk-progress > div {
+        height: 100%;
+        border-radius: inherit;
+        background-color: var(--shk-primary-500);
+      }
     `,
   ],
 })
@@ -280,13 +651,21 @@ export class TableComponent {
   /** Unique id prefix so several tables on the same page don't share element ids. */
   protected readonly uid = `shk-table-${nextTableId++}`;
 
-  private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private transloco = inject(TranslocoService);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
 
-/** Maps icon names to lucide components, falling back to a plus icon. */
+  /** Maps icon names to lucide components, falling back to a plus icon. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucidePlus);
+
+  /** Icons used directly by the template (not part of the central map). */
+  protected readonly icons = {
+    clear: LucideFunnelX,
+    yes: LucideCircleCheck,
+    no: LucideCircleX,
+    trash: LucideTrash2,
+  };
 
   /**
    * Minimum width applied to each column (except `actions`, which keeps its
@@ -298,7 +677,7 @@ export class TableComponent {
 
   /** Returns the effective CSS width for a column ('actions' included). */
   getColumnWidth(col: Column): string {
-    return col.width || this.DEFAULT_COLUMN_WIDTH;
+    return this.resizedWidth(col) || col.width || this.DEFAULT_COLUMN_WIDTH;
   }
 
   /** Signal with the translated "Actions" header label. */
@@ -342,6 +721,11 @@ export class TableComponent {
   showSearch = input<boolean>(true);
   /** Placeholder for the global search input. */
   searchPlaceholder = input<string>('');
+  /**
+   * Fields (dot paths allowed) searched by the global search. When empty,
+   * every primitive top-level value of the row is searched.
+   */
+  globalFilterFields = input<string[]>([]);
   /** Message shown when there are no rows. */
   emptyMessage = input<string>('');
   /** Enables server-side pagination/filtering/sorting mode. */
@@ -352,6 +736,39 @@ export class TableComponent {
   filters = input<{ label: string; value: string }[]>([]);
   /** Currently active filter chip value. */
   activeFilter = input<string>('');
+
+  /** Draws vertical lines between columns (grid look). */
+  showGridlines = input<boolean>(false);
+  /**
+   * With `showGridlines`, lets the user widen/narrow columns by dragging the
+   * header border (double click resets, arrow keys adjust).
+   */
+  resizableColumns = input<boolean>(true);
+  /**
+   * Highlights rows where a `required` column is empty: warning row, an icon
+   * listing the missing fields and a "Falta …" text in the empty cell.
+   */
+  validateRequired = input<boolean>(false);
+  /**
+   * Column widths (px) keyed by field. Two-way bindable via
+   * `[(columnWidths)]` to restore/save them yourself.
+   */
+  columnWidths = model<Record<string, number>>({});
+  /**
+   * When set, column widths are saved in the browser storage under this key
+   * and restored on load (they take precedence over `columnWidths`).
+   */
+  stateKey = input<string>('');
+  /** Storage used with `stateKey`. */
+  stateStorage = input<'local' | 'session'>('local');
+  /** Highlights the row under the pointer. */
+  rowHover = input<boolean>(true);
+  /** Shows the "Clear" button that resets search, column filters and sort. */
+  showClearButton = input<boolean>(true);
+  /** Shows the "X to Y of Z" report in the paginator. */
+  showPageReport = input<boolean>(true);
+  /** Shows the rows-per-page selector in the paginator. */
+  showRowsPerPage = input<boolean>(true);
 
   /** Whether to render the leading checkbox column for multi-row selection. */
   selectable = input<boolean>(false);
@@ -371,12 +788,14 @@ export class TableComponent {
   refresh = output<void>();
   /** Emits page changes (server-side mode) with first/rows/page info. */
   pageChange = output<PageChangeEvent>();
-  /** Emits the active column filters. */
+  /** Emits the active column filters (server-side mode). */
   filterChange = output<FilterChangeEvent>();
   /** Emits the debounced global search term. */
   searchChange = output<string>();
   /** Emits when a filter chip is clicked. */
   filterClick = output<string>();
+  /** Emits when a column is resized (`width` in px, `null` when reset to auto). */
+  columnResize = output<{ field: string; width: number | null }>();
 
   /** Internal copy of the input data used as the base for search/filter. */
   private originalData = signal<any[]>([]);
@@ -390,8 +809,6 @@ export class TableComponent {
   localTotalRecords = signal<number>(0);
   /** Index of the first row of the current page. */
   first = signal<number>(0);
-  /** Visibility map for each column filter input. */
-  showFilterInput = signal<{ [key: string]: boolean }>({});
   /** Current global search term. */
   searchQuery = signal<string>('');
   /** Currently sorted field. */
@@ -401,6 +818,15 @@ export class TableComponent {
   /** Local rows per page, kept in sync with the `rowsPerPage` input. */
   rowsPerPageLocal = linkedSignal(() => this.rowsPerPage());
 
+  /** Applied filter state of each filterable column, keyed by field. */
+  filterState = signal<Record<string, ColumnFilterState>>({});
+  /** Field whose filter menu is open (only one at a time). */
+  openFilterField = signal<string | null>(null);
+  /** Filter being edited in the open menu (committed on Apply). */
+  filterDraft = signal<ColumnFilterState | null>(null);
+  /** Whether the option list of the multiselect filter is expanded. */
+  multiselectOpen = signal<boolean>(false);
+
   /** Total number of pages based on the effective record count. */
   totalPages = computed(() =>
     Math.max(1, Math.ceil(this.effectiveTotalRecords() / this.rowsPerPageLocal())),
@@ -408,8 +834,8 @@ export class TableComponent {
   /** Current page number (1-based). */
   currentPage = computed(() => Math.floor(this.first() / this.rowsPerPageLocal()) + 1);
 
-  /** Reactive form holding the value of each column filter. */
-  columnFiltersForm!: FormGroup;
+  /** Whether any column can be filtered. */
+  hasFilterableColumns = computed(() => this.columns().some((c) => c.filter));
 
   /** Subjects used to debounce column filters (server mode) and search. */
   private filterSubject = new Subject<void>();
@@ -417,10 +843,9 @@ export class TableComponent {
 
   /**
    * Signature of the last built set of filterable fields (+filter type) to
-   * avoid rebuilding the form (and losing user input) on reference changes.
+   * avoid resetting the filters (and losing user input) on reference changes.
    */
   private lastFilterFieldsSignature = '';
-  private columnFilterSubscriptions: Subscription[] = [];
 
   /** Columns array with the leading `actions` column when row actions exist. */
   columnsWithActions = computed<Column[]>(() => {
@@ -490,7 +915,75 @@ export class TableComponent {
   });
 
   /** Number of rendered columns, including the selection column. */
-  totalColspan = computed(() => this.columnsWithActions().length + (this.selectable() ? 1 : 0));
+  totalColspan = computed(
+    () =>
+      this.columnsWithActions().length +
+      (this.selectable() ? 1 : 0) +
+      (this.validateRequired() ? 1 : 0),
+  );
+
+  // ---------------------------------------------------------------------------
+  // Required fields validation
+  // ---------------------------------------------------------------------------
+
+  /** Columns checked by the validation (empty when it's disabled). */
+  private requiredColumns = computed(() =>
+    this.validateRequired() ? this.columns().filter((c) => c.required) : [],
+  );
+
+  /** Whether a value counts as missing: null, undefined, blank text or empty array. */
+  private isEmptyValue(value: any): boolean {
+    if (value === null || value === undefined) return true;
+    if (typeof value === 'string') return value.trim() === '';
+    if (Array.isArray(value)) return value.length === 0;
+    return false;
+  }
+
+  private columnMissing(col: Column, row: any): boolean {
+    return col.isMissing ? !!col.isMissing(row) : this.isEmptyValue(this.resolveField(row, col.field));
+  }
+
+  /** Missing required columns of each displayed row (cached per render). */
+  private missingByRow = computed(() => {
+    const cols = this.requiredColumns();
+    const map = new Map<any, Column[]>();
+    if (!cols.length) return map;
+    for (const row of this.effectiveDisplayedData()) {
+      map.set(row, cols.filter((c) => this.columnMissing(c, row)));
+    }
+    return map;
+  });
+
+  /** Required columns that are empty in the row. */
+  missingFields(row: any): Column[] {
+    return this.missingByRow().get(row) ?? [];
+  }
+
+  /** Whether a cell is a required field without value. */
+  isCellMissing(col: Column, row: any): boolean {
+    return !!col.required && this.missingFields(row).includes(col);
+  }
+
+  /**
+   * Number of rows with missing data in the whole dataset (client mode) or in
+   * the current page (server mode).
+   */
+  missingRowsCount = computed(() => {
+    const cols = this.requiredColumns();
+    if (!cols.length) return 0;
+    const rows = this.serverSide() ? this.data() : this.originalData();
+    return rows.filter((row) => cols.some((c) => this.columnMissing(c, row))).length;
+  });
+
+  protected missingCellMessage(col: Column): string {
+    return col.missingMessage || this.tr('table.missing.cell', 'Falta {{field}}', { field: col.header });
+  }
+
+  protected missingRowMessage(missing: Column[]): string {
+    return this.tr('table.missing.row', 'Faltan datos: {{fields}}', {
+      fields: missing.map((c) => c.header).join(', '),
+    });
+  }
 
   /** Total records: server-provided in server mode, locally computed otherwise. */
   effectiveTotalRecords = computed(() => {
@@ -525,7 +1018,6 @@ export class TableComponent {
   });
 
   constructor() {
-    this.columnFiltersForm = this.fb.group({});
     this.destroyRef.onDestroy(() => this.filterListenersCleanup?.());
 
     // Close the filter popup if its header cell was removed (e.g. the column
@@ -578,7 +1070,28 @@ export class TableComponent {
       });
     });
 
-    // Rebuild the column filter form whenever the columns change.
+    // Restore the saved column widths whenever the state key/storage changes.
+    effect(() => {
+      const key = this.stateKey();
+      const storage = this.stateStorage();
+      untracked(() => {
+        if (!key) return;
+        const saved = this.readStoredWidths(key, storage);
+        if (saved) this.columnWidths.set(saved);
+      });
+    });
+
+    // Save the column widths when they change (not on every pixel of a drag).
+    effect(() => {
+      const widths = this.columnWidths();
+      const resizing = this.resizingField();
+      const key = this.stateKey();
+      const storage = this.stateStorage();
+      if (!key || resizing) return;
+      untracked(() => this.writeStoredWidths(key, storage, widths));
+    });
+
+    // Rebuild the column filter state whenever the columns change.
     effect(() => {
       const cols = this.columns();
       untracked(() => {
@@ -604,7 +1117,7 @@ export class TableComponent {
 
     // Apply the global search locally whenever the term changes.
     effect(() => {
-      const query = this.searchQuery();
+      this.searchQuery();
       untracked(() => {
         if (!this.serverSide()) {
           this.applySearch();
@@ -613,90 +1126,287 @@ export class TableComponent {
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Translations
+  // ---------------------------------------------------------------------------
+
   /**
-   * Builds (or keeps) the reactive form with one control per filterable
-   * column. The form is only rebuilt when the set of filterable
-   * fields/filter types changes, preserving the values already typed by the
-   * user otherwise. Previous subscriptions are unsubscribed to avoid leaks.
+   * Translates a key, falling back to a built-in (Spanish) label when the app
+   * doesn't provide it. Reads the translation signals so template calls are
+   * re-evaluated when the language or the loaded translations change.
+   */
+  protected tr(key: string, fallback: string, params?: Record<string, unknown>): string {
+    this.translations();
+    this.currentLang();
+    const value = this.transloco.translate(key, params);
+    if (value && value !== key) return value;
+    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => String(params?.[name] ?? ''));
+  }
+
+  /** Translated label of a filter menu text (`table.filter.<name>`). */
+  protected filterLabel(name: string, params?: Record<string, unknown>): string {
+    return this.tr(`table.filter.${name}`, FILTER_LABELS[name] ?? name, params);
+  }
+
+  /** Translated label of a match mode (`table.filter.matchModes.<mode>`). */
+  protected matchModeLabel(mode: FilterMatchMode): string {
+    return this.tr(`table.filter.matchModes.${mode}`, FILTER_LABELS[mode] ?? mode);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Field helpers
+  // ---------------------------------------------------------------------------
+
+  /** Reads a row value by field name or dot path (`'country.name'`). */
+  resolveField(row: any, path: string): any {
+    if (row == null || !path) return undefined;
+    if (typeof row === 'object' && path in row) return row[path];
+    return path.split('.').reduce((obj, key) => (obj == null ? undefined : obj[key]), row);
+  }
+
+  /** Field used to filter/sort a column. */
+  private filterFieldOf(col: Column): string {
+    return col.filterField || col.field;
+  }
+
+  /** Lowercases and strips diacritics so "garcia" matches "García". */
+  private normalize(value: any): string {
+    return String(value ?? '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLocaleLowerCase();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Column filter state
+  // ---------------------------------------------------------------------------
+
+  /** Internal filter kind of a column. */
+  filterKind(col: Column): FilterKind {
+    const type = col.filterType ?? 'text';
+    return type === 'exact' ? 'text' : type;
+  }
+
+  /** Match modes offered by a column's filter menu. */
+  matchModesFor(col: Column): FilterMatchMode[] {
+    return MATCH_MODES[this.filterKind(col)] ?? [];
+  }
+
+  /** Default match mode of a column's filter. */
+  private defaultMatchMode(col: Column): FilterMatchMode {
+    if (col.filterMatchMode) return col.filterMatchMode;
+    switch (this.filterKind(col)) {
+      case 'text':
+        return col.filterType === 'exact' ? 'equals' : 'contains';
+      case 'numeric':
+        return 'equals';
+      case 'date':
+        return 'dateIs';
+      case 'multiselect':
+        return 'in';
+      case 'range':
+        return 'between';
+      default:
+        return 'equals';
+    }
+  }
+
+  /** Whether the column's filter kind supports match modes / several rules. */
+  private supportsRules(col: Column): boolean {
+    return !!MATCH_MODES[this.filterKind(col)];
+  }
+
+  showMatchModesFor(col: Column): boolean {
+    return this.supportsRules(col) && col.showMatchModes !== false;
+  }
+
+  showOperatorFor(col: Column): boolean {
+    return this.supportsRules(col) && col.showOperator !== false;
+  }
+
+  canAddRule(col: Column): boolean {
+    const draft = this.filterDraft();
+    return (
+      this.supportsRules(col) &&
+      col.showAddButton !== false &&
+      !!draft &&
+      draft.rules.length < (col.maxConstraints ?? 2)
+    );
+  }
+
+  /** Whether changes are applied as soon as the value changes (no Apply needed). */
+  private appliesImmediately(col: Column): boolean {
+    return !this.supportsRules(col);
+  }
+
+  /** Empty filter state of a column. */
+  private emptyFilterState(col: Column): ColumnFilterState {
+    return { operator: 'and', rules: [{ matchMode: this.defaultMatchMode(col), value: null }] };
+  }
+
+  private cloneState(state: ColumnFilterState): ColumnFilterState {
+    return {
+      operator: state.operator,
+      rules: state.rules.map((r) => ({
+        matchMode: r.matchMode,
+        value: Array.isArray(r.value) ? [...r.value] : r.value,
+      })),
+    };
+  }
+
+  /** Bounds of a `range` filter. */
+  rangeBounds(col: Column): [number, number] {
+    return [col.filterMin ?? 0, col.filterMax ?? 100];
+  }
+
+  /** Whether a rule has a value that actually filters. */
+  private isRuleActive(col: Column, rule: FilterRule): boolean {
+    const value = rule.value;
+    if (value === null || value === undefined || value === '') return false;
+    if (this.filterKind(col) === 'range') {
+      if (!Array.isArray(value) || value.length !== 2) return false;
+      const [min, max] = this.rangeBounds(col);
+      return value[0] > min || value[1] < max;
+    }
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  }
+
+  private activeRules(col: Column, state?: ColumnFilterState): FilterRule[] {
+    return (state?.rules ?? []).filter((r) => this.isRuleActive(col, r));
+  }
+
+  /** Converts a Date / ISO string / timestamp into a local midnight timestamp. */
+  private toDay(value: any): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    let date: Date;
+    if (value instanceof Date) {
+      date = value;
+    } else if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [y, m, d] = value.split('-').map(Number);
+      date = new Date(y, m - 1, d);
+    } else {
+      date = new Date(value);
+    }
+    if (isNaN(date.getTime())) return null;
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  }
+
+  /** Evaluates one rule against a cell value. */
+  private matchRule(col: Column, cell: any, rule: FilterRule): boolean {
+    const value = rule.value;
+    switch (rule.matchMode) {
+      case 'startsWith':
+        return this.normalize(cell).startsWith(this.normalize(value));
+      case 'contains':
+        return this.normalize(cell).includes(this.normalize(value));
+      case 'notContains':
+        return !this.normalize(cell).includes(this.normalize(value));
+      case 'endsWith':
+        return this.normalize(cell).endsWith(this.normalize(value));
+      case 'equals':
+      case 'notEquals': {
+        let equal: boolean;
+        const kind = this.filterKind(col);
+        if (kind === 'numeric') {
+          equal = cell !== null && cell !== undefined && cell !== '' && Number(cell) === Number(value);
+        } else if (kind === 'boolean') {
+          equal = Boolean(cell) === Boolean(value);
+        } else if (kind === 'select') {
+          equal = cell == value;
+        } else {
+          equal = this.normalize(cell) === this.normalize(value);
+        }
+        return rule.matchMode === 'equals' ? equal : !equal;
+      }
+      case 'lt':
+      case 'lte':
+      case 'gt':
+      case 'gte': {
+        if (cell === null || cell === undefined || cell === '') return false;
+        const a = Number(cell);
+        const b = Number(value);
+        if (isNaN(a) || isNaN(b)) return false;
+        if (rule.matchMode === 'lt') return a < b;
+        if (rule.matchMode === 'lte') return a <= b;
+        if (rule.matchMode === 'gt') return a > b;
+        return a >= b;
+      }
+      case 'dateIs':
+      case 'dateIsNot':
+      case 'dateBefore':
+      case 'dateAfter': {
+        const a = this.toDay(cell);
+        const b = this.toDay(value);
+        if (b === null) return true;
+        if (a === null) return rule.matchMode === 'dateIsNot';
+        if (rule.matchMode === 'dateIs') return a === b;
+        if (rule.matchMode === 'dateIsNot') return a !== b;
+        if (rule.matchMode === 'dateBefore') return a < b;
+        return a > b;
+      }
+      case 'in':
+        return (value as any[]).some((v) => v == cell);
+      case 'between': {
+        if (cell === null || cell === undefined || cell === '') return false;
+        const n = Number(cell);
+        return n >= value[0] && n <= value[1];
+      }
+      default:
+        return true;
+    }
+  }
+
+  /**
+   * Keeps one filter state per filterable column. The state is only reset
+   * when the set of filterable fields/filter types changes, preserving what
+   * the user already applied otherwise.
    */
   private setupColumnFilters(cols: Column[]) {
     const filterableCols = cols.filter((c) => c.filter);
     const signature = filterableCols.map((c) => `${c.field}:${c.filterType ?? 'text'}`).join('|');
-
-    if (signature === this.lastFilterFieldsSignature && this.columnFiltersForm) {
-      return;
-    }
+    if (signature === this.lastFilterFieldsSignature) return;
     this.lastFilterFieldsSignature = signature;
 
-    // Clean up previous subscriptions before rebuilding.
-    this.columnFilterSubscriptions.forEach((sub) => sub.unsubscribe());
-    this.columnFilterSubscriptions = [];
-
-    const previousValues: { [key: string]: any } = {};
-    if (this.columnFiltersForm) {
-      Object.keys(this.columnFiltersForm.controls).forEach((field) => {
-        previousValues[field] = this.columnFiltersForm.get(field)?.value;
-      });
-    }
-
-    const filterControls: any = {};
-    const filterVisibility: { [key: string]: boolean } = { ...this.showFilterInput() };
+    const previous = this.filterState();
+    const next: Record<string, ColumnFilterState> = {};
     filterableCols.forEach((col) => {
-      const defaultValue = col.filterType === 'select' ? null : '';
-      const preserved = previousValues.hasOwnProperty(col.field)
-        ? previousValues[col.field]
-        : defaultValue;
-      filterControls[col.field] = [preserved];
-      if (!(col.field in filterVisibility)) {
-        filterVisibility[col.field] = false;
-      }
+      next[col.field] = previous[col.field] ?? this.emptyFilterState(col);
     });
-
-    this.columnFiltersForm = this.fb.group(filterControls);
-    this.showFilterInput.set(filterVisibility);
-
-    Object.keys(this.columnFiltersForm.controls).forEach((field) => {
-      const sub = this.columnFiltersForm
-        .get(field)
-        ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.first.set(0);
-          if (this.serverSide()) {
-            this.filterSubject.next();
-          } else {
-            this.applyFilters();
-          }
-          this.cdr.markForCheck();
-        });
-      if (sub) {
-        this.columnFilterSubscriptions.push(sub);
-      }
-    });
+    this.filterState.set(next);
   }
 
-  /** Collects the non-empty column filter values and emits them. */
+  /** Collects the active column filters and emits them. */
   private emitFilterChange() {
     const filters: { [key: string]: any } = {};
-    Object.keys(this.columnFiltersForm.controls).forEach((field) => {
-      const value = this.columnFiltersForm.get(field)?.value;
-      if (value !== null && value !== undefined && value !== '') {
-        filters[field] = value;
-      }
+    const filterMeta: { [key: string]: ColumnFilterState } = {};
+    const state = this.filterState();
+    this.columns().forEach((col) => {
+      if (!col.filter) return;
+      const rules = this.activeRules(col, state[col.field]);
+      if (rules.length === 0) return;
+      const key = this.filterFieldOf(col);
+      filters[key] = rules[0].value;
+      filterMeta[key] = this.cloneState({ operator: state[col.field].operator, rules });
     });
-    this.filterChange.emit({ filters });
+    this.filterChange.emit({ filters, filterMeta });
   }
 
   /** Applies the global search over the original data (client mode). */
   private applySearch() {
     const original = this.originalData();
-    const query = this.searchQuery().toLowerCase();
+    const query = this.normalize(this.searchQuery().trim());
     if (!query) {
       this.searchedData.set([...original]);
     } else {
+      const fields = this.globalFilterFields();
       const filtered = original.filter((item) => {
-        return Object.values(item).some((val) => {
+        const values = fields.length
+          ? fields.map((f) => this.resolveField(item, f))
+          : Object.values(item ?? {}).filter((v) => v === null || typeof v !== 'object' || v instanceof Date);
+        return values.some((val) => {
           if (val === null || val === undefined) return false;
-          return String(val).toLowerCase().includes(query);
+          return this.normalize(val).includes(query);
         });
       });
       this.searchedData.set(filtered);
@@ -710,31 +1420,24 @@ export class TableComponent {
   }
 
   /**
-   * Applies every column filter on top of the searched data using each
-   * column's `filterType` ('select', 'exact' or text contains).
+   * Applies every column filter on top of the searched data. The active rules
+   * of a column are combined with its operator (Match All / Match Any).
    */
   private applyColumnFilters() {
-    const data = this.searchedData();
-    let filtered = [...data];
+    let filtered = [...this.searchedData()];
+    const state = this.filterState();
     this.columns().forEach((col) => {
-      if (col.filter) {
-        const filterValue = this.columnFiltersForm.get(col.field)?.value;
-        if (filterValue !== null && filterValue !== undefined && filterValue !== '') {
-          if (col.filterType === 'select') {
-            filtered = filtered.filter((item) => item[col.field] == filterValue);
-          } else if (col.filterType === 'exact') {
-            const searchTerm = String(filterValue).toLowerCase();
-            filtered = filtered.filter(
-              (item) => String(item[col.field] ?? '').toLowerCase() === searchTerm,
-            );
-          } else {
-            const searchTerm = String(filterValue).toLowerCase();
-            filtered = filtered.filter((item) =>
-              String(item[col.field] ?? '').toLowerCase().includes(searchTerm),
-            );
-          }
-        }
-      }
+      if (!col.filter) return;
+      const colState = state[col.field];
+      const rules = this.activeRules(col, colState);
+      if (rules.length === 0) return;
+      const field = this.filterFieldOf(col);
+      filtered = filtered.filter((item) => {
+        const cell = this.resolveField(item, field);
+        return colState.operator === 'or'
+          ? rules.some((r) => this.matchRule(col, cell, r))
+          : rules.every((r) => this.matchRule(col, cell, r));
+      });
     });
     this.filteredData.set(filtered);
     this.localTotalRecords.set(filtered.length);
@@ -742,14 +1445,28 @@ export class TableComponent {
     this.updateDisplayedData();
   }
 
+  /** Re-runs filtering after a filter state change. */
+  private onFiltersChanged() {
+    this.first.set(0);
+    if (this.serverSide()) {
+      this.filterSubject.next();
+    } else {
+      this.applyFilters();
+    }
+    this.cdr.markForCheck();
+  }
+
   /** Slices the filtered rows for the current page. */
   private updateDisplayedData() {
     const filtered = this.filteredData();
     const firstIndex = this.first();
     const rows = this.rowsPerPageLocal();
-    const displayed = filtered.slice(firstIndex, firstIndex + rows);
-    this.displayedData.set(displayed);
+    this.displayedData.set(filtered.slice(firstIndex, firstIndex + rows));
   }
+
+  // ---------------------------------------------------------------------------
+  // Selection
+  // ---------------------------------------------------------------------------
 
   /** Identity used for a row inside the selection. */
   private getSelectionKey(row: any): any {
@@ -822,6 +1539,172 @@ export class TableComponent {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Column resizing
+  // ---------------------------------------------------------------------------
+
+  /** Minimum width (px) a column can be resized to. */
+  private readonly MIN_COLUMN_WIDTH = 60;
+
+  /** Field being resized right now (for the active handle style). */
+  resizingField = signal<string | null>(null);
+  /** Set right after a drag so the click that ends it doesn't sort the column. */
+  private suppressHeaderClick = false;
+
+  /** Whether columns can be resized (only with gridlines). */
+  isResizable = computed(() => this.showGridlines() && this.resizableColumns());
+
+  /** CSS width of a resized column, or null when it uses the automatic width. */
+  resizedWidth(col: Column): string | null {
+    const width = this.isResizable() ? this.columnWidths()[col.field] : undefined;
+    return width ? `${width}px` : null;
+  }
+
+  resizedWidthPx(col: Column): number | null {
+    return this.columnWidths()[col.field] ?? null;
+  }
+
+  /** Header click: sorts unless the click is the end of a resize drag. */
+  onHeaderClick(col: Column) {
+    if (this.suppressHeaderClick) return;
+    if (col.field !== 'actions' && col.sortable) this.toggleSort(col.field);
+  }
+
+  /** Starts dragging the right border of a header cell. */
+  startResize(event: PointerEvent, col: Column) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const th = (event.target as HTMLElement).closest('th');
+    if (!th) return;
+    const startX = event.clientX;
+    const startWidth = th.getBoundingClientRect().width;
+    let moved = false;
+    this.resizingField.set(col.field);
+    const body = document.body;
+    const previousCursor = body.style.cursor;
+    const previousSelect = body.style.userSelect;
+    body.style.cursor = 'col-resize';
+    body.style.userSelect = 'none';
+
+    const onMove = (e: PointerEvent) => {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 2) moved = true;
+      this.setColumnWidth(col, startWidth + dx, false);
+    };
+    const onUp = () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      body.style.cursor = previousCursor;
+      body.style.userSelect = previousSelect;
+      this.resizingField.set(null);
+      // Keep the width actually rendered (content can't shrink below its minimum).
+      if (moved) this.syncRenderedWidth(col, th);
+      if (moved) {
+        this.suppressHeaderClick = true;
+        setTimeout(() => (this.suppressHeaderClick = false));
+        this.columnResize.emit({ field: col.field, width: this.columnWidths()[col.field] ?? null });
+      }
+      this.cdr.markForCheck();
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  }
+
+  /** Arrow keys on the handle widen/narrow the column (Shift = bigger steps). */
+  onResizerKeydown(event: KeyboardEvent, col: Column) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const th = (event.target as HTMLElement).closest('th');
+    if (!th) return;
+    const step = event.shiftKey ? 50 : 10;
+    const base = this.columnWidths()[col.field] ?? th.getBoundingClientRect().width;
+    this.setColumnWidth(col, base + (event.key === 'ArrowRight' ? step : -step), true);
+    this.syncRenderedWidth(col, th);
+  }
+
+  /** Stores the width the column really has (it may be wider than requested). */
+  private syncRenderedWidth(col: Column, th: HTMLElement) {
+    // Read it after the requested width has been rendered.
+    afterNextRender(
+      {
+        read: () => {
+          const rendered = Math.round(th.getBoundingClientRect().width);
+          if (rendered && this.columnWidths()[col.field] !== rendered) {
+            this.columnWidths.update((w) => ({ ...w, [col.field]: rendered }));
+            this.cdr.markForCheck();
+          }
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Resets every column to its automatic width (also clears the saved state). */
+  resetColumnWidths() {
+    this.columnWidths.set({});
+  }
+
+  private storageFor(type: 'local' | 'session'): Storage | null {
+    try {
+      return type === 'session' ? window.sessionStorage : window.localStorage;
+    } catch {
+      return null; // storage blocked (privacy mode, sandboxed iframe...)
+    }
+  }
+
+  /** Reads saved widths, ignoring missing, invalid or blocked storage. */
+  private readStoredWidths(key: string, type: 'local' | 'session'): Record<string, number> | null {
+    try {
+      const raw = this.storageFor(type)?.getItem(`${key}:columnWidths`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const widths: Record<string, number> = {};
+      Object.entries(parsed).forEach(([field, width]) => {
+        if (typeof width === 'number' && isFinite(width) && width > 0) widths[field] = width;
+      });
+      return widths;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeStoredWidths(key: string, type: 'local' | 'session', widths: Record<string, number>) {
+    try {
+      const storage = this.storageFor(type);
+      if (!storage) return;
+      if (Object.keys(widths).length === 0) storage.removeItem(`${key}:columnWidths`);
+      else storage.setItem(`${key}:columnWidths`, JSON.stringify(widths));
+    } catch {
+      // Quota exceeded or storage blocked: widths just aren't persisted.
+    }
+  }
+
+  /** Resets a column to its automatic width (double click on the handle). */
+  resetColumnWidth(col: Column) {
+    const { [col.field]: _removed, ...rest } = this.columnWidths();
+    this.columnWidths.set(rest);
+    this.columnResize.emit({ field: col.field, width: null });
+  }
+
+  private setColumnWidth(col: Column, width: number, emit: boolean) {
+    const next = Math.max(this.MIN_COLUMN_WIDTH, Math.round(width));
+    this.columnWidths.update((w) => ({ ...w, [col.field]: next }));
+    if (emit) this.columnResize.emit({ field: col.field, width: next });
+    this.cdr.markForCheck();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sorting & search
+  // ---------------------------------------------------------------------------
+
   /** Emits the filter chip clicked in the template. */
   onFilterClick(value: string) {
     this.filterClick.emit(value);
@@ -850,13 +1733,18 @@ export class TableComponent {
     const field = this.sortField();
     const order = this.sortOrder();
     if (!field) return;
+    const col = this.columns().find((c) => c.field === field);
+    const path = col ? this.filterFieldOf(col) : field;
     const data = [...this.filteredData()];
     data.sort((a, b) => {
-      const va = a[field];
-      const vb = b[field];
+      const va = this.resolveField(a, path);
+      const vb = this.resolveField(b, path);
       if (va == null && vb == null) return 0;
       if (va == null) return 1; // nulls always at the end
       if (vb == null) return -1;
+      if (typeof va === 'string' && typeof vb === 'string') {
+        return va.localeCompare(vb, undefined, { numeric: true, sensitivity: 'base' }) * order;
+      }
       if (va < vb) return -1 * order;
       if (va > vb) return 1 * order;
       return 0;
@@ -873,37 +1761,214 @@ export class TableComponent {
     }
   }
 
-  /** Clears a column filter value and hides its input. */
-  clearFilter(field: string) {
-    const column = this.columns().find((col) => col.field === field);
-    const value = column?.filterType === 'select' ? null : '';
-    this.columnFiltersForm.get(field)?.setValue(value);
+  // ---------------------------------------------------------------------------
+  // Filter menu
+  // ---------------------------------------------------------------------------
+
+  /** Whether a column has an applied (non-empty) filter. */
+  hasFilterValue(field: string): boolean {
+    const col = this.columns().find((c) => c.field === field);
+    if (!col) return false;
+    return this.activeRules(col, this.filterState()[field]).length > 0;
+  }
+
+  /** Whether any column filter or the global search is active. */
+  hasActiveFilters = computed(() => {
+    if (this.searchQuery()) return true;
+    const state = this.filterState();
+    return this.columns().some((c) => c.filter && this.activeRules(c, state[c.field]).length > 0);
+  });
+
+  /** Commits the draft of a column into the applied filter state. */
+  private commitDraft(col: Column) {
+    const draft = this.filterDraft();
+    if (!draft) return;
+    this.filterState.update((s) => ({ ...s, [col.field]: this.cloneState(draft) }));
+    this.onFiltersChanged();
+  }
+
+  setDraftOperator(operator: FilterOperator) {
+    this.filterDraft.update((d) => (d ? { ...d, operator } : d));
+  }
+
+  setDraftMatchMode(col: Column, index: number, matchMode: FilterMatchMode) {
+    this.filterDraft.update((d) =>
+      d ? { ...d, rules: d.rules.map((r, i) => (i === index ? { ...r, matchMode } : r)) } : d,
+    );
+  }
+
+  setDraftValue(col: Column, index: number, value: any) {
+    this.filterDraft.update((d) =>
+      d ? { ...d, rules: d.rules.map((r, i) => (i === index ? { ...r, value } : r)) } : d,
+    );
+    if (this.appliesImmediately(col)) this.commitDraft(col);
+  }
+
+  /** Raw value typed in a rule input, converted for its filter kind. */
+  onRuleInput(col: Column, index: number, raw: string) {
+    const kind = this.filterKind(col);
+    const value = kind === 'numeric' ? this.numericValue(raw) : kind === 'date' ? raw || null : raw;
+    this.setDraftValue(col, index, value);
+  }
+
+  /** Value of a numeric input (`null` when empty). */
+  numericValue(raw: string): number | null {
+    return raw === '' || raw === null || isNaN(Number(raw)) ? null : Number(raw);
+  }
+
+  addRule(col: Column) {
+    if (!this.canAddRule(col)) return;
+    this.filterDraft.update((d) =>
+      d ? { ...d, rules: [...d.rules, { matchMode: this.defaultMatchMode(col), value: null }] } : d,
+    );
+  }
+
+  removeRule(index: number) {
+    this.filterDraft.update((d) =>
+      d && d.rules.length > 1 ? { ...d, rules: d.rules.filter((_, i) => i !== index) } : d,
+    );
+  }
+
+  /** Applies the draft (Apply button / Enter) and closes the menu. */
+  applyFilter(col: Column) {
+    this.commitDraft(col);
     this.closeFilters();
   }
 
+  /** Clears a column filter and closes its menu. */
+  clearFilter(field: string) {
+    const col = this.columns().find((c) => c.field === field);
+    if (!col) return;
+    this.filterState.update((s) => ({ ...s, [field]: this.emptyFilterState(col) }));
+    this.onFiltersChanged();
+    this.closeFilters();
+  }
+
+  /** Multiselect helpers. */
+  isOptionSelected(value: any): boolean {
+    const current = this.filterDraft()?.rules[0]?.value;
+    return Array.isArray(current) && current.some((v) => v == value);
+  }
+
+  toggleOption(col: Column, value: any) {
+    const current: any[] = this.filterDraft()?.rules[0]?.value ?? [];
+    const next = current.some((v) => v == value)
+      ? current.filter((v) => v != value)
+      : [...current, value];
+    this.setDraftValue(col, 0, next.length ? next : null);
+  }
+
+  selectedOptionsLabel(col: Column): string {
+    const current: any[] = this.filterDraft()?.rules[0]?.value ?? [];
+    if (!current.length) return '';
+    const labels = (col.filterOptions ?? [])
+      .filter((o) => current.some((v) => v == o.value))
+      .map((o) => o.label);
+    return labels.length > 2
+      ? this.filterLabel('selectedCount', { count: labels.length })
+      : labels.join(', ');
+  }
+
+  /** Select filter: picks an option (clicking the selected one clears it) and collapses the list. */
+  selectOption(col: Column, value: any) {
+    const current = this.filterDraft()?.rules[0]?.value;
+    this.setDraftValue(col, 0, current != null && current == value ? null : value);
+    this.multiselectOpen.set(false);
+  }
+
+  selectedSingleLabel(col: Column): string {
+    const current = this.filterDraft()?.rules[0]?.value;
+    if (current === null || current === undefined) return '';
+    return (col.filterOptions ?? []).find((o) => o.value == current)?.label ?? String(current);
+  }
+
+  /** Boolean filter: cycles any → true → false → any. */
+  cycleBoolean(col: Column) {
+    const current = this.filterDraft()?.rules[0]?.value;
+    const next = current === null || current === undefined ? true : current === true ? false : null;
+    this.setDraftValue(col, 0, next);
+  }
+
+  /** Current [low, high] of a range filter draft. */
+  rangeValue(col: Column): [number, number] {
+    const value = this.filterDraft()?.rules[0]?.value;
+    return Array.isArray(value) ? [value[0], value[1]] : this.rangeBounds(col);
+  }
+
+  /** Updates one thumb of the range slider; `commit` applies it (on release). */
+  onRangeInput(col: Column, thumb: 0 | 1, raw: string, commit: boolean) {
+    const [low, high] = this.rangeValue(col);
+    const n = Number(raw);
+    const next: [number, number] = thumb === 0 ? [Math.min(n, high), high] : [low, Math.max(n, low)];
+    // A range covering the full bounds is treated as "no filter" (see isRuleActive).
+    this.filterDraft.update((d) =>
+      d ? { ...d, rules: d.rules.map((r, i) => (i === 0 ? { ...r, value: next } : r)) } : d,
+    );
+    if (commit) this.commitDraft(col);
+  }
+
+  /** Position (0-100%) of a range value on the track. */
+  rangePercent(col: Column, value: number): number {
+    const [min, max] = this.rangeBounds(col);
+    return max === min ? 0 : ((value - min) / (max - min)) * 100;
+  }
+
+  /**
+   * Resets the global search, every column filter, the sort and the page
+   * (the "Clear" button).
+   */
+  clearAll() {
+    const state: Record<string, ColumnFilterState> = {};
+    this.columns()
+      .filter((c) => c.filter)
+      .forEach((col) => (state[col.field] = this.emptyFilterState(col)));
+    this.filterState.set(state);
+    this.closeFilters();
+    const hadSearch = !!this.searchQuery();
+    this.searchQuery.set('');
+    this.sortField.set(this.defaultSortField());
+    this.sortOrder.set(this.defaultSortOrder());
+    this.first.set(0);
+    if (this.serverSide()) {
+      this.emitFilterChange();
+      if (hadSearch) this.searchChange.emit('');
+    } else {
+      this.applyFilters();
+    }
+    this.cdr.markForCheck();
+  }
+
   /** Width (px) of the column filter popup, used to keep it inside the viewport. */
-  private readonly FILTER_POPUP_WIDTH = 200;
+  private readonly FILTER_POPUP_WIDTH = 240;
 
   /** Viewport position of the open column filter popup. */
-  filterPopupPosition = signal<{ top: number; left: number }>({ top: 0, left: 0 });
+  filterPopupPosition = signal<{ top: number; left: number; maxHeight: number }>({
+    top: 0,
+    left: 0,
+    maxHeight: 400,
+  });
 
   /** Filter button the open popup is anchored to, and its scroll/resize listener cleanup. */
   private filterAnchor: HTMLElement | null = null;
   private filterListenersCleanup: (() => void) | null = null;
 
   /**
-   * Toggles a column filter popup. Only one popup is open at a time. The
-   * popup uses `position: fixed` anchored to the filter button, so the
-   * header cell (`overflow: hidden`) and the scroll wrapper can't clip it.
+   * Toggles a column filter menu. Only one menu is open at a time. The menu
+   * uses `position: fixed` anchored to the filter button, so the header cell
+   * and the scroll wrapper can't clip it. Edits go to a draft that is applied
+   * with the Apply button (select/multiselect/boolean/range apply instantly).
    */
-  toggleFilter(field: string, event?: Event) {
-    const wasOpen = !!this.showFilterInput()[field];
+  toggleFilter(col: Column, event?: Event) {
+    const wasOpen = this.openFilterField() === col.field;
     this.closeFilters();
     if (wasOpen) return;
 
     this.filterAnchor = (event?.currentTarget as HTMLElement | null) ?? null;
     this.updateFilterPopupPosition();
-    this.showFilterInput.set({ ...this.showFilterInput(), [field]: true });
+    const applied = this.filterState()[col.field] ?? this.emptyFilterState(col);
+    this.filterDraft.set(this.cloneState(applied));
+    this.multiselectOpen.set(false);
+    this.openFilterField.set(col.field);
 
     const reposition = () => this.updateFilterPopupPosition();
     window.addEventListener('scroll', reposition, true);
@@ -913,97 +1978,84 @@ export class TableComponent {
       window.removeEventListener('resize', reposition);
     };
 
-    setTimeout(() => document.getElementById(`${this.uid}-filter-${field}`)?.focus());
+    setTimeout(() =>
+      (
+        document.querySelector(`#${this.uid}-filter-${this.safeId(col.field)}-0`) as HTMLElement | null
+      )?.focus(),
+    );
     this.cdr.markForCheck();
   }
 
-  /** Closes every column filter popup (values are kept). */
+  /** Field name usable inside an element id. */
+  safeId(field: string): string {
+    return field.replace(/[^a-zA-Z0-9_-]/g, '_');
+  }
+
+  /** Closes the column filter menu (unapplied draft changes are discarded). */
   closeFilters() {
     this.filterListenersCleanup?.();
     this.filterListenersCleanup = null;
     this.filterAnchor = null;
-    const visibility = this.showFilterInput();
-    if (Object.values(visibility).some((v) => v)) {
-      const closed: { [key: string]: boolean } = {};
-      Object.keys(visibility).forEach((key) => (closed[key] = false));
-      this.showFilterInput.set(closed);
+    if (this.openFilterField() !== null) {
+      this.openFilterField.set(null);
+      this.filterDraft.set(null);
       this.cdr.markForCheck();
     }
   }
 
-  /** Places the filter popup under its button, clamped to the viewport. */
+  /** Places the filter menu under its button, clamped to the viewport. */
   private updateFilterPopupPosition() {
     if (!this.filterAnchor) return;
     const rect = this.filterAnchor.getBoundingClientRect();
     const maxLeft = window.innerWidth - this.FILTER_POPUP_WIDTH - 8;
-    const left = Math.max(8, Math.min(rect.right - this.FILTER_POPUP_WIDTH, maxLeft));
-    this.filterPopupPosition.set({ top: rect.bottom + 6, left });
+    const left = Math.max(8, Math.min(rect.left, maxLeft));
+    const top = rect.bottom + 6;
+    this.filterPopupPosition.set({
+      top,
+      left,
+      maxHeight: Math.max(200, window.innerHeight - top - 12),
+    });
   }
 
-  /**
-   * Whether a column filter is non-empty. Avoids treating the number 0 as
-   * "no value".
-   */
-  hasFilterValue(field: string): boolean {
-    const value = this.columnFiltersForm.get(field)?.value;
-    return value !== null && value !== undefined && value !== '';
-  }
+  // ---------------------------------------------------------------------------
+  // Pagination
+  // ---------------------------------------------------------------------------
 
   /** Returns the reactive page report string (template helper). */
   getPageReport(): string {
     return this.pageReport();
   }
 
-  /** Goes to the first page (emits pageChange in server-side mode). */
-  goToFirst() {
+  /** Goes to a page (0-based), emitting pageChange in server-side mode. */
+  goToPage(page: number) {
     const rows = this.rowsPerPageLocal();
-    this.first.set(0);
+    const total = this.effectiveTotalRecords();
+    const pageCount = Math.max(1, Math.ceil(total / rows));
+    const target = Math.min(Math.max(0, page), pageCount - 1);
+    const first = target * rows;
+    this.first.set(first);
     if (this.serverSide()) {
-      this.pageChange.emit({
-        first: 0,
-        rows,
-        page: 0,
-        pageCount: Math.ceil(this.totalRecords() / rows),
-      });
+      this.pageChange.emit({ first, rows, page: target, pageCount: Math.ceil(total / rows) });
     } else {
       this.updateDisplayedData();
     }
   }
 
+  /** Goes to the first page (emits pageChange in server-side mode). */
+  goToFirst() {
+    this.goToPage(0);
+  }
+
   /** Goes to the last page (emits pageChange in server-side mode). */
   goToLast() {
-    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
-    const rows = this.rowsPerPageLocal();
-    const lastFirst = Math.max(0, Math.ceil(total / rows) * rows - rows);
-    this.first.set(lastFirst);
-    if (this.serverSide()) {
-      const page = Math.floor(lastFirst / rows);
-      this.pageChange.emit({
-        first: lastFirst,
-        rows,
-        page,
-        pageCount: Math.ceil(total / rows),
-      });
-    } else {
-      this.updateDisplayedData();
-    }
+    this.goToPage(this.totalPages() - 1);
   }
 
   /** Updates rows-per-page and resets to the first page. */
   onRowsPerPageChange(rows: number) {
     rows = Number(rows);
     this.rowsPerPageLocal.set(rows);
-    this.first.set(0);
-    if (this.serverSide()) {
-      this.pageChange.emit({
-        first: 0,
-        rows,
-        page: 0,
-        pageCount: Math.ceil(this.totalRecords() / rows),
-      });
-    } else {
-      this.updateDisplayedData();
-    }
+    this.goToPage(0);
   }
 
   /** Emits the refresh output. */
@@ -1018,58 +2070,27 @@ export class TableComponent {
 
   /** Whether the current page is the last one. */
   isLastPage(): boolean {
-    const total = this.effectiveTotalRecords();
-    return this.first() + this.rowsPerPageLocal() >= total;
+    return this.first() + this.rowsPerPageLocal() >= this.effectiveTotalRecords();
   }
 
   /** Moves to the next page (emits pageChange in server-side mode). */
   next() {
-    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
-    const rows = this.rowsPerPageLocal();
-    let first = this.first() + rows;
-    if (first >= total) {
-      first = total - rows;
-    }
-    this.first.set(first);
-    if (this.serverSide()) {
-      const page = Math.floor(first / rows);
-      this.pageChange.emit({
-        first,
-        rows,
-        page,
-        pageCount: Math.ceil(total / rows),
-      });
-    } else {
-      this.updateDisplayedData();
-    }
+    this.goToPage(this.currentPage());
   }
 
   /** Moves to the previous page (emits pageChange in server mode). */
   prev() {
-    const rows = this.rowsPerPageLocal();
-    let first = this.first() - rows;
-    const total = this.serverSide() ? this.totalRecords() : this.filteredData().length;
-    if (first < 0) {
-      first = 0;
-    }
-    this.first.set(first);
-    if (this.serverSide()) {
-      const page = Math.floor(first / rows);
-      this.pageChange.emit({
-        first,
-        rows,
-        page,
-        pageCount: Math.ceil(total / rows),
-      });
-    } else {
-      this.updateDisplayedData();
-    }
+    this.goToPage(this.currentPage() - 2);
   }
 
   /** Resets the table to the first page. */
   reset() {
     this.goToFirst();
   }
+
+  // ---------------------------------------------------------------------------
+  // Actions & cells
+  // ---------------------------------------------------------------------------
 
   /** Resolves the row action label, static or per-row function. */
   getRowActionLabel(action: RowAction, rowData: any): string {
@@ -1121,12 +2142,18 @@ export class TableComponent {
   truncate(value: any, limit: number = 30): string {
     if (value === null || value === undefined) return '';
     const str = String(value);
-    return str.length > limit ? str.slice(0, limit) + '\u2026' : str;
+    return str.length > limit ? str.slice(0, limit) + '…' : str;
+  }
+
+  /** Value of a `progress` cell clamped to 0-100. */
+  getProgress(col: Column, rowData: any): number {
+    const n = Number(this.resolveField(rowData, col.field));
+    return isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
   }
 
   /** Resolves the value displayed inside a tag cell, static or per-row function. */
   getTagValue(col: Column, rowData: any): string {
-    return col.tagValue ? col.tagValue(rowData) : String(rowData[col.field] ?? '');
+    return col.tagValue ? col.tagValue(rowData) : String(this.resolveField(rowData, col.field) ?? '');
   }
 
   /** Resolves and validates the tag severity, falling back to 'secondary'. */
@@ -1170,7 +2197,7 @@ export class TableComponent {
   /** Keyboard support (Enter/Space) for sorting a column header. */
   onHeaderKeydown(event: KeyboardEvent, col: Column) {
     if (col.field === 'actions' || !col.sortable) return;
-    // Ignore keys typed inside the filter popup (e.g. spaces in the input).
+    // Ignore keys typed inside the header buttons.
     if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -1260,7 +2287,7 @@ export class TableComponent {
     this.closeFilters();
   }
 
-  /** Closes the column filter popup with Escape. */
+  /** Closes the column filter menu with Escape. */
   @HostListener('document:keydown.escape')
   onEscape() {
     this.closeFilters();

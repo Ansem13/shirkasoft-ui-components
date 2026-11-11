@@ -3,6 +3,81 @@
   height: 100%;
 }
 
+/* ---------- Mobile: hamburger + off-canvas drawer ---------- */
+/* The host takes no width, so the page content gets the whole screen. */
+:host(.rail-is-mobile) {
+  position: relative;
+  width: 0;
+  min-width: 0;
+  flex: 0 0 0;
+  overflow: visible;
+}
+
+.rail-hamburger {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.rail-hamburger:hover {
+  background-color: var(--shk-surface-100);
+}
+.rail-hamburger:focus-visible {
+  outline: 2px solid var(--shk-primary-500);
+  outline-offset: 2px;
+}
+
+.rail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background-color: var(--shk-bg-overlay, rgba(0, 0, 0, 0.4));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.rail-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rail-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 50;
+  height: 100dvh;
+  max-width: 85vw;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+.rail-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-drawer,
+  .rail-drawer.is-open,
+  .rail-backdrop {
+    transition: none;
+  }
+}
+
 .rail-workspace {
   cursor: pointer;
   transition:

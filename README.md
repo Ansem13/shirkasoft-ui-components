@@ -360,7 +360,7 @@ interface FileUploadError {
 
 ### Table (`shk-table`)
 
-Data table with sorting, column filters, global search, pagination, row actions, and header actions. Supports client and server-side mode.
+Data table with sorting, column filter menus (match modes, multiple rules with Match All / Match Any, typed filters), global search, a "Clear" button, optional gridlines with resizable columns (`showGridlines`), pagination, row actions, and header actions. Supports client and server-side mode.
 
 ```html
 <shk-table
@@ -381,16 +381,34 @@ Data table with sorting, column filters, global search, pagination, row actions,
 
 ```typescript
 interface Column {
-  field: string;
+  field: string;                 // dot paths allowed: 'country.name'
   header: string;
   sortable?: boolean;
   filter?: boolean;
   filterPlaceholder?: string;
-  width?: string;
+  width?: string;                // min width on narrow containers
+  minWidth?: string;             // min width always (e.g. '12rem')
   defaultSort?: true;
-  filterType?: 'text' | 'exact' | 'select';
-  filterOptions?: { label: string; value: any }[];
-  template?: 'text' | 'tag';
+  filterType?: 'text' | 'exact' | 'numeric' | 'date' | 'select' | 'multiselect' | 'boolean' | 'range';
+  filterOptions?: { label: string; value: any; image?: string }[];
+  filterField?: string;          // property used to filter/sort when different from `field`
+  filterMatchMode?: FilterMatchMode;
+  showMatchModes?: boolean;      // default true for text/numeric/date
+  showOperator?: boolean;        // "Match All / Match Any", default true for text/numeric/date
+  showAddButton?: boolean;       // "Add Rule", default true for text/numeric/date
+  maxConstraints?: number;       // default 2
+  filterMenuTitle?: string;      // e.g. 'Agent Picker'
+  filterMin?: number;            // range filter bounds/step (0, 100, 1)
+  filterMax?: number;
+  filterStep?: number;
+  template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
+  dateFormat?: string;           // template 'date', default 'dd/MM/yyyy'
+  currency?: string;             // template 'currency', default 'USD'
+  image?: (row: any) => string | undefined; // avatar/flag before the text
+  imageWidth?: number;           // default 28
+  required?: boolean;            // with validateRequired: flags rows where it's empty
+  missingMessage?: string;       // text in the empty cell (default "Falta <header>")
+  isMissing?: (row: any) => boolean; // custom rule (default: null/undefined/blank/[])
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
   tagSeverity?: (row: any) => 'success' | 'danger' | 'warn' | 'info' | undefined;
@@ -431,8 +449,20 @@ interface PageChangeEvent {
   pageCount: number;
 }
 
+type FilterMatchMode =
+  | 'startsWith' | 'contains' | 'notContains' | 'endsWith' | 'equals' | 'notEquals' // text
+  | 'lt' | 'lte' | 'gt' | 'gte'                                                     // numeric
+  | 'dateIs' | 'dateIsNot' | 'dateBefore' | 'dateAfter'                             // date
+  | 'in' | 'between';                                                               // multiselect / range
+
+interface ColumnFilterState {
+  operator: 'and' | 'or';
+  rules: { matchMode: FilterMatchMode; value: any }[];
+}
+
 interface FilterChangeEvent {
-  filters: { [key: string]: any };
+  filters: { [key: string]: any };                  // first active rule value per column
+  filterMeta: { [key: string]: ColumnFilterState }; // full state per column
 }
 ```
 
@@ -451,6 +481,17 @@ interface FilterChangeEvent {
 | `defaultSortOrder`   | `number`                             | `1`            |
 | `showSearch`         | `boolean`                            | `true`         |
 | `searchPlaceholder`  | `string`                             | `''`           |
+| `globalFilterFields` | `string[]` (dot paths)               | `[]` (all primitive values) |
+| `showGridlines`      | `boolean`                            | `false`        |
+| `validateRequired`   | `boolean`                            | `false`        |
+| `resizableColumns`   | `boolean` (only with `showGridlines`) | `true`        |
+| `columnWidths`       | `Record<string, number>` (two-way `[(columnWidths)]`) | `{}` |
+| `stateKey`           | `string` (persists column widths)    | `''`           |
+| `stateStorage`       | `'local' \| 'session'`               | `'local'`      |
+| `rowHover`           | `boolean`                            | `true`         |
+| `showClearButton`    | `boolean`                            | `true`         |
+| `showPageReport`     | `boolean`                            | `true`         |
+| `showRowsPerPage`    | `boolean`                            | `true`         |
 | `emptyMessage`       | `string`                             | `''`           |
 | `serverSide`         | `boolean`                            | `false`        |
 | `totalRecords`       | `number`                             | `0`            |
@@ -470,6 +511,7 @@ interface FilterChangeEvent {
 | `searchChange`    | `string`            |
 | `filterClick`     | `string`            |
 | `refresh`         | `void`              |
+| `columnResize`    | `{ field: string; width: number \| null }` |
 | `selectionChange` | `any[]`             |
 
 **Row selection.** With `[selectable]="true"` a leading checkbox column is rendered. The header checkbox selects/deselects the rows of the current page (indeterminate when partially selected); selection persists across pages and is keyed by `dataKey`. While rows are selected, `bulkActions` appear in the header and receive the selected rows. In client mode, rows removed from `data` are dropped from the selection automatically (not while `loading` is true, nor while `data` is still empty before the first load); in server mode, reset it via `[(selection)]` or `clearSelection()`. The selection is independent of the global search and column filters: rows hidden by a filter stay selected and are passed to `bulkActions` too.
@@ -480,6 +522,61 @@ interface FilterChangeEvent {
 ```
 
 i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.selectRow` (`{{index}}`), `table.clearSelection`.
+
+**Column filters.** Each filterable column shows a filter button that opens a menu:
+
+- `text` / `exact` / `numeric` / `date`: match mode selector, up to `maxConstraints` rules combined with *Match All* / *Match Any*, **Add Rule** / **Remove Rule**, and **Clear** / **Apply** buttons. Changes apply on *Apply* or Enter. Text matching ignores case and accents; the default text match mode is `contains` (`equals` for `exact`).
+- `select` / `multiselect`: option list (with optional `image`), applied immediately.
+- `boolean`: tri-state checkbox (any → yes → no), applied immediately.
+- `range`: two-thumb slider between `filterMin` and `filterMax`, applied on release.
+
+**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true`. Rows where one of them is empty (`null`, `undefined`, blank text or empty array; `0` and `false` are valid) get a warning background and stripe, a ⚠ icon whose tooltip lists the missing fields, and the empty cell shows "Falta <header>" (or `missingMessage`). The caption shows how many rows are incomplete (whole dataset in client mode, current page in server mode). Use `isMissing: (row) => boolean` for custom rules.
+
+```typescript
+cols: Column[] = [
+  { field: 'name', header: 'Nombre', required: true },
+  { field: 'email', header: 'Email', required: true, missingMessage: 'Sin correo' },
+];
+```
+```html
+<shk-table [data]="users" [columns]="cols" [validateRequired]="true" />
+```
+
+i18n: `table.missing.{summary, row, cell, column}` (Spanish fallbacks).
+
+**Resizable columns.** With `[showGridlines]="true"` each header has a handle on its right border: drag it to widen/narrow the column (minimum 60px; the table scrolls horizontally when it no longer fits), use the arrow keys on it (Shift = 50px steps), or double click it to go back to the automatic width. Disable it with `[resizableColumns]="false"`. Every change emits `columnResize`.
+
+To keep the widths, either give the table a `stateKey` (saved in `localStorage` under `<stateKey>:columnWidths`, or `sessionStorage` with `stateStorage="session"`, and restored on load), or bind `[(columnWidths)]` to save them yourself (e.g. in the user's preferences). With both, the stored widths win on load. `resetColumnWidths()` resets every column (and clears the stored state).
+
+```html
+<shk-table [data]="customers" [columns]="columns" [showGridlines]="true" stateKey="customers" />
+
+<!-- or handle the persistence yourself -->
+<shk-table [data]="customers" [columns]="columns" [showGridlines]="true"
+  [(columnWidths)]="widths" (columnResize)="savePreferences()" />
+```
+
+The **Clear** button in the caption resets the search, every column filter, the sort and the page. In server mode, `filterChange` carries both the simple `filters` map and the full `filterMeta`.
+
+```typescript
+columns: Column[] = [
+  { field: 'name', header: 'Name', filter: true, filterPlaceholder: 'Search by name' },
+  { field: 'agent', header: 'Agent', filter: true, filterType: 'multiselect', filterMenuTitle: 'Agent Picker',
+    filterOptions: agents.map((a) => ({ label: a.name, value: a.name, image: a.avatar })), image: (r) => r.avatar },
+  { field: 'date', header: 'Date', filter: true, filterType: 'date', template: 'date' },
+  { field: 'balance', header: 'Balance', filter: true, filterType: 'numeric', template: 'currency', currency: 'USD' },
+  { field: 'status', header: 'Status', filter: true, filterType: 'select', filterOptions: statuses, template: 'tag' },
+  { field: 'activity', header: 'Activity', filter: true, filterType: 'range', template: 'progress' },
+  { field: 'verified', header: 'Verified', filter: true, filterType: 'boolean', template: 'boolean' },
+];
+```
+
+```html
+<shk-table [data]="customers" [columns]="columns" [showGridlines]="true"
+  [globalFilterFields]="['name', 'country.name', 'agent', 'status']" searchPlaceholder="Search keyword" />
+```
+
+Filter i18n keys (built-in Spanish fallbacks when missing): `table.clear`, `table.clearFilters`, `table.resizeColumn`, `table.filter.{matchAll, matchAny, addRule, removeRule, apply, clear, any, selectedCount, yes, no}`, `table.filter.matchModes.<mode>`, `table.{firstPage, prevPage, nextPage, lastPage}`.
 
 ---
 
@@ -833,6 +930,12 @@ interface RailSidebarItem {
 | `labelPipe`        | `(label) => string`    | identidad (para transloco)                                |
 | `railWidth`        | `string`               | `'4.5rem'`                                                |
 | `expandedWidth`    | `string`               | `'16.5rem'`                                               |
+| `responsive`       | `boolean`              | `true` — hamburguesa + drawer debajo de `mobileBreakpoint` |
+| `mobileBreakpoint` | `number`               | `1024` (px de ancho de ventana)                           |
+| `mobileOpen`       | `boolean` (model)      | `false` — drawer abierto en móvil                         |
+| `showMobileToggle` | `boolean`              | `true` — botón hamburguesa propio                         |
+| `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
+| `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
 | Output            | Type                   |
 | ----------------- | ---------------------- |
@@ -842,6 +945,13 @@ interface RailSidebarItem {
 | `logoutRequested` | `void`                 |
 | `toggleSidebar`   | `void`                 |
 | `workspaceClick`  | `void`                 |
+
+**Móvil.** Con una ventana más angosta que `mobileBreakpoint`, el sidebar no ocupa ancho: muestra un botón hamburguesa (arriba a la izquierda) y el menú completo (rail + panel) se abre como drawer sobre el contenido. Se cierra tocando el fondo, con Escape, con la X del panel o al elegir una opción; mientras está abierto la página no hace scroll. Si tu app ya tiene una barra superior, usa `[showMobileToggle]="false"` y abre/cierra con `[(mobileOpen)]`:
+
+```html
+<button class="lg:hidden" (click)="menuOpen.set(true)">☰</button>
+<shk-rail-sidebar [sections]="sections" [showMobileToggle]="false" [(mobileOpen)]="menuOpen" />
+```
 
 ---
 

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction, BulkAction } from '@shirkasoft/ui-components/table';
+import type { TagSeverity } from '@shirkasoft/ui-components/tag';
 
 
 import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@lucide/angular';
@@ -7,6 +8,50 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
+
+interface Customer {
+  id: number;
+  name: string;
+  country: string;
+  agent: string;
+  date: Date;
+  balance: number;
+  status: 'unqualified' | 'qualified' | 'new' | 'negotiation' | 'renewal' | 'proposal';
+  activity: number;
+  verified: boolean;
+}
+
+const AGENTS = ['Amy Elsner', 'Anna Fali', 'Asiya Javayant', 'Bernardo Dominic', 'Elwin Sharvill', 'Ioni Bowcher', 'Ivan Magalhaes', 'Onyama Limba', 'Stephen Shaw', 'Xuxue Feng'];
+const AGENT_COLORS = ['#f97316', '#8b5cf6', '#06b6d4', '#ef4444', '#10b981', '#ec4899', '#3b82f6', '#eab308', '#14b8a6', '#6366f1'];
+const COUNTRIES = ['Algeria', 'Egypt', 'Panama', 'Slovenia', 'South Africa', 'Paraguay', 'Germany', 'Cuba', 'Spain', 'Mexico', 'Argentina', 'Japan'];
+const STATUSES: Customer['status'][] = ['unqualified', 'qualified', 'new', 'negotiation', 'renewal', 'proposal'];
+const FIRST = ['James', 'Josephine', 'Art', 'Lenna', 'Donette', 'Simona', 'Mitsue', 'Leota', 'Sage', 'Kris', 'Minna', 'Abel', 'Kiley', 'Graciela', 'Cammy', 'Mattie', 'Meaghan', 'Gladys', 'Yuki', 'Fletcher'];
+const LAST = ['Butt', 'Darakjy', 'Venere', 'Paprocki', 'Foller', 'Morasca', 'Tollner', 'Dilliard', 'Wieser', 'Marrier', 'Amigon', 'Maclead', 'Caldarera', 'Ruta', 'Albares', 'Poquette', 'Garufi', 'Rim', 'Whobrey', 'Flosi'];
+
+/** Avatar with the agent's initials as an inline SVG (no external images). */
+function agentAvatar(name: string): string {
+  const i = AGENTS.indexOf(name);
+  const initials = name.split(' ').map((p) => p[0]).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="16" fill="${AGENT_COLORS[i] ?? '#71717a'}"/><text x="16" y="20.5" font-family="sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${initials}</text></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+/** Deterministic sample customers data. */
+function buildCustomers(count: number): Customer[] {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: count }, (_, i) => ({
+    id: 1000 + i,
+    name: `${FIRST[i % FIRST.length]} ${LAST[(i * 7) % LAST.length]}`,
+    country: COUNTRIES[Math.floor(rnd() * COUNTRIES.length)],
+    agent: AGENTS[Math.floor(rnd() * AGENTS.length)],
+    date: new Date(2015 + Math.floor(rnd() * 5), Math.floor(rnd() * 12), 1 + Math.floor(rnd() * 28)),
+    balance: Math.round(rnd() * 100000 * 100) / 100,
+    status: STATUSES[Math.floor(rnd() * STATUSES.length)],
+    activity: Math.floor(rnd() * 100),
+    verified: rnd() > 0.5,
+  }));
+}
 
 interface User {
   id: number;
@@ -22,14 +67,42 @@ interface User {
   standalone: true,
   imports: [TableComponent, ShowcaseExample, TranslocoModule],
   template: `
-    <div class="max-w-5xl mx-auto space-y-6">
+    <div class="w-full space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Table</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'tablePage.desc' | transloco }}</p>
       </div>
 
+      <showcase-example [title]="'tablePage.filtering' | transloco" [snippets]="usageFiltering">
+        <shk-table
+          [hasShadow]="false"
+          [data]="customers"
+          [columns]="customerCols()"
+          [rowsPerPage]="10"
+          [showGridlines]="true"
+          stateKey="showcase-customers"
+          [showActionRow]="false"
+          [globalFilterFields]="['name', 'country', 'agent', 'status']"
+          [searchPlaceholder]="'tablePage.searchKeyword' | transloco"
+          [emptyMessage]="'tablePage.noCustomers' | transloco"
+        />
+      </showcase-example>
+
+      <showcase-example [title]="'tablePage.missingData' | transloco" [snippets]="usageMissing">
+        <shk-table
+          [hasShadow]="false"
+          [data]="incompleteUsers"
+          [columns]="requiredCols()"
+          [rowsPerPage]="5"
+          [rowsPerPageOptions]="[5, 10, 25]"
+          [validateRequired]="true"
+          [showActionRow]="false"
+        />
+      </showcase-example>
+
       <showcase-example [title]="'tablePage.users' | transloco" [snippets]="usageUsers">
         <shk-table
+          [hasShadow]="false"
           [data]="users"
           [columns]="cols()"
           [rowsPerPage]="5"
@@ -43,6 +116,7 @@ interface User {
 
       <showcase-example [title]="'tablePage.selection' | transloco" [snippets]="usageSelection">
         <shk-table
+          [hasShadow]="false"
           [data]="selectableUsers()"
           [columns]="cols()"
           [rowsPerPage]="5"
@@ -57,6 +131,7 @@ interface User {
 
       <showcase-example [title]="'tablePage.products' | transloco" [snippets]="usageProducts">
         <shk-table
+          [hasShadow]="false"
           [data]="products()"
           [columns]="productCols()"
           [rowsPerPage]="5"
@@ -70,6 +145,83 @@ export class TablePage {
   private transloco = inject(TranslocoService);
   private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 
+  protected customers = buildCustomers(40);
+
+  protected customerCols = computed<Column[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    const statusSeverity: Record<string, TagSeverity> = {
+      unqualified: 'danger',
+      qualified: 'success',
+      new: 'info',
+      negotiation: 'warning',
+      renewal: 'secondary',
+      proposal: 'contrast',
+    };
+    return [
+      { field: 'name', header: t('tablePage.customer'), minWidth: '12rem', sortable: true, filter: true, filterPlaceholder: t('tablePage.searchByName') },
+      { field: 'country', header: t('tablePage.country'), minWidth: '12rem', filter: true, filterPlaceholder: t('tablePage.searchByCountry') },
+      {
+        field: 'agent',
+        header: t('tablePage.agent'),
+        minWidth: '14rem',
+        filter: true,
+        filterType: 'multiselect',
+        filterMenuTitle: t('tablePage.agentPicker'),
+        filterOptions: AGENTS.map((a) => ({ label: a, value: a, image: agentAvatar(a) })),
+        image: (r: Customer) => agentAvatar(r.agent),
+      },
+      { field: 'date', header: t('tablePage.date'), minWidth: '10rem', filter: true, filterType: 'date', template: 'date' },
+      { field: 'balance', header: t('tablePage.balance'), minWidth: '10rem', sortable: true, filter: true, filterType: 'numeric', template: 'currency', currency: 'USD' },
+      {
+        field: 'status',
+        header: t('tablePage.status'),
+        minWidth: '12rem',
+        filter: true,
+        filterType: 'select',
+        filterOptions: STATUSES.map((s) => ({ label: t('tablePage.customerStatus.' + s), value: s })),
+        template: 'tag',
+        tagValue: (r: Customer) => t('tablePage.customerStatus.' + r.status),
+        tagSeverity: (r: Customer) => statusSeverity[r.status],
+      },
+      { field: 'activity', header: t('tablePage.activity'), minWidth: '12rem', filter: true, filterType: 'range', template: 'progress' },
+      { field: 'verified', header: t('tablePage.verified'), minWidth: '8rem', filter: true, filterType: 'boolean', template: 'boolean' },
+    ];
+  });
+
+  usageFiltering: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `customerCols: Column[] = [
+  { field: 'name', header: 'Nombre', filter: true, filterPlaceholder: 'Buscar por nombre' }, // texto: modos + reglas
+  { field: 'country', header: 'País', filter: true },
+  {
+    field: 'agent', header: 'Agente', filter: true,
+    filterType: 'multiselect', filterMenuTitle: 'Selector de agente',
+    filterOptions: agents.map((a) => ({ label: a.name, value: a.name, image: a.avatar })),
+    image: (row) => row.avatar,
+  },
+  { field: 'date', header: 'Fecha', filter: true, filterType: 'date', template: 'date' },
+  { field: 'balance', header: 'Saldo', filter: true, filterType: 'numeric', template: 'currency', currency: 'USD' },
+  { field: 'status', header: 'Estado', filter: true, filterType: 'select', filterOptions: statuses, template: 'tag', tagSeverity: (r) => severity[r.status] },
+  { field: 'activity', header: 'Actividad', filter: true, filterType: 'range', template: 'progress' },
+  { field: 'verified', header: 'Verificado', filter: true, filterType: 'boolean', template: 'boolean' },
+];`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-table
+  [data]="customers"
+  [columns]="customerCols"
+  [rowsPerPage]="10"
+  [showGridlines]="true"
+  stateKey="clientes"  <!-- guarda los anchos de columna en localStorage -->
+  [globalFilterFields]="['name', 'country', 'agent', 'status']"
+  searchPlaceholder="Buscar palabra clave"
+/>`,
+    },
+  ];
+
   users: User[] = [
     { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo', bio: 'Desarrolladora full stack con 8 años de experiencia en Angular, React y Node.js. Líder técnica del equipo de frontend.' },
     { id: 2, name: 'Carlos López', email: 'carlos@email.com', role: 'Editor', status: 'Activo', bio: 'Editor de contenido especializado en documentación técnica y tutoriales de programación para desarrolladores junior.' },
@@ -79,6 +231,50 @@ export class TablePage {
     { id: 6, name: 'Pedro Ramírez', email: 'pedro@email.com', role: 'Viewer', status: 'Activo', bio: 'Consultor externo con acceso temporal para revisión de métricas del dashboard y reportes de analytics.' },
     { id: 7, name: 'Sofía Torres', email: 'sofia@email.com', role: 'Editor', status: 'Inactivo', bio: 'Ex editora del módulo de productos. Su cuenta fue desactivada tras finalizar el contrato de consultoría.' },
     { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo', bio: 'Analista de datos con acceso al módulo de reportes. Especializado en visualización de datos con Chart.js y D3.' },
+  ];
+
+  protected incompleteUsers: Partial<User>[] = [
+    { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo' },
+    { id: 2, name: 'Carlos López', email: '', role: 'Editor', status: 'Activo' },
+    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: undefined, status: 'Inactivo' },
+    { id: 4, name: '   ', email: 'juan@email.com', role: 'Editor', status: 'Activo' },
+    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending' },
+    { id: 6, name: 'Pedro Ramírez', email: null as any, role: null as any, status: 'Activo' },
+  ];
+
+  protected requiredCols = computed<Column[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      { field: 'id', header: 'ID', width: '70px' },
+      { field: 'name', header: t('tablePage.name'), required: true },
+      { field: 'email', header: 'Email', required: true },
+      { field: 'role', header: t('tablePage.role'), required: true },
+      {
+        field: 'status',
+        header: t('tablePage.status'),
+        template: 'tag',
+        tagValue: (r: User) => t('tablePage.statuses.' + r.status),
+        tagSeverity: (r: User) => (r.status === 'Activo' ? 'success' : r.status === 'Inactivo' ? 'danger' : 'warning'),
+      },
+    ];
+  });
+
+  usageMissing: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `cols: Column[] = [
+  { field: 'id', header: 'ID' },
+  { field: 'name', header: 'Nombre', required: true },
+  { field: 'email', header: 'Email', required: true, missingMessage: 'Sin correo' },
+  { field: 'role', header: 'Rol', required: true },
+  // regla propia: { field: 'phone', header: 'Teléfono', required: true, isMissing: (r) => !/^\\d{8,}$/.test(r.phone ?? '') },
+];`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-table [data]="users" [columns]="cols" [validateRequired]="true" />`,
+    },
   ];
 
   protected selectableUsers = signal<User[]>([...this.users]);

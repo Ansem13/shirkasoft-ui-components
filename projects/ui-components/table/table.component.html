@@ -1,12 +1,23 @@
 <div class="space-y-2 min-[1440px]:space-y-3 mt-2 min-[1440px]:mt-3 animate-fade-in pb-8">
   @if (
     showSearch() ||
+    missingRowsCount() > 0 ||
+    (showClearButton() && hasFilterableColumns()) ||
     filters().length > 0 ||
     headerActions().length > 0 ||
     (selectable() && bulkActions().length > 0 && selection().length > 0)
   ) {
     <div class="card p-2 min-[1440px]:p-2.5 flex flex-row items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
+        @if (missingRowsCount() > 0) {
+          <span
+            class="shk-missing-summary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap order-last"
+            role="status"
+          >
+            <svg [lucideIcon]="getIcon('triangle-alert')" class="w-3.5 h-3.5 shrink-0"></svg>
+            {{ tr('table.missing.summary', '{{count}} fila(s) con datos faltantes', { count: missingRowsCount() }) }}
+          </span>
+        }
         @if (showSearch()) {
           <div class="relative w-full md:w-52 min-[1440px]:w-56">
             <label [for]="uid + '-search'" class="sr-only">{{
@@ -24,9 +35,22 @@
               [value]="searchQuery()"
               (input)="onSearchInput($any($event.target).value)"
               [placeholder]="searchPlaceholder() || ('common.search_placeholder' | transloco)"
-              class="block w-full pl-8 pr-3 py-1.5 text-xs border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md leading-5 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:outline-none focus:bg-white dark:focus:[background-color:var(--shk-surface-800)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)]"
+              class="block w-full pl-8 pr-3 py-1.5 text-xs border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md leading-5 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:outline-none focus:bg-white dark:focus:[background-color:var(--shk-surface-100)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)]"
             />
           </div>
+        }
+        @if (showClearButton() && (hasFilterableColumns() || showSearch())) {
+          <shk-tooltip [text]="tr('table.clearFilters', 'Limpiar búsqueda, filtros y orden')">
+            <button
+              type="button"
+              (click)="clearAll()"
+              [disabled]="!hasActiveFilters()"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-text-surface-600 dark:[color:var(--shk-surface-500)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <svg [lucideIcon]="icons.clear" class="w-3.5 h-3.5"></svg>
+              {{ tr('table.clear', 'Limpiar') }}
+            </button>
+          </shk-tooltip>
         }
         @if (filters().length > 0) {
           <div
@@ -116,7 +140,7 @@
   }
   <div class="card p-0 overflow-hidden table-card" [class.shadow-lg]="hasShadow()">
     <div class="table-scroll-wrapper _shk-scrollbar">
-      <table>
+      <table [class.shk-gridlines]="showGridlines()" [class.shk-row-hover]="rowHover()">
         <thead>
           <tr>
             @if (selectable()) {
@@ -136,18 +160,27 @@
                 />
               </th>
             }
+            @if (validateRequired()) {
+              <th
+                scope="col"
+                data-shk-status
+                class="w-8 px-1 py-2 min-[1440px]:py-2.5 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+              >
+                <span class="sr-only">{{ tr('table.missing.column', 'Datos faltantes') }}</span>
+              </th>
+            }
             @for (col of columnsWithActions(); track col.field) {
               <th
                 scope="col"
-                (click)="col.field !== 'actions' && col.sortable && toggleSort(col.field)"
+                (click)="onHeaderClick(col)"
                 (keydown)="onHeaderKeydown($event, col)"
                 [tabindex]="col.field !== 'actions' && col.sortable ? 0 : -1"
                 [attr.role]="col.field !== 'actions' && col.sortable ? 'button' : null"
                 [attr.aria-sort]="getAriaSort(col)"
                 [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
                 [style.cursor]="col.field !== 'actions' && col.sortable ? 'pointer' : 'default'"
-                [style.width]="col.field === 'actions' ? col.width : null"
-                [style.min-width]="col.field === 'actions' ? col.width : null"
+                [style.width]="col.field === 'actions' ? col.width : resizedWidth(col)"
+                [style.min-width]="col.field === 'actions' ? col.width : resizedWidth(col) || col.minWidth || null"
                 [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                 class="relative px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 dark:[color:var(--shk-surface-400)] uppercase tracking-wider _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
               >
@@ -174,71 +207,233 @@
                         <shk-tooltip [text]="'table.tooltips.filter' | transloco">
                           <button
                             type="button"
-                            (click)="$event.stopPropagation(); toggleFilter(col.field, $event)"
-                            [attr.aria-label]="'table.tooltips.filter' | transloco"
-                            [attr.aria-expanded]="showFilterInput()[col.field] || false"
+                            (click)="$event.stopPropagation(); toggleFilter(col, $event)"
+                            [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
+                            [attr.aria-expanded]="openFilterField() === col.field"
+                            aria-haspopup="dialog"
                             class="_shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
                           >
                             <svg
                               [lucideIcon]="getIcon('filter')"
                               class="w-3.5 h-3.5"
-                              [class._shk-text-primary]="hasFilterValue(col.field)"
+                              [class._shk-text-primary]="hasFilterValue(col.field) || openFilterField() === col.field"
                             ></svg>
                           </button>
                         </shk-tooltip>
                       }
                     </div>
                   </div>
-                  @if (col.filter && showFilterInput()[col.field]) {
+
+                  @if (isResizable()) {
+                    <span
+                      class="shk-col-resizer"
+                      [class.shk-resizing]="resizingField() === col.field"
+                      role="separator"
+                      aria-orientation="vertical"
+                      tabindex="0"
+                      [attr.aria-label]="tr('table.resizeColumn', 'Redimensionar columna') + ': ' + col.header"
+                      [attr.aria-valuenow]="resizedWidthPx(col)"
+                      (pointerdown)="startResize($event, col)"
+                      (click)="$event.stopPropagation()"
+                      (dblclick)="$event.stopPropagation(); resetColumnWidth(col)"
+                      (keydown)="onResizerKeydown($event, col)"
+                    ></span>
+                  }
+
+                  <!-- Column filter menu -->
+                  @if (col.filter && openFilterField() === col.field && filterDraft(); as draft) {
                     <div
                       shkPortal
-                      class="fixed z-[9999] p-2 w-[200px] normal-case tracking-normal font-normal bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-lg"
-                      [style.top]="filterPopupPosition().top + 'px'"
-                      [style.left]="filterPopupPosition().left + 'px'"
-                      [formGroup]="columnFiltersForm"
+                      class="shk-filter-overlay fixed z-[9999] w-[240px] overflow-y-auto normal-case tracking-normal font-normal text-xs _shk-text-surface-700 dark:[color:var(--shk-surface-700)] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-lg shadow-lg"
+                      role="dialog"
+                      [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
+                      [style.top.px]="filterPopupPosition().top"
+                      [style.left.px]="filterPopupPosition().left"
+                      [style.max-height.px]="filterPopupPosition().maxHeight"
                       (click)="$event.stopPropagation()"
                       (keydown)="$event.stopPropagation()"
                       (keydown.escape)="closeFilters()"
                     >
-                      <div class="relative">
-                        @if (col.filterType !== 'select') {
-                          <label [for]="uid + '-filter-' + col.field" class="sr-only">{{
-                            col.filterPlaceholder || ('common.search_placeholder' | transloco)
-                          }}</label>
-                          <input
-                            [id]="uid + '-filter-' + col.field"
-                            type="text"
-                            [formControlName]="col.field"
-                            class="w-full px-3 py-1.5 text-sm rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)]"
-                            [placeholder]="
-                              col.filterPlaceholder || ('common.search_placeholder' | transloco)
-                            "
-                          />
-                        }
-                        @if (col.filterType === 'select') {
-                          <label [for]="uid + '-filter-' + col.field" class="sr-only">{{
-                            col.filterPlaceholder || ('common.search_placeholder' | transloco)
-                          }}</label>
+                      @if (col.filterMenuTitle) {
+                        <div class="px-2 pt-2 font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+                          {{ col.filterMenuTitle }}
+                        </div>
+                      }
+                      @if (showOperatorFor(col)) {
+                        <div class="p-2 border-b _shk-border dark:[border-color:var(--shk-surface-200)]">
                           <select
-                            [id]="uid + '-filter-' + col.field"
-                            [formControlName]="col.field"
-                            class="w-full px-2 py-1 text-xs rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)] appearance-none"
+                            class="shk-filter-select"
+                            [attr.aria-label]="filterLabel('matchAll') + ' / ' + filterLabel('matchAny')"
+                            (change)="setDraftOperator($any($event.target).value)"
                           >
-                            <option [ngValue]="null">{{ 'table.filterAll' | transloco }}</option>
-                            @for (opt of col.filterOptions || []; track opt.value) {
-                              <option [ngValue]="opt.value">{{ opt.label }}</option>
-                            }
+                            <option value="and" [selected]="draft.operator === 'and'">
+                              {{ filterLabel('matchAll') }}
+                            </option>
+                            <option value="or" [selected]="draft.operator === 'or'">
+                              {{ filterLabel('matchAny') }}
+                            </option>
                           </select>
+                        </div>
+                      }
+
+                      @switch (filterKind(col)) {
+                        @case ('select') {
+                          <ng-container
+                            *ngTemplateOutlet="optionList; context: { $implicit: col, draft: draft, multiple: false }"
+                          ></ng-container>
                         }
-                        @if (hasFilterValue(col.field) && col.filterType !== 'select') {
-                          <button
-                            type="button"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)]"
-                            (click)="clearFilter(col.field)"
-                          >
-                            <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
-                          </button>
+                        @case ('multiselect') {
+                          <ng-container
+                            *ngTemplateOutlet="optionList; context: { $implicit: col, draft: draft, multiple: true }"
+                          ></ng-container>
                         }
+                        @case ('boolean') {
+                          @let boolValue = draft.rules[0].value;
+                          <div class="p-2">
+                            <button
+                              type="button"
+                              role="checkbox"
+                              [id]="uid + '-filter-' + safeId(col.field) + '-0'"
+                              class="inline-flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
+                              [attr.aria-checked]="
+                                boolValue === true ? 'true' : boolValue === false ? 'false' : 'mixed'
+                              "
+                              (click)="cycleBoolean(col)"
+                            >
+                              <span
+                                class="shk-checkbox-box"
+                                [class.shk-checked]="boolValue === true || boolValue === false"
+                              >
+                                @if (boolValue === true) {
+                                  <svg [lucideIcon]="getIcon('check')"></svg>
+                                } @else if (boolValue === false) {
+                                  <svg [lucideIcon]="getIcon('x')"></svg>
+                                }
+                              </span>
+                              <span>{{
+                                boolValue === true
+                                  ? filterLabel('yes')
+                                  : boolValue === false
+                                    ? filterLabel('no')
+                                    : filterLabel('any')
+                              }}</span>
+                            </button>
+                          </div>
+                        }
+                        @case ('range') {
+                          @let rv = rangeValue(col);
+                          @let bounds = rangeBounds(col);
+                          <div class="p-2">
+                            <div class="shk-range">
+                              <div class="shk-range-track"></div>
+                              <div
+                                class="shk-range-fill"
+                                [style.left.%]="rangePercent(col, rv[0])"
+                                [style.width.%]="rangePercent(col, rv[1]) - rangePercent(col, rv[0])"
+                              ></div>
+                              <input
+                                type="range"
+                                [id]="uid + '-filter-' + safeId(col.field) + '-0'"
+                                [min]="bounds[0]"
+                                [max]="bounds[1]"
+                                [step]="col.filterStep || 1"
+                                [value]="rv[0]"
+                                [style.z-index]="rv[0] >= bounds[1] ? 3 : null"
+                                [attr.aria-label]="col.header + ' min'"
+                                (input)="onRangeInput(col, 0, $any($event.target).value, false)"
+                                (change)="onRangeInput(col, 0, $any($event.target).value, true)"
+                              />
+                              <input
+                                type="range"
+                                [min]="bounds[0]"
+                                [max]="bounds[1]"
+                                [step]="col.filterStep || 1"
+                                [value]="rv[1]"
+                                [attr.aria-label]="col.header + ' max'"
+                                (input)="onRangeInput(col, 1, $any($event.target).value, false)"
+                                (change)="onRangeInput(col, 1, $any($event.target).value, true)"
+                              />
+                            </div>
+                            <div class="flex items-center justify-between px-0.5 _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">
+                              <span>{{ rv[0] }}</span>
+                              <span>{{ rv[1] }}</span>
+                            </div>
+                          </div>
+                        }
+                        @default {
+                          <!-- text / numeric / date: one block per rule -->
+                          @for (rule of draft.rules; track $index; let i = $index) {
+                            <div
+                              class="flex flex-col gap-1.5 p-2"
+                              [class.border-b]="i < draft.rules.length - 1"
+                              [class._shk-border]="i < draft.rules.length - 1"
+                            >
+                              @if (showMatchModesFor(col)) {
+                                <select
+                                  class="shk-filter-select"
+                                  [attr.aria-label]="col.header"
+                                  (change)="setDraftMatchMode(col, i, $any($event.target).value)"
+                                >
+                                  @for (mode of matchModesFor(col); track mode) {
+                                    <option [value]="mode" [selected]="mode === rule.matchMode">
+                                      {{ matchModeLabel(mode) }}
+                                    </option>
+                                  }
+                                </select>
+                              }
+                              <input
+                                [id]="uid + '-filter-' + safeId(col.field) + '-' + i"
+                                [type]="filterKind(col) === 'numeric' ? 'number' : filterKind(col) === 'date' ? 'date' : 'text'"
+                                [attr.step]="filterKind(col) === 'numeric' ? 'any' : null"
+                                class="shk-filter-input"
+                                [value]="rule.value ?? ''"
+                                [placeholder]="col.filterPlaceholder || ('common.search_placeholder' | transloco)"
+                                [attr.aria-label]="col.header"
+                                (input)="onRuleInput(col, i, $any($event.target).value)"
+                                (keydown.enter)="applyFilter(col)"
+                              />
+                              @if (draft.rules.length > 1) {
+                                <button
+                                  type="button"
+                                  class="inline-flex items-center justify-center gap-1 py-1 rounded-md [color:var(--shk-error-600)] hover:[background-color:var(--shk-error-50)] transition-colors"
+                                  (click)="removeRule(i)"
+                                >
+                                  <svg [lucideIcon]="icons.trash" class="w-3.5 h-3.5"></svg>
+                                  {{ filterLabel('removeRule') }}
+                                </button>
+                              }
+                            </div>
+                          }
+                          @if (canAddRule(col)) {
+                            <div class="px-2 pb-1">
+                              <button
+                                type="button"
+                                class="w-full inline-flex items-center justify-center gap-1 py-1 rounded-md _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+                                (click)="addRule(col)"
+                              >
+                                <svg [lucideIcon]="getIcon('plus')" class="w-3.5 h-3.5"></svg>
+                                {{ filterLabel('addRule') }}
+                              </button>
+                            </div>
+                          }
+                        }
+                      }
+
+                      <div class="flex items-center justify-between gap-2 p-2 border-t _shk-border dark:[border-color:var(--shk-surface-200)]">
+                        <button
+                          type="button"
+                          class="px-3 py-1.5 font-medium rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-text-surface-600 dark:[color:var(--shk-surface-500)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+                          (click)="clearFilter(col.field)"
+                        >
+                          {{ filterLabel('clear') }}
+                        </button>
+                        <button
+                          type="button"
+                          class="px-3 py-1.5 font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors"
+                          (click)="applyFilter(col)"
+                        >
+                          {{ filterLabel('apply') }}
+                        </button>
                       </div>
                     </div>
                   }
@@ -296,7 +491,8 @@
               <tr
                 [attr.aria-selected]="selectable() ? isRowSelected(rowData) : null"
                 [class.shk-row-selected]="selectable() && isRowSelected(rowData)"
-                class="hover:[background-color:color-mix(in srgb,var(--shk-primary-50)30%,transparent)] dark:hover:[background-color:color-mix(in srgb,var(--shk-primary-900)10%,transparent)] transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-100)]"
+                [class.shk-row-missing]="missingFields(rowData).length > 0"
+                class="shk-data-row transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-100)]"
               >
                 @if (selectable()) {
                   <td data-shk-select class="w-10 px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-center">
@@ -310,6 +506,22 @@
                     />
                   </td>
                 }
+                @if (validateRequired()) {
+                  <td data-shk-status class="w-8 px-1 py-2 text-center">
+                    @if (missingFields(rowData); as missing) {
+                      @if (missing.length > 0) {
+                        <shk-tooltip [text]="missingRowMessage(missing)" position="right" mode="fixed">
+                          <svg
+                            [lucideIcon]="getIcon('triangle-alert')"
+                            class="shk-missing-icon w-4 h-4 inline-block"
+                            role="img"
+                            [attr.aria-label]="missingRowMessage(missing)"
+                          ></svg>
+                        </shk-tooltip>
+                      }
+                    }
+                  </td>
+                }
                 @for (col of columnsWithActions(); track col.field) {
                   <td
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
@@ -317,28 +529,82 @@
                       'px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)] ' +
                       (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words')
                     "
-                    [style.overflow]="col.field === 'actions' ? 'visible' : 'visible'"
-                    [style.text-overflow]="'clip'"
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                   >
-                    @if (col.field !== 'actions') {
-                      @if (col.template === 'tag') {
-                        <shk-tag
-                          [value]="getTagValue(col, rowData)"
-                          [severity]="getTagSeverity(col, rowData)"
-                          [rounded]="getTagRounded(col, rowData)"
-                          [icon]="getTagIcon(col, rowData)"
-                          [style]="getTagStyle(col, rowData)"
-                        />
-                      } @else if (col.format) {
-                        <span>{{ col.format(rowData) }}</span>
-                      } @else {
-                        <ng-container
-                          *ngTemplateOutlet="
-                            customTemplates()[col.field] || defaultTemplate;
-                            context: { $implicit: rowData, field: col.field }
-                          "
-                        ></ng-container>
+                    @if (col.field !== 'actions' && isCellMissing(col, rowData)) {
+                      <span class="shk-missing-cell inline-flex items-center gap-1 italic">
+                        <svg [lucideIcon]="getIcon('triangle-alert')" class="w-3.5 h-3.5 shrink-0"></svg>
+                        {{ missingCellMessage(col) }}
+                      </span>
+                    } @else if (col.field !== 'actions') {
+                      @switch (col.template) {
+                        @case ('tag') {
+                          <shk-tag
+                            [value]="getTagValue(col, rowData)"
+                            [severity]="getTagSeverity(col, rowData)"
+                            [rounded]="getTagRounded(col, rowData)"
+                            [icon]="getTagIcon(col, rowData)"
+                            [style]="getTagStyle(col, rowData)"
+                          />
+                        }
+                        @case ('progress') {
+                          <div
+                            class="shk-progress"
+                            role="progressbar"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            [attr.aria-valuenow]="getProgress(col, rowData)"
+                            [attr.aria-label]="col.header"
+                          >
+                            <div [style.width.%]="getProgress(col, rowData)"></div>
+                          </div>
+                        }
+                        @case ('boolean') {
+                          @if (resolveField(rowData, col.field)) {
+                            <svg
+                              [lucideIcon]="icons.yes"
+                              class="w-4 h-4 [color:var(--shk-success-600)]"
+                              role="img"
+                              [attr.aria-label]="filterLabel('yes')"
+                            ></svg>
+                          } @else {
+                            <svg
+                              [lucideIcon]="icons.no"
+                              class="w-4 h-4 [color:var(--shk-error-500)]"
+                              role="img"
+                              [attr.aria-label]="filterLabel('no')"
+                            ></svg>
+                          }
+                        }
+                        @case ('date') {
+                          {{ resolveField(rowData, col.field) | date: col.dateFormat || 'dd/MM/yyyy' }}
+                        }
+                        @case ('currency') {
+                          {{ resolveField(rowData, col.field) | currency: col.currency || 'USD' : 'symbol' }}
+                        }
+                        @default {
+                          @if (col.image) {
+                            <div class="flex items-center gap-2">
+                              @if (col.image(rowData); as src) {
+                                <img
+                                  [src]="src"
+                                  alt=""
+                                  [width]="col.imageWidth || 24"
+                                  class="shrink-0 rounded-sm"
+                                />
+                              }
+                              <span>
+                                <ng-container
+                                  *ngTemplateOutlet="cellText; context: { $implicit: rowData, col: col }"
+                                ></ng-container>
+                              </span>
+                            </div>
+                          } @else {
+                            <ng-container
+                              *ngTemplateOutlet="cellText; context: { $implicit: rowData, col: col }"
+                            ></ng-container>
+                          }
+                        }
                       }
                     } @else {
                       <div class="flex items-center justify-start gap-px">
@@ -424,15 +690,89 @@
           </tbody>
         }
       </table>
+
+      <!-- Text content of a cell: format() · custom template · raw value -->
+      <ng-template #cellText let-rowData let-col="col">
+        @if (col.format) {
+          <span>{{ col.format(rowData) }}</span>
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="
+              customTemplates()[col.field] || defaultTemplate;
+              context: { $implicit: rowData, field: col.field }
+            "
+          ></ng-container>
+        }
+      </ng-template>
       <ng-template #defaultTemplate let-rowData let-field="field">
-        {{ rowData[field] }}
+        {{ resolveField(rowData, field) }}
+      </ng-template>
+
+      <!-- Option list of the select / multiselect filters -->
+      <ng-template #optionList let-col let-draft="draft" let-multiple="multiple">
+        <div class="p-2 space-y-1.5">
+          @let selectedLabel = multiple ? selectedOptionsLabel(col) : selectedSingleLabel(col);
+          <button
+            type="button"
+            class="shk-filter-select flex items-center justify-between gap-2 text-left"
+            style="background-image: none"
+            [id]="uid + '-filter-' + safeId(col.field) + '-0'"
+            [attr.aria-expanded]="multiselectOpen()"
+            (click)="multiselectOpen.set(!multiselectOpen())"
+          >
+            <span class="truncate" [class._shk-text-surface-400]="!selectedLabel">
+              {{ selectedLabel || tr('table.filterAll', 'Todos') }}
+            </span>
+            <svg
+              [lucideIcon]="getIcon('chevron-down')"
+              class="w-3.5 h-3.5 shrink-0 _shk-text-surface-400 transition-transform"
+              [class.rotate-180]="multiselectOpen()"
+            ></svg>
+          </button>
+          @if (multiselectOpen()) {
+            <div
+              class="max-h-52 overflow-y-auto p-0.5 border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-md _shk-scrollbar"
+              role="listbox"
+              [attr.aria-multiselectable]="multiple"
+            >
+              @for (opt of col.filterOptions || []; track $index) {
+                @let isSelected = multiple
+                  ? isOptionSelected(opt.value)
+                  : draft.rules[0].value != null && draft.rules[0].value == opt.value;
+                <button
+                  type="button"
+                  role="option"
+                  class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+                  [class._shk-bg-primary-soft]="isSelected"
+                  [class._shk-text-primary-700]="isSelected"
+                  [attr.aria-selected]="isSelected"
+                  (click)="multiple ? toggleOption(col, opt.value) : selectOption(col, opt.value)"
+                >
+                  @if (multiple) {
+                    <span class="shk-checkbox-box" [class.shk-checked]="isSelected">
+                      @if (isSelected) {
+                        <svg [lucideIcon]="getIcon('check')"></svg>
+                      }
+                    </span>
+                  }
+                  @if (opt.image) {
+                    <img [src]="opt.image" alt="" width="22" class="shrink-0 rounded-sm" />
+                  }
+                  <span class="truncate">{{ opt.label }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
       </ng-template>
     </div>
     <div
       class="table-pagination flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-100)]"
     >
       <div class="text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]">
-        {{ pageReport() }}
+        @if (showPageReport()) {
+          {{ pageReport() }}
+        }
       </div>
       <div
         class="flex items-center gap-0.5"
@@ -442,6 +782,7 @@
           type="button"
           (click)="goToFirst()"
           [disabled]="isFirstPage()"
+          [attr.aria-label]="tr('table.firstPage', 'Primera página')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
@@ -450,6 +791,7 @@
           type="button"
           (click)="prev()"
           [disabled]="isFirstPage()"
+          [attr.aria-label]="tr('table.prevPage', 'Página anterior')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
@@ -462,6 +804,7 @@
           type="button"
           (click)="next()"
           [disabled]="isLastPage()"
+          [attr.aria-label]="tr('table.nextPage', 'Página siguiente')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
@@ -470,6 +813,7 @@
           type="button"
           (click)="goToLast()"
           [disabled]="isLastPage()"
+          [attr.aria-label]="tr('table.lastPage', 'Última página')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [lucideIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
@@ -478,17 +822,18 @@
       <div
         class="flex items-center gap-1.5 text-xs _shk-text-surface-600 dark:[color:var(--shk-surface-400)]"
       >
-        <label [for]="uid + '-rows-per-page'">{{ 'table.rows' | transloco }}</label>
-        <select
-          [id]="uid + '-rows-per-page'"
-          [value]="rowsPerPageLocal()"
-          (change)="onRowsPerPageChange($any($event.target).value)"
-          class="border _shk-border dark:[border-color:var(--shk-surface-200)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"
-        >
-          @for (opt of rowsPerPageOptions(); track opt) {
-            <option [value]="opt">{{ opt }}</option>
-          }
-        </select>
+        @if (showRowsPerPage()) {
+          <label [for]="uid + '-rows-per-page'">{{ 'table.rows' | transloco }}</label>
+          <select
+            [id]="uid + '-rows-per-page'"
+            (change)="onRowsPerPageChange($any($event.target).value)"
+            class="border _shk-border dark:[border-color:var(--shk-surface-200)] rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)] focus:outline-none focus:[border-color:var(--shk-primary-500)]"
+          >
+            @for (opt of rowsPerPageOptions(); track opt) {
+              <option [value]="opt" [selected]="opt === rowsPerPageLocal()">{{ opt }}</option>
+            }
+          </select>
+        }
       </div>
     </div>
   </div>

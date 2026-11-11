@@ -1,5 +1,30 @@
+@if (isMobile()) {
+  <!-- Mobile: hamburger button + backdrop (the aside becomes a drawer) -->
+  @if (showMobileToggle() && !mobileOpen()) {
+    <button
+      #hamburger
+      type="button"
+      class="rail-hamburger _shk-bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+      [attr.aria-label]="openMenuLabel()"
+      aria-expanded="false"
+      [attr.aria-controls]="uid"
+      (click)="openMobile()"
+    >
+      <svg [lucideIcon]="getIcon('menu')" class="w-5 h-5"></svg>
+    </button>
+  }
+  <div class="rail-backdrop" [class.is-open]="mobileOpen()" (click)="closeMobile()"></div>
+}
+
 <aside
+  [id]="uid"
   class="h-full flex overflow-hidden shrink-0 _shk-bg-white dark:[background-color:var(--shk-surface-50)] border-r _shk-border dark:[border-color:var(--shk-surface-100)]"
+  [class.rail-drawer]="isMobile()"
+  [class.is-open]="isMobile() && mobileOpen()"
+  [attr.role]="isMobile() ? 'dialog' : null"
+  [attr.aria-modal]="isMobile() && mobileOpen() ? 'true' : null"
+  [attr.aria-label]="isMobile() ? appName() || openMenuLabel() : null"
+  [attr.inert]="isMobile() && !mobileOpen() ? '' : null"
   [style.width]="width()"
 >
   <!-- Rail: vertical icon column -->
@@ -12,7 +37,7 @@
       <button
         type="button"
         (click)="onWorkspace()"
-        [class.is-collapsed]="collapsed()"
+        [class.is-collapsed]="!expanded()"
         class="rail-workspace w-[3.2rem] h-[3.2rem] rounded-xl _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] border-none grid place-items-center p-0 relative transition-all"
         [title]="workspaceTooltip()"
       >
@@ -21,7 +46,7 @@
         } @else {
           <svg [lucideIcon]="getIcon('menu')" class="rail-app-icon w-6 h-6 _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"></svg>
         }
-        @if (collapsed()) {
+        @if (!expanded()) {
           <svg [lucideIcon]="getIcon('panel-right')" class="rail-toggle-icon w-5 h-5 _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"></svg>
         }
       </button>
@@ -60,7 +85,7 @@
 
       <button
         type="button"
-        (click)="logoutRequested.emit()"
+        (click)="onLogout()"
         class="rail-icon rail-logout w-[3.4rem] h-[3.4rem] rounded-[0.85rem] grid place-items-center transition-all cursor-pointer"
         [title]="logoutTooltip()"
       >
@@ -70,7 +95,7 @@
   </div>
 
   <!-- Nav: section panel (hidden when collapsed) -->
-  @if (!collapsed()) {
+  @if (expanded()) {
     <div class="flex-1 min-w-0 flex flex-col _shk-bg-white dark:[background-color:var(--shk-surface-50)]">
       <!-- Brand header -->
       <div class="flex items-center justify-between gap-2 px-3 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-100)]">
@@ -78,12 +103,14 @@
           {{ appName() }}
         </span>
         <button
+          #closeBtn
           type="button"
           (click)="onToggleSidebar()"
-          class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
-          [title]="collapseTooltip()"
+          class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+          [title]="isMobile() ? closeMenuLabel() : collapseTooltip()"
+          [attr.aria-label]="isMobile() ? closeMenuLabel() : collapseTooltip()"
         >
-          <svg [lucideIcon]="getIcon('panel-right')" class="w-4 h-4"></svg>
+          <svg [lucideIcon]="isMobile() ? closeIcon : getIcon('panel-right')" class="w-4 h-4"></svg>
         </button>
       </div>
 

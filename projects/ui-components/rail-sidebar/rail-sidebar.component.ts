@@ -1,14 +1,22 @@
 import {
   Component,
+  ElementRef,
+  HostListener,
+  Injector,
+  PLATFORM_ID,
+  afterNextRender,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { LucideDynamicIcon, LucideMenu, LucideX } from '@lucide/angular';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 
@@ -44,9 +52,14 @@ export interface RailSidebarSectionEvent {
  * Belongs to Shirkasoft.
  */
 
+/** Counter used to generate unique element ids per instance. */
+let nextRailId = 0;
+
 /**
  * Narrow "rail" sidebar that expands into sections. Supports sections, roles,
- * language switching, collapse/expand and responsive tooltips.
+ * language switching, collapse/expand and responsive tooltips. Below
+ * `mobileBreakpoint` it turns into an off-canvas drawer opened from a
+ * hamburger button, so it doesn't take any width from the page.
  */
 @Component({
   selector: 'shk-rail-sidebar',
@@ -54,8 +67,16 @@ export interface RailSidebarSectionEvent {
   imports: [CommonModule, LucideDynamicIcon, TooltipComponent],
   templateUrl: './rail-sidebar.component.html',
   styleUrls: ['./rail-sidebar.component.css'],
+  host: {
+    '[class.rail-is-mobile]': 'isMobile()',
+  },
 })
 export class RailSidebarComponent {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly injector = inject(Injector);
+  /** Unique id of the drawer (for aria-controls). */
+  protected readonly uid = `shk-rail-${nextRailId++}`;
+
   /** Sections presented as expandable areas of the rail. */
   sections = input<RailSidebarSection[]>([]);
   /** Current location url used to detect the active section/item. */
@@ -89,6 +110,22 @@ export class RailSidebarComponent {
   /** Tooltip for expanding the sidebar. */
   expandTooltip = input<string>('Expandir');
 
+  /** Turns the sidebar into a hamburger + drawer below `mobileBreakpoint`. */
+  responsive = input<boolean>(true);
+  /** Viewport width (px) under which the mobile drawer is used. */
+  mobileBreakpoint = input<number>(1024);
+  /**
+   * Renders the built-in hamburger button on mobile. Set it to false when the
+   * app has its own top bar and toggles `[(mobileOpen)]` itself.
+   */
+  showMobileToggle = input<boolean>(true);
+  /** Mobile drawer open state, bindable with [(mobileOpen)]. */
+  mobileOpen = model<boolean>(false);
+  /** Accessible label of the hamburger button. */
+  openMenuLabel = input<string>('Abrir menú');
+  /** Accessible label of the drawer close button. */
+  closeMenuLabel = input<string>('Cerrar menú');
+
   /** Emitted when a section is selected, with its key and optional route. */
   sectionSelected = output<RailSidebarSectionEvent>();
   /** Emitted when a navigation item is clicked. */
@@ -103,10 +140,37 @@ export class RailSidebarComponent {
   workspaceClick = output<void>();
 
   protected getIcon = (name: any) => getIconFromCentral(name, LucideMenu);
+  protected readonly closeIcon = LucideX;
+
+  /** Current viewport width (updated on resize). */
+  private viewportWidth = signal(this.isBrowser ? window.innerWidth : Number.MAX_SAFE_INTEGER);
+  /** Whether the mobile drawer mode is active. */
+  protected isMobile = computed(
+    () => this.responsive() && this.viewportWidth() < this.mobileBreakpoint(),
+  );
+  /** Whether the section panel is shown (always in the mobile drawer). */
+  protected expanded = computed(() => this.isMobile() || !this.collapsed());
+
+  private hamburgerBtn = viewChild<ElementRef<HTMLButtonElement>>('hamburger');
+  private closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
   /** Set of group ids currently expanded. */
   protected expandedGroups = signal<Set<string>>(new Set());
 
   constructor() {
+    // Leaving mobile mode closes the drawer.
+    effect(() => {
+      if (!this.isMobile() && untracked(this.mobileOpen)) this.mobileOpen.set(false);
+    });
+
+    // Lock the page scroll while the drawer is open.
+    effect((onCleanup) => {
+      if (!this.isBrowser || !(this.isMobile() && this.mobileOpen())) return;
+      const body = document.body;
+      const previous = body.style.overflow;
+      body.style.overflow = 'hidden';
+      onCleanup(() => (body.style.overflow = previous));
+    });
+
     effect(() => {
       const url = this.activeUrl();
       if (!url) return;
@@ -124,8 +188,31 @@ export class RailSidebarComponent {
 
   /** Current sidebar width depending on the collapsed state. */
   protected width = computed(() =>
-    this.collapsed() ? this.railWidth() : this.expandedWidth(),
+    this.expanded() ? this.expandedWidth() : this.railWidth(),
   );
+
+  @HostListener('window:resize')
+  protected onResize(): void {
+    if (this.isBrowser) this.viewportWidth.set(window.innerWidth);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.isMobile() && this.mobileOpen()) this.closeMobile();
+  }
+
+  /** Opens the mobile drawer and moves the focus into it. */
+  openMobile(): void {
+    this.mobileOpen.set(true);
+    afterNextRender(() => this.closeBtn()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Closes the mobile drawer and gives the focus back to the hamburger. */
+  closeMobile(): void {
+    if (!this.mobileOpen()) return;
+    this.mobileOpen.set(false);
+    afterNextRender(() => this.hamburgerBtn()?.nativeElement.focus(), { injector: this.injector });
+  }
 
   /** The section currently selected. */
   protected activeSection = computed<RailSidebarSection | null>(
@@ -215,7 +302,7 @@ export class RailSidebarComponent {
   protected onSectionClick(section: RailSidebarSection): void {
     this.activeSectionKey.set(section.key);
     this.sectionSelected.emit({ key: section.key, routerLink: section.routerLink });
-    if (this.collapsed()) {
+    if (!this.isMobile() && this.collapsed()) {
       this.collapsed.set(false);
       this.toggleSidebar.emit(false);
     }
@@ -225,15 +312,22 @@ export class RailSidebarComponent {
   protected onItemClick(item: RailSidebarItem): void {
     if (item.disabled) return;
     this.itemClick.emit(item);
+    if (this.isMobile()) this.closeMobile();
   }
 
   /** Emits `workspaceClick` and expands the sidebar if it was collapsed. */
   protected onWorkspace(): void {
     this.workspaceClick.emit();
-    if (this.collapsed()) {
+    if (!this.isMobile() && this.collapsed()) {
       this.collapsed.set(false);
       this.toggleSidebar.emit(false);
     }
+  }
+
+  /** Emits `logoutRequested` (closing the mobile drawer). */
+  protected onLogout(): void {
+    this.logoutRequested.emit();
+    if (this.isMobile()) this.closeMobile();
   }
 
   /** Cycles to the next language and emits `setLang`. */
@@ -247,6 +341,10 @@ export class RailSidebarComponent {
 
   /** Toggles collapse and emits `toggleSidebar`. */
   protected onToggleSidebar(): void {
+    if (this.isMobile()) {
+      this.closeMobile();
+      return;
+    }
     this.collapsed.update((v) => !v);
     this.toggleSidebar.emit(this.collapsed());
   }

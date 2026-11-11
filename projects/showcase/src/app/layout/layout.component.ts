@@ -198,7 +198,7 @@ interface NavItem {
           </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-6 _shk-scrollbar">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 _shk-scrollbar _shk-bg-surface-100 dark:[background-color:var(--shk-surface-50)]">
           <router-outlet />
         </main>
       </div>

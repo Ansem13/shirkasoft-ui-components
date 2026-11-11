@@ -35,7 +35,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [CommonModule, RailSidebarComponent, ShowcaseExample, TranslocoModule],
   template: `
-    <div class="max-w-5xl mx-auto space-y-6">
+    <div class="w-full space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Rail Sidebar
@@ -63,7 +63,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             (itemClick)="onItemClick($event)"
             (setLang)="onSetLang($event)"
           ></shk-rail-sidebar>
-          <div class="flex-1 p-6">
+          <div class="flex-1 min-w-0 p-6 max-lg:pt-16">
             <p class="text-sm _shk-text-surface-400">
               {{ 'railSidebar.section' | transloco }}
               <span

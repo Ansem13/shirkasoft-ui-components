@@ -20,7 +20,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   standalone: true,
   imports: [ButtonComponent, ShowcaseExample, TranslocoModule],
   template: `
-    <div class="max-w-5xl mx-auto space-y-6">
+    <div class="w-full space-y-6">
       <div>
         <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
           Button
