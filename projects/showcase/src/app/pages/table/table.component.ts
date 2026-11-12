@@ -1,6 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { TableComponent, Column, TableAction, RowAction, BulkAction } from '@shirkasoft/ui-components/table';
 import type { TagSeverity } from '@shirkasoft/ui-components/tag';
+import { ModalService } from '@shirkasoft/ui-components/modal';
+import { NotificationService } from '@shirkasoft/ui-components/notification';
+import { NewUserFormComponent } from './new-user-form.component';
 
 
 import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@lucide/angular';
@@ -89,13 +92,21 @@ interface User {
       </showcase-example>
 
       <showcase-example [title]="'tablePage.missingData' | transloco" [snippets]="usageMissing">
+        <label class="inline-flex items-center gap-2 mb-1 text-xs font-medium _shk-text-surface-600 dark:[color:var(--shk-surface-600)] cursor-pointer select-none">
+          <input type="checkbox" class="accent-[var(--shk-primary-600)]" [checked]="missingAsError()" (change)="missingAsError.set(!missingAsError())" />
+          {{ 'tablePage.markAsError' | transloco }} (<code>missingAsError</code>)
+        </label>
         <shk-table
+          #missingTable
           [hasShadow]="false"
-          [data]="incompleteUsers"
+          [data]="incompleteUsers()"
           [columns]="requiredCols()"
           [rowsPerPage]="5"
           [rowsPerPageOptions]="[5, 10, 25]"
           [validateRequired]="true"
+          [requiredFields]="hiddenRequired()"
+          [missingAsError]="missingAsError()"
+          [headerActions]="missingHeaderActions()"
           [showActionRow]="false"
         />
       </showcase-example>
@@ -233,14 +244,55 @@ export class TablePage {
     { id: 8, name: 'Diego Morales', email: 'diego@email.com', role: 'Viewer', status: 'Activo', bio: 'Analista de datos con acceso al módulo de reportes. Especializado en visualización de datos con Chart.js y D3.' },
   ];
 
-  protected incompleteUsers: Partial<User>[] = [
-    { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo' },
-    { id: 2, name: 'Carlos López', email: '', role: 'Editor', status: 'Activo' },
-    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: undefined, status: 'Inactivo' },
-    { id: 4, name: '   ', email: 'juan@email.com', role: 'Editor', status: 'Activo' },
-    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending' },
-    { id: 6, name: 'Pedro Ramírez', email: null as any, role: null as any, status: 'Activo' },
-  ];
+  private modalSrv = inject(ModalService);
+  private notificationSrv = inject(NotificationService);
+  private missingTable = viewChild.required<TableComponent>('missingTable');
+  protected missingAsError = signal(true);
+
+  protected missingHeaderActions = computed<TableAction[]>(() => {
+    void this.translations();
+    return [{ label: this.transloco.translate('tablePage.newUser'), icon: LucidePlus, onClick: () => this.openNewUser() }];
+  });
+
+  /** Opens the modal and adds whatever it returns, flagging what's missing. */
+  private openNewUser() {
+    const t = this.transloco.translate.bind(this.transloco);
+    this.modalSrv.open({
+      title: t('tablePage.newUser'),
+      component: NewUserFormComponent,
+      width: '480px',
+      onAccept: (payload) => {
+        const missing = this.missingTable().validateRow(payload);
+        this.incompleteUsers.update((users) => [
+          ...users,
+          { id: Math.max(0, ...users.map((u) => u.id ?? 0)) + 1, status: 'Activo', ...payload },
+        ]);
+        if (missing.length) {
+          this.notificationSrv.addNotification(
+            t('tablePage.savedWithMissing', { fields: missing.map((m) => m.header).join(', ') }),
+            this.missingAsError() ? 'error' : 'warning',
+          );
+        } else {
+          this.notificationSrv.addNotification(t('tablePage.savedOk'), 'success');
+        }
+      },
+    });
+  }
+
+  /** Mandatory field that isn't a column: validated through `requiredFields`. */
+  protected hiddenRequired = computed(() => {
+    void this.translations();
+    return [{ field: 'phone', label: this.transloco.translate('tablePage.phone') }];
+  });
+
+  protected incompleteUsers = signal<(Partial<User> & { phone?: string })[]>([
+    { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo', phone: '555-0101' },
+    { id: 2, name: 'Carlos López', email: '', role: 'Editor', status: 'Activo', phone: '555-0102' },
+    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: undefined, status: 'Inactivo', phone: '555-0103' },
+    { id: 4, name: '   ', email: 'juan@email.com', role: 'Editor', status: 'Activo', phone: '555-0104' },
+    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending', phone: '' },
+    { id: 6, name: 'Pedro Ramírez', email: null as any, role: null as any, status: 'Activo', phone: '555-0106' },
+  ]);
 
   protected requiredCols = computed<Column[]>(() => {
     void this.translations();
@@ -273,7 +325,22 @@ export class TablePage {
     },
     {
       file: 'app.component.html',
-      code: `<shk-table [data]="users" [columns]="cols" [validateRequired]="true" />`,
+      code: `<shk-table #table [data]="users()" [columns]="cols"
+  [validateRequired]="true"
+  [requiredFields]="[{ field: 'phone', label: 'Teléfono' }]"  <!-- obligatorio aunque no sea columna -->
+  [missingAsError]="false" />  <!-- opcional: ámbar (advertencia) en vez de rojo -->`,
+    },
+    {
+      file: 'modal (onAccept)',
+      code: `this.modalSrv.open({
+  title: 'Nuevo usuario',
+  component: NewUserFormComponent, // emite submitSuccess.emit(form.getRawValue())
+  onAccept: (payload) => {
+    const missing = this.table().validateRow(payload); // [{ field, header }]
+    this.users.update((u) => [...u, payload]);          // la fila queda marcada
+    if (missing.length) this.notify('Faltan: ' + missing.map((m) => m.header).join(', '));
+  },
+});`,
     },
   ];
 

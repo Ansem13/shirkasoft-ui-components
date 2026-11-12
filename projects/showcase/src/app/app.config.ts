@@ -6,30 +6,6 @@ import { TranslocoHttpLoader } from './transloco-loader';
 
 import { LayoutComponent } from './layout/layout.component';
 import { HomePage } from './pages/home/home.component';
-import { TextFieldPage } from './pages/text-field/text-field.component';
-import { TogglePage } from './pages/toggle/toggle.component';
-import { SelectPage } from './pages/select/select.component';
-import { TablePage } from './pages/table/table.component';
-import { ModalPage } from './pages/modal/modal.component';
-import { NotificationPage } from './pages/notification/notification.component';
-import { ConfirmDialogPage } from './pages/confirm-dialog/confirm-dialog.component';
-import { DatePickerPage } from './pages/date-picker/date-picker.component';
-import { PriceInputPage } from './pages/price-input/price-input.component';
-import { FileUploadPage } from './pages/file-upload/file-upload.component';
-import { ChartPage } from './pages/chart/chart.component';
-import { TooltipPage } from './pages/tooltip/tooltip.component';
-import { SidebarPage } from './pages/sidebar/sidebar.component';
-import { RailSidebarPage } from './pages/rail-sidebar/rail-sidebar.component';
-import { TimelinePage } from './pages/timeline/timeline.component';
-import { FieldsetPage } from './pages/fieldset/fieldset.component';
-import { WizardPage } from './pages/wizard/wizard.component';
-import { SkeletonPage } from './pages/skeleton/skeleton.component';
-import { TagPage } from './pages/tag/tag.component';
-import { ButtonPage } from './pages/button/button.component';
-import { KnobPage } from './pages/knob/knob.component';
-import { TabsPage } from './pages/tabs/tabs.component';
-import { LoadingPage } from './pages/loading/loading.component';
-import { BreadcrumbPage } from './pages/breadcrumb/breadcrumb.component';
 
 const routes: Routes = [
   {
@@ -37,30 +13,30 @@ const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', component: HomePage },
-      { path: 'text-field', component: TextFieldPage },
-      { path: 'toggle', component: TogglePage },
-      { path: 'select', component: SelectPage },
-      { path: 'table', component: TablePage },
-      { path: 'modal', component: ModalPage },
-      { path: 'notification', component: NotificationPage },
-      { path: 'confirm-dialog', component: ConfirmDialogPage },
-      { path: 'date-picker', component: DatePickerPage },
-      { path: 'price-input', component: PriceInputPage },
-      { path: 'file-upload', component: FileUploadPage },
-      { path: 'chart', component: ChartPage },
-      { path: 'tooltip', component: TooltipPage },
-      { path: 'sidebar', component: SidebarPage },
-      { path: 'rail-sidebar', component: RailSidebarPage },
-      { path: 'timeline', component: TimelinePage },
-      { path: 'fieldset', component: FieldsetPage },
-      { path: 'wizard', component: WizardPage },
-      { path: 'skeleton', component: SkeletonPage },
-      { path: 'tag', component: TagPage },
-      { path: 'button', component: ButtonPage },
-      { path: 'knob', component: KnobPage },
-      { path: 'tabs', component: TabsPage },
-      { path: 'loading', component: LoadingPage },
-      { path: 'breadcrumb', component: BreadcrumbPage },
+      { path: 'text-field', loadComponent: () => import('./pages/text-field/text-field.component').then((m) => m.TextFieldPage) },
+      { path: 'toggle', loadComponent: () => import('./pages/toggle/toggle.component').then((m) => m.TogglePage) },
+      { path: 'select', loadComponent: () => import('./pages/select/select.component').then((m) => m.SelectPage) },
+      { path: 'table', loadComponent: () => import('./pages/table/table.component').then((m) => m.TablePage) },
+      { path: 'modal', loadComponent: () => import('./pages/modal/modal.component').then((m) => m.ModalPage) },
+      { path: 'notification', loadComponent: () => import('./pages/notification/notification.component').then((m) => m.NotificationPage) },
+      { path: 'confirm-dialog', loadComponent: () => import('./pages/confirm-dialog/confirm-dialog.component').then((m) => m.ConfirmDialogPage) },
+      { path: 'date-picker', loadComponent: () => import('./pages/date-picker/date-picker.component').then((m) => m.DatePickerPage) },
+      { path: 'price-input', loadComponent: () => import('./pages/price-input/price-input.component').then((m) => m.PriceInputPage) },
+      { path: 'file-upload', loadComponent: () => import('./pages/file-upload/file-upload.component').then((m) => m.FileUploadPage) },
+      { path: 'chart', loadComponent: () => import('./pages/chart/chart.component').then((m) => m.ChartPage) },
+      { path: 'tooltip', loadComponent: () => import('./pages/tooltip/tooltip.component').then((m) => m.TooltipPage) },
+      { path: 'sidebar', loadComponent: () => import('./pages/sidebar/sidebar.component').then((m) => m.SidebarPage) },
+      { path: 'rail-sidebar', loadComponent: () => import('./pages/rail-sidebar/rail-sidebar.component').then((m) => m.RailSidebarPage) },
+      { path: 'timeline', loadComponent: () => import('./pages/timeline/timeline.component').then((m) => m.TimelinePage) },
+      { path: 'fieldset', loadComponent: () => import('./pages/fieldset/fieldset.component').then((m) => m.FieldsetPage) },
+      { path: 'wizard', loadComponent: () => import('./pages/wizard/wizard.component').then((m) => m.WizardPage) },
+      { path: 'skeleton', loadComponent: () => import('./pages/skeleton/skeleton.component').then((m) => m.SkeletonPage) },
+      { path: 'tag', loadComponent: () => import('./pages/tag/tag.component').then((m) => m.TagPage) },
+      { path: 'button', loadComponent: () => import('./pages/button/button.component').then((m) => m.ButtonPage) },
+      { path: 'knob', loadComponent: () => import('./pages/knob/knob.component').then((m) => m.KnobPage) },
+      { path: 'tabs', loadComponent: () => import('./pages/tabs/tabs.component').then((m) => m.TabsPage) },
+      { path: 'loading', loadComponent: () => import('./pages/loading/loading.component').then((m) => m.LoadingPage) },
+      { path: 'breadcrumb', loadComponent: () => import('./pages/breadcrumb/breadcrumb.component').then((m) => m.BreadcrumbPage) },
     ],
   },
 ];

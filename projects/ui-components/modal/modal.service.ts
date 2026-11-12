@@ -27,6 +27,13 @@ export interface ModalConfig {
   cancelLabel?: string;
   /** Optional callback invoked when the modal closes. */
   onClose?: () => void;
+  /**
+   * Optional callback invoked when the modal is accepted, with the payload of
+   * the dynamic component: the value emitted by its `submitSuccess` output or,
+   * when it emits nothing, the raw value of its `form`. Omit it to keep the
+   * previous behaviour.
+   */
+  onAccept?: (payload: any) => void;
 }
 
 /**

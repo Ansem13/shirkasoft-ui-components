@@ -11,10 +11,11 @@
       <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
         @if (missingRowsCount() > 0) {
           <span
+            [class.shk-missing-error]="missingAsError()"
             class="shk-missing-summary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap order-last"
             role="status"
           >
-            <svg [lucideIcon]="getIcon('triangle-alert')" class="w-3.5 h-3.5 shrink-0"></svg>
+            <svg [lucideIcon]="missingIcon()" class="w-3.5 h-3.5 shrink-0"></svg>
             {{ tr('table.missing.summary', '{{count}} fila(s) con datos faltantes', { count: missingRowsCount() }) }}
           </span>
         }
@@ -140,7 +141,11 @@
   }
   <div class="card p-0 overflow-hidden table-card" [class.shadow-lg]="hasShadow()">
     <div class="table-scroll-wrapper _shk-scrollbar">
-      <table [class.shk-gridlines]="showGridlines()" [class.shk-row-hover]="rowHover()">
+      <table
+        [class.shk-gridlines]="showGridlines()"
+        [class.shk-row-hover]="rowHover()"
+        [class.shk-missing-error]="missingAsError()"
+      >
         <thead>
           <tr>
             @if (selectable()) {
@@ -512,7 +517,7 @@
                       @if (missing.length > 0) {
                         <shk-tooltip [text]="missingRowMessage(missing)" position="right" mode="fixed">
                           <svg
-                            [lucideIcon]="getIcon('triangle-alert')"
+                            [lucideIcon]="missingIcon()"
                             class="shk-missing-icon w-4 h-4 inline-block"
                             role="img"
                             [attr.aria-label]="missingRowMessage(missing)"
@@ -533,7 +538,7 @@
                   >
                     @if (col.field !== 'actions' && isCellMissing(col, rowData)) {
                       <span class="shk-missing-cell inline-flex items-center gap-1 italic">
-                        <svg [lucideIcon]="getIcon('triangle-alert')" class="w-3.5 h-3.5 shrink-0"></svg>
+                        <svg [lucideIcon]="missingIcon()" class="w-3.5 h-3.5 shrink-0"></svg>
                         {{ missingCellMessage(col) }}
                       </span>
                     } @else if (col.field !== 'actions') {

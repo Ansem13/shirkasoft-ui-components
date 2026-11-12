@@ -28,6 +28,7 @@ import {
   LucideCircleCheck,
   LucideCircleX,
   LucideTrash2,
+  LucideCircleAlert,
 } from '@lucide/angular';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
@@ -200,6 +201,25 @@ export interface FilterChangeEvent {
   filters: { [key: string]: any };
   /** Full state (operator + active rules) of each filtered column. */
   filterMeta: { [key: string]: ColumnFilterState };
+}
+
+/** Mandatory field that isn't shown as a column (see `requiredFields`). */
+export interface RequiredField {
+  /** Row property (dot paths allowed). */
+  field: string;
+  /** Name shown in the messages (defaults to `field`). */
+  label?: string;
+  /** Custom rule (default: null/undefined/blank text/empty array). */
+  isMissing?: (row: any) => boolean;
+}
+
+/** A required column or required field, as checked by the validation. */
+export interface MissingRequirement {
+  field: string;
+  header: string;
+  isMissing?: (row: any) => boolean;
+  /** The column, when the requirement comes from a `required` column. */
+  column?: Column;
 }
 
 /** Internal filter kind (`exact` is a `text` filter). */
@@ -461,6 +481,30 @@ let nextTableId = 0;
         border: 1px solid color-mix(in srgb, var(--shk-warning-400) 45%, transparent);
       }
 
+      /* Error variant (missingAsError). */
+      table.shk-missing-error tr.shk-row-missing {
+        background-color: color-mix(in srgb, var(--shk-error-500) 8%, transparent);
+      }
+      table.shk-missing-error tr.shk-row-missing > td:first-child {
+        box-shadow: inset 3px 0 0 var(--shk-error-500);
+      }
+      table.shk-row-hover.shk-missing-error tbody tr.shk-row-missing.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-error-500) 14%, transparent);
+      }
+      table.shk-missing-error .shk-missing-icon,
+      table.shk-missing-error .shk-missing-cell {
+        color: var(--shk-error-600);
+      }
+      :host-context(.dark) table.shk-missing-error .shk-missing-icon,
+      :host-context(.dark) table.shk-missing-error .shk-missing-cell {
+        color: var(--shk-error-400);
+      }
+      .shk-missing-summary.shk-missing-error {
+        color: var(--shk-error-800);
+        background-color: var(--shk-error-50);
+        border-color: color-mix(in srgb, var(--shk-error-500) 40%, transparent);
+      }
+
       /* ---------- Row hover / optional gridlines ---------- */
       table.shk-row-hover tbody tr.shk-data-row:hover {
         background-color: color-mix(in srgb, var(--shk-primary-50) 30%, transparent);
@@ -665,6 +709,7 @@ export class TableComponent {
     yes: LucideCircleCheck,
     no: LucideCircleX,
     trash: LucideTrash2,
+    error: LucideCircleAlert,
   };
 
   /**
@@ -750,6 +795,17 @@ export class TableComponent {
    */
   validateRequired = input<boolean>(false);
   /**
+   * With `validateRequired`, incomplete rows are shown as errors (red). Set it
+   * to false to show them as warnings (amber) instead.
+   */
+  missingAsError = input<boolean>(true);
+  /**
+   * Mandatory fields that aren't table columns (e.g. `['telefono']` or
+   * `[{ field: 'telefono', label: 'Teléfono' }]`). With `validateRequired`
+   * they flag the row like `required` columns, and `validateRow` checks them.
+   */
+  requiredFields = input<(string | RequiredField)[]>([]);
+  /**
    * Column widths (px) keyed by field. Two-way bindable via
    * `[(columnWidths)]` to restore/save them yourself.
    */
@@ -764,7 +820,7 @@ export class TableComponent {
   /** Highlights the row under the pointer. */
   rowHover = input<boolean>(true);
   /** Shows the "Clear" button that resets search, column filters and sort. */
-  showClearButton = input<boolean>(true);
+  showClearButton = input<boolean>(false);
   /** Shows the "X to Y of Z" report in the paginator. */
   showPageReport = input<boolean>(true);
   /** Shows the rows-per-page selector in the paginator. */
@@ -929,9 +985,22 @@ export class TableComponent {
   // Required fields validation
   // ---------------------------------------------------------------------------
 
-  /** Columns checked by the validation (empty when it's disabled). */
-  private requiredColumns = computed(() =>
-    this.validateRequired() ? this.columns().filter((c) => c.required) : [],
+  /** Every requirement (required columns + `requiredFields`), active or not. */
+  private allRequirements = computed<MissingRequirement[]>(() => {
+    const fromColumns: MissingRequirement[] = this.columns()
+      .filter((c) => c.required)
+      .map((c) => ({ field: c.field, header: c.header, isMissing: c.isMissing, column: c }));
+    const columnFields = new Set(fromColumns.map((r) => r.field));
+    const extra: MissingRequirement[] = this.requiredFields()
+      .map((f) => (typeof f === 'string' ? { field: f } as RequiredField : f))
+      .filter((f) => f.field && !columnFields.has(f.field))
+      .map((f) => ({ field: f.field, header: f.label || f.field, isMissing: f.isMissing }));
+    return [...fromColumns, ...extra];
+  });
+
+  /** Requirements checked on screen (empty when `validateRequired` is off). */
+  private activeRequirements = computed(() =>
+    this.validateRequired() ? this.allRequirements() : [],
   );
 
   /** Whether a value counts as missing: null, undefined, blank text or empty array. */
@@ -942,29 +1011,29 @@ export class TableComponent {
     return false;
   }
 
-  private columnMissing(col: Column, row: any): boolean {
-    return col.isMissing ? !!col.isMissing(row) : this.isEmptyValue(this.resolveField(row, col.field));
+  private requirementMissing(req: MissingRequirement, row: any): boolean {
+    return req.isMissing ? !!req.isMissing(row) : this.isEmptyValue(this.resolveField(row, req.field));
   }
 
-  /** Missing required columns of each displayed row (cached per render). */
+  /** Missing requirements of each displayed row (cached per render). */
   private missingByRow = computed(() => {
-    const cols = this.requiredColumns();
-    const map = new Map<any, Column[]>();
-    if (!cols.length) return map;
+    const reqs = this.activeRequirements();
+    const map = new Map<any, MissingRequirement[]>();
+    if (!reqs.length) return map;
     for (const row of this.effectiveDisplayedData()) {
-      map.set(row, cols.filter((c) => this.columnMissing(c, row)));
+      map.set(row, reqs.filter((req) => this.requirementMissing(req, row)));
     }
     return map;
   });
 
-  /** Required columns that are empty in the row. */
-  missingFields(row: any): Column[] {
+  /** Required columns / fields that are empty in the row. */
+  missingFields(row: any): MissingRequirement[] {
     return this.missingByRow().get(row) ?? [];
   }
 
-  /** Whether a cell is a required field without value. */
+  /** Whether a cell is a required column without value. */
   isCellMissing(col: Column, row: any): boolean {
-    return !!col.required && this.missingFields(row).includes(col);
+    return !!col.required && this.missingFields(row).some((req) => req.column === col);
   }
 
   /**
@@ -972,17 +1041,34 @@ export class TableComponent {
    * the current page (server mode).
    */
   missingRowsCount = computed(() => {
-    const cols = this.requiredColumns();
-    if (!cols.length) return 0;
+    const reqs = this.activeRequirements();
+    if (!reqs.length) return 0;
     const rows = this.serverSide() ? this.data() : this.originalData();
-    return rows.filter((row) => cols.some((c) => this.columnMissing(c, row))).length;
+    return rows.filter((row) => reqs.some((req) => this.requirementMissing(req, row))).length;
   });
+
+  /**
+   * Checks an object (e.g. the payload returned by a modal) against the
+   * `required` columns and the `requiredFields`, returning what it's missing
+   * (empty = complete). Works even when `validateRequired` is off, so it can
+   * be used before adding the row.
+   */
+  validateRow(row: any): { field: string; header: string }[] {
+    return this.allRequirements()
+      .filter((req) => this.requirementMissing(req, row))
+      .map((req) => ({ field: req.field, header: req.header }));
+  }
+
+  /** Icon of the missing data marks: error circle or warning triangle. */
+  protected missingIcon(): any {
+    return this.missingAsError() ? this.icons.error : this.getIcon('triangle-alert');
+  }
 
   protected missingCellMessage(col: Column): string {
     return col.missingMessage || this.tr('table.missing.cell', 'Falta {{field}}', { field: col.header });
   }
 
-  protected missingRowMessage(missing: Column[]): string {
+  protected missingRowMessage(missing: MissingRequirement[]): string {
     return this.tr('table.missing.row', 'Faltan datos: {{fields}}', {
       fields: missing.map((c) => c.header).join(', '),
     });

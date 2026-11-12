@@ -256,6 +256,11 @@
     "reset": "Reset"
   },
   "tablePage": {
+    "phone": "Phone",
+    "newUserHint": "Leave a field empty to see how the table flags the row.",
+    "markAsError": "Mark as error",
+    "savedWithMissing": "User saved with missing data: {{fields}}",
+    "savedOk": "User saved",
     "missingData": "Missing data validation",
     "filtering": "Advanced filtering",
     "searchKeyword": "Search keyword",

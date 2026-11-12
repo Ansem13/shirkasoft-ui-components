@@ -484,12 +484,14 @@ interface FilterChangeEvent {
 | `globalFilterFields` | `string[]` (dot paths)               | `[]` (all primitive values) |
 | `showGridlines`      | `boolean`                            | `false`        |
 | `validateRequired`   | `boolean`                            | `false`        |
+| `missingAsError`     | `boolean` (with `validateRequired`)  | `true`         |
+| `requiredFields`     | `(string \| RequiredField)[]`        | `[]`           |
 | `resizableColumns`   | `boolean` (only with `showGridlines`) | `true`        |
 | `columnWidths`       | `Record<string, number>` (two-way `[(columnWidths)]`) | `{}` |
 | `stateKey`           | `string` (persists column widths)    | `''`           |
 | `stateStorage`       | `'local' \| 'session'`               | `'local'`      |
 | `rowHover`           | `boolean`                            | `true`         |
-| `showClearButton`    | `boolean`                            | `true`         |
+| `showClearButton`    | `boolean`                            | `false`        |
 | `showPageReport`     | `boolean`                            | `true`         |
 | `showRowsPerPage`    | `boolean`                            | `true`         |
 | `emptyMessage`       | `string`                             | `''`           |
@@ -530,7 +532,7 @@ i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.select
 - `boolean`: tri-state checkbox (any → yes → no), applied immediately.
 - `range`: two-thumb slider between `filterMin` and `filterMax`, applied on release.
 
-**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true`. Rows where one of them is empty (`null`, `undefined`, blank text or empty array; `0` and `false` are valid) get a warning background and stripe, a ⚠ icon whose tooltip lists the missing fields, and the empty cell shows "Falta <header>" (or `missingMessage`). The caption shows how many rows are incomplete (whole dataset in client mode, current page in server mode). Use `isMissing: (row) => boolean` for custom rules.
+**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true`. Rows where one of them is empty (`null`, `undefined`, blank text or empty array; `0` and `false` are valid) get a red (error) background and stripe, an error icon whose tooltip lists the missing fields, and the empty cell shows "Falta <header>" (or `missingMessage`). The caption shows how many rows are incomplete (whole dataset in client mode, current page in server mode). Use `isMissing: (row) => boolean` for custom rules.
 
 ```typescript
 cols: Column[] = [
@@ -540,6 +542,31 @@ cols: Column[] = [
 ```
 ```html
 <shk-table [data]="users" [columns]="cols" [validateRequired]="true" />
+```
+
+Fields that aren't columns can be required too with `requiredFields`: a field name (`'phone'`) or `{ field, label?, isMissing? }`. They flag the row the same way and appear in the tooltip (there's no cell to write "Falta…" in), and `validateRow` checks them as well.
+
+```html
+<shk-table [data]="users()" [columns]="cols" [validateRequired]="true"
+  [requiredFields]="[{ field: 'phone', label: 'Teléfono' }, 'address.street']" />
+```
+
+Incomplete rows are shown as errors (red) by default; set `[missingAsError]="false"` to show them as warnings (amber) instead.
+
+**Validating a modal payload.** `validateRow(obj)` returns the `required` columns and `requiredFields` the object is missing (`[{ field, header }]`, empty when complete); it works even with `validateRequired` off. Combined with the modal's optional `onAccept`, the data coming from a form can be added and flagged:
+
+```typescript
+table = viewChild.required(TableComponent);
+
+this.modalSrv.open({
+  title: 'Nuevo usuario',
+  component: NewUserFormComponent, // submitSuccess.emit(this.form.getRawValue())
+  onAccept: (payload) => {
+    const missing = this.table().validateRow(payload);
+    this.users.update((u) => [...u, payload]); // the row is flagged by validateRequired
+    if (missing.length) this.notify('Faltan: ' + missing.map((m) => m.header).join(', '));
+  },
+});
 ```
 
 i18n: `table.missing.{summary, row, cell, column}` (Spanish fallbacks).
@@ -556,7 +583,7 @@ To keep the widths, either give the table a `stateKey` (saved in `localStorage` 
   [(columnWidths)]="widths" (columnResize)="savePreferences()" />
 ```
 
-The **Clear** button in the caption resets the search, every column filter, the sort and the page. In server mode, `filterChange` carries both the simple `filters` map and the full `filterMeta`.
+With `[showClearButton]="true"`, a **Clear** button next to the search resets the search, every column filter, the sort and the page. In server mode, `filterChange` carries both the simple `filters` map and the full `filterMeta`.
 
 ```typescript
 columns: Column[] = [
@@ -599,6 +626,7 @@ interface ModalConfig {
   acceptLabel?: string;
   cancelLabel?: string;
   onClose?: () => void;
+  onAccept?: (payload: any) => void; // optional: receives the form payload on accept
 }
 ```
 
@@ -606,7 +634,7 @@ The injected component **must** expose:
 
 - `form?: FormGroup` (optional, for validation)
 - `onSubmit()` → calls `submitSuccess` or `submitError`
-- `submitSuccess?: EventEmitter<void>` (optional)
+- `submitSuccess?: EventEmitter<void | any>` (optional; the emitted value is passed to `onAccept`, otherwise `form.getRawValue()` is used)
 - `submitError?: EventEmitter<void>` (optional)
 - `handleCancel?: () => void` (optional)
 

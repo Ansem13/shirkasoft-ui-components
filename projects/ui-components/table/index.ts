@@ -12,4 +12,6 @@ export type {
   ColumnFilterState,
   ColumnFilterType,
   FilterOption,
+  RequiredField,
+  MissingRequirement,
 } from './table.component';

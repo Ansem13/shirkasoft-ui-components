@@ -178,8 +178,8 @@ export class ModalComponent {
       this.isFormValid.set(valid);
       this.cdr.markForCheck();
     });
-    this.subscribeToOutput(instance.submitSuccess, () =>
-      this.handleSubmit(true),
+    this.subscribeToOutput(instance.submitSuccess, (payload: any) =>
+      this.handleSubmit(true, payload),
     );
     this.subscribeToOutput(instance.submitError, () =>
       this.handleSubmit(false),
@@ -197,13 +197,25 @@ export class ModalComponent {
   }
 
   /** Finalizes the submit flow, accepting the modal on success. */
-  private handleSubmit(success: boolean) {
+  private handleSubmit(success: boolean, payload?: any) {
     this.isProcessing.set(false);
     this.loading.set(false);
     this.cdr.markForCheck();
     if (success) {
+      // Hand the payload to `onAccept` (only when the modal config defines it).
+      const onAccept = this.currentConfig()?.onAccept;
+      if (onAccept) {
+        untracked(() => onAccept(payload !== undefined ? payload : this.getFormValue()));
+      }
       untracked(() => this.modalSrv.accept());
     }
+  }
+
+  /** Raw value of the dynamic component's form, or undefined when it has none. */
+  private getFormValue(): any {
+    const instance = this.componentRef?.instance;
+    const form = instance ? this.getForm(instance) : null;
+    return form ? form.getRawValue() : undefined;
   }
 
   /** Closes the modal, calling the dynamic component's `handleCancel` if any. */

@@ -256,6 +256,11 @@
     "reset": "Limpiar"
   },
   "tablePage": {
+    "phone": "Teléfono",
+    "newUserHint": "Deja algún campo vacío para ver cómo la tabla marca la fila.",
+    "markAsError": "Marcar como error",
+    "savedWithMissing": "Usuario guardado con datos faltantes: {{fields}}",
+    "savedOk": "Usuario guardado",
     "missingData": "Validación de datos faltantes",
     "filtering": "Filtrado avanzado",
     "searchKeyword": "Buscar palabra clave",
