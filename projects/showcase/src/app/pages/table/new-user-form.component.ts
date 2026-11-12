@@ -16,7 +16,6 @@ import { TranslocoModule } from '@jsverse/transloco';
     <div [formGroup]="form" class="space-y-4">
       <shk-text-field [label]="'tablePage.name' | transloco" [control]="form.controls.name" />
       <shk-text-field label="Email" [control]="form.controls.email" />
-      <shk-text-field [label]="'tablePage.phone' | transloco" [control]="form.controls.phone" />
       <shk-select
         [label]="'tablePage.role' | transloco"
         [options]="roles"
@@ -41,7 +40,6 @@ export class NewUserFormComponent {
   form = new FormGroup({
     name: new FormControl(''),
     email: new FormControl(''),
-    phone: new FormControl(''),
     role: new FormControl<string | null>(null),
   });
 

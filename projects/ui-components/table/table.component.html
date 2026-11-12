@@ -1,7 +1,6 @@
 <div class="space-y-2 min-[1440px]:space-y-3 mt-2 min-[1440px]:mt-3 animate-fade-in pb-8">
   @if (
     showSearch() ||
-    missingRowsCount() > 0 ||
     (showClearButton() && hasFilterableColumns()) ||
     filters().length > 0 ||
     headerActions().length > 0 ||
@@ -9,16 +8,6 @@
   ) {
     <div class="card p-2 min-[1440px]:p-2.5 flex flex-row items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
-        @if (missingRowsCount() > 0) {
-          <span
-            [class.shk-missing-error]="missingAsError()"
-            class="shk-missing-summary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap order-last"
-            role="status"
-          >
-            <svg [lucideIcon]="missingIcon()" class="w-3.5 h-3.5 shrink-0"></svg>
-            {{ tr('table.missing.summary', '{{count}} fila(s) con datos faltantes', { count: missingRowsCount() }) }}
-          </span>
-        }
         @if (showSearch()) {
           <div class="relative w-full md:w-52 min-[1440px]:w-56">
             <label [for]="uid + '-search'" class="sr-only">{{
@@ -144,7 +133,6 @@
       <table
         [class.shk-gridlines]="showGridlines()"
         [class.shk-row-hover]="rowHover()"
-        [class.shk-missing-error]="missingAsError()"
       >
         <thead>
           <tr>
@@ -163,15 +151,6 @@
                   (change)="toggleSelectAllPage()"
                   [attr.aria-label]="'table.selectAll' | transloco"
                 />
-              </th>
-            }
-            @if (validateRequired()) {
-              <th
-                scope="col"
-                data-shk-status
-                class="w-8 px-1 py-2 min-[1440px]:py-2.5 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
-              >
-                <span class="sr-only">{{ tr('table.missing.column', 'Datos faltantes') }}</span>
               </th>
             }
             @for (col of columnsWithActions(); track col.field) {
@@ -496,7 +475,8 @@
               <tr
                 [attr.aria-selected]="selectable() ? isRowSelected(rowData) : null"
                 [class.shk-row-selected]="selectable() && isRowSelected(rowData)"
-                [class.shk-row-missing]="missingFields(rowData).length > 0"
+                [class.shk-row-missing-error]="rowSeverity(rowData) === 'error'"
+                [class.shk-row-missing-warning]="rowSeverity(rowData) === 'warning'"
                 class="shk-data-row transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-100)]"
               >
                 @if (selectable()) {
@@ -511,22 +491,6 @@
                     />
                   </td>
                 }
-                @if (validateRequired()) {
-                  <td data-shk-status class="w-8 px-1 py-2 text-center">
-                    @if (missingFields(rowData); as missing) {
-                      @if (missing.length > 0) {
-                        <shk-tooltip [text]="missingRowMessage(missing)" position="right" mode="fixed">
-                          <svg
-                            [lucideIcon]="missingIcon()"
-                            class="shk-missing-icon w-4 h-4 inline-block"
-                            role="img"
-                            [attr.aria-label]="missingRowMessage(missing)"
-                          ></svg>
-                        </shk-tooltip>
-                      }
-                    }
-                  </td>
-                }
                 @for (col of columnsWithActions(); track col.field) {
                   <td
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
@@ -535,10 +499,13 @@
                       (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words')
                     "
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
+                    [class.shk-cell-missing]="col.field !== 'actions' && isCellMissing(col, rowData)"
+                    [class.shk-missing-error]="col.field !== 'actions' && isCellMissing(col, rowData) && severityOf(col) === 'error'"
+                    [class.shk-missing-warning]="col.field !== 'actions' && isCellMissing(col, rowData) && severityOf(col) === 'warning'"
                   >
                     @if (col.field !== 'actions' && isCellMissing(col, rowData)) {
                       <span class="shk-missing-cell inline-flex items-center gap-1 italic">
-                        <svg [lucideIcon]="missingIcon()" class="w-3.5 h-3.5 shrink-0"></svg>
+                        <svg [lucideIcon]="missingIconFor(col)" class="w-3.5 h-3.5 shrink-0"></svg>
                         {{ missingCellMessage(col) }}
                       </span>
                     } @else if (col.field !== 'actions') {

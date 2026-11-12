@@ -406,8 +406,9 @@ interface Column {
   currency?: string;             // template 'currency', default 'USD'
   image?: (row: any) => string | undefined; // avatar/flag before the text
   imageWidth?: number;           // default 28
-  required?: boolean;            // with validateRequired: flags rows where it's empty
+  required?: boolean | ((row: any) => boolean); // with validateRequired: flags rows where it's empty (function = conditional)
   missingMessage?: string;       // text in the empty cell (default "Falta <header>")
+  missingSeverity?: 'error' | 'warning'; // mandatory (red) or informative (amber); default: table's missingAsError
   isMissing?: (row: any) => boolean; // custom rule (default: null/undefined/blank/[])
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
@@ -485,7 +486,6 @@ interface FilterChangeEvent {
 | `showGridlines`      | `boolean`                            | `false`        |
 | `validateRequired`   | `boolean`                            | `false`        |
 | `missingAsError`     | `boolean` (with `validateRequired`)  | `true`         |
-| `requiredFields`     | `(string \| RequiredField)[]`        | `[]`           |
 | `resizableColumns`   | `boolean` (only with `showGridlines`) | `true`        |
 | `columnWidths`       | `Record<string, number>` (two-way `[(columnWidths)]`) | `{}` |
 | `stateKey`           | `string` (persists column widths)    | `''`           |
@@ -532,28 +532,32 @@ i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.select
 - `boolean`: tri-state checkbox (any → yes → no), applied immediately.
 - `range`: two-thumb slider between `filterMin` and `filterMax`, applied on release.
 
-**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true`. Rows where one of them is empty (`null`, `undefined`, blank text or empty array; `0` and `false` are valid) get a red (error) background and stripe, an error icon whose tooltip lists the missing fields, and the empty cell shows "Falta <header>" (or `missingMessage`). The caption shows how many rows are incomplete (whole dataset in client mode, current page in server mode). Use `isMissing: (row) => boolean` for custom rules.
+**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true` (or a per-row condition). Each row is checked field by field: the empty cell shows "Falta <header>" (or `missingMessage`) and the whole row is highlighted — red when a field with severity `'error'` is missing, amber when only `'warning'` fields are missing (error wins). Empty means `null`, `undefined`, blank text or empty array; `0` and `false` are valid. Use `isMissing: (row) => boolean` for custom rules.
 
 ```typescript
 cols: Column[] = [
   { field: 'name', header: 'Nombre', required: true },
   { field: 'email', header: 'Email', required: true, missingMessage: 'Sin correo' },
+  // conditional: mandatory only when the row/payload meets the condition
+  { field: 'rfc', header: 'RFC', required: (row) => row.tipo === 'empresa' },
 ];
 ```
+
+`required` can be a function evaluated per row (and per payload in `validateRow`): when it returns `false` the field is optional for that row; when `true`, it's checked like a regular required field.
 ```html
 <shk-table [data]="users" [columns]="cols" [validateRequired]="true" />
 ```
 
-Fields that aren't columns can be required too with `requiredFields`: a field name (`'phone'`) or `{ field, label?, isMissing? }`. They flag the row the same way and appear in the tooltip (there's no cell to write "Falta…" in), and `validateRow` checks them as well.
+Each column sets the severity of its missing value with `missingSeverity`: `'error'` (red, mandatory) or `'warning'` (amber, informative), so mandatory and informative fields can live in the same `columns` array. Columns without it use the table's `missingAsError` (errors by default; `false` = warnings).
 
-```html
-<shk-table [data]="users()" [columns]="cols" [validateRequired]="true"
-  [requiredFields]="[{ field: 'phone', label: 'Teléfono' }, 'address.street']" />
+```typescript
+cols: Column[] = [
+  { field: 'email', header: 'Email', required: true },                                // error
+  { field: 'phone', header: 'Teléfono', required: true, missingSeverity: 'warning' }, // informative
+];
 ```
 
-Incomplete rows are shown as errors (red) by default; set `[missingAsError]="false"` to show them as warnings (amber) instead.
-
-**Validating a modal payload.** `validateRow(obj)` returns the `required` columns and `requiredFields` the object is missing (`[{ field, header }]`, empty when complete); it works even with `validateRequired` off. Combined with the modal's optional `onAccept`, the data coming from a form can be added and flagged:
+**Validating a modal payload.** `validateRow(obj)` returns the `required` columns the object is missing (`[{ field, header, severity }]`, empty when complete); it works even with `validateRequired` off. Combined with the modal's optional `onAccept`, the data coming from a form can be added and flagged:
 
 ```typescript
 table = viewChild.required(TableComponent);
@@ -569,7 +573,7 @@ this.modalSrv.open({
 });
 ```
 
-i18n: `table.missing.{summary, row, cell, column}` (Spanish fallbacks).
+i18n: `table.missing.cell` (Spanish fallback).
 
 **Resizable columns.** With `[showGridlines]="true"` each header has a handle on its right border: drag it to widen/narrow the column (minimum 60px; the table scrolls horizontally when it no longer fits), use the arrow keys on it (Shift = 50px steps), or double click it to go back to the automatic width. Disable it with `[resizableColumns]="false"`. Every change emits `columnResize`. The row actions column can be resized too (its width is stored under the `actions` key); its automatic width fits the most actions visible in a row of the current page (honouring each action's `isVisible`), not every action defined.
 

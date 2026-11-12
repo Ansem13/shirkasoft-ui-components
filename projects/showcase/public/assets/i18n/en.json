@@ -16,10 +16,7 @@
   },
   "table": {
     "missing": {
-      "summary": "{{count}} row(s) with missing data",
-      "row": "Missing data: {{fields}}",
-      "cell": "Missing {{field}}",
-      "column": "Missing data"
+      "cell": "Missing {{field}}"
     },
     "resizeColumn": "Resize column",
     "clearFilters": "Clear search, filters and sort",
@@ -256,9 +253,7 @@
     "reset": "Reset"
   },
   "tablePage": {
-    "phone": "Phone",
     "newUserHint": "Leave a field empty to see how the table flags the row.",
-    "markAsError": "Mark as error",
     "savedWithMissing": "User saved with missing data: {{fields}}",
     "savedOk": "User saved",
     "missingData": "Missing data validation",
