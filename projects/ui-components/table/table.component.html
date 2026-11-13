@@ -472,11 +472,14 @@
         } @else {
           <tbody>
             @for (rowData of effectiveDisplayedData(); track trackByRow(rowData, $index)) {
+              @let rowSeverityValue = rowSeverity(rowData);
               <tr
                 [attr.aria-selected]="selectable() ? isRowSelected(rowData) : null"
                 [class.shk-row-selected]="selectable() && isRowSelected(rowData)"
-                [class.shk-row-missing-error]="rowSeverity(rowData) === 'error'"
-                [class.shk-row-missing-warning]="rowSeverity(rowData) === 'warning'"
+                [class.shk-row-low]="rowSeverityValue === 'low'"
+                [class.shk-row-moderate]="rowSeverityValue === 'moderate'"
+                [class.shk-row-critical]="rowSeverityValue === 'critical'"
+                [attr.title]="rowValidationTitle(rowData)"
                 class="shk-data-row transition-colors duration-200 border-b _shk-border dark:[border-color:var(--shk-surface-100)]"
               >
                 @if (selectable()) {
@@ -499,16 +502,8 @@
                       (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words')
                     "
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
-                    [class.shk-cell-missing]="col.field !== 'actions' && isCellMissing(col, rowData)"
-                    [class.shk-missing-error]="col.field !== 'actions' && isCellMissing(col, rowData) && severityOf(col) === 'error'"
-                    [class.shk-missing-warning]="col.field !== 'actions' && isCellMissing(col, rowData) && severityOf(col) === 'warning'"
                   >
-                    @if (col.field !== 'actions' && isCellMissing(col, rowData)) {
-                      <span class="shk-missing-cell inline-flex items-center gap-1 italic">
-                        <svg [lucideIcon]="missingIconFor(col)" class="w-3.5 h-3.5 shrink-0"></svg>
-                        {{ missingCellMessage(col) }}
-                      </span>
-                    } @else if (col.field !== 'actions') {
+                    @if (col.field !== 'actions') {
                       @switch (col.template) {
                         @case ('tag') {
                           <shk-tag

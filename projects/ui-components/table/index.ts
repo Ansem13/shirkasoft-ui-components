@@ -12,7 +12,7 @@ export type {
   ColumnFilterState,
   ColumnFilterType,
   FilterOption,
-  MissingRequirement,
-  MissingSeverity,
-  MissingField,
+  RowSeverity,
+  RowValidation,
+  RowViolation,
 } from './table.component';

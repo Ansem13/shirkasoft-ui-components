@@ -28,7 +28,6 @@ import {
   LucideCircleCheck,
   LucideCircleX,
   LucideTrash2,
-  LucideCircleAlert,
 } from '@lucide/angular';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
@@ -137,22 +136,6 @@ export interface Column {
    * - `date` (uses `dateFormat`) · `currency` (uses `currency`)
    */
   template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
-  /**
-   * Marks the field as mandatory: with the table's `validateRequired`, rows
-   * where it is empty are flagged and the cell shows "Falta <header>".
-   * Pass a function to make it conditional per row/payload, e.g.
-   * `(row) => row.tipo === 'empresa'` (only mandatory for companies).
-   */
-  required?: boolean | ((row: any) => boolean);
-  /** Text shown in an empty required cell (default "Falta <header>"). */
-  missingMessage?: string;
-  /**
-   * How a missing value of this column is shown: `'error'` (red, mandatory)
-   * or `'warning'` (amber, informative). Defaults to the table's `missingAsError`.
-   */
-  missingSeverity?: MissingSeverity;
-  /** Custom rule to decide whether the value is missing (default: empty value). */
-  isMissing?: (row: any) => boolean;
   /** Angular date format for `template: 'date'` (default `'dd/MM/yyyy'`). */
   dateFormat?: string;
   /** ISO currency code for `template: 'currency'` (default `'USD'`). */
@@ -210,25 +193,40 @@ export interface FilterChangeEvent {
   filterMeta: { [key: string]: ColumnFilterState };
 }
 
-/** Severity of a missing value: mandatory (error) or informative (warning). */
-export type MissingSeverity = 'error' | 'warning';
+/** Severity of a row problem: informational (blue), warning (amber) or blocking (red). */
+export type RowSeverity = 'low' | 'moderate' | 'critical';
 
-/** A missing field reported by `validateRow`. */
-export interface MissingField {
-  field: string;
-  header: string;
-  severity: MissingSeverity;
+/**
+ * Rule applied to one field of the payload. The key of the
+ * `rowValidations` map is the field (dot paths allowed), so the rule only
+ * needs to say when the value is a problem and how severe it is.
+ */
+export interface RowValidation {
+  /**
+   * Condition over the field value and the whole row. Return `true` when the
+   * row has a problem in that field.
+   *
+   * @example (value) => value == null || Number(value) <= 0
+   * @example (value, row) => !row.factura_id && !value
+   */
+  condition: (value: any, row: any) => boolean;
+  /** Color of the row: `low` blue, `moderate` amber, `critical` red. The worst one wins. */
+  severity: RowSeverity;
+  /**
+   * Message of the violation: a translation key (Transloco) or literal text.
+   * When the key isn't translated, the literal is used as is.
+   */
+  message?: string;
+  /** Values interpolated into `message` (`{{name}}`), resolved per row. */
+  messageParams?: (value: any, row: any) => Record<string, unknown>;
 }
 
-/** A required column, as checked by the validation. */
-export interface MissingRequirement {
+/** A violation found by `rowValidations`, with its message already translated. */
+export interface RowViolation {
+  /** Field of the payload that failed (the key of `rowValidations`). */
   field: string;
-  header: string;
-  /** `true`, or a condition deciding whether the field is mandatory for a row. */
-  required: true | ((row: any) => boolean);
-  isMissing?: (row: any) => boolean;
-  /** The required column. */
-  column: Column;
+  severity: RowSeverity;
+  message?: string;
 }
 
 /** Internal filter kind (`exact` is a `text` filter). */
@@ -461,39 +459,36 @@ let nextTableId = 0;
         border: 0;
       }
 
-      /* ---------- Required fields validation (whole row) ---------- */
-      /* Error: a mandatory field is missing in the row. */
-      tr.shk-row-missing-error {
-        background-color: color-mix(in srgb, var(--shk-error-500) 8%, transparent);
+      /* ---------- Row validation (severity by row) ---------- */
+      /* Low: informational issue (blue). */
+      tr.shk-row-low {
+        background-color: color-mix(in srgb, var(--shk-info-600) 8%, transparent);
       }
-      tr.shk-row-missing-error > td:first-child {
-        box-shadow: inset 3px 0 0 var(--shk-error-500);
+      tr.shk-row-low > td:first-child {
+        box-shadow: inset 3px 0 0 var(--shk-info-600);
       }
-      table.shk-row-hover tbody tr.shk-row-missing-error.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-error-500) 14%, transparent);
+      table.shk-row-hover tbody tr.shk-row-low.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-info-600) 14%, transparent);
       }
-      /* Warning: only informative fields are missing. */
-      tr.shk-row-missing-warning {
-        background-color: color-mix(in srgb, var(--shk-warning-400) 10%, transparent);
+      /* Moderate: needs attention (amber). */
+      tr.shk-row-moderate {
+        background-color: color-mix(in srgb, var(--shk-warning-400) 12%, transparent);
       }
-      tr.shk-row-missing-warning > td:first-child {
+      tr.shk-row-moderate > td:first-child {
         box-shadow: inset 3px 0 0 var(--shk-warning-400);
       }
-      table.shk-row-hover tbody tr.shk-row-missing-warning.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-warning-400) 16%, transparent);
+      table.shk-row-hover tbody tr.shk-row-moderate.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-warning-400) 20%, transparent);
       }
-      /* "Falta …" text inside the row, colored by its column's severity. */
-      td.shk-missing-error .shk-missing-cell {
-        color: var(--shk-error-600);
+      /* Critical: blocks the process (red). */
+      tr.shk-row-critical {
+        background-color: color-mix(in srgb, var(--shk-error-500) 8%, transparent);
       }
-      :host-context(.dark) td.shk-missing-error .shk-missing-cell {
-        color: var(--shk-error-400);
+      tr.shk-row-critical > td:first-child {
+        box-shadow: inset 3px 0 0 var(--shk-error-500);
       }
-      td.shk-missing-warning .shk-missing-cell {
-        color: var(--shk-warning-600);
-      }
-      :host-context(.dark) td.shk-missing-warning .shk-missing-cell {
-        color: var(--shk-warning-400);
+      table.shk-row-hover tbody tr.shk-row-critical.shk-data-row:hover {
+        background-color: color-mix(in srgb, var(--shk-error-500) 14%, transparent);
       }
 
       /* ---------- Row hover / optional gridlines ---------- */
@@ -700,7 +695,6 @@ export class TableComponent {
     yes: LucideCircleCheck,
     no: LucideCircleX,
     trash: LucideTrash2,
-    error: LucideCircleAlert,
   };
 
   /**
@@ -781,15 +775,12 @@ export class TableComponent {
    */
   resizableColumns = input<boolean>(true);
   /**
-   * Highlights the rows where a `required` column is empty (red for errors,
-   * amber for warnings) and writes "Falta <header>" in the empty cell.
+   * Rules to flag rows with problems, keyed by field of the payload. Each rule
+   * applies a condition to the value of that field and paints the whole row:
+   * `low` blue, `moderate` amber, `critical` red. When a row has several
+   * issues the worst severity wins. See `RowValidation`.
    */
-  validateRequired = input<boolean>(false);
-  /**
-   * Default severity of missing cells: errors (red) when true, warnings
-   * (amber) when false. Each column can override it with `missingSeverity`.
-   */
-  missingAsError = input<boolean>(true);
+  rowValidations = input<Record<string, RowValidation>>({});
   /**
    * Column widths (px) keyed by field. Two-way bindable via
    * `[(columnWidths)]` to restore/save them yourself.
@@ -962,98 +953,92 @@ export class TableComponent {
   totalColspan = computed(() => this.columnsWithActions().length + (this.selectable() ? 1 : 0));
 
   // ---------------------------------------------------------------------------
-  // Required fields validation
+  // Row validation
   // ---------------------------------------------------------------------------
 
-  /** Every `required` column, active or not. */
-  private allRequirements = computed<MissingRequirement[]>(() =>
-    this.columns()
-      .filter((c) => c.required)
-      .map((c) => ({
-        field: c.field,
-        header: c.header,
-        required: c.required as true | ((row: any) => boolean),
-        isMissing: c.isMissing,
-        column: c,
-      })),
-  );
+  /** Rank used to pick the worst severity of a row. */
+  private readonly severityRank: Record<RowSeverity, number> = {
+    low: 0,
+    moderate: 1,
+    critical: 2,
+  };
 
-  /** Requirements checked on screen (empty when `validateRequired` is off). */
-  private activeRequirements = computed(() =>
-    this.validateRequired() ? this.allRequirements() : [],
-  );
-
-  /** Whether a value counts as missing: null, undefined, blank text or empty array. */
-  private isEmptyValue(value: any): boolean {
-    if (value === null || value === undefined) return true;
-    if (typeof value === 'string') return value.trim() === '';
-    if (Array.isArray(value)) return value.length === 0;
-    return false;
-  }
-
-  /**
-   * Whether the requirement fails for a row: its condition (when `required`
-   * is a function) must apply, and then the value must be missing.
-   */
-  private requirementMissing(req: MissingRequirement, row: any): boolean {
-    if (typeof req.required === 'function' && !req.required(row)) return false;
-    return req.isMissing ? !!req.isMissing(row) : this.isEmptyValue(this.resolveField(row, req.field));
-  }
-
-  /** Missing requirements of each displayed row (cached per render). */
-  private missingByRow = computed(() => {
-    const reqs = this.activeRequirements();
-    const map = new Map<any, MissingRequirement[]>();
-    if (!reqs.length) return map;
+  /** Violations of each displayed row (cached per render, re-evaluated on i18n changes). */
+  private violationsByRow = computed(() => {
+    const map = new Map<any, RowViolation[]>();
+    const entries = Object.entries(this.rowValidations());
+    if (!entries.length) return map;
     for (const row of this.effectiveDisplayedData()) {
-      map.set(row, reqs.filter((req) => this.requirementMissing(req, row)));
+      map.set(row, this.collectViolations(row, entries));
     }
     return map;
   });
 
-  /** Required columns that are empty in the row. */
-  missingFields(row: any): MissingRequirement[] {
-    return this.missingByRow().get(row) ?? [];
+  /** Evaluates the rules against a row and returns its violations (messages already translated). */
+  private collectViolations(
+    row: any,
+    entries: [string, RowValidation][] = Object.entries(this.rowValidations()),
+  ): RowViolation[] {
+    const violations: RowViolation[] = [];
+    for (const [field, rule] of entries) {
+      if (!rule || typeof rule.condition !== 'function') continue;
+      const value = this.resolveField(row, field);
+      let failed = false;
+      try {
+        failed = !!rule.condition(value, row);
+      } catch {
+        failed = false;
+      }
+      if (!failed) continue;
+      violations.push({
+        field,
+        severity: rule.severity ?? 'critical',
+        message: this.resolveViolationMessage(rule, value, row),
+      });
+    }
+    return violations;
   }
 
-  /** Whether a cell is a required column without value. */
-  isCellMissing(col: Column, row: any): boolean {
-    return !!col.required && this.missingFields(row).some((req) => req.column === col);
+  /** Message of a rule: translated when `message` is a registered key, literal otherwise. */
+  private resolveViolationMessage(rule: RowValidation, value: any, row: any): string | undefined {
+    if (!rule.message) return undefined;
+    return this.tr(rule.message, rule.message, rule.messageParams?.(value, row));
+  }
+
+  /** Violations of a row (empty when it has no issues). */
+  rowViolationsOf(row: any): RowViolation[] {
+    return this.violationsByRow().get(row) ?? this.collectViolations(row);
   }
 
   /**
-   * Checks an object (e.g. the payload returned by a modal) against the
-   * `required` columns, returning the ones it's missing (empty = complete). Works even when `validateRequired` is off, so it can
-   * be used before adding the row.
+   * Highest severity of a row: `'critical'` > `'moderate'` > `'low'`, or `null`
+   * when the row has no issues.
    */
-  validateRow(row: any): MissingField[] {
-    return this.allRequirements()
-      .filter((req) => this.requirementMissing(req, row))
-      .map((req) => ({ field: req.field, header: req.header, severity: this.severityOf(req.column) }));
+  rowSeverity(row: any): RowSeverity | null {
+    let severity: RowSeverity | null = null;
+    for (const violation of this.rowViolationsOf(row)) {
+      if (!severity || this.severityRank[violation.severity] > this.severityRank[severity]) {
+        severity = violation.severity;
+      }
+    }
+    return severity;
   }
 
   /**
-   * Severity of a row: `'error'` when a mandatory (error) field is missing,
-   * `'warning'` when only informative fields are missing, `null` when complete.
+   * Checks any object (e.g. the payload of a modal) against `rowValidations`,
+   * returning its violations (empty = no issues). The row doesn't need to be
+   * displayed, so it can be used before adding it.
    */
-  rowSeverity(row: any): MissingSeverity | null {
-    const missing = this.missingFields(row);
-    if (!missing.length) return null;
-    return missing.some((req) => this.severityOf(req.column) === 'error') ? 'error' : 'warning';
+  validateRow(row: any): RowViolation[] {
+    return this.collectViolations(row);
   }
 
-  /** Severity of a column's missing value (its own, or the table default). */
-  severityOf(col: Column): MissingSeverity {
-    return col.missingSeverity ?? (this.missingAsError() ? 'error' : 'warning');
-  }
-
-  /** Icon of a missing cell: error circle or warning triangle. */
-  protected missingIconFor(col: Column): any {
-    return this.severityOf(col) === 'error' ? this.icons.error : this.getIcon('triangle-alert');
-  }
-
-  protected missingCellMessage(col: Column): string {
-    return col.missingMessage || this.tr('table.missing.cell', 'Falta {{field}}', { field: col.header });
+  /** Tooltip of a row: its violation messages, joined. */
+  protected rowValidationTitle(row: any): string | null {
+    const messages = this.rowViolationsOf(row)
+      .map((violation) => violation.message)
+      .filter((message): message is string => !!message);
+    return messages.length ? messages.join(' · ') : null;
   }
 
   /** Total records: server-provided in server mode, locally computed otherwise. */
