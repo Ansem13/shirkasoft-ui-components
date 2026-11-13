@@ -575,29 +575,6 @@
                       }
                     } @else {
                       <div class="flex items-center justify-start gap-px">
-                        @if (rowSeverityValue) {
-                          <div class="relative group">
-                            <shk-tooltip [text]="rowValidationTitle(rowData) || ''" position="top">
-                              <span
-                                class="shk-row-validation-btn"
-                                [class.shk-sev-low]="rowSeverityValue === 'low'"
-                                [class.shk-sev-moderate]="rowSeverityValue === 'moderate'"
-                                [class.shk-sev-critical]="rowSeverityValue === 'critical'"
-                                tabindex="0"
-                                role="note"
-                                [attr.aria-label]="rowValidationLabel(rowData)"
-                              >
-                                <svg [lucideIcon]="rowValidationIcon(rowData)"></svg>
-                              </span>
-                            </shk-tooltip>
-                          </div>
-                          @if (getVisibleRowActions(rowData).length > 0) {
-                            <span
-                              class="mx-0.5 h-4 w-px self-center"
-                              [style.background-color]="'var(--shk-surface-200)'"
-                            ></span>
-                          }
-                        }
                         @for (action of getVisibleRowActions(rowData); track $index) {
                           @if (isRowActionVisible(action, rowData)) {
                             <div class="relative group">
@@ -669,6 +646,23 @@
                                 }
                               </div>
                             }
+                          </div>
+                        }
+                        @if (rowSeverityValue) {
+                          <div class="relative group">
+                            <shk-tooltip [text]="rowValidationTitle(rowData) || ''" position="top">
+                              <span
+                                class="shk-row-validation-btn"
+                                [class.shk-sev-low]="rowSeverityValue === 'low'"
+                                [class.shk-sev-moderate]="rowSeverityValue === 'moderate'"
+                                [class.shk-sev-critical]="rowSeverityValue === 'critical'"
+                                tabindex="0"
+                                role="note"
+                                [attr.aria-label]="rowValidationLabel(rowData)"
+                              >
+                                <svg [lucideIcon]="rowValidationIcon(rowData)"></svg>
+                              </span>
+                            </shk-tooltip>
                           </div>
                         }
                       </div>

@@ -477,13 +477,13 @@ let nextTableId = 0;
         background-color: color-mix(in srgb, var(--shk-error-500) 20%, transparent);
       }
       .shk-data-table tr.shk-row-low.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-info-600) 30%, transparent);
+        background-color: color-mix(in srgb, var(--shk-info-600) 35%, transparent);
       }
       .shk-data-table tr.shk-row-moderate.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-warning-400) 40%, transparent);
+        background-color: color-mix(in srgb, var(--shk-warning-400) 48%, transparent);
       }
       .shk-data-table tr.shk-row-critical.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-error-500) 28%, transparent);
+        background-color: color-mix(in srgb, var(--shk-error-500) 36%, transparent);
       }
       :host-context(.dark) .shk-data-table tr.shk-row-low {
         background-color: color-mix(in srgb, var(--shk-info-600) 26%, transparent);
@@ -495,13 +495,13 @@ let nextTableId = 0;
         background-color: color-mix(in srgb, var(--shk-error-500) 24%, transparent);
       }
       :host-context(.dark) .shk-data-table tr.shk-row-low.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-info-600) 34%, transparent);
+        background-color: color-mix(in srgb, var(--shk-info-600) 42%, transparent);
       }
       :host-context(.dark) .shk-data-table tr.shk-row-moderate.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-warning-400) 42%, transparent);
+        background-color: color-mix(in srgb, var(--shk-warning-400) 50%, transparent);
       }
       :host-context(.dark) .shk-data-table tr.shk-row-critical.shk-data-row:hover {
-        background-color: color-mix(in srgb, var(--shk-error-500) 32%, transparent);
+        background-color: color-mix(in srgb, var(--shk-error-500) 40%, transparent);
       }
       /* Severity indicator shown in the actions cell. */
       .shk-row-validation-btn {
