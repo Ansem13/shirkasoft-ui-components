@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { TableComponent, Column, TableAction, RowAction, BulkAction } from '@shirkasoft/ui-components/table';
+import { TableComponent, Column, TableAction, RowAction, BulkAction, RowValidation } from '@shirkasoft/ui-components/table';
 import type { TagSeverity } from '@shirkasoft/ui-components/tag';
 import { ModalService } from '@shirkasoft/ui-components/modal';
 import { NotificationService } from '@shirkasoft/ui-components/notification';
@@ -91,18 +91,36 @@ interface User {
         />
       </showcase-example>
 
-      <showcase-example [title]="'tablePage.missingData' | transloco" [snippets]="usageMissing">
-        <shk-table
-          #missingTable
-          [hasShadow]="false"
-          [data]="incompleteUsers()"
-          [columns]="requiredCols()"
-          [rowsPerPage]="5"
-          [rowsPerPageOptions]="[5, 10, 25]"
-          [validateRequired]="true"
-          [headerActions]="missingHeaderActions()"
-          [showActionRow]="false"
-        />
+      <showcase-example [title]="'tablePage.rowSeverity' | transloco" [snippets]="usageMissing">
+        <div class="space-y-2">
+          <p class="text-xs _shk-text-surface-400">{{ 'tablePage.rowSeverityDesc' | transloco }}</p>
+          <div class="flex flex-wrap items-center gap-3">
+            @for (item of severityLegend(); track item.severity) {
+              <span class="inline-flex items-center gap-1.5 text-xs _shk-text-surface-600">
+                <span
+                  class="inline-block h-4 w-6 rounded border"
+                  [style.background-color]="item.bg"
+                  [style.border-color]="item.color"
+                ></span>
+                {{ item.label }}
+              </span>
+            }
+            <span class="inline-flex items-center gap-1.5 text-xs _shk-text-surface-400">
+              · {{ 'tablePage.rowSeverityHint' | transloco }}
+            </span>
+          </div>
+          <shk-table
+            #issuesTable
+            [hasShadow]="false"
+            [data]="issueUsers()"
+            [columns]="validationCols()"
+            [rowValidations]="rowValidations"
+            [rowActions]="issueRowActions()"
+            [rowsPerPage]="5"
+            [rowsPerPageOptions]="[5, 10, 25]"
+            [headerActions]="issuesHeaderActions()"
+          />
+        </div>
       </showcase-example>
 
       <showcase-example [title]="'tablePage.users' | transloco" [snippets]="usageUsers">
@@ -240,14 +258,14 @@ export class TablePage {
 
   private modalSrv = inject(ModalService);
   private notificationSrv = inject(NotificationService);
-  private missingTable = viewChild.required<TableComponent>('missingTable');
+  private issuesTable = viewChild.required<TableComponent>('issuesTable');
 
-  protected missingHeaderActions = computed<TableAction[]>(() => {
+  protected issuesHeaderActions = computed<TableAction[]>(() => {
     void this.translations();
     return [{ label: this.transloco.translate('tablePage.newUser'), icon: LucidePlus, onClick: () => this.openNewUser() }];
   });
 
-  /** Opens the modal and adds whatever it returns, flagging what's missing. */
+  /** Opens the modal and adds whatever it returns, flagging what's wrong with it. */
   private openNewUser() {
     const t = this.transloco.translate.bind(this.transloco);
     this.modalSrv.open({
@@ -255,45 +273,114 @@ export class TablePage {
       component: NewUserFormComponent,
       width: '480px',
       onAccept: (payload) => {
-        const missing = this.missingTable().validateRow(payload);
-        this.incompleteUsers.update((users) => [
+        const issues = this.issuesTable().validateRow(payload);
+        this.issueUsers.update((users) => [
           ...users,
           { id: Math.max(0, ...users.map((u) => u.id ?? 0)) + 1, status: 'Activo', ...payload },
         ]);
-        if (missing.length) {
-          // Mandatory fields missing -> error; only informative ones -> warning.
-          const hasError = missing.some((m) => m.severity === 'error');
-          this.notificationSrv.addNotification(
-            t('tablePage.savedWithMissing', { fields: missing.map((m) => m.header).join(', ') }),
-            hasError ? 'error' : 'warning',
-          );
-        } else {
+        if (!issues.length) {
           this.notificationSrv.addNotification(t('tablePage.savedOk'), 'success');
+          return;
         }
+        // The notification follows the worst severity of the row.
+        const severity = issues.some((i) => i.severity === 'critical')
+          ? 'error'
+          : issues.some((i) => i.severity === 'moderate')
+            ? 'warning'
+            : 'info';
+        this.notificationSrv.addNotification(
+          t('tablePage.savedWithIssues', { issues: issues.map((i) => i.message ?? i.field).join(' · ') }),
+          severity,
+        );
       },
     });
   }
 
-  protected incompleteUsers = signal<Partial<User>[]>([
+  protected issueUsers = signal<Partial<User>[]>([
     { id: 1, name: 'Ana García', email: 'ana@email.com', role: 'Admin', status: 'Activo' },
-    { id: 2, name: 'Carlos López', email: '', role: 'Editor', status: 'Activo' },
-    { id: 3, name: 'María Díaz', email: 'maria@email.com', role: undefined, status: 'Inactivo' },
-    { id: 4, name: '   ', email: 'juan@email.com', role: 'Editor', status: 'Activo' },
-    { id: 5, name: 'Laura Sánchez', email: 'laura@email.com', role: 'Admin', status: 'Pending' },
-    { id: 6, name: 'Pedro Ramírez', email: null as any, role: null as any, status: 'Activo' },
-    { id: 7, name: 'Diego Morales', email: '', role: 'Viewer', status: 'Activo' }, // Viewer: email optional
+    { id: 2, name: '', email: 'carlos@email.com', role: 'Editor', status: 'Activo' }, // critical
+    { id: 3, name: 'María Díaz', email: '', role: 'Viewer', status: 'Inactivo' }, // moderate
+    { id: 4, name: 'Juan Pérez', email: 'juan@email.com', role: '', status: 'Activo' }, // low
+    { id: 5, name: '', email: 'laura@email.com', role: '', status: 'Pending' }, // critical wins
+    { id: 6, name: 'Pedro Ramírez', email: 'pedro@email.com', role: 'Viewer', status: 'Activo' },
   ]);
 
-  protected requiredCols = computed<Column[]>(() => {
+  /**
+   * One rule per payload field: the key is the field, the rule is the
+   * condition that makes the row a problem and its severity.
+   */
+  protected rowValidations: Record<string, RowValidation> = {
+    name: {
+      condition: (value) => !String(value ?? '').trim(),
+      severity: 'critical',
+      message: 'tablePage.validation.nameRequired',
+    },
+    email: {
+      condition: (value) => !String(value ?? '').trim(),
+      severity: 'moderate',
+      message: 'tablePage.validation.emailRequired',
+      messageParams: (value, row) => ({ name: row.name || '—' }),
+    },
+    role: {
+      condition: (value) => !value,
+      severity: 'low',
+      message: 'tablePage.validation.roleRecommended',
+    },
+  };
+
+  /** Color legend of the demo: the same tone the row gets painted with. */
+  protected severityLegend = computed(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      {
+        severity: 'low',
+        color: 'var(--shk-info-600)',
+        bg: 'color-mix(in srgb, var(--shk-info-600) 22%, transparent)',
+        label: t('tablePage.severity.low'),
+      },
+      {
+        severity: 'moderate',
+        color: 'var(--shk-warning-400)',
+        bg: 'color-mix(in srgb, var(--shk-warning-400) 32%, transparent)',
+        label: t('tablePage.severity.moderate'),
+      },
+      {
+        severity: 'critical',
+        color: 'var(--shk-error-500)',
+        bg: 'color-mix(in srgb, var(--shk-error-500) 20%, transparent)',
+        label: t('tablePage.severity.critical'),
+      },
+    ];
+  });
+
+  /** Demo row actions: the severity indicator sits before them. */
+  protected issueRowActions = computed<RowAction[]>(() => {
+    void this.translations();
+    const t = this.transloco.translate.bind(this.transloco);
+    return [
+      {
+        label: t('tablePage.edit'),
+        icon: LucidePencil,
+        onClick: (row: User) => alert(t('tablePage.editAlert', { name: row.name || '—' })),
+      },
+      {
+        label: t('tablePage.delete'),
+        icon: LucideTrash2,
+        onClick: (row: User) => alert(t('tablePage.deleteAlert', { name: row.name || '—' })),
+        class: 'text-red-600 dark:text-red-400',
+      },
+    ];
+  });
+
+  protected validationCols = computed<Column[]>(() => {
     void this.translations();
     const t = this.transloco.translate.bind(this.transloco);
     return [
       { field: 'id', header: 'ID', width: '70px' },
-      { field: 'name', header: t('tablePage.name'), required: true },
-      // Conditional: email is mandatory except for Viewers
-      { field: 'email', header: 'Email', required: (r: User) => r.role !== 'Viewer' },
-      // Informative: shown as a warning instead of an error
-      { field: 'role', header: t('tablePage.role'), required: true, missingSeverity: 'warning' },
+      { field: 'name', header: t('tablePage.name') },
+      { field: 'email', header: 'Email' },
+      { field: 'role', header: t('tablePage.role') },
       {
         field: 'status',
         header: t('tablePage.status'),
@@ -307,17 +394,19 @@ export class TablePage {
   usageMissing: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `cols: Column[] = [
-  { field: 'id', header: 'ID' },
-  { field: 'name', header: 'Nombre', required: true },                                    // error (por defecto)
-  { field: 'email', header: 'Email', required: (r) => r.role !== 'Viewer', missingSeverity: 'error' }, // condicional
-  { field: 'role', header: 'Rol', required: true, missingSeverity: 'warning' },          // informativo (ámbar)
-  // regla propia: { field: 'phone', header: 'Teléfono', required: true, isMissing: (r) => !/^\\d{8,}$/.test(r.phone ?? '') },
-];`,
+      code: `// One rule per payload field: the key is the field (dot paths allowed).
+rowValidations: Record<string, RowValidation> = {
+  name:  { condition: (value) => !String(value ?? '').trim(), severity: 'critical', message: 'users.nameRequired' },
+  email: { condition: (value) => !String(value ?? '').trim(), severity: 'moderate',
+           message: 'users.emailRequired', messageParams: (value, row) => ({ name: row.name || '—' }) },
+  role:  { condition: (value) => !value, severity: 'low', message: 'users.roleRecommended' },
+};`,
     },
     {
       file: 'app.component.html',
-      code: `<shk-table #table [data]="users()" [columns]="cols" [validateRequired]="true" />`,
+      code: `<!-- The severity indicator sits in the actions column, before the row actions. -->
+<shk-table #table [data]="users()" [columns]="cols"
+           [rowValidations]="rowValidations" [rowActions]="rowActions" />`,
     },
     {
       file: 'modal (onAccept)',
@@ -325,10 +414,9 @@ export class TablePage {
   title: 'Nuevo usuario',
   component: NewUserFormComponent, // emite submitSuccess.emit(form.getRawValue())
   onAccept: (payload) => {
-    const missing = this.table().validateRow(payload); // [{ field, header, severity }]
-    this.users.update((u) => [...u, payload]);          // la fila queda marcada (rojo / ámbar)
-    const hasError = missing.some((m) => m.severity === 'error');
-    if (missing.length) this.notify('Faltan: ' + missing.map((m) => m.header).join(', '), hasError ? 'error' : 'warning');
+    const issues = this.table().validateRow(payload); // [{ field, severity, message }]
+    this.users.update((u) => [...u, payload]);        // la fila queda pintada por severidad
+    if (issues.length) this.notify(issues.map((i) => i.message).join(' · '), 'warning');
   },
 });`,
     },

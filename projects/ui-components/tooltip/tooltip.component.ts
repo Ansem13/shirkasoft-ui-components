@@ -51,18 +51,35 @@ export class TooltipComponent implements OnDestroy {
   /** Shows the tooltip over the host trigger on mouseenter. */
   @HostListener('mouseenter')
   onMouseEnter(): void {
-    if (!this.text()) return;
-    const trigger = this.host.nativeElement.querySelector(
-      '.shk-tooltip-trigger',
-    ) as HTMLElement | null;
-    if (!trigger) return;
-    this.show(trigger);
+    this.open();
   }
 
   /** Hides the tooltip on mouseleave. */
   @HostListener('mouseleave')
   onMouseLeave(): void {
     this.hide();
+  }
+
+  /** Also opens on keyboard focus, so icon-only triggers are readable. */
+  @HostListener('focusin')
+  onFocusIn(): void {
+    this.open();
+  }
+
+  /** Closes when the focus leaves the trigger. */
+  @HostListener('focusout')
+  onFocusOut(): void {
+    this.hide();
+  }
+
+  /** Opens the tooltip when there is text to show. */
+  private open(): void {
+    if (!this.text()) return;
+    const trigger = this.host.nativeElement.querySelector(
+      '.shk-tooltip-trigger',
+    ) as HTMLElement | null;
+    if (!trigger) return;
+    this.show(trigger);
   }
 
   /** Creates and positions the tooltip element on `document.body`. */
@@ -81,7 +98,7 @@ export class TooltipComponent implements OnDestroy {
       borderRadius: '6px',
       fontSize: '12px',
       lineHeight: '1.4',
-      whiteSpace: 'normal',
+      whiteSpace: 'pre-line',
       maxWidth: 'min(80vw, 22rem)',
       boxShadow:
         '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',

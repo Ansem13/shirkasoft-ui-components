@@ -253,10 +253,22 @@
     "reset": "Reset"
   },
   "tablePage": {
-    "newUserHint": "Leave a field empty to see how the table flags the row.",
-    "savedWithMissing": "User saved with missing data: {{fields}}",
+    "newUserHint": "Leave the name, the email or the role empty to see the row painted by severity.",
+    "savedWithIssues": "User saved with issues: {{issues}}",
     "savedOk": "User saved",
-    "missingData": "Missing data validation",
+    "rowSeverity": "Row severity validation",
+    "rowSeverityDesc": "Each rule validates one payload field and paints the whole row: blue when informational, amber when it needs attention and red when it blocks. When a row has several issues the worst one wins.",
+    "rowSeverityHint": "the indicator in the actions column summarizes the issues on hover or focus",
+    "severity": {
+      "low": "Low (blue)",
+      "moderate": "Moderate (amber)",
+      "critical": "Critical (red)"
+    },
+    "validation": {
+      "nameRequired": "Name is required",
+      "emailRequired": "{{name}} has no email",
+      "roleRecommended": "No role assigned"
+    },
     "filtering": "Advanced filtering",
     "searchKeyword": "Search keyword",
     "customer": "Name",

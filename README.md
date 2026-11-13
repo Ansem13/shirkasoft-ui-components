@@ -406,10 +406,6 @@ interface Column {
   currency?: string;             // template 'currency', default 'USD'
   image?: (row: any) => string | undefined; // avatar/flag before the text
   imageWidth?: number;           // default 28
-  required?: boolean | ((row: any) => boolean); // with validateRequired: flags rows where it's empty (function = conditional)
-  missingMessage?: string;       // text in the empty cell (default "Falta <header>")
-  missingSeverity?: 'error' | 'warning'; // mandatory (red) or informative (amber); default: table's missingAsError
-  isMissing?: (row: any) => boolean; // custom rule (default: null/undefined/blank/[])
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
   tagSeverity?: (row: any) => 'success' | 'danger' | 'warn' | 'info' | undefined;
@@ -484,8 +480,7 @@ interface FilterChangeEvent {
 | `searchPlaceholder`  | `string`                             | `''`           |
 | `globalFilterFields` | `string[]` (dot paths)               | `[]` (all primitive values) |
 | `showGridlines`      | `boolean`                            | `false`        |
-| `validateRequired`   | `boolean`                            | `false`        |
-| `missingAsError`     | `boolean` (with `validateRequired`)  | `true`         |
+| `rowValidations`     | `Record<string, RowValidation>`      | `{}`           |
 | `resizableColumns`   | `boolean` (only with `showGridlines`) | `true`        |
 | `columnWidths`       | `Record<string, number>` (two-way `[(columnWidths)]`) | `{}` |
 | `stateKey`           | `string` (persists column widths)    | `''`           |
@@ -532,32 +527,28 @@ i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.select
 - `boolean`: tri-state checkbox (any → yes → no), applied immediately.
 - `range`: two-thumb slider between `filterMin` and `filterMax`, applied on release.
 
-**Missing data validation.** Opt-in with `[validateRequired]="true"` and mark the mandatory columns with `required: true` (or a per-row condition). Each row is checked field by field: the empty cell shows "Falta <header>" (or `missingMessage`) and the whole row is highlighted — red when a field with severity `'error'` is missing, amber when only `'warning'` fields are missing (error wins). Empty means `null`, `undefined`, blank text or empty array; `0` and `false` are valid. Use `isMissing: (row) => boolean` for custom rules.
+**Row severity validation.** `[rowValidations]` takes one rule per payload field (the key is the field; dot paths like `'invoice.total'` work). Each rule applies a `condition(value, row)` and, when it returns `true`, paints the **whole row** with a tinted tone: `low` blue (informational), `moderate` amber (needs attention) or `critical` red (blocks). When a row has several issues the worst severity wins (`critical` > `moderate` > `low`). Nothing is written into the cells: they keep showing their real values. The rows that have issues also get a severity icon (info / triangle / octagon in the row color) at the beginning of the **actions column**, before the row actions; its tooltip lists every message, one per line, on hover or keyboard focus.
 
 ```typescript
-cols: Column[] = [
-  { field: 'name', header: 'Nombre', required: true },
-  { field: 'email', header: 'Email', required: true, missingMessage: 'Sin correo' },
-  // conditional: mandatory only when the row/payload meets the condition
-  { field: 'rfc', header: 'RFC', required: (row) => row.tipo === 'empresa' },
-];
+rowValidations: Record<string, RowValidation> = {
+  valor_factura: {
+    condition: (value, row) => !row.factura_id || value == null || Number(value) <= 0,
+    severity: 'critical',
+    message: 'items.validation.valorFactura',                    // i18n key (Transloco)
+    messageParams: (value, row) => ({ invoice: row.factura_id ?? '—' }),
+  },
+  documentos: { condition: (value) => !value?.trim(), severity: 'moderate', message: 'items.validation.documentos' },
+  peso_bruto:  { condition: (value, row) => Number(value) > Number(row.peso_neto), severity: 'low' },
+};
 ```
 
-`required` can be a function evaluated per row (and per payload in `validateRow`): when it returns `false` the field is optional for that row; when `true`, it's checked like a regular required field.
 ```html
-<shk-table [data]="users" [columns]="cols" [validateRequired]="true" />
+<shk-table [data]="items" [columns]="cols" [rowValidations]="rowValidations" />
 ```
 
-Each column sets the severity of its missing value with `missingSeverity`: `'error'` (red, mandatory) or `'warning'` (amber, informative), so mandatory and informative fields can live in the same `columns` array. Columns without it use the table's `missingAsError` (errors by default; `false` = warnings).
+`message` is a translation key resolved with the table's Transloco service (`{{param}}` interpolation included); when the app doesn't register the key, the string is used as literal text. `rowSeverity(row)` returns `'low' | 'moderate' | 'critical' | null`. The actions column is rendered automatically when there are violations, even if the table has no `rowActions`.
 
-```typescript
-cols: Column[] = [
-  { field: 'email', header: 'Email', required: true },                                // error
-  { field: 'phone', header: 'Teléfono', required: true, missingSeverity: 'warning' }, // informative
-];
-```
-
-**Validating a modal payload.** `validateRow(obj)` returns the `required` columns the object is missing (`[{ field, header, severity }]`, empty when complete); it works even with `validateRequired` off. Combined with the modal's optional `onAccept`, the data coming from a form can be added and flagged:
+**Validating a modal payload.** `validateRow(obj)` returns the violations of any object (`[{ field, severity, message }]`, empty when clean) with the messages already translated. It doesn't need the row to be displayed, so it can be used before adding it:
 
 ```typescript
 table = viewChild.required(TableComponent);
@@ -566,14 +557,14 @@ this.modalSrv.open({
   title: 'Nuevo usuario',
   component: NewUserFormComponent, // submitSuccess.emit(this.form.getRawValue())
   onAccept: (payload) => {
-    const missing = this.table().validateRow(payload);
-    this.users.update((u) => [...u, payload]); // the row is flagged by validateRequired
-    if (missing.length) this.notify('Faltan: ' + missing.map((m) => m.header).join(', '));
+    const issues = this.table().validateRow(payload); // [{ field, severity, message }]
+    this.users.update((u) => [...u, payload]);        // the new row is painted by severity
+    if (issues.length) this.notify(issues.map((i) => i.message).join(' · '), 'warning');
   },
 });
 ```
 
-i18n: `table.missing.cell` (Spanish fallback).
+i18n: none — the messages belong to the app (`message` key of each rule).
 
 **Resizable columns.** With `[showGridlines]="true"` each header has a handle on its right border: drag it to widen/narrow the column (minimum 60px; the table scrolls horizontally when it no longer fits), use the arrow keys on it (Shift = 50px steps), or double click it to go back to the automatic width. Disable it with `[resizableColumns]="false"`. Every change emits `columnResize`. The row actions column can be resized too (its width is stored under the `actions` key); its automatic width fits the most actions visible in a row of the current page (honouring each action's `isVisible`), not every action defined.
 

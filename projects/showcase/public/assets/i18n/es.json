@@ -253,10 +253,22 @@
     "reset": "Limpiar"
   },
   "tablePage": {
-    "newUserHint": "Deja algún campo vacío para ver cómo la tabla marca la fila.",
-    "savedWithMissing": "Usuario guardado con datos faltantes: {{fields}}",
+    "newUserHint": "Deja el nombre, el email o el rol vacío para ver la fila pintada por severidad.",
+    "savedWithIssues": "Usuario guardado con problemas: {{issues}}",
     "savedOk": "Usuario guardado",
-    "missingData": "Validación de datos faltantes",
+    "rowSeverity": "Validación de filas por severidad",
+    "rowSeverityDesc": "Cada regla valida un campo del payload y pinta la fila completa: azul si es informativo, ámbar si requiere atención y rojo si bloquea. Si una fila tiene varios problemas gana el más grave.",
+    "rowSeverityHint": "el indicador de la columna de acciones resume los problemas al pasar el ratón o al enfocarlo",
+    "severity": {
+      "low": "Bajo (azul)",
+      "moderate": "Moderado (ámbar)",
+      "critical": "Crítico (rojo)"
+    },
+    "validation": {
+      "nameRequired": "El nombre es obligatorio",
+      "emailRequired": "{{name}} no tiene email",
+      "roleRecommended": "Sin rol asignado"
+    },
     "filtering": "Filtrado avanzado",
     "searchKeyword": "Buscar palabra clave",
     "customer": "Nombre",
