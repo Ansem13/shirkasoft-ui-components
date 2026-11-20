@@ -353,33 +353,31 @@
               </button>
             </div>
 
-            <!-- AM/PM toggle for 12h format -->
-            @if (hourFormat() === '12') {
-              <div class="flex items-center justify-center gap-2 mt-2">
-                <button
-                  type="button"
-                  (click)="viewMeridiem.set('AM')"
-                  class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
-                  [ngClass]="{
-                    '_shk-bg-primary _shk-text-white': viewMeridiem() === 'AM',
-                    '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'AM'
-                  }"
-                >
-                  AM
-                </button>
-                <button
-                  type="button"
-                  (click)="viewMeridiem.set('PM')"
-                  class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
-                  [ngClass]="{
-                    '_shk-bg-primary _shk-text-white': viewMeridiem() === 'PM',
-                    '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'PM'
-                  }"
-                >
-                  PM
-                </button>
-              </div>
-            }
+            <!-- AM/PM toggle: the clock face only has 12 positions, so it is needed in both formats -->
+            <div class="flex items-center justify-center gap-2 mt-2">
+              <button
+                type="button"
+                (click)="setMeridiem('AM')"
+                class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
+                [ngClass]="{
+                  '_shk-bg-primary _shk-text-white': viewMeridiem() === 'AM',
+                  '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'AM'
+                }"
+              >
+                AM
+              </button>
+              <button
+                type="button"
+                (click)="setMeridiem('PM')"
+                class="px-3 py-1 text-xs font-medium rounded-full transition-colors"
+                [ngClass]="{
+                  '_shk-bg-primary _shk-text-white': viewMeridiem() === 'PM',
+                  '_shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]': viewMeridiem() !== 'PM'
+                }"
+              >
+                PM
+              </button>
+            </div>
 
             <!-- Seconds selector (if enabled) -->
             @if (showSeconds()) {

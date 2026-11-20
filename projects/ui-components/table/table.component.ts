@@ -839,6 +839,12 @@ export class TableComponent {
   dataKey = input<string>('id');
   /** Optional predicate to disable the checkbox of specific rows. */
   isRowSelectable = input<((row: any) => boolean) | undefined>(undefined);
+  /**
+   * With `selectable`, clicking anywhere on a row toggles its selection (not
+   * only the checkbox). Clicks on buttons, links and form controls inside the
+   * row (row actions, custom templates) are ignored.
+   */
+  selectOnRowClick = input<boolean>(false);
   /** Actions shown in the header while at least one row is selected. */
   bulkActions = input<BulkAction[]>([]);
   /** Selected rows. Supports two-way binding via `[(selection)]`. */
@@ -1603,6 +1609,14 @@ export class TableComponent {
     } else {
       this.selection.set([...this.selection(), row]);
     }
+  }
+
+  /** Row click: toggles the selection when `selectOnRowClick` is on. */
+  onRowClick(event: MouseEvent, row: any): void {
+    if (!this.selectable() || !this.selectOnRowClick()) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select, textarea, label, [role="button"], [data-shk-select]')) return;
+    this.toggleRowSelection(row);
   }
 
   /**

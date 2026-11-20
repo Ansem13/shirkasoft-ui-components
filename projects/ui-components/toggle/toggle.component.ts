@@ -18,8 +18,10 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="relative">
+      <!-- El click va en el label: responde el control y tambien el texto. -->
       <label
         class="inline-flex items-center gap-3 cursor-pointer select-none"
+        (click)="toggle()"
         [class.opacity-50]="isDisabled()"
         [class.cursor-not-allowed]="isDisabled()"
         [class.shk-toggle-disabled]="isDisabled()"
@@ -33,7 +35,6 @@ import { CommonModule } from '@angular/common';
             [attr.aria-label]="label() || null"
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
-            (click)="toggle()"
           >
             <div
               class="w-10 h-6 rounded-full transition-colors duration-200"
@@ -59,7 +60,6 @@ import { CommonModule } from '@angular/common';
             [class._shk-border-primary]="_value()"
             [class._shk-border-surface-300]="!_value()"
             [class._shk-dark-border-surface-600]="!_value()"
-            (click)="toggle()"
           >
             @if (_value()) {
               <svg class="w-3 h-3 text-white" viewBox="0 0 12 12" fill="none">

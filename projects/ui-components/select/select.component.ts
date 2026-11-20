@@ -405,25 +405,44 @@ export class SelectComponent implements ControlValueAccessor {
   dropdownPosition = signal<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 0 });
 
   /** Computes the fixed position of the dropdown so it's not clipped by overflow. */
+  /** Max height of the dropdown panel (matches `max-h-[240px]` in the template). */
+  private static readonly DROPDOWN_MAX_HEIGHT = 240;
+  /** Approximate height of one option row (`py-2` + `text-sm`), used before the panel is rendered. */
+  private static readonly OPTION_HEIGHT = 40;
+
+  /**
+   * Height the panel will take: the rendered height when the panel already
+   * exists, otherwise an estimate from the number of rows. Before this the
+   * position always assumed 240px, so a 3-option select near the bottom of the
+   * viewport opened upward even though it fitted below.
+   */
+  private dropdownHeight(): number {
+    const max = SelectComponent.DROPDOWN_MAX_HEIGHT;
+    const panel = this.dropdownContainer()?.nativeElement as HTMLElement | undefined;
+    if (panel && panel.offsetHeight > 0) return Math.min(panel.offsetHeight, max);
+    const rows = this.regularOptions().length + (this.showCustomOption() ? 1 : 0);
+    // Empty / loading states still render one row.
+    return Math.min(Math.max(rows, 1) * SelectComponent.OPTION_HEIGHT + 2, max);
+  }
+
+  /** Computes the fixed position of the dropdown so it's not clipped by overflow. */
   computeDropdownPosition() {
     const trigger = this.selectTrigger()?.nativeElement as HTMLElement | undefined;
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
-    const dropdownMaxHeight = 240;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
+    const height = this.dropdownHeight();
     const opensUpward = this.dropdownUpward();
     const inModal = !!trigger.closest('shk-modal');
 
     let top: number;
     if (opensUpward) {
-      top = rect.top - dropdownMaxHeight - 4;
+      top = rect.top - height - 4;
       if (top < 8) top = 8;
     } else {
       top = rect.bottom + 4;
-      if (!inModal && top + dropdownMaxHeight > window.innerHeight - 8 && rect.top - dropdownMaxHeight - 4 >= 8) {
-        top = rect.top - dropdownMaxHeight - 4;
-        if (top < 8) top = 8;
+      // Flip only when the real panel does not fit below and does fit above.
+      if (!inModal && top + height > window.innerHeight - 8 && rect.top - height - 4 >= 8) {
+        top = rect.top - height - 4;
       }
     }
 
@@ -929,6 +948,10 @@ export class SelectComponent implements ControlValueAccessor {
     }
     if (this.isOpen()) {
       this.computeDropdownPosition();
+      // Second pass with the rendered panel height (the first one is an estimate).
+      requestAnimationFrame(() => {
+        if (this.isOpen()) this.computeDropdownPosition();
+      });
     }
     this.onTouched();
   }

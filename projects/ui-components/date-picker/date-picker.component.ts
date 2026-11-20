@@ -338,7 +338,11 @@ export class DatePickerComponent implements ControlValueAccessor {
   /** Second selected in the time selectors. */
   viewSecond = signal(0);
   /** Meridiem selected in 12-hour format. */
-  viewMeridiem = signal<'AM' | 'PM'>('AM');
+  /**
+   * AM/PM of the hour being edited. Derived from `viewHour` so it can never
+   * drift from it; use `setMeridiem()` to switch halves of the day.
+   */
+  viewMeridiem = computed<'AM' | 'PM'>(() => (this.viewHour() >= 12 ? 'PM' : 'AM'));
   /** Date part selected but not yet committed until the time is confirmed. */
   private pendingDate = signal<string | null>(null);
   /** Selected year during the selection flow (year -> month -> day). */
@@ -811,9 +815,6 @@ export class DatePickerComponent implements ControlValueAccessor {
       this.viewHour.set(h || 0);
       this.viewMinute.set(m || 0);
       this.viewSecond.set(ss || 0);
-      if (this.hourFormat() === '12') {
-        this.viewMeridiem.set(h >= 12 ? 'PM' : 'AM');
-      }
     }
     this.pendingDate.set(datePart);
   }
@@ -960,7 +961,18 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Reads the meridiem selected in the time selector. */
   onMeridiemChange(event: Event): void {
-    this.viewMeridiem.set((event.target as HTMLSelectElement).value as 'AM' | 'PM');
+    this.setMeridiem((event.target as HTMLSelectElement).value as 'AM' | 'PM');
+  }
+
+  /**
+   * Switches the hour being edited to AM or PM keeping its 1-12 position
+   * (e.g. 03:30 -> PM -> 15:30). Works for both hour formats: the clock face
+   * only shows 12 positions, so this is how afternoon hours are reached.
+   */
+  setMeridiem(meridiem: 'AM' | 'PM'): void {
+    const h = this.viewHour();
+    if (meridiem === 'PM' && h < 12) this.viewHour.set(h + 12);
+    else if (meridiem === 'AM' && h >= 12) this.viewHour.set(h - 12);
   }
 
   /** Splits the date part from a full ISO "date" or "dateTtime" value. */
@@ -1071,21 +1083,9 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (mode === 'hours') {
       let hour = Math.round(angle / 30) % 12;
       if (hour === 0) hour = 12;
-      let actualHour = hour;
-      if (this.hourFormat() === '12') {
-        if (this.viewMeridiem() === 'PM' && hour !== 12) {
-          actualHour = hour + 12;
-        } else if (this.viewMeridiem() === 'AM' && hour === 12) {
-          actualHour = 0;
-        }
-      } else {
-        actualHour = hour === 12 ? 12 : hour;
-        if (this.viewHour() >= 12 && hour !== 12) {
-          actualHour = hour + 12;
-        } else if (this.viewHour() < 12 && hour === 12) {
-          actualHour = 12;
-        }
-      }
+      // Same rule for both formats: the face has 12 positions and the AM/PM
+      // toggle picks the half of the day (12 AM = 00, 12 PM = 12).
+      const actualHour = (hour % 12) + (this.viewMeridiem() === 'PM' ? 12 : 0);
       this.viewHour.set(actualHour);
       this.clockMode.set('minutes');
     } else {
