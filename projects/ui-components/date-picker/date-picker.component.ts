@@ -28,11 +28,34 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { PortalDirective } from 'shirkasoft-ui-components/utils';
 
-/** Which granularity the picker edits: a day, a month or a year. */
+/** Which granularity the picker edits: a day, a week, a month or a year. */
 export type DatePickerView = 'date' | 'week' | 'month' | 'year';
 
-/** Which time selection mode the analog clock is in. */
+/** @deprecated The analog clock was replaced by time columns; kept for compatibility. */
 export type ClockMode = 'hours' | 'minutes';
+
+/** Value of a range picker (each end uses `valueFormat`, ISO by default). */
+export interface DateRangeValue {
+  start: string;
+  end: string;
+}
+
+/** One cell of the 6x7 day grid. */
+export interface CalendarCell {
+  /** ISO date (YYYY-MM-DD). */
+  iso: string;
+  /** Day of the month. */
+  day: number;
+  /** Whether the day belongs to the month being shown. */
+  inMonth: boolean;
+}
+
+/** A month rendered in the panel (one in single mode, two in range mode). */
+export interface CalendarMonth {
+  year: number;
+  month: number;
+  cells: CalendarCell[];
+}
 
 /**
  * Shirkasoft UI Components.
@@ -41,9 +64,14 @@ export type ClockMode = 'hours' | 'minutes';
  */
 
 /**
- * Date/time picker implemented as a ControlValueAccessor. Supports choosing a
- * day, month or year, optional time selection (with seconds/12-hour format),
- * min/max constraints and locale-aware labels.
+ * Date/time picker implemented as a ControlValueAccessor.
+ *
+ * - `view="date"` (default): opens straight on the day grid; ‹ › move month by
+ *   month, clicking the title jumps to months/years, days of the neighbouring
+ *   months are clickable, "Today" button and Cancel / Apply footer.
+ * - `[range]="true"`: two months side by side to pick a start and end date.
+ * - `view="week" | "month" | "year"`, `showTime`, `timeOnly`, `valueFormat`,
+ *   min/max constraints and locale-aware labels.
  */
 @Component({
   selector: 'shk-date-picker',
@@ -60,137 +88,269 @@ export type ClockMode = 'hours' | 'minutes';
   ],
   styles: [
     `
-      .clock-container {
-        position: relative;
-        width: 200px;
-        height: 200px;
-        margin: 0 auto;
+      /* ---------- Panel ---------- */
+      .dp-panel {
+        background-color: #fff;
+        border: 1px solid var(--shk-surface-200);
+        border-radius: 0.75rem;
+        box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06);
+        color: var(--shk-surface-700);
       }
-      .clock-face {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        border: 2px solid var(--shk-surface-200);
-        position: relative;
-        background-color: var(--shk-surface-50);
-      }
-      :host-context(.dark) .clock-face,
-      .dark .clock-face {
-        border-color: var(--shk-surface-200);
+      .dark .dp-panel {
         background-color: var(--shk-surface-100);
       }
-      .clock-number {
-        position: absolute;
-        width: 32px;
-        height: 32px;
-        display: flex;
+      .dp-nav {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
-        font-weight: 500;
-        border-radius: 50%;
-        transform: translate(-50%, -50%);
-        cursor: pointer;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        color: var(--shk-surface-500);
         transition: background-color 0.15s, color 0.15s;
-        user-select: none;
-        color: var(--shk-surface-700);
       }
-      :host-context(.dark) .clock-number,
-      .dark .clock-number {
-        color: var(--shk-surface-700);
-      }
-      .clock-number:hover {
+      .dp-nav:hover:not(:disabled) {
         background-color: var(--shk-surface-100);
+        color: var(--shk-surface-800);
       }
-      :host-context(.dark) .clock-number:hover,
-      .dark .clock-number:hover {
+      .dark .dp-nav:hover:not(:disabled) {
         background-color: var(--shk-surface-200);
       }
-      .clock-number.selected {
-        background-color: var(--shk-primary-500);
-        color: white;
+      .dp-nav:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
       }
-      .clock-number.current {
-        font-weight: 700;
+      .dp-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+        color: var(--shk-surface-800);
+        transition: background-color 0.15s;
       }
-      .clock-hand {
+      button.dp-title:hover {
+        background-color: var(--shk-surface-100);
+      }
+      .dark button.dp-title:hover {
+        background-color: var(--shk-surface-200);
+      }
+      .dp-month-divider {
+        position: relative;
+      }
+      .dp-month-divider::before {
+        content: '';
         position: absolute;
-        bottom: 50%;
-        left: 50%;
-        width: 2px;
-        background-color: var(--shk-primary-500);
-        transform-origin: bottom center;
-        border-radius: 1px;
-        pointer-events: none;
-        transition: transform 0.2s ease-out;
+        top: -1rem;
+        bottom: 0;
+        left: -0.75rem;
+        border-left: 1px solid var(--shk-surface-200);
       }
-      .clock-center {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: var(--shk-primary-500);
-        transform: translate(-50%, -50%);
-        pointer-events: none;
-        z-index: 2;
-      }
-      .clock-minute-marker {
-        position: absolute;
-        width: 1px;
-        height: 8px;
-        background-color: var(--shk-surface-300);
-        top: 6px;
-        left: 50%;
-        transform-origin: center 94px;
-      }
-      :host-context(.dark) .clock-minute-marker,
-      .dark .clock-minute-marker {
-        background-color: var(--shk-surface-400);
-      }
-      .clock-minute-marker.major {
-        width: 2px;
-        height: 12px;
-        background-color: var(--shk-surface-400);
-      }
-      :host-context(.dark) .clock-minute-marker.major,
-      .dark .clock-minute-marker.major {
-        background-color: var(--shk-surface-500);
-      }
-      .clock-mode-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-top: 0.75rem;
-      }
-      .clock-mode-btn {
-        padding: 0.25rem 0.75rem;
+      .dp-weekday {
+        text-align: center;
         font-size: 0.75rem;
         font-weight: 500;
-        border-radius: 9999px;
-        cursor: pointer;
-        transition: background-color 0.15s, color 0.15s;
-        border: none;
-        background: transparent;
         color: var(--shk-surface-500);
+        padding: 0.25rem 0;
       }
-      :host-context(.dark) .clock-mode-btn,
-      .dark .clock-mode-btn {
-        color: var(--shk-surface-400);
+
+      /* ---------- Day cells ---------- */
+      .dp-cell {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.25rem;
       }
-      .clock-mode-btn.active {
-        background-color: var(--shk-primary-500);
-        color: white;
+      /* Range band behind the days */
+      .dp-cell.in-range::before,
+      .dp-cell.range-start::before,
+      .dp-cell.range-end::before {
+        content: '';
+        position: absolute;
+        inset: 0.125rem 0;
+        background-color: color-mix(in srgb, var(--shk-primary-500) 12%, transparent);
       }
-      .clock-mode-btn:hover:not(.active) {
+      .dp-cell.range-start::before {
+        left: 50%;
+      }
+      .dp-cell.range-end::before {
+        right: 50%;
+      }
+      .dp-cell.range-start.range-end::before {
+        display: none;
+      }
+      .dp-day {
+        position: relative;
+        z-index: 1;
+        width: 2.125rem;
+        height: 2.125rem;
+        border-radius: 9999px;
+        font-size: 0.8125rem;
+        color: var(--shk-surface-700);
+        transition: background-color 0.12s, color 0.12s;
+      }
+      .dp-day:hover:not(:disabled):not(.is-selected) {
         background-color: var(--shk-surface-100);
       }
-      :host-context(.dark) .clock-mode-btn:hover:not(.active),
-      .dark .clock-mode-btn:hover:not(.active) {
+      .dark .dp-day:hover:not(:disabled):not(.is-selected) {
         background-color: var(--shk-surface-200);
       }
+      .dp-day.is-outside {
+        color: var(--shk-surface-400);
+      }
+      .dp-day.is-today {
+        font-weight: 700;
+        color: var(--shk-primary-600);
+        background-color: color-mix(in srgb, var(--shk-primary-500) 10%, transparent);
+      }
+      .dp-day.is-selected {
+        background-color: var(--shk-primary-500);
+        color: #fff;
+        font-weight: 600;
+      }
+      .dp-day:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        text-decoration: line-through;
+      }
+      .dp-dot {
+        position: absolute;
+        left: 50%;
+        bottom: 0.25rem;
+        width: 0.25rem;
+        height: 0.25rem;
+        border-radius: 9999px;
+        transform: translateX(-50%);
+        background-color: var(--shk-primary-500);
+      }
+      .dp-day.is-selected .dp-dot {
+        background-color: #fff;
+      }
+
+      /* ---------- Month / year grid ---------- */
+      .dp-chip {
+        padding: 0.5rem 0;
+        font-size: 0.8125rem;
+        border-radius: 0.5rem;
+        color: var(--shk-surface-700);
+        transition: background-color 0.12s, color 0.12s;
+      }
+      .dp-chip:hover:not(.is-selected) {
+        background-color: var(--shk-surface-100);
+      }
+      .dark .dp-chip:hover:not(.is-selected) {
+        background-color: var(--shk-surface-200);
+      }
+      .dp-chip.is-current {
+        font-weight: 700;
+        color: var(--shk-primary-600);
+      }
+      .dp-chip.is-selected {
+        background-color: var(--shk-primary-500);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      /* ---------- Buttons / small inputs in the panel ---------- */
+      .dp-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.4375rem 0.875rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        border: 1px solid var(--shk-surface-200);
+        color: var(--shk-surface-700);
+        background-color: transparent;
+        transition: background-color 0.15s, border-color 0.15s;
+        white-space: nowrap;
+      }
+      .dp-btn:hover:not(:disabled) {
+        background-color: var(--shk-surface-100);
+      }
+      .dark .dp-btn:hover:not(:disabled) {
+        background-color: var(--shk-surface-200);
+      }
+      .dp-btn-primary {
+        border-color: var(--shk-primary-500);
+        background-color: var(--shk-primary-500);
+        color: #fff;
+      }
+      .dp-btn-primary:hover:not(:disabled) {
+        background-color: var(--shk-primary-700) !important;
+        border-color: var(--shk-primary-700);
+      }
+      .dp-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .dp-mini-input {
+        width: 100%;
+        min-width: 0;
+        padding: 0.4375rem 0.625rem;
+        font-size: 0.8125rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--shk-surface-200);
+        background-color: transparent;
+        color: var(--shk-surface-700);
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .dp-mini-input:focus {
+        border-color: var(--shk-primary-500);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-primary-500) 22%, transparent);
+      }
+      .dp-mini-input.input-error {
+        border-color: var(--shk-error-500);
+      }
+      .dp-divider {
+        border-color: var(--shk-surface-200);
+      }
+
+      /* ---------- Time columns ---------- */
+      .dp-time-col {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scroll-behavior: smooth;
+        padding: 0 0.125rem;
+      }
+      .dp-time-col + .dp-time-col {
+        border-left: 1px solid var(--shk-surface-200);
+      }
+      .dp-time-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 2rem;
+        margin: 0.125rem 0;
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--shk-surface-700);
+        transition: background-color 0.12s, color 0.12s;
+      }
+      .dp-time-item:hover:not(.is-selected) {
+        background-color: var(--shk-surface-100);
+      }
+      .dark .dp-time-item:hover:not(.is-selected) {
+        background-color: var(--shk-surface-200);
+      }
+      .dp-time-item.is-current {
+        font-weight: 700;
+        color: var(--shk-primary-600);
+      }
+      .dp-time-item.is-selected {
+        background-color: var(--shk-primary-500);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      /* ---------- Main field ---------- */
       .date-input-field {
         width: 100%;
         padding: 0.5rem 0.75rem;
@@ -202,18 +362,13 @@ export type ClockMode = 'hours' | 'minutes';
         background-color: var(--shk-surface-50);
         color: var(--shk-surface-700);
         border: 1px solid var(--shk-surface-200);
+        text-overflow: ellipsis;
       }
       :host-context(.dark) .date-input-field,
       .dark .date-input-field {
         background-color: var(--shk-surface-100);
-        color: var(--shk-surface-700);
-        border-color: var(--shk-surface-200);
       }
       .date-input-field::placeholder {
-        color: var(--shk-surface-400);
-      }
-      :host-context(.dark) .date-input-field::placeholder,
-      .dark .date-input-field::placeholder {
         color: var(--shk-surface-400);
       }
       .date-input-field:focus {
@@ -222,7 +377,6 @@ export type ClockMode = 'hours' | 'minutes';
       }
       .date-input-field:disabled {
         background-color: var(--shk-surface-100);
-        border-color: var(--shk-surface-200);
         color: var(--shk-surface-500);
         cursor: not-allowed;
       }
@@ -231,8 +385,6 @@ export type ClockMode = 'hours' | 'minutes';
         background-color: var(--shk-surface-50);
         color: var(--shk-surface-400);
       }
-      /* Also qualified with the dark selectors so the red border wins over
-         the dark-theme border color (same specificity, declared later). */
       .date-input-field.input-error,
       :host-context(.dark) .date-input-field.input-error,
       .dark .date-input-field.input-error {
@@ -241,7 +393,6 @@ export type ClockMode = 'hours' | 'minutes';
       .date-input-field.input-error:focus,
       :host-context(.dark) .date-input-field.input-error:focus,
       .dark .date-input-field.input-error:focus {
-        border-color: var(--shk-error-500);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-error-500) 22%, transparent);
       }
       .date-input-field.input-valid,
@@ -252,11 +403,7 @@ export type ClockMode = 'hours' | 'minutes';
       .date-input-field.input-valid:focus,
       :host-context(.dark) .date-input-field.input-valid:focus,
       .dark .date-input-field.input-valid:focus {
-        border-color: #22c55e;
         box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
-      }
-      .date-input-field {
-        text-overflow: ellipsis;
       }
     `,
   ],
@@ -272,8 +419,15 @@ export class DatePickerComponent implements ControlValueAccessor {
   id = input<string>('');
   /** Granularity of the picker ('date' | 'week' | 'month' | 'year'). */
   view = input<DatePickerView>('date');
-  /** First day of the week (0=Sunday ... 6=Saturday), used by week view. */
-  weekStart = input<number>(0);
+  /**
+   * First day of the week (0=Sunday ... 6=Saturday). When not set it follows
+   * the locale: Sunday for 'en', Monday otherwise.
+   */
+  weekStart = input<number | null>(null);
+  /** Selects a date range (start + end) showing two months side by side. */
+  range = input<boolean>(false);
+  /** ISO dates (YYYY-MM-DD) marked with a dot under the day number. */
+  markedDates = input<string[]>([]);
   /** Label shown above the input. */
   label = input<string>('');
   /** Placeholder of the input. */
@@ -310,7 +464,7 @@ export class DatePickerComponent implements ControlValueAccessor {
    * Format of the value received from and emitted to the form control.
    * Tokens: YYYY, MM, DD, HH, mm, ss (e.g. 'DD-MM-YYYY', 'DD/MM/YYYY HH:mm').
    * Empty (default) keeps the ISO format ('YYYY-MM-DD', 'YYYY-MM', 'YYYY',
-   * 'YYYY-MM-DDTHH:mm', 'HH:mm').
+   * 'YYYY-MM-DDTHH:mm', 'HH:mm'). In range mode it applies to each end.
    */
   valueFormat = input<string>('');
 
@@ -325,47 +479,49 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   /** Whether the dropdown calendar is open. */
   isOpen = signal(false);
-  /** Year currently displayed in the calendar. */
+  /** Panel being shown right now (the user can jump from days to months/years). */
+  currentView = signal<DatePickerView>('date');
+  /** Year currently displayed (first month in range mode). */
   viewYear = signal(new Date().getFullYear());
-  /** Month currently displayed in the calendar (0-based). */
+  /** Month currently displayed, 0-based (first month in range mode). */
   viewMonth = signal(new Date().getMonth());
-  /** Starting year of the decade shown in year view. */
-  viewDecade = signal(Math.floor(new Date().getFullYear() / 10) * 10);
-  /** Hour selected in the time selectors. */
+  /** First year of the 12-year page shown in year view. */
+  viewDecade = signal(Math.floor(new Date().getFullYear() / 12) * 12);
+  /** Hour selected on the clock. */
   viewHour = signal(0);
-  /** Minute selected in the time selectors. */
+  /** Minute selected on the clock. */
   viewMinute = signal(0);
-  /** Second selected in the time selectors. */
+  /** Second selected in the seconds selector. */
   viewSecond = signal(0);
-  /** Meridiem selected in 12-hour format. */
-  /**
-   * AM/PM of the hour being edited. Derived from `viewHour` so it can never
-   * drift from it; use `setMeridiem()` to switch halves of the day.
-   */
+  /** AM/PM of the hour being edited, derived from `viewHour`. */
   viewMeridiem = computed<'AM' | 'PM'>(() => (this.viewHour() >= 12 ? 'PM' : 'AM'));
-  /** Date part selected but not yet committed until the time is confirmed. */
-  private pendingDate = signal<string | null>(null);
-  /** Selected year during the selection flow (year -> month -> day). */
-  selectedYearValue = signal<number | null>(null);
-  /** Selected month during the selection flow. */
-  selectedMonthValue = signal<number | null>(null);
 
-  /** Analog clock mode: 'hours' or 'minutes'. */
-  clockMode = signal<ClockMode>('hours');
-  /** Internal view state for drill-down navigation (separates from input `view`). */
-  currentView = signal<DatePickerView>('year');
-  /** Whether the user is typing in the input field. */
+  /** Date picked in the panel but not applied yet (single mode). */
+  pendingDate = signal<string | null>(null);
+  /** Range start picked in the panel but not applied yet. */
+  rangeStart = signal<string | null>(null);
+  /** Range end picked in the panel but not applied yet. */
+  rangeEnd = signal<string | null>(null);
+  /** Day under the mouse while choosing the range end (live preview). */
+  hoverDate = signal<string | null>(null);
+  /** Text edited in the small input(s) inside the panel. */
+  panelText = signal('');
+  rangeStartText = signal('');
+  rangeEndText = signal('');
+  /** Which panel input holds an unparseable date. */
+  panelTextError = signal<'single' | 'start' | 'end' | null>(null);
+
+  /** Whether the user is typing in the main input field. */
   isTyping = signal(false);
   /** The raw text being typed by the user. */
   typedValue = signal('');
   /** Whether the typed value is valid. */
   typingValid = signal<boolean | null>(null);
 
-  /** Underlying value (mirrors the reactive control). */
+  /** Underlying value: ISO string, or "start|end" ISO pair in range mode. */
   private _value = signal<string | null>(null);
   /** Disabled state coming from the reactive form infrastructure. */
   private _disabledState = signal<boolean>(false);
-  /** Whether status subscriptions have been attached to the control. */
   private subscribed = signal(false);
   private valueSubscribed = signal(false);
   /** Counter used to recompute the error helpers reactively. */
@@ -373,17 +529,16 @@ export class DatePickerComponent implements ControlValueAccessor {
   /** Whether an error was displayed at some point. */
   hadError = signal(false);
 
-  /** ControlValueAccessor callbacks. */
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
 
-  /** Current value of the picker. */
+  /** Current value of the picker (internal ISO representation). */
   value = computed(() => this._value());
 
   /** Whether the picker is disabled (input or reactive form). */
   isDisabled = computed(() => this.disabled() || this._disabledState());
 
-  /** Resolves the control from `control` input or `formGroup`+`label`. */
+  /** Resolves the control from `control` input or `formGroup`+`controlName`. */
   actualControl = computed(() => {
     const ctrl = this.control();
     if (ctrl) return ctrl;
@@ -394,60 +549,88 @@ export class DatePickerComponent implements ControlValueAccessor {
     return (fg.get(name) as FormControl) ?? undefined;
   });
 
-  /** Whether the bound control should show its error message. */
   shouldShowError = computed(() => {
     this.errorTracker();
     const ctrl = this.actualControl();
     return ctrl?.invalid && (ctrl?.dirty || ctrl?.touched);
   });
 
-  /** Whether an error was fixed (invalid before, now valid and touched). */
   wasFixedError = computed(() => {
     this.errorTracker();
     const ctrl = this.actualControl();
     return this.hadError() && ctrl?.valid && ctrl?.touched;
   });
 
-  /** Validation error messages to display, custom or translated. */
   getErrorMessages = computed(() => {
     this.errorTracker();
     const customError = this.errorMessage();
     if (customError) return [customError];
-
     const ctrl = this.actualControl();
     if (!ctrl?.errors) return [];
-
     const customErrors = this.errorMessages();
-    const t = this.transloco;
-
     return Object.keys(ctrl.errors).map((key) => {
       if (customErrors[key]) return customErrors[key];
-      switch (key) {
-        case 'required':
-          return t.translate('validation.required');
-        default:
-          return t.translate('validation.invalid');
-      }
+      return key === 'required'
+        ? this.transloco.translate('validation.required')
+        : this.transloco.translate('validation.invalid');
     });
   });
 
-  /** Date part displayed in the calendar (pending date or committed value). */
-  displayedDate = computed(() => {
-    if (this.timeOnly()) return null;
-    const value = this.pendingDate();
-    if (value) return value;
-    const current = this._value();
-    if (!current) return null;
-    return this.datePartOf(current);
+  /** Short UI texts in the picker's locale. */
+  texts = computed(() =>
+    this.locale().startsWith('en')
+      ? {
+          today: 'Today', now: 'Now', cancel: 'Cancel', apply: 'Apply', hour: 'Hour', minute: 'Min', second: 'Sec', week: 'Week',
+          open: 'Open calendar', prevMonth: 'Previous month', nextMonth: 'Next month', prevYear: 'Previous year',
+          nextYear: 'Next year', prevYears: 'Previous years', nextYears: 'Next years',
+        }
+      : {
+          today: 'Hoy', now: 'Ahora', cancel: 'Cancelar', apply: 'Aplicar', hour: 'Hora', minute: 'Min', second: 'Seg', week: 'Semana',
+          open: 'Abrir calendario', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', prevYear: 'Año anterior',
+          nextYear: 'Año siguiente', prevYears: 'Años anteriores', nextYears: 'Años siguientes',
+        },
+  );
+
+  /** Today (ISO) and the current hour, refreshed every time the panel opens. */
+  todayISO = signal(this.toISODate(new Date()));
+  currentHour = signal(new Date().getHours());
+
+  /** Minute step actually used (1-30), shared by the column and "Now". */
+  private effectiveStep = computed(() => Math.max(1, Math.min(30, this.minuteStep() || 1)));
+
+  /** Whether the time columns are shown (not in range mode: a range has no time). */
+  showTimeColumns = computed(() => this.timeOnly() || (this.showTime() && !this.range()));
+
+  /** Pending month change after clicking a neighbouring-month day (lets dblclick through). */
+  private outsideNavTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Timestamp of the last wheel navigation (throttles trackpads). */
+  private lastWheelNav = 0;
+
+  /** First day of the week actually used by the grids. */
+  firstDayOfWeek = computed(() => {
+    const ws = this.weekStart();
+    if (ws !== null && ws !== undefined) return ((ws % 7) + 7) % 7;
+    return this.locale().startsWith('en') ? 0 : 1;
   });
 
-  /** Human-readable label for the selected value in the input. */
+  /** Date the calendar highlights (pending selection or committed value). */
+  displayedDate = computed(() => {
+    if (this.timeOnly() || this.range()) return null;
+    const pending = this.pendingDate();
+    if (pending) return pending;
+    const current = this._value();
+    return current ? this.datePartOf(current) : null;
+  });
+
+  /** Human-readable label for the selected value in the main input. */
   displayLabel = computed(() => {
     const value = this._value();
     if (!value) return '';
+    if (this.timeOnly()) return this.formatTimeFromValue(value);
 
-    if (this.timeOnly()) {
-      return this.formatTimeFromValue(value);
+    if (this.range()) {
+      const [start, end] = value.split('|');
+      return `${this.formatMedium(start)} – ${this.formatMedium(end)}`;
     }
 
     const datePart = this.datePartOf(value);
@@ -459,210 +642,170 @@ export class DatePickerComponent implements ControlValueAccessor {
       label = datePart;
     } else if (v === 'month') {
       const [y, m] = datePart.split('-').map(Number);
-      const fmt = new Intl.DateTimeFormat(this.locale(), {
-        month: 'long',
-        year: 'numeric',
-      });
-      label = fmt.format(new Date(y, m - 1, 1));
-      label = label.charAt(0).toUpperCase() + label.slice(1);
-    } else if (v === 'week') {
-      const start = new Date(datePart + 'T12:00:00');
-      label = this.formatWeekRange(
-        start,
-        new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6),
+      label = this.capitalize(
+        new Intl.DateTimeFormat(this.locale(), { month: 'long', year: 'numeric' }).format(
+          new Date(y, m - 1, 1),
+        ),
       );
+    } else if (v === 'week') {
+      const start = this.parseISO(datePart);
+      label = this.formatWeekRange(start, this.addDays(start, 6));
     } else {
-      const fmt = new Intl.DateTimeFormat(this.locale(), {
-        dateStyle: 'long',
-      });
-      label = fmt.format(new Date(datePart + 'T12:00:00'));
+      label = new Intl.DateTimeFormat(this.locale(), { dateStyle: 'long' }).format(
+        this.parseISO(datePart),
+      );
     }
 
-    if (this.showTime() && timePart) {
-      label += ' ' + this.formatTimeFromValue(timePart);
-    }
+    if (this.showTime() && timePart) label += ' ' + this.formatTimeFromValue(timePart);
     return label;
   });
 
-  /** Localized short month names for the year view. */
+  /** Localized short month names (Ene, Feb...). */
   monthNames = computed(() => {
     const fmt = new Intl.DateTimeFormat(this.locale(), { month: 'short' });
-    return Array.from({ length: 12 }, (_, i) => {
-      const name = fmt.format(new Date(2000, i, 1)).replace('.', '');
-      return name.charAt(0).toUpperCase() + name.slice(1);
-    });
+    return Array.from({ length: 12 }, (_, i) =>
+      this.capitalize(fmt.format(new Date(2000, i, 1)).replace('.', '')),
+    );
   });
 
-  /** Localized short weekday names for the calendar header. */
+  /** Localized long month names (Enero, Febrero...) for the headers. */
+  monthLongNames = computed(() => {
+    const fmt = new Intl.DateTimeFormat(this.locale(), { month: 'long' });
+    return Array.from({ length: 12 }, (_, i) => this.capitalize(fmt.format(new Date(2000, i, 1))));
+  });
+
+  /** Localized short weekday names, starting at `firstDayOfWeek`. */
   dayNames = computed(() => {
     const fmt = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });
+    const first = this.firstDayOfWeek();
+    // 2024-01-07 is a Sunday.
     return Array.from({ length: 7 }, (_, i) => {
-      const name = fmt.format(new Date(2024, 0, i + 1));
-      return name.charAt(0).toUpperCase() + name.slice(1, 3);
+      const name = fmt.format(new Date(2024, 0, 7 + ((first + i) % 7))).replace('.', '');
+      return this.capitalize(name.slice(0, 2));
     });
   });
 
-  /** Number of days in the currently viewed month. */
-  daysInMonth = computed(() => {
-    return new Date(this.viewYear(), this.viewMonth() + 1, 0).getDate();
+  /** Months rendered in the day view: one, or two consecutive in range mode. */
+  visibleMonths = computed<CalendarMonth[]>(() => {
+    const y = this.viewYear();
+    const m = this.viewMonth();
+    const months = [this.buildMonth(y, m)];
+    if (this.range()) {
+      const next = new Date(y, m + 1, 1);
+      months.push(this.buildMonth(next.getFullYear(), next.getMonth()));
+    }
+    return months;
   });
 
-  /** Weekday index (0=Sunday) of the first day of the viewed month. */
-  firstDayOfMonth = computed(() => {
-    return new Date(this.viewYear(), this.viewMonth(), 1).getDay();
-  });
+  /** Set of marked ISO dates for O(1) lookups in the grid. */
+  private markedSet = computed(() => new Set(this.markedDates()));
 
-  /** Calendar grid: nulls for leading blanks then the days of the month. */
-  calendarDays = computed(() => {
-    const totalDays = this.daysInMonth();
-    const firstDay = this.firstDayOfMonth();
-    const days: (number | null)[] = [];
-    for (let i = 0; i < firstDay; i++) days.push(null);
-    for (let i = 1; i <= totalDays; i++) days.push(i);
-    return days;
-  });
-
-  /** Weeks of the viewed month (rows aligned to `weekStart`), for week view. */
+  /** Weeks of the viewed month (rows aligned to the first weekday), for week view. */
   monthWeeks = computed(() => {
     const year = this.viewYear();
     const month = this.viewMonth();
-    const ws = this.weekStart();
     const first = new Date(year, month, 1);
     const last = new Date(year, month + 1, 0);
-    const anchor = new Date(
-      first.getFullYear(),
-      first.getMonth(),
-      first.getDate() - ((first.getDay() - ws + 7) % 7),
-    );
+    let cursor = this.startOfWeek(first);
     const weeks: { index: number; start: Date; end: Date; range: string }[] = [];
-    let cursor = anchor;
     let index = 0;
     while (cursor.getTime() <= last.getTime()) {
       index++;
       const start = cursor;
-      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      const end = this.addDays(start, 6);
       weeks.push({ index, start, end, range: this.formatWeekRange(start, end) });
-      cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+      cursor = this.addDays(start, 7);
     }
     return weeks;
   });
 
-  /** Localized range label for a week (e.g. '2 — 8 feb'). */
-  formatWeekRange(start: Date, end: Date): string {
-    const loc = this.locale();
-    const dayFmt = new Intl.DateTimeFormat(loc, { day: 'numeric' });
-    const monthFmt = new Intl.DateTimeFormat(loc, { month: 'short' });
-    const startLabel = `${dayFmt.format(start)} ${monthFmt.format(start).replace('.', '')}`;
-    if (start.getMonth() !== end.getMonth() || start.getFullYear() !== end.getFullYear()) {
-      const year = start.getFullYear() !== end.getFullYear() ? ` ${end.getFullYear()}` : '';
-      return `${startLabel} — ${dayFmt.format(end)} ${monthFmt.format(end).replace('.', '')}${year}`;
-    }
-    return `${startLabel} — ${dayFmt.format(end)}`;
-  }
-
-  /** Localized label for a week row ('Semana N' / 'Week N'). */
-  weekLabel(index: number): string {
-    return this.locale() === 'en' ? `Week ${index}` : `Semana ${index}`;
-  }
-
-  /** Whether the prev navigation button is allowed by `minValue`. */
-  canGoPrev = computed(() => {
-    const v = this.currentView();
-    const min = this.minValue();
-    if (v === 'date' || v === 'week') {
-      if (!min) return true;
-      const prev = new Date(this.viewYear(), this.viewMonth() - 1, 1);
-      return prev >= new Date(min + 'T12:00:00');
-    }
-    if (v === 'month') {
-      const minY = min ? Number(min.split('-')[0]) : undefined;
-      return minY === undefined || this.viewYear() > minY;
-    }
-    // year view
-    const minY = min ? Number(min.split('-')[0]) : undefined;
-    return minY === undefined || this.viewYear() > minY;
-  });
-
-  /** Whether the next navigation button is allowed by `maxValue`. */
-  canGoNext = computed(() => {
-    const v = this.currentView();
-    const max = this.maxValue();
-    if (v === 'date' || v === 'week') {
-      if (!max) return true;
-      const next = new Date(this.viewYear(), this.viewMonth() + 1, 1);
-      return next <= new Date(max + 'T12:00:00');
-    }
-    if (v === 'month') {
-      const maxY = max ? Number(max.split('-')[0]) : undefined;
-      return maxY === undefined || this.viewYear() < maxY;
-    }
-    // year view
-    const maxY = max ? Number(max.split('-')[0]) : undefined;
-    return maxY === undefined || this.viewYear() < maxY;
-  });
-
-  /** Year of the displayed date, if any. */
-  selectedYear = computed(() => {
-    const value = this.displayedDate();
-    return value ? Number(value.split('-')[0]) : null;
-  });
-
-  /** Month index (0-based) of the displayed date, if any. */
-  selectedMonth = computed(() => {
-    const value = this.displayedDate();
-    return value ? Number(value.split('-')[1]) - 1 : null;
-  });
-
-  /** Day of the displayed date, if any (date view only). */
-  selectedDay = computed(() => {
-    const value = this.displayedDate();
-    return value && this.view() === 'date' ? Number(value.split('-')[2]) : null;
-  });
-
-  /** 12 years of the viewed decade for the year view. */
+  /** 12 years of the page shown in year view. */
   decadeYears = computed(() => {
     const start = this.viewDecade();
     return Array.from({ length: 12 }, (_, i) => start + i);
   });
 
-  /** Angle (in degrees) of the analog clock hand based on current mode. */
-  clockHandAngle = computed(() => {
-    if (this.clockMode() === 'hours') {
-      const h = this.viewHour();
-      const display = this.hourFormat() === '12' ? h % 12 || 12 : h % 12 || 12;
-      return (display % 12) * 30;
+  /** Title of the header for the current view. */
+  headerTitle = computed(() => {
+    const v = this.currentView();
+    if (v === 'year') return `${this.viewDecade()} – ${this.viewDecade() + 11}`;
+    if (v === 'month') return String(this.viewYear());
+    return `${this.monthLongNames()[this.viewMonth()]} ${this.viewYear()}`;
+  });
+
+  /** Whether ‹ is allowed by `minValue`. */
+  canGoPrev = computed(() => {
+    const min = this.minValue();
+    if (!min) return true;
+    const minY = Number(min.slice(0, 4));
+    const v = this.currentView();
+    if (v === 'date' || v === 'week') {
+      // Last day of the previous month must still be >= min.
+      const lastPrev = this.toISODate(new Date(this.viewYear(), this.viewMonth(), 0));
+      return lastPrev.slice(0, min.length) >= min.slice(0, 10);
     }
-    return this.viewMinute() * 6;
+    if (v === 'month') return this.viewYear() > minY;
+    return this.viewDecade() > minY;
   });
 
-  /** Hours to display on the analog clock face (1-12). */
-  clockHours = computed(() => Array.from({ length: 12 }, (_, i) => i + 1));
-
-  /** Minutes to display on the analog clock face (0-55, step 5). */
-  clockMinutes = computed(() => Array.from({ length: 12 }, (_, i) => i * 5));
-
-  /** The input format string based on locale. */
-  inputFormat = computed(() => {
-    const loc = this.locale();
-    return loc === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY';
+  /** Whether › is allowed by `maxValue`. */
+  canGoNext = computed(() => {
+    const max = this.maxValue();
+    if (!max) return true;
+    const maxY = Number(max.slice(0, 4));
+    const v = this.currentView();
+    if (v === 'date' || v === 'week') {
+      // First day after the last visible month must still be <= max.
+      const extra = this.range() ? 2 : 1;
+      const firstNext = this.toISODate(new Date(this.viewYear(), this.viewMonth() + extra, 1));
+      return firstNext.slice(0, max.length) <= max.slice(0, 10);
+    }
+    if (v === 'month') return this.viewYear() < maxY;
+    return this.viewDecade() + 11 < maxY;
   });
 
-  /** (Unused legacy placeholder) plain year list. */
-  years: number[] = [];
+  /** Whether the Cancel / Apply footer is shown. */
+  showFooter = computed(
+    () => this.timeOnly() || this.range() || this.view() === 'date' || this.showTime(),
+  );
+
+  /** Whether "Apply" has something to apply. */
+  canApply = computed(() => {
+    if (this.timeOnly()) return true;
+    if (this.range()) return !!this.rangeStart();
+    return !!this.pendingDate();
+  });
+
+  /** Input format for typing, based on locale. */
+  inputFormat = computed(() => (this.locale().startsWith('en') ? 'MM/DD/YYYY' : 'DD/MM/YYYY'));
 
   constructor() {
-    // Scroll de la pagina o de cualquier contenedor (modal, tabla...): el
-    // calendario sigue a su campo. En captura porque el scroll no burbujea.
+    // Page or container scroll: keep the calendar next to its field.
     const doc = this.elementRef.nativeElement.ownerDocument as Document;
     const onScroll = () => this.onViewportChange();
     doc.addEventListener('scroll', onScroll, true);
-    this.destroyRef.onDestroy(() => doc.removeEventListener('scroll', onScroll, true));
+    this.destroyRef.onDestroy(() => {
+      doc.removeEventListener('scroll', onScroll, true);
+      this.cancelOutsideNav();
+    });
 
-    // Cada vista (anio, mes, dia, hora) tiene otro alto: se recoloca al cambiar.
+    // Every view has a different height: re-position when it changes.
     effect(() => {
       this.currentView();
-      this.clockMode();
       if (untracked(() => this.isOpen())) this.schedulePosition();
+    });
+
+    // Keep the small inputs in the panel in sync with the picked dates.
+    effect(() => {
+      const pending = this.pendingDate();
+      const start = this.rangeStart();
+      const end = this.rangeEnd();
+      untracked(() => {
+        this.panelText.set(pending ? this.formatTyped(pending) : '');
+        this.rangeStartText.set(start ? this.formatTyped(start) : '');
+        this.rangeEndText.set(end ? this.formatTyped(end) : '');
+        this.panelTextError.set(null);
+      });
     });
 
     // Attach error-state subscriptions to the validated control once found.
@@ -673,39 +816,30 @@ export class DatePickerComponent implements ControlValueAccessor {
         return;
       }
       if (this.subscribed()) return;
-
       if (ctrl.invalid && ctrl.touched) this.hadError.set(true);
-
-      ctrl.statusChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.errorTracker.update((v) => v + 1);
-          if (ctrl.invalid && ctrl.touched) this.hadError.set(true);
-        });
-
+      ctrl.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.errorTracker.update((v) => v + 1);
+        if (ctrl.invalid && ctrl.touched) this.hadError.set(true);
+      });
       this.subscribed.set(true);
     });
 
     // One-way sync from the reactive control to the internal value signal.
     effect(() => {
       const ctrl = this.actualControl();
-      if (!ctrl) return;
-
-      if (!this.valueSubscribed()) {
-        this.writeValue(ctrl.value);
-
-        ctrl.valueChanges
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe((value) => {
-            this.writeValue(value);
-          });
-
-        this.valueSubscribed.set(true);
-      }
+      if (!ctrl || this.valueSubscribed()) return;
+      this.writeValue(ctrl.value);
+      ctrl.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((value) => this.writeValue(value));
+      this.valueSubscribed.set(true);
     });
   }
 
-  /** Closes the dropdown when clicking outside the component. */
+  // ---------------------------------------------------------------------------
+  // Overlay
+  // ---------------------------------------------------------------------------
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     if (!this.isOpen()) return;
@@ -716,25 +850,21 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
   }
 
-  /** Keeps the calendar next to its field when the page scrolls or resizes. */
   @HostListener('window:resize')
   onViewportChange(): void {
     if (this.isOpen()) this.positionPanel();
   }
 
-  /**
-   * Positions the panel right after Angular renders it. A bare
-   * requestAnimationFrame can run before the render (e.g. with eventCoalescing),
-   * find no panel and leave the calendar hidden forever.
-   */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.close();
+  }
+
   private schedulePosition(): void {
     afterNextRender(() => this.positionPanel(), { injector: this.injector });
   }
 
-  /**
-   * Places the calendar right below the field; above it when there is no room
-   * below, and always inside the viewport (8px margin).
-   */
+  /** Places the calendar below the field (above if no room), inside the viewport. */
   private positionPanel(): void {
     const anchor = this.anchor()?.nativeElement as HTMLElement | undefined;
     const panel = this.panel()?.nativeElement as HTMLElement | undefined;
@@ -753,76 +883,32 @@ export class DatePickerComponent implements ControlValueAccessor {
     this.panelPosition.set({ top, left });
   }
 
-  /** Closes the dropdown on Escape. */
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.close();
-  }
-
   /** Opens/closes the dropdown, syncing the calendar to the current value. */
   toggle(): void {
     if (this.isDisabled()) return;
     if (this.isOpen()) {
       this.close();
-    } else {
-      this.syncViewToValue();
-      this.currentView.set(this.view() === 'week' ? 'week' : 'year');
-      this.selectedYearValue.set(null);
-      this.selectedMonthValue.set(null);
-      this.clockMode.set('hours');
-      this.isTyping.set(false);
-      this.panelPosition.set(null);
-      this.isOpen.set(true);
-      // Se mide cuando el panel ya esta en el DOM (oculto hasta entonces).
-      this.schedulePosition();
-    }
-  }
-
-  /** Aligns the calendar view signals with the current value (or today). */
-  private syncViewToValue(): void {
-    const val = this._value();
-    const v = this.view();
-    if (!val) {
-      const now = new Date();
-      this.viewYear.set(now.getFullYear());
-      this.viewMonth.set(now.getMonth());
-      this.viewDecade.set(Math.floor(now.getFullYear() / 10) * 10);
-      this.viewHour.set(now.getHours());
-      this.viewMinute.set(now.getMinutes());
-      this.viewSecond.set(now.getSeconds());
-      this.pendingDate.set(this.toISODate(now));
       return;
     }
-    const datePart = this.datePartOf(val);
-    const timePart = val.includes('T') ? val.split('T')[1] : undefined;
-    if (v === 'year') {
-      this.viewYear.set(Number(datePart));
-      this.viewDecade.set(Math.floor(Number(datePart) / 10) * 10);
-    } else if (v === 'month') {
-      this.viewYear.set(Number(datePart.split('-')[0]));
-    } else if (v === 'week') {
-      const d = new Date(datePart + 'T12:00:00');
-      this.viewYear.set(d.getFullYear());
-      this.viewMonth.set(d.getMonth());
-    } else {
-      const d = new Date(datePart + 'T12:00:00');
-      this.viewYear.set(d.getFullYear());
-      this.viewMonth.set(d.getMonth());
-    }
-    const time = timePart ?? (this.timeOnly() ? val : undefined);
-    if (time) {
-      const [h, m, ss] = time.split(':').map(Number);
-      this.viewHour.set(h || 0);
-      this.viewMinute.set(m || 0);
-      this.viewSecond.set(ss || 0);
-    }
-    this.pendingDate.set(datePart);
+    const now = new Date();
+    this.todayISO.set(this.toISODate(now));
+    this.currentHour.set(now.getHours());
+    this.syncViewToValue();
+    this.currentView.set(this.view());
+    this.isTyping.set(false);
+    this.panelPosition.set(null);
+    this.isOpen.set(true);
+    this.timeTextError.set(false);
+    this.schedulePosition();
+    if (this.showTimeColumns()) this.scheduleTimeScroll();
   }
 
-  /** Closes the dropdown, marks the control as touched and refreshes errors. */
+  /** Closes the dropdown (discarding unapplied changes) and marks as touched. */
   close(): void {
     if (!this.isOpen()) return;
+    this.cancelOutsideNav();
     this.isOpen.set(false);
+    this.hoverDate.set(null);
     this.onTouched();
     const ctrl = this.actualControl();
     if (ctrl) ctrl.markAsTouched();
@@ -830,84 +916,237 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (ctrl?.invalid && ctrl?.touched) this.hadError.set(true);
   }
 
-  /** Navigates the calendar to the previous year/month/decade. */
+  /** Aligns the calendar and the pending selection with the current value. */
+  private syncViewToValue(): void {
+    const val = this._value();
+    const now = new Date();
+    this.pendingDate.set(null);
+    this.rangeStart.set(null);
+    this.rangeEnd.set(null);
+    this.hoverDate.set(null);
+
+    if (!val) {
+      this.goToDate(now);
+      this.setNowTime(now);
+      return;
+    }
+
+    if (this.range()) {
+      const [start, end] = val.split('|');
+      this.rangeStart.set(start);
+      this.rangeEnd.set(end);
+      this.goToDate(this.parseISO(start));
+      return;
+    }
+
+    if (this.timeOnly()) {
+      this.setClockFrom(val);
+      return;
+    }
+
+    const datePart = this.datePartOf(val);
+    const v = this.view();
+    if (v === 'year') {
+      this.viewYear.set(Number(datePart));
+      this.viewDecade.set(this.decadeOf(Number(datePart)));
+    } else if (v === 'month') {
+      this.viewYear.set(Number(datePart.slice(0, 4)));
+      this.viewMonth.set(Number(datePart.slice(5, 7)) - 1);
+    } else {
+      this.goToDate(this.parseISO(datePart));
+    }
+    if (val.includes('T')) this.setClockFrom(val.split('T')[1]);
+    this.pendingDate.set(datePart);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Navigation
+  // ---------------------------------------------------------------------------
+
+  /** ‹ : previous month (days/weeks), year (months) or 12 years (years). */
   prev(): void {
-    const v = this.currentView();
-    if (v === 'year') {
-      this.viewDecade.update((d) => d - 12);
-      this.viewYear.update((y) => y - 12);
-    } else if (v === 'month') {
-      this.viewYear.update((y) => y - 1);
-    } else {
-      this.viewMonth.update((m) => {
-        if (m === 0) {
-          this.viewYear.update((y) => y - 1);
-          return 11;
-        }
-        return m - 1;
-      });
-    }
+    this.shift(-1);
   }
 
-  /** Navigates the calendar to the next year/month/decade. */
+  /** › : next month (days/weeks), year (months) or 12 years (years). */
   next(): void {
+    this.shift(1);
+  }
+
+  private shift(dir: 1 | -1): void {
     const v = this.currentView();
     if (v === 'year') {
-      this.viewDecade.update((d) => d + 12);
-      this.viewYear.update((y) => y + 12);
+      this.viewDecade.update((d) => d + 12 * dir);
     } else if (v === 'month') {
-      this.viewYear.update((y) => y + 1);
+      this.viewYear.update((y) => y + dir);
     } else {
-      this.viewMonth.update((m) => {
-        if (m === 11) {
-          this.viewYear.update((y) => y + 1);
-          return 0;
-        }
-        return m + 1;
-      });
+      this.goToDate(new Date(this.viewYear(), this.viewMonth() + dir, 1));
     }
   }
 
-  /** Selects a year - stores it and navigates to month selection. */
+  /** Clicking the title zooms out: days → months → years. */
+  zoomOut(): void {
+    const v = this.currentView();
+    if (v === 'date' || v === 'week') {
+      this.currentView.set('month');
+    } else if (v === 'month') {
+      this.viewDecade.set(this.decadeOf(this.viewYear()));
+      this.currentView.set('year');
+    }
+  }
+
+  /** Whether the title can be clicked to zoom out. */
+  canZoomOut = computed(() => this.currentView() !== 'year');
+
+  /** Mouse wheel over the grid moves back/forward (quick browsing). */
+  onWheel(event: WheelEvent): void {
+    if (Math.abs(event.deltaY) < 20) return;
+    event.preventDefault();
+    // One step per gesture: trackpads fire dozens of events per flick.
+    const now = Date.now();
+    if (now - this.lastWheelNav < DatePickerComponent.WHEEL_THROTTLE_MS) return;
+    this.lastWheelNav = now;
+    if (event.deltaY > 0 ? this.canGoNext() : this.canGoPrev()) {
+      this.shift(event.deltaY > 0 ? 1 : -1);
+    }
+  }
+
+  /** Keyboard shortcuts inside the panel: PageUp/PageDown change month. */
+  onPanelKeydown(event: KeyboardEvent): void {
+    if (event.key === 'PageUp' && this.canGoPrev()) {
+      event.preventDefault();
+      this.prev();
+    } else if (event.key === 'PageDown' && this.canGoNext()) {
+      event.preventDefault();
+      this.next();
+    }
+  }
+
+  /** "Today": jumps to today's month and, in single mode, picks today. */
+  goToday(): void {
+    const today = new Date();
+    this.currentView.set(this.view() === 'week' ? 'week' : 'date');
+    this.goToDate(today);
+    if (!this.range() && !this.isDisabledDate(this.toISODate(today))) {
+      this.pendingDate.set(this.toISODate(today));
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Selection
+  // ---------------------------------------------------------------------------
+
+  /** Click on a day cell. */
+  selectDay(cell: CalendarCell): void {
+    if (this.isDisabledDate(cell.iso)) return;
+
+    if (this.range()) {
+      const start = this.rangeStart();
+      const end = this.rangeEnd();
+      if (!start || end || cell.iso < start) {
+        this.rangeStart.set(cell.iso);
+        this.rangeEnd.set(null);
+      } else {
+        this.rangeEnd.set(cell.iso);
+        this.hoverDate.set(null);
+      }
+      return;
+    }
+
+    this.pendingDate.set(cell.iso);
+    // A day of the neighbouring month also brings that month into view. It is
+    // delayed so a double click can still reach the same cell (quickApply).
+    this.cancelOutsideNav();
+    if (!cell.inMonth) {
+      this.outsideNavTimer = setTimeout(() => {
+        this.outsideNavTimer = null;
+        this.goToDate(this.parseISO(cell.iso));
+        this.cdr.markForCheck();
+      }, DatePickerComponent.DBLCLICK_DELAY_MS);
+    }
+  }
+
+  private cancelOutsideNav(): void {
+    if (this.outsideNavTimer !== null) {
+      clearTimeout(this.outsideNavTimer);
+      this.outsideNavTimer = null;
+    }
+  }
+
+  /** Double click on a day: pick it and apply in one go. */
+  quickApply(cell: CalendarCell): void {
+    if (this.range() || this.showTime() || this.isDisabledDate(cell.iso)) return;
+    this.cancelOutsideNav();
+    this.pendingDate.set(cell.iso);
+    this.apply();
+  }
+
+  /** Hover on a day while choosing the range end (live band preview). */
+  onDayHover(cell: CalendarCell | null): void {
+    if (!this.range() || !this.rangeStart() || this.rangeEnd()) return;
+    this.hoverDate.set(cell?.iso ?? null);
+  }
+
+  /** Selects a month in the month grid. */
+  selectMonth(monthIndex: number): void {
+    this.viewMonth.set(monthIndex);
+    if (this.view() === 'month') {
+      this.setValue(`${this.viewYear()}-${String(monthIndex + 1).padStart(2, '0')}`);
+      return;
+    }
+    // Zoomed out from the day/week grid: go back to it on that month.
+    this.currentView.set(this.view() === 'week' ? 'week' : 'date');
+  }
+
+  /** Selects a year in the year grid. */
   selectYear(year: number): void {
-    this.selectedYearValue.set(year);
     this.viewYear.set(year);
+    if (this.view() === 'year') {
+      this.setValue(String(year));
+      return;
+    }
     this.currentView.set('month');
   }
 
-  /** Selects a month - stores it and navigates to day selection. */
-  selectMonth(monthIndex: number): void {
-    this.selectedMonthValue.set(monthIndex);
-    this.viewMonth.set(monthIndex);
-    this.currentView.set('date');
-  }
-
-  /** Selects a day - completes the date selection. */
-  selectDay(day: number): void {
-    const year = this.selectedYearValue() ?? this.viewYear();
-    const month = this.selectedMonthValue() ?? this.viewMonth();
-    const m = String(month + 1).padStart(2, '0');
-    const d = String(day).padStart(2, '0');
-    const value = `${year}-${m}-${d}`;
-    if (this.showTime()) {
-      this.pendingDate.set(value);
-      return;
-    }
-    this.setValue(value);
-  }
-
-  /** Selects a week - emits its start date (YYYY-MM-DD). */
+  /** Selects a week (emits its start date YYYY-MM-DD). */
   selectWeek(start: Date): void {
-    const value =
-      `${start.getFullYear()}-` +
-      `${String(start.getMonth() + 1).padStart(2, '0')}-` +
-      `${String(start.getDate()).padStart(2, '0')}`;
+    const value = this.toISODate(start);
     if (this.showTime()) {
       this.pendingDate.set(value);
       return;
     }
     this.setValue(value);
   }
+
+  /** Commits what is picked in the panel (date, date+time, time or range). */
+  apply(): void {
+    if (!this.canApply()) return;
+    const time = this.buildTime(this.viewHour(), this.viewMinute(), this.viewSecond());
+
+    if (this.timeOnly()) {
+      this.setValue(time);
+      return;
+    }
+    if (this.range()) {
+      const start = this.rangeStart()!;
+      this.setValue(`${start}|${this.rangeEnd() ?? start}`);
+      return;
+    }
+    const date = this.pendingDate()!;
+    this.setValue(this.showTime() ? `${date}T${time}` : date);
+  }
+
+  /** Clears the value. */
+  clear(): void {
+    this._value.set(null);
+    this.onChange(null);
+    const ctrl = this.actualControl();
+    if (ctrl) {
+      ctrl.setValue(null);
+      ctrl.markAsDirty();
+    }
+  }
+
   private setValue(value: string, close = true): void {
     this._value.set(value);
     const output = this.toOutputValue(value);
@@ -920,466 +1159,96 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (close) this.close();
   }
 
-  /** Confirms the selected time and commits the combined date+time value. */
-  confirmTime(): void {
-    const h = this.viewHour();
-    const m = this.viewMinute();
-    const s = this.viewSecond();
-    let time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    if (this.showSeconds()) time += `:${String(s).padStart(2, '0')}`;
+  // ---------------------------------------------------------------------------
+  // Panel inputs (typing inside the calendar)
+  // ---------------------------------------------------------------------------
 
-    if (this.timeOnly()) {
-      this.setValue(time);
-      return;
-    }
-
-    const datePart =
-      this.pendingDate() ??
-      `${this.viewYear()}-${String(this.viewMonth() + 1).padStart(2, '0')}-01`;
-    this.setValue(`${datePart}T${time}`);
-  }
-
-  /** Reads the hour selected in the time selector. */
-  onHourChange(event: Event): void {
-    this.viewHour.set(Number((event.target as HTMLSelectElement).value));
-  }
-
-  /** Reads the minute selected in the time selector. */
-  onMinuteChange(event: Event): void {
-    this.viewMinute.set(Number((event.target as HTMLSelectElement).value));
-  }
-
-  /** Reads the second selected in the time selector. */
-  onSecondChange(event: Event): void {
-    this.viewSecond.set(Number((event.target as HTMLSelectElement).value));
-  }
-
-  /** Current meridiem ("AM"/"PM") for the 12-hour format. */
-  meridiem(): 'AM' | 'PM' {
-    return this.viewMeridiem();
-  }
-
-  /** Reads the meridiem selected in the time selector. */
-  onMeridiemChange(event: Event): void {
-    this.setMeridiem((event.target as HTMLSelectElement).value as 'AM' | 'PM');
-  }
-
-  /**
-   * Switches the hour being edited to AM or PM keeping its 1-12 position
-   * (e.g. 03:30 -> PM -> 15:30). Works for both hour formats: the clock face
-   * only shows 12 positions, so this is how afternoon hours are reached.
-   */
-  setMeridiem(meridiem: 'AM' | 'PM'): void {
-    const h = this.viewHour();
-    if (meridiem === 'PM' && h < 12) this.viewHour.set(h + 12);
-    else if (meridiem === 'AM' && h >= 12) this.viewHour.set(h - 12);
-  }
-
-  /** Splits the date part from a full ISO "date" or "dateTtime" value. */
-  private datePartOf(value: string): string {
-    const i = value.indexOf('T');
-    return i >= 0 ? value.slice(0, i) : value;
-  }
-
-  /** Formats a raw time string ("HH:mm[:ss]") using the configured format. */
-  private formatTimeFromValue(time: string): string {
-    const [h, m, ss] = time.split(':').map(Number);
-    return this.formatTime(h || 0, m || 0, ss || 0);
-  }
-
-  /** Formats hour/minute/second according to hour format and seconds option. */
-  private formatTime(h: number, m: number, s: number): string {
-    if (this.hourFormat() === '12') {
-      const h12 = h % 12 || 12;
-      const suffix = h < 12 ? ' AM' : ' PM';
-      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')}${suffix}`;
-    }
-    let label = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    if (this.showSeconds()) label += `:${String(s).padStart(2, '0')}`;
-    return label;
-  }
-
-  /** Formats a Date as a YYYY-MM-DD ISO string. */
-  private toISODate(date: Date): string {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
-      2,
-      '0',
-    )}-${String(date.getDate()).padStart(2, '0')}`;
-  }
-
-  /** Whether the given day matches the currently selected date. */
-  isSelectedDay(day: number): boolean {
-    return (
-      this.selectedYear() === this.viewYear() &&
-      this.selectedMonth() === this.viewMonth() &&
-      this.selectedDay() === day
-    );
-  }
-
-  /** Hours available in the time selector ('12' maps to 0..11 or 12..23). */
-  hoursRange(): number[] {
-    if (this.hourFormat() === '12') {
-      const oneToTwelve = Array.from({ length: 12 }, (_, i) => i + 1);
-      return this.viewMeridiem() === 'PM'
-        ? oneToTwelve.map((h) => (h === 12 ? 12 : h + 12))
-        : oneToTwelve.map((h) => (h === 12 ? 0 : h));
-    }
-    return Array.from({ length: 24 }, (_, i) => i);
-  }
-
-  /** Minutes available in the time selector, stepped by `minuteStep`. */
-  minutesRange(): number[] {
-    const step = this.minuteStep();
-    return Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
-  }
-
-  /** Seconds available in the time selector (0..59). */
-  secondsRange(): number[] {
-    return Array.from({ length: 60 }, (_, i) => i);
-  }
-
-  /** Formats an hour for display in the selector (12-hour aware). */
-  hourDisplay(hour: number): string {
-    if (this.hourFormat() === '12') {
-      return String(hour % 12 || 12).padStart(2, '0');
-    }
-    return String(hour).padStart(2, '0');
-  }
-
-  /** Pads a minute value with a leading zero. */
-  minutesLabel(value: number): string {
-    return String(value).padStart(2, '0');
-  }
-
-  /** Returns the position (x, y) for a clock number at the given index (0-11). */
-  getClockNumberPosition(index: number): { x: number; y: number } {
-    const angle = (index * 30 - 90) * (Math.PI / 180);
-    const radius = 76;
-    const x = 100 + radius * Math.cos(angle);
-    const y = 100 + radius * Math.sin(angle);
-    return { x, y };
-  }
-
-  /** Returns the position (x, y) for a minute marker at the given index (0-59). */
-  getMinuteMarkerPosition(index: number): { x: number; y: number; rotation: number } {
-    const angle = (index * 6 - 90) * (Math.PI / 180);
-    const radius = 88;
-    const x = 100 + radius * Math.cos(angle);
-    const y = 100 + radius * Math.sin(angle);
-    return { x, y, rotation: index * 6 };
-  }
-
-  /** Handles click on the analog clock face. */
-  onClockClick(event: MouseEvent, mode: 'hours' | 'minutes'): void {
-    const target = event.currentTarget as HTMLElement;
-    const rect = target.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const dx = event.clientX - centerX;
-    const dy = event.clientY - centerY;
-    let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-    if (angle < 0) angle += 360;
-
-    if (mode === 'hours') {
-      let hour = Math.round(angle / 30) % 12;
-      if (hour === 0) hour = 12;
-      // Same rule for both formats: the face has 12 positions and the AM/PM
-      // toggle picks the half of the day (12 AM = 00, 12 PM = 12).
-      const actualHour = (hour % 12) + (this.viewMeridiem() === 'PM' ? 12 : 0);
-      this.viewHour.set(actualHour);
-      this.clockMode.set('minutes');
-    } else {
-      const minute = Math.round(angle / 6) % 60;
-      const stepped = Math.round(minute / this.minuteStep()) * this.minuteStep();
-      this.viewMinute.set(stepped % 60);
-    }
-  }
-
-  /** Switches the clock mode between hours and minutes. */
-  toggleClockMode(): void {
-    this.clockMode.update((m) => (m === 'hours' ? 'minutes' : 'hours'));
-  }
-
-  /** Whether the given hour number matches the current selection on the clock face. */
-  isClockHourSelected(hour12: number): boolean {
-    const h = this.viewHour();
-    if (this.hourFormat() === '12') {
-      const display = h % 12 || 12;
-      return display === hour12;
-    }
-    const display = h % 12 || 12;
-    return display === hour12;
-  }
-
-  /** Whether the given minute value matches the current selection. */
-  isClockMinuteSelected(minute: number): boolean {
-    return this.viewMinute() === minute;
-  }
-
-  /** Formats the clock display time for the header above the clock. */
-  clockDisplayTime(): string {
-    return this.formatTime(this.viewHour(), this.viewMinute(), this.viewSecond());
-  }
-
-  /** Returns SVG line coordinates for a clock hand from center to angle. */
-  clockHandLine(length: number = 60): { x2: number; y2: number } {
-    const angle = this.clockHandAngle();
-    // clockHandAngle: 0=12h, 90=3h, 180=6h, 270=9h
-    // SVG cos/sin: 0=3h, 90=6h, 180=9h, 270=12h → offset -90°
-    const rad = ((angle - 90) * Math.PI) / 180;
-    return {
-      x2: 100 + length * Math.cos(rad),
-      y2: 100 + length * Math.sin(rad),
-    };
-  }
-
-  /** Returns SVG text position for a clock number at the given index (0-11). */
-  clockNumberPos(index: number): { x: number; y: number } {
-    const angle = ((index % 12) * 30 - 90) * (Math.PI / 180);
-    return {
-      x: 100 + 68 * Math.cos(angle),
-      y: 100 + 68 * Math.sin(angle),
-    };
-  }
-
-  /** Returns SVG text position for a minute label at the given minute (0-55). */
-  clockMinutePos(minute: number): { x: number; y: number } {
-    const angle = (minute * 6 - 90) * (Math.PI / 180);
-    return {
-      x: 100 + 68 * Math.cos(angle),
-      y: 100 + 68 * Math.sin(angle),
-    };
-  }
-
-  /** Returns SVG line coordinates for a minute marker. */
-  clockMinuteMarker(i: number): { x1: number; y1: number; x2: number; y2: number } {
-    const angle = (i * 6 - 90) * (Math.PI / 180);
-    const outerR = 84;
-    const innerR = i % 5 === 0 ? 78 : 82;
-    return {
-      x1: 100 + outerR * Math.cos(angle),
-      y1: 100 + outerR * Math.sin(angle),
-      x2: 100 + innerR * Math.cos(angle),
-      y2: 100 + innerR * Math.sin(angle),
-    };
-  }
-
-  /** Drills down from year view to month view for the selected year. */
-  drillDownToMonth(year: number): void {
-    this.selectedYearValue.set(year);
-    this.viewYear.set(year);
-    this.currentView.set('month');
-  }
-
-  /** Drills down from month view to date view for the selected month. */
-  drillDownToDate(monthIndex: number): void {
-    this.selectedMonthValue.set(monthIndex);
-    this.viewMonth.set(monthIndex);
-    this.currentView.set('date');
-  }
-
-  /** Goes back one level in drill-down navigation. */
-  drillUp(): void {
-    const v = this.currentView();
-    if (v === 'date') {
-      this.selectedMonthValue.set(null);
-      this.currentView.set('month');
-    } else if (v === 'month') {
-      this.selectedYearValue.set(null);
-      this.currentView.set('year');
-    }
-  }
-
-  /** Returns to the initial view (year selection). */
-  drillToInitial(): void {
-    this.selectedYearValue.set(null);
-    this.selectedMonthValue.set(null);
-    this.currentView.set('year');
-  }
-
-  /** Formats input placeholder based on locale. */
-  inputPlaceholder(): string {
-    if (this.timeOnly()) return this.inputFormat();
-    if (this.view() === 'year') return 'YYYY';
-    if (this.view() === 'month') return 'MM/YYYY';
-    if (this.view() === 'week') {
-      return this.locale() === 'en' ? 'Week · MM/YYYY' : 'Semana · MM/YYYY';
-    }
-    return this.inputFormat();
-  }
-
-  /** Handles text input in the date field. */
-  onInputText(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.typedValue.set(value);
-    this.typingValid.set(null);
-  }
-
-  /** Handles focus on the input field. */
-  onInputFocus(): void {
-    this.isTyping.set(true);
-    const val = this._value();
-    if (val) {
-      if (this.timeOnly()) {
-        this.typedValue.set(val);
-      } else {
-        this.typedValue.set(val);
-      }
-    } else {
-      this.typedValue.set('');
-    }
-    this.typingValid.set(null);
-  }
-
-  /** Validates and commits the typed value on blur or Enter. */
-  onInputBlur(): void {
-    const text = this.typedValue().trim();
+  /** Commits the date typed in a panel input (Enter / blur). */
+  commitPanelText(which: 'single' | 'start' | 'end', event: Event): void {
+    const text = (event.target as HTMLInputElement).value.trim();
+    const current = which === 'single' ? this.pendingDate() : which === 'start' ? this.rangeStart() : this.rangeEnd();
     if (!text) {
-      this.isTyping.set(false);
+      this.panelTextError.set(null);
       return;
     }
-    const parsed = this.parseTypedDate(text);
-    if (parsed) {
-      this.setValue(parsed);
-      this.typingValid.set(true);
+    const iso = this.parseDateText(text);
+    if (!iso || this.isDisabledDate(iso)) {
+      this.panelTextError.set(which);
+      return;
+    }
+    this.panelTextError.set(null);
+    if (iso === current) return;
+
+    if (which === 'single') {
+      this.pendingDate.set(iso);
+    } else if (which === 'start') {
+      this.rangeStart.set(iso);
+      if (this.rangeEnd() && this.rangeEnd()! < iso) this.rangeEnd.set(null);
     } else {
-      this.typingValid.set(false);
-      setTimeout(() => this.typingValid.set(null), 1500);
-    }
-    this.isTyping.set(false);
-  }
-
-  /** Cancels typing and reverts to the previous value. */
-  cancelTyping(): void {
-    this.isTyping.set(false);
-    this.typedValue.set('');
-    this.typingValid.set(null);
-  }
-
-  /** Parses a typed date string according to the locale format. */
-  private parseTypedDate(text: string): string | null {
-    const clean = text.replace(/[\/\-\.\s]/g, '/').trim();
-    const parts = clean.split('/').filter(Boolean);
-
-    if (this.timeOnly()) {
-      return this.parseTimeOnly(clean);
-    }
-
-    if (this.view() === 'week') return null;
-
-    if (this.view() === 'year') {
-      const y = Number(parts[0]);
-      if (parts.length === 1 && y >= 1900 && y <= 2100) return String(y);
-      return null;
-    }
-
-    if (this.view() === 'month') {
-      if (parts.length === 2) {
-        let m: number, y: number;
-        if (this.locale() === 'en') {
-          m = Number(parts[0]);
-          y = Number(parts[1]);
-        } else {
-          m = Number(parts[0]);
-          y = Number(parts[1]);
-        }
-        if (m >= 1 && m <= 12 && y >= 1900 && y <= 2100) {
-          return `${y}-${String(m).padStart(2, '0')}`;
-        }
-      }
-      return null;
-    }
-
-    // date view
-    if (parts.length >= 3) {
-      let d: number, m: number, y: number;
-      if (this.locale() === 'en') {
-        m = Number(parts[0]);
-        d = Number(parts[1]);
-        y = Number(parts[2]);
+      if (!this.rangeStart() || iso < this.rangeStart()!) {
+        this.rangeStart.set(iso);
+        this.rangeEnd.set(null);
       } else {
-        d = Number(parts[0]);
-        m = Number(parts[1]);
-        y = Number(parts[2]);
-      }
-      if (y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-        const date = new Date(y, m - 1, d);
-        if (date.getMonth() === m - 1 && date.getDate() === d) {
-          let result = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          if (this.showTime()) {
-            const time = `${String(this.viewHour()).padStart(2, '0')}:${String(this.viewMinute()).padStart(2, '0')}`;
-            result += `T${time}`;
-          }
-          return result;
-        }
+        this.rangeEnd.set(iso);
       }
     }
-    return null;
+    this.currentView.set('date');
+    this.goToDate(this.parseISO(iso));
   }
 
-  /** Parses time-only input. */
-  private parseTimeOnly(text: string): string | null {
-    const clean = text.replace(/[\.]/g, ':').trim();
-    const parts = clean.split(':').filter(Boolean);
-    if (parts.length >= 2) {
-      let h = Number(parts[0]);
-      const m = Number(parts[1]);
-      const s = parts.length >= 3 ? Number(parts[2]) : 0;
-      if (this.hourFormat() === '12') {
-        const isPM = /pm/i.test(text);
-        const isAM = /am/i.test(text);
-        if (isPM && h < 12) h += 12;
-        if (isAM && h === 12) h = 0;
-      }
-      if (h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59) {
-        let result = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        if (this.showSeconds()) result += `:${String(s).padStart(2, '0')}`;
-        return result;
-      }
-    }
-    return null;
+  // ---------------------------------------------------------------------------
+  // Cell state helpers (used by the template)
+  // ---------------------------------------------------------------------------
+
+  isSelectedDate(iso: string): boolean {
+    if (this.range()) return iso === this.rangeStart() || iso === this.rangeEnd();
+    return this.displayedDate() === iso;
   }
 
-  /** Whether the given day is today's date. */
-  isToday(day: number): boolean {
-    const now = new Date();
-    return (
-      this.viewYear() === now.getFullYear() &&
-      this.viewMonth() === now.getMonth() &&
-      day === now.getDate()
-    );
+  /** Effective range end: the picked one or, while choosing, the hovered day. */
+  private effectiveEnd = computed(() => {
+    const start = this.rangeStart();
+    const end = this.rangeEnd();
+    if (end) return end;
+    const hover = this.hoverDate();
+    return start && hover && hover > start ? hover : null;
+  });
+
+  isInRange(iso: string): boolean {
+    const start = this.rangeStart();
+    const end = this.effectiveEnd();
+    return !!start && !!end && iso > start && iso < end;
   }
 
-  /** ISO date (YYYY-MM-DD) of the week start containing the given date. */
-  private weekStartISO(date: Date): string {
-    const ws = this.weekStart();
-    const start = new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate() - ((date.getDay() - ws + 7) % 7),
-    );
-    return (
-      `${start.getFullYear()}-` +
-      `${String(start.getMonth() + 1).padStart(2, '0')}-` +
-      `${String(start.getDate()).padStart(2, '0')}`
-    );
+  isRangeStart(iso: string): boolean {
+    return !!this.effectiveEnd() && iso === this.rangeStart();
   }
 
-  /** Whether the given week row contains the displayed/selected date. */
-  isSelectedWeek(start: Date): boolean {
-    const date = this.displayedDate();
-    if (!date) return false;
-    return this.weekStartISO(new Date(date + 'T12:00:00')) === this.weekStartISO(start);
+  isRangeEnd(iso: string): boolean {
+    return !!this.rangeStart() && iso === this.effectiveEnd();
   }
 
-  /** Whether the given week row contains today's date. */
-  isCurrentWeek(start: Date): boolean {
-    return this.weekStartISO(new Date()) === this.weekStartISO(start);
+  isTodayDate(iso: string): boolean {
+    return iso === this.todayISO();
   }
 
-  /** Whether the given month matches the selected month and year. */
+  isMarked(iso: string): boolean {
+    return this.markedSet().has(iso);
+  }
+
+  /** Whether a day falls outside minValue / maxValue. */
+  isDisabledDate(iso: string): boolean {
+    const min = this.minValue();
+    const max = this.maxValue();
+    if (min && iso.slice(0, min.length) < min.slice(0, 10)) return true;
+    if (max && iso.slice(0, max.length) > max.slice(0, 10)) return true;
+    return false;
+  }
+
   isSelectedMonth(monthIndex: number): boolean {
-    return this.selectedMonthValue() === monthIndex;
+    const d = this.displayedDate() ?? this.rangeStart();
+    if (!d || d.length < 7) return false;
+    return Number(d.slice(0, 4)) === this.viewYear() && Number(d.slice(5, 7)) - 1 === monthIndex;
   }
 
   isCurrentMonth(monthIndex: number): boolean {
@@ -1388,29 +1257,406 @@ export class DatePickerComponent implements ControlValueAccessor {
   }
 
   isSelectedYear(year: number): boolean {
-    return this.selectedYearValue() === year;
+    const d = this.displayedDate() ?? this.rangeStart();
+    return !!d && Number(d.slice(0, 4)) === year;
   }
 
   isCurrentYear(year: number): boolean {
     return new Date().getFullYear() === year;
   }
 
-  writeValue(value: any): void {
-    this._value.set(this.normalizeValue(value));
+  isSelectedWeek(start: Date): boolean {
+    const date = this.displayedDate();
+    if (!date) return false;
+    return this.toISODate(this.startOfWeek(this.parseISO(date))) === this.toISODate(start);
+  }
+
+  isCurrentWeek(start: Date): boolean {
+    return this.toISODate(this.startOfWeek(new Date())) === this.toISODate(start);
+  }
+
+  weekLabel(index: number): string {
+    return `${this.texts().week} ${index}`;
+  }
+
+  /** Localized range label for a week (e.g. '2 — 8 feb'). */
+  formatWeekRange(start: Date, end: Date): string {
+    const loc = this.locale();
+    const dayFmt = new Intl.DateTimeFormat(loc, { day: 'numeric' });
+    const monthFmt = new Intl.DateTimeFormat(loc, { month: 'short' });
+    const startLabel = `${dayFmt.format(start)} ${monthFmt.format(start).replace('.', '')}`;
+    if (start.getMonth() !== end.getMonth() || start.getFullYear() !== end.getFullYear()) {
+      const year = start.getFullYear() !== end.getFullYear() ? ` ${end.getFullYear()}` : '';
+      return `${startLabel} — ${dayFmt.format(end)} ${monthFmt.format(end).replace('.', '')}${year}`;
+    }
+    return `${startLabel} — ${dayFmt.format(end)}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Time columns (Hour | Min | Sec | AM/PM)
+  // ---------------------------------------------------------------------------
+
+  /** Hour options: 00-23, or 12,01..11 of the current half in 12-hour format. */
+  hourOptions = computed(() => {
+    if (this.hourFormat() === '12') {
+      const pm = this.viewMeridiem() === 'PM' ? 12 : 0;
+      return [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h) => ({
+        value: (h % 12) + pm,
+        label: this.pad2(h),
+      }));
+    }
+    return Array.from({ length: 24 }, (_, h) => ({ value: h, label: this.pad2(h) }));
+  });
+
+  /** Minute options, stepped by `minuteStep`. */
+  minuteOptions = computed(() => {
+    const step = this.effectiveStep();
+    return Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
+  });
+
+  /** Second options (0-59). */
+  secondOptions = Array.from({ length: 60 }, (_, i) => i);
+
+  /** Time being edited, formatted for the time input. */
+  timeText = computed(() => this.formatTime(this.viewHour(), this.viewMinute(), this.viewSecond()));
+
+  /** Whether the time typed in the panel could not be read. */
+  timeTextError = signal(false);
+
+  /** Current hour, highlighted like "today" in the calendar. */
+  isCurrentHour(hour: number): boolean {
+    return this.currentHour() === hour;
+  }
+
+  selectHour(hour: number): void {
+    this.viewHour.set(hour);
+  }
+
+  selectMinute(minute: number): void {
+    this.viewMinute.set(minute);
+  }
+
+  selectSecond(second: number): void {
+    this.viewSecond.set(second);
+  }
+
+  /** Switches the hour to AM or PM keeping its 1-12 position. */
+  setMeridiem(meridiem: 'AM' | 'PM'): void {
+    const h = this.viewHour();
+    if (meridiem === 'PM' && h < 12) this.viewHour.set(h + 12);
+    else if (meridiem === 'AM' && h >= 12) this.viewHour.set(h - 12);
+  }
+
+  /** "Now": sets the current time (minutes rounded to `minuteStep`). */
+  setNow(): void {
+    this.setNowTime(new Date());
+    this.timeTextError.set(false);
+    this.scheduleTimeScroll();
   }
 
   /**
-   * Normalizes an incoming value to the internal ISO string format expected
-   * for the current configuration:
-   * - date/week: "YYYY-MM-DD" (or "YYYY-MM-DDTHH:mm[:ss]" with showTime)
-   * - month: "YYYY-MM"
-   * - year: "YYYY"
-   * - timeOnly: "HH:mm[:ss]"
-   *
-   * Accepts ISO strings, `Date` objects, timestamps and day-first strings
-   * ("DD-MM-YYYY", "DD/MM/YYYY", "DD.MM.YYYY"; month-first when locale is
-   * 'en'). Values that cannot be interpreted are discarded (returns null)
-   * instead of breaking the formatted label.
+   * Puts `date`'s time in the columns, minutes rounded to the step so the
+   * value is always one of the listed options.
+   */
+  private setNowTime(date: Date): void {
+    const step = this.effectiveStep();
+    let minute = Math.round(date.getMinutes() / step) * step;
+    let hour = date.getHours();
+    if (minute >= 60) {
+      minute = 0;
+      hour = (hour + 1) % 24;
+    }
+    this.viewHour.set(hour);
+    this.viewMinute.set(minute);
+    this.viewSecond.set(this.showSeconds() && step === 1 ? date.getSeconds() : 0);
+  }
+
+  /** Commits the time typed in the panel (Enter / blur). */
+  commitTimeText(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const text = input.value.trim();
+    if (!text || text === this.timeText()) {
+      this.timeTextError.set(false);
+      input.value = this.timeText();
+      return;
+    }
+    const time = this.parseTimeOnly(text);
+    if (!time) {
+      this.timeTextError.set(true);
+      return;
+    }
+    this.timeTextError.set(false);
+    this.setClockFrom(time);
+    input.value = this.timeText();
+    this.scheduleTimeScroll();
+  }
+
+  /** Centers the selected item of every time column (after the next render). */
+  private scheduleTimeScroll(): void {
+    afterNextRender(
+      () => {
+        const panel = this.panel()?.nativeElement as HTMLElement | undefined;
+        panel?.querySelectorAll<HTMLElement>('.dp-time-col').forEach((col) => {
+          const sel = col.querySelector<HTMLElement>('.is-selected');
+          if (sel) col.scrollTop = sel.offsetTop - col.clientHeight / 2 + sel.offsetHeight / 2;
+        });
+      },
+      { injector: this.injector },
+    );
+  }
+
+  pad2(value: number): string {
+    return String(value).padStart(2, '0');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Main input typing
+  // ---------------------------------------------------------------------------
+
+  inputPlaceholder(): string {
+    if (this.placeholder()) return this.placeholder();
+    if (this.timeOnly()) return this.hourFormat() === '12' ? 'hh:mm AM' : 'HH:mm';
+    if (this.range()) return `${this.inputFormat()} – ${this.inputFormat()}`;
+    if (this.view() === 'year') return 'YYYY';
+    if (this.view() === 'month') return 'MM/YYYY';
+    if (this.view() === 'week') return `${this.texts().week} · MM/YYYY`;
+    return this.inputFormat();
+  }
+
+  onInputText(event: Event): void {
+    this.typedValue.set((event.target as HTMLInputElement).value);
+    this.typingValid.set(null);
+  }
+
+  onInputFocus(): void {
+    this.isTyping.set(true);
+    this.typedValue.set(this.typedFormOfValue());
+    this.typingValid.set(null);
+  }
+
+  /** Validates and commits the typed value on blur or Enter. */
+  onInputBlur(): void {
+    const text = this.typedValue().trim();
+    this.isTyping.set(false);
+    if (!text || text === this.typedFormOfValue()) return;
+    const parsed = this.parseTypedValue(text);
+    if (parsed) {
+      this.setValue(parsed, false);
+      this.typingValid.set(true);
+      if (this.isOpen()) this.syncViewToValue();
+    } else {
+      this.typingValid.set(false);
+      setTimeout(() => this.typingValid.set(null), 1500);
+    }
+  }
+
+  cancelTyping(): void {
+    this.isTyping.set(false);
+    this.typedValue.set('');
+    this.typingValid.set(null);
+  }
+
+  /** Current value written the way the user would type it. */
+  private typedFormOfValue(): string {
+    const val = this._value();
+    if (!val) return '';
+    if (this.timeOnly()) return this.formatTimeFromValue(val);
+    if (this.range()) {
+      const [s, e] = val.split('|');
+      return `${this.formatTyped(s)} - ${this.formatTyped(e)}`;
+    }
+    const v = this.view();
+    if (v === 'year') return val;
+    if (v === 'month') return `${val.slice(5, 7)}/${val.slice(0, 4)}`;
+    let text = this.formatTyped(this.datePartOf(val));
+    if (val.includes('T')) text += ' ' + this.formatTimeFromValue(val.split('T')[1]);
+    return text;
+  }
+
+  private parseTypedValue(text: string): string | null {
+    if (this.timeOnly()) return this.parseTimeOnly(text);
+
+    if (this.range()) {
+      const parts = text.split(/\s+[-–]\s+|\s*–\s*/).filter(Boolean);
+      if (parts.length !== 2) return null;
+      const a = this.parseDateText(parts[0]);
+      const b = this.parseDateText(parts[1]);
+      if (!a || !b) return null;
+      return a <= b ? `${a}|${b}` : `${b}|${a}`;
+    }
+
+    const v = this.view();
+    if (v === 'week') return null;
+    if (v === 'year') {
+      const y = Number(text);
+      return /^\d{4}$/.test(text) && y >= 1900 && y <= 2100 ? String(y) : null;
+    }
+    if (v === 'month') {
+      const parts = text.split(/[\/\-.\s]+/).filter(Boolean);
+      if (parts.length !== 2) return null;
+      const [a, b] = parts.map(Number);
+      const [m, y] = parts[0].length === 4 ? [b, a] : [a, b];
+      return m >= 1 && m <= 12 && y >= 1900 && y <= 2100 ? `${y}-${this.pad2(m)}` : null;
+    }
+
+    const [datePart, ...timeParts] = text.split(/\s+/);
+    const iso = this.parseDateText(datePart);
+    if (!iso) return null;
+    if (!this.showTime()) return iso;
+    const time = timeParts.length ? this.parseTimeOnly(timeParts.join(' ')) : null;
+    return `${iso}T${time ?? this.buildTime(this.viewHour(), this.viewMinute(), this.viewSecond())}`;
+  }
+
+  /** Parses "DD/MM/YYYY" (MM/DD/YYYY for 'en') or ISO "YYYY-MM-DD" into ISO. */
+  private parseDateText(text: string): string | null {
+    const parts = text.trim().split(/[\/\-.\s]+/).filter(Boolean);
+    if (parts.length !== 3) return null;
+    let d: number, m: number, y: number;
+    if (parts[0].length === 4) [y, m, d] = parts.map(Number);
+    else if (this.locale().startsWith('en')) [m, d, y] = parts.map(Number);
+    else [d, m, y] = parts.map(Number);
+    if (y < 100) y += 2000;
+    if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    const date = new Date(y, m - 1, d);
+    if (date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+    return this.toISODate(date);
+  }
+
+  private parseTimeOnly(text: string): string | null {
+    const match = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*(am|pm)?$/i.exec(text.trim());
+    if (!match) return null;
+    let h = Number(match[1]);
+    const m = Number(match[2]);
+    const s = Number(match[3] ?? 0);
+    const suffix = match[4]?.toLowerCase();
+    if (suffix === 'pm' && h < 12) h += 12;
+    if (suffix === 'am' && h === 12) h = 0;
+    if (h > 23 || m > 59 || s > 59) return null;
+    return this.buildTime(h, m, s);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Date utilities
+  // ---------------------------------------------------------------------------
+
+  /** Builds the 6x7 grid of a month, including days of the neighbouring months. */
+  private buildMonth(year: number, month: number): CalendarMonth {
+    const first = new Date(year, month, 1);
+    const start = this.startOfWeek(first);
+    const cells: CalendarCell[] = [];
+    for (let i = 0; i < 42; i++) {
+      const d = this.addDays(start, i);
+      cells.push({ iso: this.toISODate(d), day: d.getDate(), inMonth: d.getMonth() === month });
+    }
+    return { year, month, cells };
+  }
+
+  private startOfWeek(date: Date): Date {
+    const offset = (date.getDay() - this.firstDayOfWeek() + 7) % 7;
+    return this.addDays(date, -offset);
+  }
+
+  private addDays(date: Date, days: number): Date {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  }
+
+  private goToDate(date: Date): void {
+    this.viewYear.set(date.getFullYear());
+    this.viewMonth.set(date.getMonth());
+    this.viewDecade.set(this.decadeOf(date.getFullYear()));
+  }
+
+  private decadeOf(year: number): number {
+    return Math.floor(year / 12) * 12;
+  }
+
+  private setClockFrom(time: string): void {
+    const [h, m, s] = time.split(':').map(Number);
+    this.viewHour.set(h || 0);
+    this.viewMinute.set(m || 0);
+    this.viewSecond.set(s || 0);
+  }
+
+  /** "YYYY-MM-DD" → local Date at noon (DST-safe). */
+  private parseISO(iso: string): Date {
+    return new Date(iso.slice(0, 10) + 'T12:00:00');
+  }
+
+  private datePartOf(value: string): string {
+    const i = value.indexOf('T');
+    return i >= 0 ? value.slice(0, i) : value;
+  }
+
+  private toISODate(date: Date): string {
+    return `${date.getFullYear()}-${this.pad2(date.getMonth() + 1)}-${this.pad2(date.getDate())}`;
+  }
+
+  /** ISO date → "DD/MM/YYYY" (or "MM/DD/YYYY" for 'en'). */
+  private formatTyped(iso: string): string {
+    const [y, m, d] = iso.split('-');
+    return this.locale().startsWith('en') ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
+  }
+
+  /** ISO date → "6 ene 2026" style label. */
+  private formatMedium(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(this.parseISO(iso));
+  }
+
+  private capitalize(text: string): string {
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  private formatTimeFromValue(time: string): string {
+    const [h, m, s] = time.split(':').map(Number);
+    return this.formatTime(h || 0, m || 0, s || 0);
+  }
+
+  private formatTime(h: number, m: number, s: number): string {
+    const secs = this.showSeconds() ? `:${this.pad2(s)}` : '';
+    if (this.hourFormat() === '12') {
+      return `${this.pad2(h % 12 || 12)}:${this.pad2(m)}${secs} ${h < 12 ? 'AM' : 'PM'}`;
+    }
+    return `${this.pad2(h)}:${this.pad2(m)}${secs}`;
+  }
+
+  private buildTime(h: number, m: number, s: number): string {
+    let time = `${this.pad2(h)}:${this.pad2(m)}`;
+    if (this.showSeconds()) time += `:${this.pad2(s)}`;
+    return time;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Value conversion (ControlValueAccessor)
+  // ---------------------------------------------------------------------------
+
+  writeValue(value: any): void {
+    this._value.set(this.range() ? this.normalizeRange(value) : this.normalizeValue(value));
+  }
+
+  /**
+   * Range values: `{ start, end }` or `[start, end]`, each end parsed like a
+   * single date. Stored internally as "startISO|endISO".
+   */
+  private normalizeRange(value: any): string | null {
+    if (value === null || value === undefined || value === '') return null;
+    let start: unknown;
+    let end: unknown;
+    if (Array.isArray(value)) [start, end] = value;
+    else if (typeof value === 'object') ({ start, end } = value);
+    else return this.invalidValue(value);
+    const s = this.normalizeValue(start);
+    const e = this.normalizeValue(end ?? start);
+    if (!s) return null;
+    const a = this.datePartOf(s);
+    const b = e ? this.datePartOf(e) : a;
+    return a <= b ? `${a}|${b}` : `${b}|${a}`;
+  }
+
+  /**
+   * Normalizes an incoming value to the internal ISO string:
+   * date/week "YYYY-MM-DD" (+ "THH:mm[:ss]" with showTime), month "YYYY-MM",
+   * year "YYYY", timeOnly "HH:mm[:ss]". Accepts ISO strings, Date objects,
+   * timestamps, `valueFormat` strings and day-first strings (month-first for 'en').
    */
   private normalizeValue(value: any): string | null {
     if (value === null || value === undefined || value === '') return null;
@@ -1419,7 +1665,6 @@ export class DatePickerComponent implements ControlValueAccessor {
       const d = new Date(value);
       return isNaN(d.getTime()) ? this.invalidValue(value) : this.fromDate(d);
     }
-
     if (typeof value !== 'string') return this.invalidValue(value);
 
     const str = value.trim();
@@ -1444,28 +1689,14 @@ export class DatePickerComponent implements ControlValueAccessor {
     let d = 1;
 
     if (parts.length === 1 && /^\d{4}$/.test(parts[0])) {
-      // "YYYY"
       y = Number(parts[0]);
     } else if (parts.length === 2) {
-      // "YYYY-MM" or "MM-YYYY"
-      if (parts[0].length === 4) {
-        y = Number(parts[0]);
-        mo = Number(parts[1]);
-      } else {
-        mo = Number(parts[0]);
-        y = Number(parts[1]);
-      }
+      if (parts[0].length === 4) [y, mo] = parts.map(Number);
+      else [mo, y] = parts.map(Number);
     } else if (parts.length === 3) {
-      if (parts[0].length === 4) {
-        // "YYYY-MM-DD"
-        [y, mo, d] = parts.map(Number);
-      } else if (this.locale() === 'en') {
-        // "MM-DD-YYYY"
-        [mo, d, y] = parts.map(Number);
-      } else {
-        // "DD-MM-YYYY"
-        [d, mo, y] = parts.map(Number);
-      }
+      if (parts[0].length === 4) [y, mo, d] = parts.map(Number);
+      else if (this.locale().startsWith('en')) [mo, d, y] = parts.map(Number);
+      else [d, mo, y] = parts.map(Number);
     } else {
       return this.invalidValue(value);
     }
@@ -1481,19 +1712,17 @@ export class DatePickerComponent implements ControlValueAccessor {
     }
 
     const t = rawTime ? /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(rawTime) : null;
-    if (t) {
-      date.setHours(Number(t[1]), Number(t[2]), Number(t[3] ?? 0));
-    }
+    if (t) date.setHours(Number(t[1]), Number(t[2]), Number(t[3] ?? 0));
     return this.fromDate(date, !!t);
   }
 
-  /** Matches the tokens supported by `valueFormat`. */
   private static readonly FORMAT_TOKENS = /YYYY|MM|DD|HH|mm|ss/g;
+  /** Minimum time between two wheel navigations. */
+  private static readonly WHEEL_THROTTLE_MS = 150;
+  /** How long a neighbouring-month click waits for a possible double click. */
+  private static readonly DBLCLICK_DELAY_MS = 250;
 
-  /**
-   * Parses a string using the `valueFormat` pattern and returns the internal
-   * ISO value, or null if it does not match.
-   */
+  /** Parses a string with the `valueFormat` pattern into the internal ISO value. */
   private parseWithFormat(str: string, format: string): string | null {
     const tokens: string[] = [];
     const pattern = format
@@ -1513,8 +1742,7 @@ export class DatePickerComponent implements ControlValueAccessor {
       const i = tokens.indexOf(tok);
       return i >= 0 ? Number(match[i + 1]) : def;
     };
-    const now = new Date();
-    const y = get('YYYY', now.getFullYear());
+    const y = get('YYYY', new Date().getFullYear());
     const mo = get('MM', 1);
     const d = get('DD', 1);
     const h = get('HH', 0);
@@ -1523,14 +1751,21 @@ export class DatePickerComponent implements ControlValueAccessor {
 
     if (h > 23 || mi > 59 || s > 59) return null;
     const date = new Date(y, mo - 1, d, h, mi, s);
-    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) {
-      return null;
-    }
+    if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return null;
     return this.fromDate(date, tokens.includes('HH'));
   }
 
-  /** Converts the internal ISO value to the configured `valueFormat`. */
-  private toOutputValue(value: string): string {
+  /** Converts the internal value to what the form control receives. */
+  private toOutputValue(value: string): string | DateRangeValue {
+    if (this.range()) {
+      const [start, end] = value.split('|');
+      return { start: this.formatOutput(start), end: this.formatOutput(end) };
+    }
+    return this.formatOutput(value);
+  }
+
+  /** Applies `valueFormat` to one internal ISO value. */
+  private formatOutput(value: string): string {
     const format = this.valueFormat();
     if (!format || !value) return value;
 
@@ -1542,35 +1777,25 @@ export class DatePickerComponent implements ControlValueAccessor {
       [y, mo = '01', d = '01'] = datePart.split('-');
       if (timePart) [h, mi, s = '00'] = timePart.split(':');
     }
-    const map: Record<string, string> = {
-      YYYY: y, MM: mo, DD: d, HH: h, mm: mi, ss: s,
-    };
+    const map: Record<string, string> = { YYYY: y, MM: mo, DD: d, HH: h, mm: mi, ss: s };
     return format.replace(DatePickerComponent.FORMAT_TOKENS, (tok) => map[tok]);
   }
 
   /** Builds the internal value from a Date according to the configuration. */
   private fromDate(date: Date, hasTime = true): string {
-    if (this.timeOnly()) {
-      return this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds());
-    }
+    if (this.timeOnly()) return this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds());
     const iso = this.toISODate(date);
     const v = this.view();
-    if (v === 'year') return iso.slice(0, 4);
-    if (v === 'month') return iso.slice(0, 7);
-    if (this.showTime() && hasTime) {
-      return `${iso}T${this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds())}`;
+    if (!this.range()) {
+      if (v === 'year') return iso.slice(0, 4);
+      if (v === 'month') return iso.slice(0, 7);
+      if (this.showTime() && hasTime) {
+        return `${iso}T${this.buildTime(date.getHours(), date.getMinutes(), date.getSeconds())}`;
+      }
     }
     return iso;
   }
 
-  /** Formats "HH:mm[:ss]" honoring the showSeconds option. */
-  private buildTime(h: number, m: number, s: number): string {
-    let time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    if (this.showSeconds()) time += `:${String(s).padStart(2, '0')}`;
-    return time;
-  }
-
-  /** Warns about an unparseable value and discards it. */
   private invalidValue(value: unknown): null {
     console.warn('[shk-date-picker] Valor de fecha no válido, se ignora:', value);
     return null;

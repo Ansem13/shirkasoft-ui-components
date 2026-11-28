@@ -402,9 +402,9 @@
     "desc": "Selección de fecha, mes y año con localización.",
     "views": "Vistas",
     "forms": "Con reactive forms",
-    "withTime": "Reloj analógico",
+    "withTime": "Fecha y hora",
     "typing": "Escritura directa",
-    "navigation": "Navegación drill-down",
+    "navigation": "Navegación rápida",
     "disabled": "Deshabilitado",
     "date": "Fecha",
     "month": "Mes",
@@ -421,6 +421,7 @@
     "dateTime": "Fecha y hora",
     "timeOnly": "Solo hora",
     "hour12": "Hora 12h",
+    "minuteStep15": "Minutos de 15 en 15",
     "selectDateTime": "Selecciona fecha y hora...",
     "selectTime": "Selecciona hora...",
     "blockedDate": "Fecha bloqueada",
@@ -433,7 +434,12 @@
     "manualError": "Con error manual",
     "manualErrorMsg": "La fecha no está disponible",
     "validate": "Validar",
-    "reset": "Limpiar"
+    "reset": "Limpiar",
+    "navigationDesc": "‹ › avanzan mes a mes, el título salta a meses y años, los días de los meses vecinos se pueden pulsar, y la rueda del ratón o RePág/AvPág también navegan. Doble clic en un día lo aplica directamente.",
+    "range": "Rango de fechas",
+    "rangeDesc": "Dos meses lado a lado: pulsa el inicio y el fin (se previsualiza al pasar el ratón) y luego Aplicar.",
+    "markedDays": "Con días marcados",
+    "minMax": "Con mínimo y máximo"
   },
   "priceInput": {
     "desc": "Input de precio con toggle entre moneda y porcentaje.",

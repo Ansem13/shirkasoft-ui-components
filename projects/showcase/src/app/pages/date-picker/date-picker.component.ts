@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
 import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
 
 
@@ -10,7 +11,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-date-picker',
   standalone: true,
-  imports: [DatePickerComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
+  imports: [DatePickerComponent, ReactiveFormsModule, JsonPipe, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -41,9 +42,10 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       </showcase-example>
 
       <showcase-example [title]="'datePicker.withTime' | transloco" [snippets]="usageTime">
-        <p class="text-xs _shk-text-surface-400 mb-3">Reloj analógico para seleccionar horas y minutos. Haz click en el reloj para elegir, o alterna entre Horas / Minutos.</p>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <p class="text-xs _shk-text-surface-400 mb-3">Columnas de hora y minutos: pulsa para elegir, escribe la hora en el campo o usa "Ahora". Se confirma con Aplicar.</p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [placeholder]="'datePicker.selectDateTime' | transloco" />
+          <shk-date-picker [label]="'datePicker.minuteStep15' | transloco" view="date" [timeOnly]="true" [minuteStep]="15" [placeholder]="'datePicker.selectTime' | transloco" />
           <shk-date-picker [label]="'datePicker.timeOnly' | transloco" view="date" [timeOnly]="true" [placeholder]="'datePicker.selectTime' | transloco" />
           <shk-date-picker [label]="'datePicker.hour12' | transloco" view="date" [timeOnly]="true" hourFormat="12" [placeholder]="'datePicker.selectTime' | transloco" />
         </div>
@@ -57,11 +59,23 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         </div>
       </showcase-example>
 
-      <showcase-example [title]="'datePicker.navigation' | transloco" [snippets]="usageNavigation">
-        <p class="text-xs _shk-text-surface-400 mb-3">Navegación drill-down: haz click en el header del calendario para cambiar entre vistas (Año → Mes → Día).</p>
+      <showcase-example [title]="'datePicker.range' | transloco" [snippets]="usageRange">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'datePicker.rangeDesc' | transloco }}</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <shk-date-picker [label]="'datePicker.date' | transloco" view="date" placeholder="Click en Mes Año para navegar" />
-          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" placeholder="Navegación + reloj analógico" />
+          <div>
+            <shk-date-picker [label]="'datePicker.range' | transloco" [range]="true" [control]="rangeCtrl" [markedDates]="marked" />
+            <div class="text-sm _shk-text-surface-400 mt-2">
+              {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ rangeCtrl.value ? (rangeCtrl.value | json) : ('datePicker.notSelected' | transloco) }}</code>
+            </div>
+          </div>
+        </div>
+      </showcase-example>
+
+      <showcase-example [title]="'datePicker.navigation' | transloco" [snippets]="usageNavigation">
+        <p class="text-xs _shk-text-surface-400 mb-3">{{ 'datePicker.navigationDesc' | transloco }}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-date-picker [label]="'datePicker.markedDays' | transloco" [markedDates]="marked" />
+          <shk-date-picker [label]="'datePicker.minMax' | transloco" [minValue]="minDate" [maxValue]="maxDate" />
         </div>
       </showcase-example>
 
@@ -149,6 +163,20 @@ export class DatePickerPage {
   fmtDateTime = new FormControl('');
   fmtMonth = new FormControl('');
 
+  rangeCtrl = new FormControl<{ start: string; end: string } | null>(null);
+  marked = this.relativeDates([-16, -3, 0, 4, 12, 25]);
+  minDate = this.relativeDates([-10])[0];
+  maxDate = this.relativeDates([45])[0];
+
+  /** ISO dates relative to today (for the demo). */
+  private relativeDates(offsets: number[]): string[] {
+    const now = new Date();
+    return offsets.map((o) => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + o);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    });
+  }
+
   requiredDate = new FormControl('', Validators.required);
   requiredDateTime = new FormControl('', Validators.required);
   manualErrorDate = new FormControl('2026-05-05');
@@ -219,8 +247,9 @@ mes = new FormControl('');`,
   usageTime: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<!-- Reloj analógico con selector de horas/minutos -->
+      code: `<!-- Columnas de hora / minutos (+ segundos y AM/PM si hacen falta) -->
 <shk-date-picker label="Fecha y hora" view="date" [showTime]="true" />
+<shk-date-picker label="Minutos de 15 en 15" [timeOnly]="true" [minuteStep]="15" />
 <shk-date-picker label="Solo hora" view="date" [timeOnly]="true" />
 <shk-date-picker label="Hora 12h" view="date" [timeOnly]="true" hourFormat="12" />`,
     },
@@ -238,9 +267,22 @@ mes = new FormControl('');`,
   usageNavigation: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
-      code: `<!-- Navegación drill-down: click en header para cambiar vista -->
-<shk-date-picker label="Fecha" view="date" placeholder='Click en "Mes Año" para navegar' />
-<shk-date-picker label="Fecha y hora" view="date" [showTime]="true" placeholder="Navegación + reloj analógico" />`,
+      code: `<!-- ‹ › mes a mes, click en el título para saltar a meses / años,
+     rueda del ratón o RePág/AvPág para avanzar o retroceder -->
+<shk-date-picker label="Con días marcados" [markedDates]="['2026-11-11', '2026-11-24']" />
+<shk-date-picker label="Con mínimo y máximo" minValue="2026-11-05" maxValue="2027-01-20" />`,
+    },
+  ];
+
+  usageRange: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `// Valor: { start: 'YYYY-MM-DD', end: 'YYYY-MM-DD' } (respeta valueFormat)
+rango = new FormControl<{ start: string; end: string } | null>(null);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-date-picker label="Rango" [range]="true" [control]="rango" />`,
     },
   ];
 }

@@ -402,9 +402,9 @@
     "desc": "Date, month and year selection with localization.",
     "views": "Views",
     "forms": "With reactive forms",
-    "withTime": "Analog clock",
+    "withTime": "Date and time",
     "typing": "Direct typing",
-    "navigation": "Drill-down navigation",
+    "navigation": "Quick navigation",
     "disabled": "Disabled",
     "date": "Date",
     "month": "Month",
@@ -421,6 +421,7 @@
     "dateTime": "Date and time",
     "timeOnly": "Time only",
     "hour12": "12h time",
+    "minuteStep15": "Minutes in 15-minute steps",
     "selectDateTime": "Select date and time...",
     "selectTime": "Select time...",
     "blockedDate": "Blocked date",
@@ -433,7 +434,12 @@
     "manualError": "With manual error",
     "manualErrorMsg": "The date is not available",
     "validate": "Validate",
-    "reset": "Reset"
+    "reset": "Reset",
+    "navigationDesc": "‹ › move month by month, the title jumps to months and years, days of neighbouring months are clickable, and the mouse wheel or PageUp/PageDown also navigate. Double click a day to apply it right away.",
+    "range": "Date range",
+    "rangeDesc": "Two months side by side: click the start and end (previewed on hover) then Apply.",
+    "markedDays": "With marked days",
+    "minMax": "With min and max"
   },
   "priceInput": {
     "desc": "Price input with toggle between currency and percentage.",
