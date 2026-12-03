@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
 import { ShkThemeService } from '@shirkasoft/ui-components/theme';
-import type { ShkThemeName } from '@shirkasoft/ui-components/theme';
+import { ThemePickerComponent } from '@shirkasoft/ui-components/theme-picker';
 
 import { NotificationComponent } from '@shirkasoft/ui-components/notification';
 import { VisitCounterService } from '../shared/visit-counter.service';
@@ -25,6 +25,7 @@ interface NavItem {
     RouterLinkActive,
     ModalComponent,
     NotificationComponent,
+    ThemePickerComponent,
     TranslocoModule,
   ],
   template: `
@@ -91,30 +92,6 @@ interface NavItem {
         </nav>
 
         <div class="p-4 border-t _shk-border space-y-3">
-          <!-- On small screens the header has no room for the theme picker, so it lives here. -->
-          <div
-            class="sm:hidden flex items-center gap-2 text-xs _shk-text-surface-400"
-            role="group"
-            [attr.aria-label]="'layout.theme' | transloco"
-          >
-            <span>{{ 'layout.theme' | transloco }}</span>
-            <div class="flex items-center gap-2 ml-auto">
-              @for (item of themes; track item.name) {
-                <button
-                  type="button"
-                  (click)="theme.setTheme(item.name)"
-                  class="w-6 h-6 rounded-full border-2 transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-                  [style.background-color]="item.color"
-                  [style.border-color]="
-                    theme.theme() === item.name ? 'var(--shk-surface-600)' : 'transparent'
-                  "
-                  [attr.title]="item.label | transloco"
-                  [attr.aria-label]="item.label | transloco"
-                  [attr.aria-pressed]="theme.theme() === item.name"
-                ></button>
-              }
-            </div>
-          </div>
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <span>v{{ pkg.version }}</span>
             <span>·</span>
@@ -166,8 +143,8 @@ interface NavItem {
               </svg>
             </button>
             <div class="flex items-center gap-2 text-sm _shk-text-surface-400">
-              <span>{{ 'layout.root' | transloco }}</span>
-              <span class="text-xs">/</span>
+              <span class="hidden sm:inline">{{ 'layout.root' | transloco }}</span>
+              <span class="hidden sm:inline text-xs">/</span>
               <span class="_shk-text-surface-700 font-medium">{{
                 currentPageLabel() | transloco
               }}</span>
@@ -175,26 +152,6 @@ interface NavItem {
           </div>
 
           <div class="flex items-center gap-2">
-            <div
-              class="hidden sm:flex items-center gap-1.5 pr-3 mr-1 border-r _shk-border"
-              role="group"
-              [attr.aria-label]="'layout.theme' | transloco"
-            >
-              @for (item of themes; track item.name) {
-                <button
-                  (click)="theme.setTheme(item.name)"
-                  class="w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-                  [style.background-color]="item.color"
-                  [style.border-color]="
-                    theme.theme() === item.name ? 'var(--shk-surface-600)' : 'transparent'
-                  "
-                  [attr.title]="item.label | transloco"
-                  [attr.aria-label]="item.label | transloco"
-                  [attr.aria-pressed]="theme.theme() === item.name"
-                ></button>
-              }
-            </div>
-
             <div
               class="flex items-center rounded-lg overflow-hidden border _shk-border text-xs font-semibold"
             >
@@ -246,6 +203,13 @@ interface NavItem {
                 </svg>
               }
             </button>
+
+            <shk-theme-picker
+              [triggerLabel]="'layout.themePicker.open' | transloco"
+              [primaryLabel]="'layout.themePicker.primary' | transloco"
+              [surfaceLabel]="'layout.themePicker.surface' | transloco"
+              [presetsLabel]="'layout.themePicker.presets' | transloco"
+            />
           </div>
         </header>
 
@@ -273,15 +237,9 @@ export class LayoutComponent {
   protected theme = inject(ShkThemeService);
   protected visits = inject(VisitCounterService);
 
-  readonly themes: { name: ShkThemeName; color: string; label: string }[] = [
-    { name: 'default', color: '#10b981', label: 'layout.themeDefault' },
-    { name: 'ocean', color: '#0ea5e9', label: 'layout.themeOcean' },
-    { name: 'violet', color: '#8b5cf6', label: 'layout.themeViolet' },
-    { name: 'sunset', color: '#f97316', label: 'layout.themeSunset' },
-  ];
-
   navItems: NavItem[] = [
     { path: '', label: 'layout.nav.home' },
+    { path: 'config', label: 'layout.nav.config' },
     { path: 'text-field', label: 'layout.nav.textField' },
     { path: 'toggle', label: 'layout.nav.toggle' },
     { path: 'select', label: 'layout.nav.select' },

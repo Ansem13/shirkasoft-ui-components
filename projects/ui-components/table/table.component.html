@@ -546,10 +546,10 @@
                           }
                         }
                         @case ('date') {
-                          {{ resolveField(rowData, col.field) | date: col.dateFormat || 'dd/MM/yyyy' }}
+                          {{ formatDateCell(resolveField(rowData, col.field), col) }}
                         }
                         @case ('currency') {
-                          {{ resolveField(rowData, col.field) | currency: col.currency || 'USD' : 'symbol' }}
+                          {{ formatCurrencyCell(resolveField(rowData, col.field), col) }}
                         }
                         @default {
                           @if (col.image) {

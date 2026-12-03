@@ -30,6 +30,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import { PortalDirective } from 'shirkasoft-ui-components/utils';
+import {
+  ShkConfigService,
+  ShkDateDisplayStyle,
+  formatDate,
+  formatDateStyle,
+  resolveDateFormat,
+  typedDateLayout,
+} from 'shirkasoft-ui-components/config';
 
 /** Which granularity the picker edits: a day, a week, a month or a year. */
 export type DatePickerView = 'date' | 'week' | 'month' | 'year';
@@ -422,8 +430,8 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   /** Granularity of the picker ('date' | 'week' | 'month' | 'year'). */
   view = input<DatePickerView>('date');
   /**
-   * First day of the week (0=Sunday ... 6=Saturday). When not set it follows
-   * the locale: Sunday for 'en', Monday otherwise.
+   * First day of the week (0=Sunday ... 6=Saturday). When not set it uses the
+   * `dates.weekStart` option, else the locale: Sunday for 'en', Monday otherwise.
    */
   weekStart = input<number | null>(null);
   /** Selects a date range (start + end) showing two months side by side. */
@@ -450,14 +458,21 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   minValue = input<string>('');
   /** Maximum allowed date (YYYY-MM-DD) or year/month string. */
   maxValue = input<string>('');
-  /** Locale used for month/day names and formatted labels. */
-  locale = input<string>('es');
+  /** Locale for month/day names and labels. Empty = the `dates.locale` option ('es'). */
+  locale = input<string>('');
+  /**
+   * Date pattern for typing and for `displayStyle: 'format'` (e.g. 'dd/MM/yyyy',
+   * 'yyyy-MM-dd'). Empty = the `dates.format` option (automatic by locale).
+   */
+  dateFormat = input<string>('');
+  /** How the selected date is shown. Unset = the `dates.displayStyle` option ('long'). */
+  displayStyle = input<ShkDateDisplayStyle | undefined>(undefined);
   /** Edits only the time portion of the value. */
   timeOnly = input<boolean>(false);
   /** Shows the time selectors alongside the date. */
   showTime = input<boolean>(false);
-  /** Hour format: '12' or '24'. */
-  hourFormat = input<'12' | '24'>('24');
+  /** Hour format: '12' or '24'. Unset = the `dates.hourFormat` option ('24'). */
+  hourFormat = input<'12' | '24' | undefined>(undefined);
   /** Whether the seconds selector is shown. */
   showSeconds = input<boolean>(false);
   /** Step (in minutes) for the minute selector. */
@@ -469,6 +484,25 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
    * 'YYYY-MM-DDTHH:mm', 'HH:mm'). In range mode it applies to each end.
    */
   valueFormat = input<string>('');
+
+  /** Library-wide options (dates.*), used when the matching input is not set. */
+  private readonly config = inject(ShkConfigService);
+  /** Locale actually used: `locale` input, else the `dates.locale` option. */
+  readonly effectiveLocale = computed(() => this.locale() || this.config.get('dates.locale')());
+  /** Hour format actually used: `hourFormat` input, else the `dates.hourFormat` option. */
+  readonly effectiveHourFormat = computed(
+    () => this.hourFormat() ?? this.config.get('dates.hourFormat')(),
+  );
+  /** Date pattern actually used (input, option, or automatic by locale). */
+  private readonly effectiveDateFormat = computed(() =>
+    resolveDateFormat(this.dateFormat() || this.config.get('dates.format')(), this.effectiveLocale()),
+  );
+  /** Field order and separator for typing dates, derived from the pattern. */
+  private readonly typedLayout = computed(() => typedDateLayout(this.effectiveDateFormat()));
+  /** Display style actually used. */
+  private readonly effectiveDisplayStyle = computed(
+    () => this.displayStyle() ?? this.config.get('dates.displayStyle')(),
+  );
 
   /** Overlay (backdrop + calendar), rendered in <body> while open (shkPortal). */
   private overlay = viewChild<ElementRef>('overlay');
@@ -581,7 +615,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Short UI texts in the picker's locale. */
   texts = computed(() =>
-    this.locale().startsWith('en')
+    this.effectiveLocale().startsWith('en')
       ? {
           today: 'Today', now: 'Now', cancel: 'Cancel', apply: 'Apply', hour: 'Hour', minute: 'Min', second: 'Sec', week: 'Week',
           open: 'Open calendar', prevMonth: 'Previous month', nextMonth: 'Next month', prevYear: 'Previous year',
@@ -611,9 +645,9 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** First day of the week actually used by the grids. */
   firstDayOfWeek = computed(() => {
-    const ws = this.weekStart();
+    const ws = this.weekStart() ?? this.config.get('dates.weekStart')();
     if (ws !== null && ws !== undefined) return ((ws % 7) + 7) % 7;
-    return this.locale().startsWith('en') ? 0 : 1;
+    return this.effectiveLocale().startsWith('en') ? 0 : 1;
   });
 
   /** Date the calendar highlights (pending selection or committed value). */
@@ -646,7 +680,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     } else if (v === 'month') {
       const [y, m] = datePart.split('-').map(Number);
       label = this.capitalize(
-        new Intl.DateTimeFormat(this.locale(), { month: 'long', year: 'numeric' }).format(
+        new Intl.DateTimeFormat(this.effectiveLocale(), { month: 'long', year: 'numeric' }).format(
           new Date(y, m - 1, 1),
         ),
       );
@@ -654,9 +688,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
       const start = this.parseISO(datePart);
       label = this.formatWeekRange(start, this.addDays(start, 6));
     } else {
-      label = new Intl.DateTimeFormat(this.locale(), { dateStyle: 'long' }).format(
-        this.parseISO(datePart),
-      );
+      label = this.formatDisplay(datePart);
     }
 
     if (this.showTime() && timePart) label += ' ' + this.formatTimeFromValue(timePart);
@@ -665,7 +697,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Localized short month names (Ene, Feb...). */
   monthNames = computed(() => {
-    const fmt = new Intl.DateTimeFormat(this.locale(), { month: 'short' });
+    const fmt = new Intl.DateTimeFormat(this.effectiveLocale(), { month: 'short' });
     return Array.from({ length: 12 }, (_, i) =>
       this.capitalize(fmt.format(new Date(2000, i, 1)).replace('.', '')),
     );
@@ -673,13 +705,13 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Localized long month names (Enero, Febrero...) for the headers. */
   monthLongNames = computed(() => {
-    const fmt = new Intl.DateTimeFormat(this.locale(), { month: 'long' });
+    const fmt = new Intl.DateTimeFormat(this.effectiveLocale(), { month: 'long' });
     return Array.from({ length: 12 }, (_, i) => this.capitalize(fmt.format(new Date(2000, i, 1))));
   });
 
   /** Localized short weekday names, starting at `firstDayOfWeek`. */
   dayNames = computed(() => {
-    const fmt = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });
+    const fmt = new Intl.DateTimeFormat(this.effectiveLocale(), { weekday: 'short' });
     const first = this.firstDayOfWeek();
     // 2024-01-07 is a Sunday.
     return Array.from({ length: 7 }, (_, i) => {
@@ -779,8 +811,12 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     return !!this.pendingDate();
   });
 
-  /** Input format for typing, based on locale. */
-  inputFormat = computed(() => (this.locale().startsWith('en') ? 'MM/DD/YYYY' : 'DD/MM/YYYY'));
+  /** Input format for typing (placeholder), from the date pattern: 'DD/MM/YYYY', 'YYYY-MM-DD'… */
+  inputFormat = computed(() => {
+    const { order, separator } = this.typedLayout();
+    const names = { d: 'DD', m: 'MM', y: 'YYYY' } as const;
+    return order.map((field) => names[field]).join(separator);
+  });
 
   constructor() {
     // Page or container scroll: keep the calendar next to its field.
@@ -1288,7 +1324,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Localized range label for a week (e.g. '2 — 8 feb'). */
   formatWeekRange(start: Date, end: Date): string {
-    const loc = this.locale();
+    const loc = this.effectiveLocale();
     const dayFmt = new Intl.DateTimeFormat(loc, { day: 'numeric' });
     const monthFmt = new Intl.DateTimeFormat(loc, { month: 'short' });
     const startLabel = `${dayFmt.format(start)} ${monthFmt.format(start).replace('.', '')}`;
@@ -1305,7 +1341,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Hour options: 00-23, or 12,01..11 of the current half in 12-hour format. */
   hourOptions = computed(() => {
-    if (this.hourFormat() === '12') {
+    if (this.effectiveHourFormat() === '12') {
       const pm = this.viewMeridiem() === 'PM' ? 12 : 0;
       return [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((h) => ({
         value: (h % 12) + pm,
@@ -1422,7 +1458,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   inputPlaceholder(): string {
     if (this.placeholder()) return this.placeholder();
-    if (this.timeOnly()) return this.hourFormat() === '12' ? 'hh:mm AM' : 'HH:mm';
+    if (this.timeOnly()) return this.effectiveHourFormat() === '12' ? 'hh:mm AM' : 'HH:mm';
     if (this.range()) return `${this.inputFormat()} – ${this.inputFormat()}`;
     if (this.view() === 'year') return 'YYYY';
     if (this.view() === 'month') return 'MM/YYYY';
@@ -1514,14 +1550,17 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     return `${iso}T${time ?? this.buildTime(this.viewHour(), this.viewMinute(), this.viewSecond())}`;
   }
 
-  /** Parses "DD/MM/YYYY" (MM/DD/YYYY for 'en') or ISO "YYYY-MM-DD" into ISO. */
+  /** Parses a typed date in the pattern's field order (or ISO "YYYY-MM-DD") into ISO. */
   private parseDateText(text: string): string | null {
     const parts = text.trim().split(/[\/\-.\s]+/).filter(Boolean);
     if (parts.length !== 3) return null;
-    let d: number, m: number, y: number;
-    if (parts[0].length === 4) [y, m, d] = parts.map(Number);
-    else if (this.locale().startsWith('en')) [m, d, y] = parts.map(Number);
-    else [d, m, y] = parts.map(Number);
+    const nums = parts.map(Number);
+    // A leading 4-digit part is always read as ISO year-month-day.
+    const order = parts[0].length === 4 ? (['y', 'm', 'd'] as const) : this.typedLayout().order;
+    const field = (f: 'd' | 'm' | 'y') => nums[order.indexOf(f)];
+    const d = field('d');
+    const m = field('m');
+    let y = field('y');
     if (y < 100) y += 2000;
     if (!(y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
     const date = new Date(y, m - 1, d);
@@ -1598,15 +1637,27 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     return `${date.getFullYear()}-${this.pad2(date.getMonth() + 1)}-${this.pad2(date.getDate())}`;
   }
 
-  /** ISO date → "DD/MM/YYYY" (or "MM/DD/YYYY" for 'en'). */
+  /** ISO date → how the user types it, in the pattern's field order ("31/12/2026"). */
   private formatTyped(iso: string): string {
     const [y, m, d] = iso.split('-');
-    return this.locale().startsWith('en') ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
+    const parts = { d, m, y };
+    const { order, separator } = this.typedLayout();
+    return order.map((field) => parts[field]).join(separator);
   }
 
-  /** ISO date → "6 ene 2026" style label. */
+  /** ISO date → label of a range end ("6 ene 2026", or the pattern with 'format'). */
   private formatMedium(iso: string): string {
-    return new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(this.parseISO(iso));
+    return this.effectiveDisplayStyle() === 'format'
+      ? formatDate(iso, this.effectiveDateFormat(), this.effectiveLocale())
+      : formatDateStyle(iso, 'medium', this.effectiveLocale());
+  }
+
+  /** ISO date → label of the selected day, per the display style. */
+  private formatDisplay(iso: string): string {
+    const style = this.effectiveDisplayStyle();
+    return style === 'format'
+      ? formatDate(iso, this.effectiveDateFormat(), this.effectiveLocale())
+      : formatDateStyle(iso, style, this.effectiveLocale());
   }
 
   private capitalize(text: string): string {
@@ -1620,7 +1671,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   private formatTime(h: number, m: number, s: number): string {
     const secs = this.showSeconds() ? `:${this.pad2(s)}` : '';
-    if (this.hourFormat() === '12') {
+    if (this.effectiveHourFormat() === '12') {
       return `${this.pad2(h % 12 || 12)}:${this.pad2(m)}${secs} ${h < 12 ? 'AM' : 'PM'}`;
     }
     return `${this.pad2(h)}:${this.pad2(m)}${secs}`;
@@ -1702,7 +1753,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
       else [mo, y] = parts.map(Number);
     } else if (parts.length === 3) {
       if (parts[0].length === 4) [y, mo, d] = parts.map(Number);
-      else if (this.locale().startsWith('en')) [mo, d, y] = parts.map(Number);
+      else if (this.effectiveLocale().startsWith('en')) [mo, d, y] = parts.map(Number);
       else [d, mo, y] = parts.map(Number);
     } else {
       return this.invalidValue(value);

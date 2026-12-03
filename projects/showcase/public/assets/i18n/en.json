@@ -101,8 +101,10 @@
     "themeOcean": "Ocean",
     "themeViolet": "Violet",
     "themeSunset": "Sunset",
+    "themeIndigo": "Indigo (custom theme)",
     "nav": {
       "home": "Home",
+      "config": "Settings",
       "textField": "Text Field",
       "toggle": "Toggle",
       "select": "Select",
@@ -127,6 +129,12 @@
       "knob": "Knob",
       "loading": "Loading",
       "breadcrumb": "Breadcrumb"
+    },
+    "themePicker": {
+      "open": "Customize theme",
+      "primary": "Primary",
+      "surface": "Surface",
+      "presets": "Presets"
     }
   },
   "shared": {
@@ -893,5 +901,26 @@
     "title": "This page crashed",
     "desc": "The rest of the showcase keeps working. You can retry the load.",
     "retry": "Retry"
+  },
+  "config": {
+    "title": "Settings",
+    "desc": "Library options registry: date formats, numbers and currency, and theme. Every option can be changed at runtime and components update by themselves.",
+    "resetAll": "Reset all",
+    "reset": "Reset",
+    "preview": "Live preview",
+    "previewDate": "Date",
+    "previewAmount": "Amount",
+    "formattedDate": "Formatted date",
+    "formattedAmount": "Formatted amount",
+    "primaryButton": "Primary color",
+    "primaryTag": "Active",
+    "customValue": "Other value",
+    "themeColor": "theme's own",
+    "clear": "Clear",
+    "modules": {
+      "dates": "Dates",
+      "numbers": "Numbers & currency",
+      "theme": "Theme"
+    }
   }
 }

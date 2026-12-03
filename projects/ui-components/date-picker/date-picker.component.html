@@ -252,7 +252,7 @@
                   autocomplete="off"
                   class="dp-mini-input text-center font-semibold tabular-nums"
                   [class.input-error]="timeTextError()"
-                  [placeholder]="hourFormat() === '12' ? 'hh:mm AM' : 'HH:mm'"
+                  [placeholder]="effectiveHourFormat() === '12' ? 'hh:mm AM' : 'HH:mm'"
                   [value]="timeText()"
                   (keydown.enter)="commitTimeText($event)"
                   (blur)="commitTimeText($event)"
@@ -267,7 +267,7 @@
                 @if (showSeconds()) {
                   <div class="dp-weekday flex-1">{{ texts().second }}</div>
                 }
-                @if (hourFormat() === '12') {
+                @if (effectiveHourFormat() === '12') {
                   <div class="dp-weekday flex-1"></div>
                 }
               </div>
@@ -320,7 +320,7 @@
                       }
                     </div>
                   }
-                  @if (hourFormat() === '12') {
+                  @if (effectiveHourFormat() === '12') {
                     <div class="dp-time-col">
                       <button type="button" class="dp-time-item" [class.is-selected]="viewMeridiem() === 'AM'" (click)="setMeridiem('AM')">AM</button>
                       <button type="button" class="dp-time-item" [class.is-selected]="viewMeridiem() === 'PM'" (click)="setMeridiem('PM')">PM</button>

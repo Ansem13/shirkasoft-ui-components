@@ -35,6 +35,14 @@ import {
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 import { getIcon as getIconFromCentral, isIconResolver, PortalDirective } from 'shirkasoft-ui-components/utils';
+import {
+  ShkConfigService,
+  ShkIntlStyle,
+  formatCurrency,
+  formatDate,
+  formatDateStyle,
+  resolveDateFormat,
+} from 'shirkasoft-ui-components/config';
 
 /** Match modes available in the column filter menu. */
 export type FilterMatchMode =
@@ -139,9 +147,14 @@ export interface Column {
    * - `date` (uses `dateFormat`) · `currency` (uses `currency`)
    */
   template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
-  /** Angular date format for `template: 'date'` (default `'dd/MM/yyyy'`). */
+  /**
+   * Date pattern for `template: 'date'` ('dd/MM/yyyy', 'MMM d, y', 'yyyy-MM-dd HH:mm'…)
+   * or an Angular named format ('shortDate', 'mediumDate', 'longDate', 'fullDate',
+   * 'short', 'medium', 'long', 'full').
+   * Default: the `dates.format` option (automatic by locale: 'dd/MM/yyyy' for 'es').
+   */
   dateFormat?: string;
-  /** ISO currency code for `template: 'currency'` (default `'USD'`). */
+  /** ISO currency code for `template: 'currency'`. Default: the `numbers.currency` option ('USD'). */
   currency?: string;
   /** Image (avatar, flag...) rendered before the text of the cell. */
   image?: (row: any) => string | undefined;
@@ -277,6 +290,21 @@ const FILTER_LABELS: Record<string, string> = {
  */
 
 /** Counter used to generate unique element ids per table instance. */
+/**
+ * Angular `DatePipe` named formats accepted in `Column.dateFormat`:
+ * `[dateStyle, timeStyle?]` rendered with `Intl`.
+ */
+const NAMED_DATE_STYLES: Readonly<Record<string, readonly [ShkIntlStyle, ShkIntlStyle?]>> = {
+  shortDate: ['short'],
+  mediumDate: ['medium'],
+  longDate: ['long'],
+  fullDate: ['full'],
+  short: ['short', 'short'],
+  medium: ['medium', 'medium'],
+  long: ['long', 'long'],
+  full: ['full', 'full'],
+};
+
 let nextTableId = 0;
 
 /**
@@ -707,6 +735,8 @@ export class TableComponent {
 
   private cdr = inject(ChangeDetectorRef);
   private transloco = inject(TranslocoService);
+  /** Library-wide options: default date pattern, locale and currency of the cells. */
+  private readonly config = inject(ShkConfigService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
 
@@ -2219,6 +2249,25 @@ export class TableComponent {
   // ---------------------------------------------------------------------------
 
   /** Resolves the row action label, static or per-row function. */
+  /** Text of a `template: 'date'` cell (column pattern, else the `dates.*` options). */
+  formatDateCell(value: unknown, col: Column): string {
+    const locale = this.config.get('dates.locale')();
+    const named = col.dateFormat && NAMED_DATE_STYLES[col.dateFormat];
+    if (named) return formatDateStyle(value as string, named[0], locale, named[1]);
+    const pattern = resolveDateFormat(col.dateFormat || this.config.get('dates.format')(), locale);
+    return formatDate(value as string, pattern, locale);
+  }
+
+  /** Text of a `template: 'currency'` cell (column currency, else the `numbers.*` options). */
+  formatCurrencyCell(value: unknown, col: Column): string {
+    return formatCurrency(
+      value as number,
+      col.currency || this.config.get('numbers.currency')(),
+      this.config.get('numbers.locale')(),
+      this.config.get('numbers.decimals')(),
+    );
+  }
+
   getRowActionLabel(action: RowAction, rowData: any): string {
     return typeof action.label === 'function' ? action.label(rowData) : action.label;
   }

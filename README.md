@@ -225,6 +225,115 @@ To avoid a flash of the wrong theme, apply the stored values before first paint:
 
 ---
 
+## Configuration (`shirkasoft-ui-components/config`)
+
+Library-wide options live in a single **options registry**: every option has a
+key (`dates.format`), a module, a type and a default. Configure the modules you
+need at bootstrap; change any option at runtime and every component that uses it
+updates by itself. Component inputs always win over the configured value.
+
+```typescript
+// app.config.ts
+import {
+  provideShk, withDates, withNumbers, withTheme, withOptions, withPersistence,
+} from 'shirkasoft-ui-components/config';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideShk(
+      withDates({ locale: 'es', format: 'dd/MM/yyyy', hourFormat: '24' }),
+      withNumbers({ locale: 'es-ES', currency: 'EUR', decimals: 2 }),
+      withTheme({
+        defaultTheme: 'indigo',
+        defaultScheme: 'system',
+        themes: { indigo: { primary: '#4f46e5', label: 'Índigo' }, marca: '#0f766e' },
+      }),
+      withOptions([{ key: 'app.pageSize', module: 'app', type: 'number', default: 20, label: 'Filas' }]),
+      withPersistence(), // remembers changed options in localStorage
+    ),
+  ],
+};
+```
+
+| Module          | Options                                                                                     | Used by                                   |
+| --------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `withDates`     | `dates.locale` · `dates.format` · `dates.displayStyle` · `dates.hourFormat` · `dates.weekStart` | date picker, table `date` columns        |
+| `withNumbers`   | `numbers.locale` · `numbers.currency` · `numbers.currencySymbol` · `numbers.decimals`        | price input, table `currency` columns     |
+| `withTheme`     | `theme.name` · `theme.scheme` · `theme.primary`                                              | the whole UI (CSS variables)              |
+| `withOptions`   | your own keys                                                                               | your app                                  |
+
+Without any configuration the components behave as before: dates `dd/MM/yyyy`
+(`MM/dd/yyyy` for English locales), month names in Spanish, `$` and two decimals.
+
+**Runtime changes and settings screens.** `ShkConfigService` is the registry:
+
+```typescript
+const config = inject(ShkConfigService);
+
+config.options();                        // every option: definition + current value
+config.modules();                        // ['dates', 'numbers', 'theme', 'app']
+config.get('dates.format')();            // signal → 'dd/MM/yyyy'
+config.set('numbers.currency', 'CUP');   // validated; invalid values throw
+config.reset('numbers.currency');        // back to the default (or reset() for all)
+```
+
+`set` validates against the definition (type, `choices`, `min`/`max`). Options
+with `allowCustom` (locales, currency codes, date patterns) also accept values
+outside their suggested choices.
+
+**Date patterns** (`dates.format`, `Column.dateFormat`): `yyyy y yy` year ·
+`MMMM MMM MM M` month · `dd d` day · `EEEE EEE` weekday · `HH H hh h` hour ·
+`mm` · `ss` · `a` · `'literal'` — the common Angular `DatePipe` tokens, so
+existing column patterns such as `'MMM d, y'` keep working. Table columns also
+accept the Angular named formats `shortDate`, `mediumDate`, `longDate`,
+`fullDate`, `short`, `medium`, `long` and `full`. Month and weekday names keep
+the locale's casing (`31 dic 2026`, `Dec 31, 2026`).
+
+**Decimals**: `numbers.decimals` defaults to `null`, meaning the currency's own
+digits (`$1,234.50`, `¥1,000`, `BD 1.500`); set a number to force them. The helpers `formatDate`, `formatCurrency`,
+`formatNumber` and `currencySymbol` are exported for app code too.
+
+**Custom themes** are generated from one color with CSS `color-mix()`: the color
+becomes `--shk-primary-600` and the rest of the 50–950 scale is derived. They
+are activated like the built-in ones (`theme.name`, `ShkThemeService.setTheme`).
+`theme.primary` overrides the primary color on top of any theme at runtime.
+`withTheme()` replaces `provideShkTheme()`; do not register both.
+
+**Surface palettes** (`theme.surface`): `slate`, `gray`, `zinc`, `neutral`,
+`stone` replace the neutral scale (backgrounds, borders, text) on top of any
+theme, in light and dark mode (`<html data-shk-surface="slate">`).
+
+### Theme picker (`shk-theme-picker`)
+
+A palette button that opens a panel to change the theme at runtime: **primary
+color** (`theme.primary`), **surface** (`theme.surface`) and **presets** (the
+theme packs, `theme.name`; picking one clears the color/surface overrides).
+It needs `withTheme()`; add `withPersistence()` to remember the choice.
+
+```typescript
+import { ThemePickerComponent } from 'shirkasoft-ui-components/theme-picker';
+```
+
+```html
+<shk-theme-picker />
+<!-- custom colors / labels -->
+<shk-theme-picker
+  [primaryColors]="[{ color: '#0f766e', label: 'Marca' }, { color: '#2563eb', label: 'Azul' }]"
+  [showPresets]="false"
+  triggerLabel="Personalizar tema"
+/>
+```
+
+| Input           | Type               | Default                                   |
+| --------------- | ------------------ | ----------------------------------------- |
+| `primaryColors` | `ShkPickerColor[]` | 16 colors (Tailwind 600, no red/rose)     |
+| `showSurface`   | `boolean`          | `true`                                    |
+| `showPresets`   | `boolean`          | `true` (shown with more than one preset)  |
+| `triggerLabel`  | `string`           | `'Personalizar tema'`                     |
+| `primaryLabel`  | `string`           | `'Primario'`                              |
+| `surfaceLabel`  | `string`           | `'Superficie'`                            |
+| `presetsLabel`  | `string`           | `'Temas'`                                 |
+
 ## Signal Forms (Angular 22)
 
 The form controls implement the new Angular Signal Forms contracts, so they can
