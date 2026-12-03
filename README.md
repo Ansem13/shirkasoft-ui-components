@@ -1570,7 +1570,7 @@ Both lines get the same features and fixes: land a change on one branch and
 The scripts read the current branch and refuse to cross lines:
 
 ```bash
-pnpm version:patch      # 2.0.0 → 2.0.1 on main, 1.14.0 → 1.14.1 on 1.x (commit + git tag)
+pnpm version:patch      # 2.0.0 → 2.0.1 on main, 1.4.0 → 1.4.1 on 1.x (commit + git tag)
 pnpm version:minor      # 2.0.0 → 2.1.0
 git push origin <branch> --follow-tags
 ```
