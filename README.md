@@ -15,6 +15,10 @@
   <img src="projects/showcase/public/readme.png" alt="Shirkasoft UI Components showcase" />
 </p>
 
+> **You are reading the `1.x` line (Angular 21).** It ships the same features as
+> `2.x` (Angular 22) — install it with `pnpm add shirkasoft-ui-components@ng21`.
+> Docs: https://ui-library.shirkasoft.com/v1/
+
 ## Shirkasoft UI Components 2.0
 
 > **La 2.0 ha llegado.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **four color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
@@ -55,10 +59,10 @@ pnpm add shirkasoft-ui-components@ng21     # Angular 21
 
 | Package            | Minimum version | Required by                     |
 | ------------------ | --------------- | ------------------------------- |
-| @angular/common    | ^22.3.0         | always                          |
-| @angular/core      | ^22.3.0         | always                          |
-| @angular/forms     | ^22.3.0         | form controls (CVA / Signal Forms) |
-| @angular/router    | ^22.3.0         | components that link routes     |
+| @angular/common    | ^21.2.0         | always                          |
+| @angular/core      | ^21.2.0         | always                          |
+| @angular/forms     | ^21.2.0         | form controls (CVA / Signal Forms) |
+| @angular/router    | ^21.2.0         | components that link routes     |
 | rxjs               | ^7.8.0          | always                          |
 | @jsverse/transloco | >= 8.0.0        | select, table, date-picker, modal, file-upload… |
 | chart.js           | ^4.4.0          | chart                           |
