@@ -5,7 +5,7 @@ Este repositorio contiene el **showcase desplegado** de
 la aplicación Angular que sirve de documentación viva de la librería.
 
 - **Showcase online:** <https://ui-library.shirkasoft.com/>
-- **Código fuente:** <https://github.com/Ansem13/shirkasoft-ui-components-code>
+- **Código fuente:** <https://github.com/Ansem13/shirkasoft-ui-components>
 - **Paquete npm:** <https://www.npmjs.com/package/shirkasoft-ui-components>
 
 > Este README se genera con el build del showcase y se publica junto a la web,
@@ -153,7 +153,7 @@ opcionales).
 La referencia de API, las tablas de inputs/outputs y las guías de temas,
 formularios e iconos están en el README del repositorio fuente:
 
-<https://github.com/Ansem13/shirkasoft-ui-components-code#readme>
+<https://github.com/Ansem13/shirkasoft-ui-components#readme>
 
 ## Desarrollo del showcase
 
