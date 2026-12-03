@@ -390,6 +390,16 @@ export class HomePage {
       title: 'home.whatsNewItems.api.title',
       desc: 'home.whatsNewItems.api.desc',
     },
+    {
+      icon: LucideLayers,
+      title: 'home.whatsNewItems.signalForms.title',
+      desc: 'home.whatsNewItems.signalForms.desc',
+    },
+    {
+      icon: LucideCpu,
+      title: 'home.whatsNewItems.zoneless.title',
+      desc: 'home.whatsNewItems.zoneless.desc',
+    },
   ];
 
   installCommands = ['npm install shirkasoft-ui-components', 'pnpm add shirkasoft-ui-components'];

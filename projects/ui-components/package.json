@@ -31,11 +31,25 @@
     "@lucide/angular": "^1.86.0",
     "chart.js": "^4.4.0"
   },
+  "peerDependenciesMeta": {
+    "@jsverse/transloco": {
+      "optional": true
+    },
+    "@lucide/angular": {
+      "optional": true
+    },
+    "chart.js": {
+      "optional": true
+    }
+  },
   "dependencies": {
     "tslib": "^2.3.0"
   },
   "sideEffects": false,
   "exports": {
+    "./tokens.css": {
+      "default": "./src/tokens.css"
+    },
     "./theme.css": {
       "default": "./src/theme.css"
     },

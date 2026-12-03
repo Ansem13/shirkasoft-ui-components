@@ -18,7 +18,6 @@ import {
   LucideX,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
-import { FormControl, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModalService, ModalConfig } from './modal.service';
 import { NotificationService } from 'shirkasoft-ui-components/notification';
@@ -29,6 +28,24 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
  * Belongs to Shirkasoft.
  */
+
+/**
+ * Minimal structural view of a reactive-form control.
+ *
+ * The modal only needs to walk errors and mark controls as touched, so it
+ * checks the shape instead of importing `@angular/forms` at runtime. This
+ * keeps the whole forms package out of apps that use the modal without forms.
+ */
+interface FormControlLike {
+  errors: Record<string, unknown> | null;
+  controls?: Record<string, FormControlLike> | FormControlLike[];
+  markAsTouched(): void;
+  updateValueAndValidity(options?: {
+    onlySelf?: boolean;
+    emitEvent?: boolean;
+  }): void;
+  getRawValue?(): unknown;
+}
 
 /**
  * Modal dialog that renders a dynamically loaded component, tracks its
@@ -214,7 +231,7 @@ export class ModalComponent {
   private getFormValue(): any {
     const instance = this.componentRef?.instance;
     const form = instance ? this.getForm(instance) : null;
-    return form ? form.getRawValue() : undefined;
+    return form ? form.getRawValue?.() : undefined;
   }
 
   /** Closes the modal, calling the dynamic component's `handleCancel` if any. */
@@ -276,7 +293,7 @@ export class ModalComponent {
   }
 
   /** Resolves the dynamic component's form (property or getter function). */
-  private getForm(instance: any): FormGroup | null {
+  private getForm(instance: any): FormControlLike | null {
     if (!instance['form']) return null;
     return typeof instance['form'] === 'function'
       ? instance['form']()
@@ -284,37 +301,34 @@ export class ModalComponent {
   }
 
   /** Recursively checks for real validation errors (ignoring 'warning'). */
-  private hasRealErrors(control: FormGroup | FormControl): boolean {
-    if (control instanceof FormControl) {
-      const errors = control.errors;
-      return errors
-        ? Object.keys(errors).some((key) => key !== 'warning')
-        : false;
-    }
-
-    const groupErrors = control.errors;
-    if (
-      groupErrors &&
-      Object.keys(groupErrors).some((key) => key !== 'warning')
-    ) {
+  private hasRealErrors(control: FormControlLike): boolean {
+    const errors = control.errors;
+    if (errors && Object.keys(errors).some((key) => key !== 'warning')) {
       return true;
     }
 
-    return Object.values(control.controls).some((child) =>
-      this.hasRealErrors(child as any),
+    // A leaf control has no `controls`; groups and arrays do.
+    return this.childControls(control).some((child) =>
+      this.hasRealErrors(child),
     );
   }
 
   /** Marks a form (and all its descendants) as touched. */
-  private markAllAsTouched(control: FormGroup | FormControl): void {
+  private markAllAsTouched(control: FormControlLike): void {
     control.markAsTouched();
     control.updateValueAndValidity({ onlySelf: true, emitEvent: true });
 
-    if (control instanceof FormGroup) {
-      Object.values(control.controls).forEach((child) =>
-        this.markAllAsTouched(child as any),
-      );
-    }
+    this.childControls(control).forEach((child) =>
+      this.markAllAsTouched(child),
+    );
+  }
+
+  /** Normalizes `controls` (record for groups, array for form arrays). */
+  private childControls(control: FormControlLike): FormControlLike[] {
+    if (!control.controls) return [];
+    return Array.isArray(control.controls)
+      ? control.controls
+      : Object.values(control.controls);
   }
 
   /**

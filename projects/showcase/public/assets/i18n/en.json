@@ -67,10 +67,21 @@
     }
   },
   "fileUpload": {
-    "maxFiles": "Maximum {{max}} files allowed",
-    "invalidType": "Invalid file type. Accepted formats: {{accept}}",
-    "fileTooLarge": "File exceeds maximum size of {{size}}",
-    "sizeWarning": "File is near the size limit ({{size}})"
+    "desc": "File upload with drag & drop, preview and validation.",
+    "simpleImages": "Simple (images)",
+    "multipleFiles": "Multiple files",
+    "noRestrictions": "No restrictions",
+    "uploadImage": "Upload image",
+    "selectImage": "Select image",
+    "recommendImage": "PNG, JPG up to 5 MB",
+    "uploadDocs": "Upload documents",
+    "selectDocs": "Select documents",
+    "recommendDocs": "PDF, DOC up to 10 MB, max 5 files",
+    "anyFile": "Any file",
+    "chooseFile": "Choose file",
+    "validation": "Validation",
+    "validationDesc": "Upload a file that is not a PDF or is larger than 100 KB to see the red border and the error message.",
+    "validationLabel": "PDF only, up to 100 KB"
   },
   "modal": {
     "formInvalid": "Fix form errors before continuing"
@@ -128,7 +139,7 @@
     "tag": "{{version}} · Tree-shakable",
     "launchBadge": "2.0 has arrived",
     "launchTitle": "Angular 22, five themes and zero Tailwind",
-    "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-to-use color themes and pure CSS powered by --shk variables, with no Tailwind inside the library.",
+    "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-made color themes and pure CSS driven by --shk variables, with no Tailwind in the library.",
     "launchCta": "See what's new",
     "launchNote": "Still on Angular 21? Use the 1.x line (latest: 1.13.18).",
     "whatsNew": "What's new in 2.0",
@@ -149,6 +160,14 @@
       "api": {
         "title": "Provider-based configuration",
         "desc": "provideShkTheme() and ShkThemeService configure the theme and persistence from a single place."
+      },
+      "signalForms": {
+        "title": "Signal Forms",
+        "desc": "Knob and Toggle implement FormValueControl and FormCheckboxControl. Bind them with [formField] at zero runtime cost."
+      },
+      "zoneless": {
+        "title": "Zoneless and lean",
+        "desc": "The showcase runs without zone.js. Fewer polyfills, faster startup and signal-based change detection."
       }
     },
     "hero": "A modern, themeable and production-ready Angular component library. Built with standalone components, signals and a consistent dark mode design.",
@@ -235,7 +254,11 @@
     "toggleValue": "Toggle value:",
     "checkboxValue": "Checkbox value:",
     "activated": "Activated",
-    "deactivated": "Deactivated"
+    "deactivated": "Deactivated",
+    "signalForms": "With Signal Forms",
+    "signalHint": "Angular 22 · bound with [formField]",
+    "notifications": "Notifications",
+    "marketing": "Marketing"
   },
   "select": {
     "desc": "Dropdown with search, pagination and multiple selection.",
@@ -329,7 +352,16 @@
     "bulkExportAlert": "Export {{count}} user(s)",
     "desc": "Table with pagination, sorting, filters, search and actions.",
     "users": "Users",
-    "products": "Products",
+    "products": {
+      "laptop": "Laptop Pro",
+      "monitor": "4K Monitor",
+      "keyboard": "Mechanical Keyboard",
+      "mouse": "Wireless Mouse",
+      "headphones": "BT Headphones",
+      "electronics": "Electronics",
+      "accessories": "Accessories",
+      "audio": "Audio"
+    },
     "searchUsers": "Search users...",
     "name": "Name",
     "role": "Role",
@@ -355,17 +387,7 @@
     "editAlert": "Edit: {{name}}",
     "deleteAlert": "Delete: {{name}}",
     "statusAlert": "Status: {{name}}",
-    "createUser": "Create new user",
-    "products": {
-      "laptop": "Laptop Pro",
-      "monitor": "4K Monitor",
-      "keyboard": "Mechanical Keyboard",
-      "mouse": "Wireless Mouse",
-      "headphones": "BT Headphones",
-      "electronics": "Electronics",
-      "accessories": "Accessories",
-      "audio": "Audio"
-    }
+    "createUser": "Create new user"
   },
   "modalPage": {
     "desc": "Dynamic modal with embedded components and forms.",
@@ -398,7 +420,6 @@
     "fixtureEmailPlaceholder": "email@example.com",
     "role": "Role",
     "status": "Status",
-    "active": "Active",
     "inactive": "Inactive",
     "memberSince": "Member since",
     "team": "Team",
@@ -488,23 +509,6 @@
     "greaterThanZero": "Greater than 0",
     "greaterThanZeroMsg": "The amount must be greater than 0",
     "validate": "Validate"
-  },
-  "fileUpload": {
-    "desc": "File upload with drag & drop, preview and validation.",
-    "simpleImages": "Simple (images)",
-    "multipleFiles": "Multiple files",
-    "noRestrictions": "No restrictions",
-    "uploadImage": "Upload image",
-    "selectImage": "Select image",
-    "recommendImage": "PNG, JPG up to 5 MB",
-    "uploadDocs": "Upload documents",
-    "selectDocs": "Select documents",
-    "recommendDocs": "PDF, DOC up to 10 MB, max 5 files",
-    "anyFile": "Any file",
-    "chooseFile": "Choose file",
-    "validation": "Validation",
-    "validationDesc": "Upload a file that is not a PDF or is larger than 100 KB to see the red border and the error message.",
-    "validationLabel": "PDF only, up to 100 KB"
   },
   "chart": {
     "desc": "Charts with Chart.js: bar, line, pie, doughnut, polarArea.",
@@ -812,7 +816,9 @@
     "twoWay": "Two-way with model",
     "disabled": "Disabled",
     "forms": "With reactive forms",
-    "value": "Value:"
+    "value": "Value:",
+    "signalForms": "With Signal Forms",
+    "signalHint": "Angular 22 · bound with [formField]"
   },
   "tabs": {
     "desc": "Tabs with projected content and active value binding.",

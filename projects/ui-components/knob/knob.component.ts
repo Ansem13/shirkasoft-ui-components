@@ -11,6 +11,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormValueControl } from '@angular/forms/signals';
 
 /**
  * Shirkasoft UI Components.
@@ -18,7 +19,13 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
  * Belongs to Shirkasoft.
  */
 
-/** SVG radial knob with drag and keyboard support. Implements ControlValueAccessor. */
+/**
+ * SVG radial knob with drag and keyboard support.
+ *
+ * Implements `ControlValueAccessor` (reactive/template-driven forms) and the
+ * Angular Signal Forms `FormValueControl<number>` contract through its
+ * `value` model, so it also works with `[formField]`.
+ */
 @Component({
   selector: 'shk-knob',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,11 +44,12 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         role="slider"
         tabindex="0"
         [attr.aria-label]="ariaLabel() || 'Valor'"
-        [attr.aria-valuemin]="min()"
-        [attr.aria-valuemax]="max()"
+        [attr.aria-valuemin]="effectiveMin()"
+        [attr.aria-valuemax]="effectiveMax()"
         [attr.aria-valuenow]="value()"
         [class.shk-knob-svg-focusable]="!effectiveDisabled()"
         (pointerdown)="onPointerDown($event)"
+        (blur)="onBlur()"
         (pointermove)="onPointerMove($event)"
         (pointerup)="onPointerUp($event)"
         (pointercancel)="onPointerUp($event)"
@@ -116,13 +124,19 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     },
   ],
 })
-export class KnobComponent implements ControlValueAccessor {
+export class KnobComponent implements ControlValueAccessor, FormValueControl<number> {
   /** Current value. Two-way bindable with [(value)]. */
   value = model<number>(0);
-  /** Minimum value. */
-  min = input<number>(0);
-  /** Maximum value. */
-  max = input<number>(100);
+  /**
+   * Minimum value. Optional so the component satisfies the Signal Forms
+   * `FormUiControl` contract (`min` accepts `undefined`); defaults to 0.
+   */
+  min = input<number | undefined>(0);
+  /**
+   * Maximum value. Optional so the component satisfies the Signal Forms
+   * `FormUiControl` contract (`max` accepts `undefined`); defaults to 100.
+   */
+  max = input<number | undefined>(100);
   /** Increment used by arrows and pointer drag rounding. */
   step = input<number>(1);
   /** Diameter of the knob in px. */
@@ -146,6 +160,8 @@ export class KnobComponent implements ControlValueAccessor {
   change = output<number>();
   /** Emitted when the user releases the pointer. */
   end = output<number>();
+  /** Emitted on blur so Signal Forms can mark the field as touched. */
+  touch = output<void>();
 
   protected knobSvg = viewChild<ElementRef<SVGElement>>('knobSvg');
 
@@ -156,19 +172,23 @@ export class KnobComponent implements ControlValueAccessor {
 
   /** Effective disabled state combining the `disabled` input and the form binding. */
   protected effectiveDisabled = computed(() => this.disabled() || this.formDisabled());
+  /** Minimum value with the `0` fallback applied. */
+  protected effectiveMin = computed(() => this.min() ?? 0);
+  /** Maximum value with the `100` fallback applied. */
+  protected effectiveMax = computed(() => this.max() ?? 100);
 
   protected r = computed(() => (this.size() - this.strokeWidth()) / 2);
   protected center = computed(() => this.size() / 2);
   protected fraction = computed(() => {
-    const range = this.max() - this.min();
+    const range = this.effectiveMax() - this.effectiveMin();
     if (range <= 0) return 0;
-    return Math.max(0, Math.min(1, (this.value() - this.min()) / range));
+    return Math.max(0, Math.min(1, (this.value() - this.effectiveMin()) / range));
   });
   protected rangeArc = computed(() => this.getArcPath(135, 405));
   protected valueArc = computed(() => this.getArcPath(135, 135 + 270 * this.fraction()));
 
   writeValue(value: any): void {
-    this.value.set(this.clamp(Number(value) || this.min()));
+    this.value.set(this.clamp(Number(value) || this.effectiveMin()));
   }
 
   registerOnChange(fn: any): void {
@@ -177,6 +197,12 @@ export class KnobComponent implements ControlValueAccessor {
 
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
+  }
+
+  /** Marks the control as touched when focus leaves the knob. */
+  onBlur(): void {
+    this.onTouched();
+    this.touch.emit();
   }
 
   setDisabledState(isDisabled: boolean): void {
@@ -229,7 +255,7 @@ export class KnobComponent implements ControlValueAccessor {
     } else {
       fraction = t / 270;
     }
-    const raw = this.min() + fraction * (this.max() - this.min());
+    const raw = this.effectiveMin() + fraction * (this.effectiveMax() - this.effectiveMin());
     this.setValue(raw);
     this.onTouched();
   }
@@ -242,7 +268,7 @@ export class KnobComponent implements ControlValueAccessor {
   }
 
   private clamp(value: number): number {
-    return Math.max(this.min(), Math.min(this.max(), value));
+    return Math.max(this.effectiveMin(), Math.min(this.effectiveMax(), value));
   }
 
   private getArcPath(startDeg: number, endDeg: number): string {

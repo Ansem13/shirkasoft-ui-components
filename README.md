@@ -44,16 +44,20 @@ npm install shirkasoft-ui-components
 
 ### Peer Dependencies
 
-| Package            | Minimum version |
-| ------------------ | --------------- |
-| @angular/common    | ^22.3.0         |
-| @angular/core      | ^22.3.0         |
-| @angular/forms     | ^22.3.0         |
-| @angular/router    | ^22.3.0         |
-| rxjs               | ^7.8.0          |
-| @jsverse/transloco | >= 8.0.0        |
-| @lucide/angular    | ^1.86.0         |
-| chart.js           | ^4.4.0          |
+| Package            | Minimum version | Required by                     |
+| ------------------ | --------------- | ------------------------------- |
+| @angular/common    | ^22.3.0         | always                          |
+| @angular/core      | ^22.3.0         | always                          |
+| @angular/forms     | ^22.3.0         | form controls (CVA / Signal Forms) |
+| @angular/router    | ^22.3.0         | components that link routes     |
+| rxjs               | ^7.8.0          | always                          |
+| @jsverse/transloco | >= 8.0.0        | select, table, date-picker, modal, file-upload… |
+| @lucide/angular    | ^1.86.0         | button, modal, tag, sidebar…    |
+| chart.js           | ^4.4.0          | chart                           |
+
+`@jsverse/transloco`, `@lucide/angular` and `chart.js` are declared as
+**optional** peers. The root entry point is empty, so you only pay for (and only
+need to install) the peers of the components you actually import.
 
 **Tailwind is not a peer dependency.** The library compiles its own CSS, so consumers do not need Tailwind at all. `theme.css` includes `baseline.css`, a generated plain-CSS snapshot of the layout utilities used by the component templates (regenerate it with `pnpm build:baseline` after touching a template). The showcase site uses Tailwind 4, but that is app code, not part of the published package.
 
@@ -64,6 +68,12 @@ Import the base theme in your global `styles.css`:
 ```css
 @import 'shirkasoft-ui-components/theme.css';
 ```
+
+`theme.css` is self-contained: it imports `tokens.css` (variables and
+hand-written `_shk-*` utilities) and `baseline.css` (the generated plain-CSS
+snapshot of the Tailwind utilities used by the templates). If your app already
+generates those utilities — for example a Tailwind 4 app that scans the library
+templates — import `tokens.css` instead and avoid shipping the baseline twice.
 
 The theme is based on `--shk-*` CSS variables. To customize colors, override the variables in `:root` (light mode) and `.dark` (dark mode):
 
@@ -170,6 +180,39 @@ To avoid a flash of the wrong theme, apply the stored values before first paint:
 
 ---
 
+## Signal Forms (Angular 22)
+
+The form controls implement the new Angular Signal Forms contracts, so they can
+be bound with `[formField]` in addition to `ControlValueAccessor`:
+
+| Component | Contract                          |
+| --------- | --------------------------------- |
+| Knob      | `FormValueControl<number>`        |
+| Toggle    | `FormCheckboxControl`             |
+
+```typescript
+import { signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+@Component({
+  imports: [FormField, KnobComponent, ToggleComponent],
+  /* ... */
+})
+export class VolumeForm {
+  model = signal({ volume: 60, notifications: true });
+  volumeForm = form(this.model);
+}
+```
+
+```html
+<shk-knob [formField]="volumeForm.volume" [size]="120" />
+<shk-toggle [formField]="volumeForm.notifications" mode="toggle" label="Notificaciones" />
+```
+
+The contracts are imported with `import type`, so they add **zero runtime cost**
+to the library. Both components keep their `ControlValueAccessor` support for
+reactive and template-driven forms.
+
 ## Components
 
 | #   | Component     | Selector             | ControlValueAccessor | Associated service     |
@@ -248,7 +291,8 @@ Text input with support for input, textarea, password, search, credit card forma
 
 ### Toggle (`shk-toggle`)
 
-Switch or checkbox. Implements `ControlValueAccessor`.
+Switch or checkbox. Implements `ControlValueAccessor` and the Signal Forms
+`FormCheckboxControl` contract.
 
 ```html
 <shk-toggle
@@ -263,12 +307,13 @@ Switch or checkbox. Implements `ControlValueAccessor`.
 | ---------- | ------------------------ | ----------- |
 | `label`    | `string`                 | `''`        |
 | `mode`     | `'toggle' \| 'checkbox'` | `'toggle'`  |
-| `checked`  | `boolean`                | `undefined` |
+| `checked`  | `model<boolean>`         | `false`     |
 | `disabled` | `boolean`                | `false`     |
 
 | Output          | Type      |
 | --------------- | --------- |
 | `checkedChange` | `boolean` |
+| `touch`         | `void`    |
 
 ---
 
@@ -1180,7 +1225,9 @@ type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 
 ### Knob (`shk-knob`)
 
-SVG radial knob with pointer drag and keyboard (arrow keys) support. Implements `ControlValueAccessor` (reactive forms / `[(ngModel)]`), and also offers `[(value)]`.
+SVG radial knob with pointer drag and keyboard (arrow keys) support. Implements
+`ControlValueAccessor` (reactive forms / `[(ngModel)]`), the Signal Forms
+`FormValueControl<number>` contract, and also offers `[(value)]`.
 
 ```html
 <shk-knob [formControl]="scoreCtrl" [min]="0" [max]="10" [step]="0.5" [size]="120" />
@@ -1190,8 +1237,8 @@ SVG radial knob with pointer drag and keyboard (arrow keys) support. Implements 
 | Input         | Type      | Default                          |
 | ------------- | --------- | -------------------------------- |
 | `value`       | `model<number>` | `0`                        |
-| `min`         | `number`  | `0`                              |
-| `max`         | `number`  | `100`                            |
+| `min`         | `number \| undefined` | `0`                |
+| `max`         | `number \| undefined` | `100`              |
 | `step`        | `number`  | `1`                              |
 | `size`        | `number`  | `100` (px)                       |
 | `strokeWidth` | `number`  | `14`                             |
@@ -1206,6 +1253,7 @@ SVG radial knob with pointer drag and keyboard (arrow keys) support. Implements 
 | -------- | -------- |
 | `change` | `number` |
 | `end`    | `number` |
+| `touch`  | `void`   |
 
 ---
 
@@ -1305,6 +1353,10 @@ pnpm serve
 # Build the showcase
 pnpm build:showcase
 
+# Build the showcase + stats and print bundle sizes
+pnpm build:showcase:stats
+pnpm measure
+
 # Regenerate the plain-CSS baseline used by the library templates
 pnpm build:baseline
 
@@ -1330,6 +1382,12 @@ pnpm version:major   # 2.0.0 → 3.0.0
 When releasing from the `1.x` branch, publish with the npm dist-tag `angular21` so
 Angular 21 users can install `shirkasoft-ui-components@angular21` without touching
 the default `latest` tag.
+
+### Performance
+
+Bundle sizes, the before/after comparison and the measurement methodology live
+in [PERFORMANCE.md](./PERFORMANCE.md). The showcase is **zoneless**: there is no
+`zone.js` polyfill, and every component uses `OnPush` + signals.
 
 ### Push code (without publishing)
 

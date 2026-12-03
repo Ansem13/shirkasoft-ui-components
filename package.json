@@ -8,6 +8,8 @@
     "watch": "ng build ui-components --watch --configuration development",
     "build:showcase": "ng build showcase",
     "build:baseline": "node scripts/build-library-baseline.mjs",
+    "build:showcase:stats": "ng build showcase --configuration production --stats-json",
+    "measure": "node scripts/measure-bundle.mjs",
     "serve": "ng serve showcase",
     "version:patch": "bash scripts/bump-version.sh patch",
     "version:minor": "bash scripts/bump-version.sh minor",
@@ -22,8 +24,7 @@
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
     "rxjs": "~7.8.2",
-    "tslib": "^2.9.1",
-    "zone.js": "~0.16.3"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular/build": "22.3.0",

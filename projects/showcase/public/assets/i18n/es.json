@@ -67,10 +67,21 @@
     }
   },
   "fileUpload": {
-    "maxFiles": "Máximo {{max}} archivos permitidos",
-    "invalidType": "Tipo de archivo no válido. Formatos aceptados: {{accept}}",
-    "fileTooLarge": "El archivo excede el tamaño máximo de {{size}}",
-    "sizeWarning": "El archivo está cerca del límite de tamaño ({{size}})"
+    "desc": "Subida de archivos con drag & drop, vista previa y validación.",
+    "simpleImages": "Simple (imágenes)",
+    "multipleFiles": "Múltiples archivos",
+    "noRestrictions": "Sin restricciones",
+    "uploadImage": "Subir imagen",
+    "selectImage": "Seleccionar imagen",
+    "recommendImage": "PNG, JPG hasta 5 MB",
+    "uploadDocs": "Subir documentos",
+    "selectDocs": "Seleccionar documentos",
+    "recommendDocs": "PDF, DOC hasta 10 MB, máximo 5 archivos",
+    "anyFile": "Cualquier archivo",
+    "chooseFile": "Elegir archivo",
+    "validation": "Validación",
+    "validationDesc": "Sube un archivo que no sea PDF o que pese más de 100 KB para ver el borde rojo y el mensaje de error.",
+    "validationLabel": "Solo PDF de hasta 100 KB"
   },
   "modal": {
     "formInvalid": "Corrige los errores del formulario antes de continuar"
@@ -149,6 +160,14 @@
       "api": {
         "title": "Configuración por providers",
         "desc": "provideShkTheme() y ShkThemeService configuran el tema y la persistencia desde un único sitio."
+      },
+      "signalForms": {
+        "title": "Signal Forms",
+        "desc": "Knob y Toggle implementan FormValueControl y FormCheckboxControl. Enlázalos con [formField] sin coste runtime."
+      },
+      "zoneless": {
+        "title": "Zoneless y ligero",
+        "desc": "El showcase funciona sin zone.js. Menos polyfills, arranque más rápido y detección de cambios basada en señales."
       }
     },
     "hero": "Una librería de componentes Angular moderna, tematizable y lista para producción. Construida con standalone components, señales y diseño consistente con dark mode.",
@@ -235,7 +254,11 @@
     "toggleValue": "Toggle value:",
     "checkboxValue": "Checkbox value:",
     "activated": "Activado",
-    "deactivated": "Desactivado"
+    "deactivated": "Desactivado",
+    "signalForms": "Con Signal Forms",
+    "signalHint": "Angular 22 · enlazado con [formField]",
+    "notifications": "Notificaciones",
+    "marketing": "Marketing"
   },
   "select": {
     "desc": "Dropdown con búsqueda, paginación y selección múltiple.",
@@ -329,7 +352,16 @@
     "bulkExportAlert": "Exportar {{count}} usuario(s)",
     "desc": "Tabla con paginación, sorting, filtros, búsqueda y acciones.",
     "users": "Usuarios",
-    "products": "Productos",
+    "products": {
+      "laptop": "Laptop Pro",
+      "monitor": "Monitor 4K",
+      "keyboard": "Teclado Mecánico",
+      "mouse": "Mouse Inalámbrico",
+      "headphones": "Audífonos BT",
+      "electronics": "Electrónica",
+      "accessories": "Accesorios",
+      "audio": "Audio"
+    },
     "searchUsers": "Buscar usuarios...",
     "name": "Nombre",
     "role": "Rol",
@@ -355,17 +387,7 @@
     "editAlert": "Editar: {{name}}",
     "deleteAlert": "Eliminar: {{name}}",
     "statusAlert": "Estado: {{name}}",
-    "createUser": "Crear nuevo usuario",
-    "products": {
-      "laptop": "Laptop Pro",
-      "monitor": "Monitor 4K",
-      "keyboard": "Teclado Mecánico",
-      "mouse": "Mouse Inalámbrico",
-      "headphones": "Audífonos BT",
-      "electronics": "Electrónica",
-      "accessories": "Accesorios",
-      "audio": "Audio"
-    }
+    "createUser": "Crear nuevo usuario"
   },
   "modalPage": {
     "desc": "Modal dinámico con componentes embebidos y formularios.",
@@ -398,7 +420,6 @@
     "fixtureEmailPlaceholder": "email@ejemplo.com",
     "role": "Role",
     "status": "Status",
-    "active": "Active",
     "inactive": "Inactive",
     "memberSince": "Member since",
     "team": "Team",
@@ -488,23 +509,6 @@
     "greaterThanZero": "Mayor que 0",
     "greaterThanZeroMsg": "El monto debe ser mayor que 0",
     "validate": "Validar"
-  },
-  "fileUpload": {
-    "desc": "Subida de archivos con drag & drop, vista previa y validación.",
-    "simpleImages": "Simple (imágenes)",
-    "multipleFiles": "Múltiples archivos",
-    "noRestrictions": "Sin restricciones",
-    "uploadImage": "Subir imagen",
-    "selectImage": "Seleccionar imagen",
-    "recommendImage": "PNG, JPG hasta 5 MB",
-    "uploadDocs": "Subir documentos",
-    "selectDocs": "Seleccionar documentos",
-    "recommendDocs": "PDF, DOC hasta 10 MB, máximo 5 archivos",
-    "anyFile": "Cualquier archivo",
-    "chooseFile": "Elegir archivo",
-    "validation": "Validación",
-    "validationDesc": "Sube un archivo que no sea PDF o que pese más de 100 KB para ver el borde rojo y el mensaje de error.",
-    "validationLabel": "Solo PDF de hasta 100 KB"
   },
   "chart": {
     "desc": "Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.",
@@ -812,7 +816,9 @@
     "twoWay": "Two-way con model",
     "disabled": "Deshabilitado",
     "forms": "Con reactive forms",
-    "value": "Valor:"
+    "value": "Valor:",
+    "signalForms": "Con Signal Forms",
+    "signalHint": "Angular 22 · enlazado con [formField]"
   },
   "tabs": {
     "desc": "Tabs con contenido proyectado y binding del valor activo.",

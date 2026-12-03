@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "../../dist/ui-components",
   "assets": [
+    "src/tokens.css",
     "src/theme.css",
     "src/baseline.css",
     "src/themes/*.css"

@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, forwardRef, input, output, signal, effect, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, forwardRef, input, model, output, signal, computed } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import type { FormCheckboxControl } from '@angular/forms/signals';
 import { CommonModule } from '@angular/common';
 
 /**
@@ -11,6 +12,9 @@ import { CommonModule } from '@angular/common';
 /**
  * Switch / checkbox component that implements ControlValueAccessor so it can
  * be used with reactive and template-driven forms.
+ *
+ * It also implements the Angular Signal Forms `FormCheckboxControl` contract
+ * through its `checked` model, so it works with `[formField]` as well.
  */
 @Component({
   selector: 'shk-toggle',
@@ -30,38 +34,40 @@ import { CommonModule } from '@angular/common';
           <div
             class="shk-toggle-control relative flex-shrink-0 rounded-full"
             role="switch"
-            [attr.aria-checked]="_value()"
+            [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
             [attr.aria-label]="label() || null"
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
+            (blur)="onBlur()"
           >
             <div
               class="w-10 h-6 rounded-full transition-colors duration-200"
-              [class._shk-bg-primary]="_value()"
-              [class._shk-bg-surface-300]="!_value()"
-              [class._shk-dark-bg-surface-600]="!_value()"
+              [class._shk-bg-primary]="checked()"
+              [class._shk-bg-surface-300]="!checked()"
+              [class._shk-dark-bg-surface-600]="!checked()"
             ></div>
             <div
               class="shk-toggle-thumb absolute top-0.5 left-0.5 w-5 h-5 _shk-bg-white rounded-full shadow transition-transform duration-200"
-              [class.translate-x-4]="_value()"
+              [class.translate-x-4]="checked()"
             ></div>
           </div>
         } @else {
           <div
             class="shk-toggle-control shk-toggle-box flex-shrink-0 w-4 h-4 rounded border-2 transition-colors duration-200 flex items-center justify-center"
             role="checkbox"
-            [attr.aria-checked]="_value()"
+            [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
             [attr.aria-label]="label() || null"
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
-            [class._shk-bg-primary]="_value()"
-            [class._shk-border-primary]="_value()"
-            [class._shk-border-surface-300]="!_value()"
-            [class._shk-dark-border-surface-600]="!_value()"
+            (blur)="onBlur()"
+            [class._shk-bg-primary]="checked()"
+            [class._shk-border-primary]="checked()"
+            [class._shk-border-surface-300]="!checked()"
+            [class._shk-dark-border-surface-600]="!checked()"
           >
-            @if (_value()) {
+            @if (checked()) {
               <svg class="w-3 h-3 text-white" viewBox="0 0 12 12" fill="none">
                 <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -101,20 +107,22 @@ import { CommonModule } from '@angular/common';
     },
   ],
 })
-export class ToggleComponent implements ControlValueAccessor {
+export class ToggleComponent implements ControlValueAccessor, FormCheckboxControl {
   /** Text displayed next to the control. */
   label = input<string>('');
   /** Visual style: 'toggle' (switch) or 'checkbox'. Defaults to 'toggle'. */
   mode = input<'toggle' | 'checkbox'>('toggle');
-  /** Manually controlled checked state (supports one-way binding). */
-  checked = input<boolean | undefined>(undefined);
-  /** Emitted with the new value when the user toggles the control. */
-  checkedChange = output<boolean>();
+  /**
+   * Checked state. Two-way bindable with `[(checked)]`; also the model that
+   * Signal Forms binds to. The implicit `checkedChange` output fires with the
+   * new value whenever the user toggles the control.
+   */
+  checked = model<boolean>(false);
   /** Disables the control (also settable through reactive forms). */
   disabled = input<boolean>(false);
+  /** Emitted on blur so Signal Forms can mark the field as touched. */
+  touch = output<void>();
 
-  /** Internal controlled/reactive value. */
-  _value = signal(false);
   /** Reactive disabled state. */
   _disabled = signal(false);
   /** Disabled through the `disabled` input or the form control. */
@@ -126,18 +134,9 @@ export class ToggleComponent implements ControlValueAccessor {
   /** Callback notified when the control loses focus or is touched. */
   private onTouched: () => void = () => {};
 
-  constructor() {
-    effect(() => {
-      const manual = this.checked();
-      if (manual !== undefined) {
-        this._value.set(manual);
-      }
-    });
-  }
-
   /** Sets the value from the form control. */
   writeValue(value: any): void {
-    this._value.set(!!value);
+    this.checked.set(!!value);
   }
 
   /** Registers the callback invoked on value changes (ControlValueAccessor). */
@@ -155,10 +154,12 @@ export class ToggleComponent implements ControlValueAccessor {
     this._disabled.set(isDisabled);
   }
 
-  /**
-   * Inverts the current value (unless disabled), notifies the form control,
-   * marks the control as touched and emits `checkedChange`.
-   */
+  /** Marks the control as touched when focus leaves it. */
+  onBlur(): void {
+    this.onTouched();
+    this.touch.emit();
+  }
+
   /** Space/Enter toggles the focused switch or checkbox. */
   onKeydown(event: KeyboardEvent): void {
     if (event.key === ' ' || event.key === 'Enter') {
@@ -167,12 +168,15 @@ export class ToggleComponent implements ControlValueAccessor {
     }
   }
 
+  /**
+   * Inverts the current value (unless disabled), notifies the form control and
+   * marks the control as touched. The `checked` model emits `checkedChange`.
+   */
   toggle(): void {
     if (this.isDisabled()) return;
-    const newValue = !this._value();
-    this._value.set(newValue);
+    const newValue = !this.checked();
+    this.checked.set(newValue);
     this.onChange(newValue);
     this.onTouched();
-    this.checkedChange.emit(newValue);
   }
 }

@@ -3,6 +3,7 @@ import { ToggleComponent } from '@shirkasoft/ui-components/toggle';
 
 
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormField, form } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -10,7 +11,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-toggle',
   standalone: true,
-  imports: [ToggleComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
+  imports: [ToggleComponent, ReactiveFormsModule, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -32,6 +33,20 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             <shk-toggle [label]="'toggle.simpleCheckbox' | transloco" mode="checkbox" />
             <shk-toggle [label]="'toggle.activeCheckbox' | transloco" [checked]="true" mode="checkbox" />
             <shk-toggle [label]="'toggle.disabledCheckbox' | transloco" [checked]="false" [disabled]="true" mode="checkbox" />
+          </div>
+        </showcase-example>
+
+        <showcase-example [title]="'toggle.signalForms' | transloco" [snippets]="usageSignalForms">
+          <div class="space-y-4 w-full">
+            <div class="flex flex-col gap-4">
+              <shk-toggle [formField]="signalForm.notifications" mode="toggle" [label]="'toggle.notifications' | transloco" />
+              <shk-toggle [formField]="signalForm.marketing" mode="checkbox" [label]="'toggle.marketing' | transloco" />
+            </div>
+            <div class="text-sm _shk-text-surface-400 space-y-1">
+              <div>notifications <code class="_shk-text-primary">{{ signalModel().notifications }}</code></div>
+              <div>marketing <code class="_shk-text-primary">{{ signalModel().marketing }}</code></div>
+            </div>
+            <span class="text-xs _shk-text-surface-400">{{ 'toggle.signalHint' | transloco }}</span>
           </div>
         </showcase-example>
 
@@ -61,6 +76,10 @@ export class TogglePage {
 
   lastChange = signal('');
 
+  /** Signal Forms model: both controls write into this signal. */
+  signalModel = signal({ notifications: true, marketing: false });
+  signalForm = form(this.signalModel);
+
   usageToggle: ShowcaseSnippet[] = [
     {
       file: 'app.component.html',
@@ -76,6 +95,21 @@ export class TogglePage {
       code: `<shk-toggle label="Checkbox simple" mode="checkbox" />
 <shk-toggle label="Checkbox activo" [checked]="true" mode="checkbox" />
 <shk-toggle label="Checkbox deshabilitado" [checked]="false" [disabled]="true" mode="checkbox" />`,
+    },
+  ];
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { form } from '@angular/forms/signals';
+
+signalModel = signal({ notifications: true, marketing: false });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-toggle [formField]="signalForm.notifications" mode="toggle" label="Notificaciones" />
+<shk-toggle [formField]="signalForm.marketing" mode="checkbox" label="Marketing" />`,
     },
   ];
 

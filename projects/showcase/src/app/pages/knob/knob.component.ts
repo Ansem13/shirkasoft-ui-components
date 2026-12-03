@@ -3,6 +3,7 @@ import { KnobComponent } from '@shirkasoft/ui-components/knob';
 
 
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormField, form } from '@angular/forms/signals';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -10,7 +11,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
 @Component({
   selector: 'showcase-knob',
   standalone: true,
-  imports: [KnobComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
+  imports: [KnobComponent, ReactiveFormsModule, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -45,6 +46,20 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           </div>
         </showcase-example>
 
+        <showcase-example [title]="'knob.signalForms' | transloco" [snippets]="snippetsSignalForms">
+          <div class="flex flex-col items-center gap-3 w-full">
+            <shk-knob
+              [formField]="signalForm.volume"
+              [size]="120"
+              valueColor="#10b981"
+            />
+            <div class="text-sm _shk-text-surface-400">
+              {{ 'knob.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().volume }}</code>
+            </div>
+            <span class="text-xs _shk-text-surface-400">{{ 'knob.signalHint' | transloco }}</span>
+          </div>
+        </showcase-example>
+
         <showcase-example [title]="'knob.forms' | transloco" [snippets]="snippetsForms">
           <div class="flex flex-wrap items-start justify-center gap-8 w-full">
             <div class="flex flex-col items-center gap-3">
@@ -69,6 +84,24 @@ export class KnobPage {
   scoreCtrl = new FormControl<number>(7.5);
   percentCtrl = new FormControl<number>(65);
   value = signal(45);
+
+  /** Signal Forms model: the knob writes directly into this signal. */
+  signalModel = signal({ volume: 60 });
+  signalForm = form(this.signalModel);
+
+  snippetsSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `import { form } from '@angular/forms/signals';
+
+signalModel = signal({ volume: 60 });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-knob [formField]="signalForm.volume" [size]="120" />`,
+    },
+  ];
 
   snippetsForms: ShowcaseSnippet[] = [
     {

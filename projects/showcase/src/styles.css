@@ -3,9 +3,14 @@
  * Tailwind 4 is used ONLY by the showcase (demo site). The published library
  * (projects/ui-components) is pure CSS + --shk-* custom properties and never
  * ships Tailwind.
+ *
+ * The showcase imports `tokens.css` (custom properties + hand-written
+ * utilities) instead of `theme.css`, because Tailwind already generates the
+ * library utility classes from the templates listed in the `@source` rules
+ * below. Importing `theme.css` here would ship `baseline.css` a second time.
  */
-@import 'tailwindcss';
-@import '../../ui-components/src/theme.css';
+@import 'tailwindcss' source(none);
+@import '../../ui-components/src/tokens.css';
 @import '../../ui-components/src/themes/ocean.css';
 @import '../../ui-components/src/themes/violet.css';
 @import '../../ui-components/src/themes/sunset.css';
@@ -30,6 +35,7 @@
   --color-primary-950: var(--shk-primary-950);
 }
 
-/* Explicit sources: only the showcase. The library ships its own compiled
- * CSS baseline, so scanning it here would duplicate every utility. */
+/* Explicit sources: the showcase and the library templates. One Tailwind pass
+ * emits each utility once, so the library baseline is not duplicated. */
 @source './app/**/*.{html,ts}';
+@source '../../ui-components/**/*.{html,ts}';
