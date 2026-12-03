@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, VERSION, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ShkIconDirective } from '@shirkasoft/ui-components/icons';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
@@ -323,7 +323,8 @@ export class HomePage {
   private transloco = inject(TranslocoService);
 
   protected pkg = pkg;
-  protected ngVersion = '22';
+  /** Angular major this site was built with (21 on the 1.x line, 22 on 2.x). */
+  protected ngVersion = VERSION.major;
   protected LucideSparkles = LucideSparkles;
   protected LucideRocket = LucideRocket;
   protected LucideCopy = LucideCopy;
