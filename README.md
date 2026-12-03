@@ -23,15 +23,17 @@ Angular 22 UI component library built with **standalone components**, **Angular 
 
 ### Angular compatibility
 
-| Angular version | Library line                              |
-| --------------- | ----------------------------------------- |
-| 22.3+           | `2.x` (current)                           |
-| 21.x            | `1.x` — last release: **`1.13.18`**       |
+| Angular version | Library line | npm dist-tag      | Docs                                  |
+| --------------- | ------------ | ----------------- | ------------------------------------- |
+| 22.3+           | `2.x`        | `latest`, `ng22`  | https://ui-library.shirkasoft.com/    |
+| 21.2+           | `1.x`        | `ng21`            | https://ui-library.shirkasoft.com/v1/ |
 
-Version 2.0 does **not** support Angular 21. If your app is still on Angular 21, pin the `1.x` line:
+Both lines get the same features (configuration, theme picker, themes, pure
+CSS…) and fixes; each one is built and tested with its own Angular major. If
+your app is on Angular 21:
 
 ```bash
-pnpm add shirkasoft-ui-components@1.13.18
+pnpm add shirkasoft-ui-components@ng21
 ```
 
 ## Installation

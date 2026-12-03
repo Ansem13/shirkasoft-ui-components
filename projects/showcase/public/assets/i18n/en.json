@@ -152,7 +152,7 @@
     "launchTitle": "Angular 22, four themes and zero Tailwind",
     "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-made color themes and pure CSS driven by --shk variables, with no Tailwind in the library.",
     "launchCta": "See what's new",
-    "launchNote": "Still on Angular 21? Use the 1.x line (latest: 1.13.18).",
+    "launchNote": "Still on Angular 21? Install shirkasoft-ui-components@ng21 (1.x line): it has the same features.",
     "whatsNew": "What's new in 2.0",
     "whatsNewSubtitle": "What changes when moving from 1.x to 2.0.",
     "whatsNewItems": {
@@ -270,7 +270,7 @@
     "activated": "Activated",
     "deactivated": "Deactivated",
     "signalForms": "With Signal Forms",
-    "signalHint": "Angular 22 · bound with [formField]",
+    "signalHint": "Signal Forms · bound with [formField]",
     "notifications": "Notifications",
     "marketing": "Marketing"
   },
@@ -841,7 +841,7 @@
     "forms": "With reactive forms",
     "value": "Value:",
     "signalForms": "With Signal Forms",
-    "signalHint": "Angular 22 · bound with [formField]"
+    "signalHint": "Signal Forms · bound with [formField]"
   },
   "tabs": {
     "desc": "Tabs with projected content and active value binding.",
