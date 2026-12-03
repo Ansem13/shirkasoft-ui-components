@@ -147,7 +147,6 @@
     }
   },
   "home": {
-    "tag": "{{version}} · Tree-shakable",
     "launchBadge": "La 2.0 ha llegado!!",
     "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
     "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",

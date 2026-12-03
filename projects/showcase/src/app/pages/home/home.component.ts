@@ -1,11 +1,10 @@
-import { Component, VERSION, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ShkIconDirective } from '@shirkasoft/ui-components/icons';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
 
 import { NotificationService } from '@shirkasoft/ui-components/notification';
 
-import { TagComponent } from '@shirkasoft/ui-components/tag';
 
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -58,7 +57,7 @@ interface Feature {
 @Component({
   selector: 'showcase-home',
   standalone: true,
-  imports: [ShkIconDirective, ButtonComponent, TagComponent, TranslocoModule],
+  imports: [ShkIconDirective, ButtonComponent, TranslocoModule],
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       @if (showAnnouncements) {
@@ -82,17 +81,6 @@ interface Feature {
             alt="Shirkasoft"
             class="w-20 h-20 rounded-3xl ring-1 ring-black/5 dark:ring-white/10 shadow-xl shadow-black/5"
           />
-        </div>
-
-        <div class="relative flex justify-center mb-6">
-          <shk-tag
-            severity="success"
-            [rounded]="true"
-            [icon]="LucideSparkles"
-            styleClass="px-3 py-1 text-xs"
-          >
-            Angular {{ 'home.tag' | transloco: { version: ngVersion } }}
-          </shk-tag>
         </div>
 
         <h1 class="relative text-4xl sm:text-6xl font-bold tracking-tight _shk-text-surface-900">
@@ -328,8 +316,6 @@ export class HomePage {
   private transloco = inject(TranslocoService);
 
   protected pkg = pkg;
-  /** Angular major this site was built with (21 on the 1.x line, 22 on 2.x). */
-  protected ngVersion = VERSION.major;
   /** Launch announcement and "what's new" are shown only on the line being launched. */
   protected readonly showAnnouncements = CURRENT_VERSION.announcements;
   protected LucideSparkles = LucideSparkles;
