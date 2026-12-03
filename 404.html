@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shirkasoft UI Components</title>
+<script>
+  var path = location.pathname;
+  var base = /^\/v\d+\//.test(path) ? path.match(/^\/v\d+\//)[0] : '/';
+  location.replace(base + '?redirect=' + encodeURIComponent(path.slice(base.length) + location.search + location.hash));
+</script>
