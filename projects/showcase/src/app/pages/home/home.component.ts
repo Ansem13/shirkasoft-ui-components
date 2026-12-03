@@ -409,14 +409,17 @@ export class HomePage {
     },
   ];
 
-  installCommands = ['npm install shirkasoft-ui-components', 'pnpm add shirkasoft-ui-components'];
+  /** Install commands for this site's line (`@ng21` on 1.x, plain/latest on 2.x). */
+  private readonly packageSpec =
+    'shirkasoft-ui-components' + (CURRENT_VERSION.npmTag ? '@' + CURRENT_VERSION.npmTag : '');
+  installCommands = [`npm install ${this.packageSpec}`, `pnpm add ${this.packageSpec}`];
 
   openGithub() {
-    window.open('https://github.com/Ansem13/shirkasoft-ui-components-code', '_blank');
+    window.open('https://github.com/Ansem13/shirkasoft-ui-components', '_blank');
   }
 
   openReleases() {
-    window.open('https://github.com/Ansem13/shirkasoft-ui-components-code/releases', '_blank');
+    window.open('https://github.com/Ansem13/shirkasoft-ui-components/releases', '_blank');
   }
 
   go(path: string) {
