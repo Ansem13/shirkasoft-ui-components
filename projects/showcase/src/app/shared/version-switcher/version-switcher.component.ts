@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { CURRENT_VERSION_ID, SHOWCASE_VERSIONS } from '../versions';
+import { CURRENT_VERSION, SHOWCASE_VERSIONS } from '../versions';
 
 /**
  * Release-line selector (like PrimeNG's): every option links to the separate
@@ -60,8 +60,7 @@ export class VersionSwitcherComponent {
   readonly label = input('Versión');
 
   protected readonly versions = SHOWCASE_VERSIONS;
-  protected readonly current =
-    SHOWCASE_VERSIONS.find((v) => v.id === CURRENT_VERSION_ID) ?? SHOWCASE_VERSIONS[0];
+  protected readonly current = CURRENT_VERSION;
   protected readonly open = signal(false);
 
   protected onDocumentPointerDown(event: PointerEvent): void {

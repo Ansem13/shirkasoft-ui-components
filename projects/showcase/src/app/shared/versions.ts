@@ -15,12 +15,21 @@ export interface ShowcaseVersion {
   angular: string;
   /** Path of its site on the same host. */
   path: string;
+  /**
+   * Shows the launch announcement (top strip, "has arrived" section and
+   * "what's new") on its home page. Only the line being launched has one.
+   */
+  announcements: boolean;
 }
 
 export const SHOWCASE_VERSIONS: readonly ShowcaseVersion[] = [
-  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/' },
-  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/' },
+  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/', announcements: true },
+  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/', announcements: false },
 ];
 
 /** Release line of the site built from this branch. */
 export const CURRENT_VERSION_ID = 'v1';
+
+/** The line of this site. */
+export const CURRENT_VERSION: ShowcaseVersion =
+  SHOWCASE_VERSIONS.find((v) => v.id === CURRENT_VERSION_ID) ?? SHOWCASE_VERSIONS[0];

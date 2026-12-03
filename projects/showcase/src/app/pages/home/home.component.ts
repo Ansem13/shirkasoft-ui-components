@@ -40,6 +40,7 @@ import {
   LucideSparkles,
 } from '@shirkasoft/ui-components/icons';
 import pkg from '../../../../../../package.json';
+import { CURRENT_VERSION } from '../../shared/versions';
 
 interface Card {
   path: string;
@@ -60,14 +61,16 @@ interface Feature {
   imports: [ShkIconDirective, ButtonComponent, TagComponent, TranslocoModule],
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-      <!-- 2.0 announcement strip -->
-      <div
-        class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-sm sm:text-base font-semibold"
-      >
-        <span class="font-semibold">{{ 'home.launchBadge' | transloco }}</span>
-        <span class="opacity-60 hidden sm:inline">·</span>
-        <span class="opacity-90 hidden sm:inline">{{ 'home.launchTitle' | transloco }}</span>
-      </div>
+      @if (showAnnouncements) {
+        <!-- 2.0 announcement strip -->
+        <div
+          class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-sm sm:text-base font-semibold"
+        >
+          <span class="font-semibold">{{ 'home.launchBadge' | transloco }}</span>
+          <span class="opacity-60 hidden sm:inline">·</span>
+          <span class="opacity-90 hidden sm:inline">{{ 'home.launchTitle' | transloco }}</span>
+        </div>
+      }
 
       <!-- Hero -->
       <section class="relative text-center pt-12 sm:pt-16 pb-10">
@@ -124,7 +127,8 @@ interface Feature {
         </div>
       </section>
 
-      <!-- 2.0 launch -->
+      <!-- 2.0 launch (only on the line being launched) -->
+      @if (showAnnouncements) {
       <section
         id="whats-new"
         class="relative my-10 rounded-3xl border _shk-border _shk-bg-surface-50 overflow-hidden"
@@ -202,6 +206,7 @@ interface Feature {
           </div>
         </div>
       </section>
+      }
 
       <!-- Version -->
       <section class="relative my-8 flex justify-center">
@@ -325,6 +330,8 @@ export class HomePage {
   protected pkg = pkg;
   /** Angular major this site was built with (21 on the 1.x line, 22 on 2.x). */
   protected ngVersion = VERSION.major;
+  /** Launch announcement and "what's new" are shown only on the line being launched. */
+  protected readonly showAnnouncements = CURRENT_VERSION.announcements;
   protected LucideSparkles = LucideSparkles;
   protected LucideRocket = LucideRocket;
   protected LucideCopy = LucideCopy;
