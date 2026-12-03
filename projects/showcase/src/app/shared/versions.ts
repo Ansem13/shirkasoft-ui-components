@@ -20,11 +20,13 @@ export interface ShowcaseVersion {
    * "what's new") on its home page. Only the line being launched has one.
    */
   announcements: boolean;
+  /** npm dist-tag to install this line (empty = `latest`). */
+  npmTag: string;
 }
 
 export const SHOWCASE_VERSIONS: readonly ShowcaseVersion[] = [
-  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/', announcements: true },
-  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/', announcements: false },
+  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/', announcements: true, npmTag: '' },
+  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/', announcements: false, npmTag: 'ng21' },
 ];
 
 /** Release line of the site built from this branch. */

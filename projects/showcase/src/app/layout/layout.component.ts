@@ -98,7 +98,7 @@ interface NavItem {
             <span>v{{ pkg.version }}</span>
             <span>·</span>
             <a
-              href="https://github.com/Ansem13/shirkasoft-ui-components-code"
+              href="https://github.com/Ansem13/shirkasoft-ui-components"
               target="_blank"
               class="hover:_shk-text-primary-700"
               >GitHub</a
