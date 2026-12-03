@@ -3,7 +3,7 @@ name: Lighthouse CI
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, master]
+    branches: [main, master, '1.x']
 
 permissions:
   contents: read

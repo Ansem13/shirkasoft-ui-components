@@ -55,7 +55,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             [activeItemId]="activeId()"
             [title]="'sidebar.appTitle' | transloco"
             [subtitle]="'sidebar.controlPanel' | transloco"
-            logo="/logo-sh.png"
+            logo="logo-sh.png"
             [defaultExpanded]="['products']"
             (itemClick)="onItemClick($event)"
             [class.sidebar-preview-closed]="!mobileOpen()"

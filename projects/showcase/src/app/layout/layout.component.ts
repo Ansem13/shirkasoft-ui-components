@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
 import { ShkThemeService } from '@shirkasoft/ui-components/theme';
 import { ThemePickerComponent } from '@shirkasoft/ui-components/theme-picker';
+import { VersionSwitcherComponent } from '../shared/version-switcher/version-switcher.component';
 
 import { NotificationComponent } from '@shirkasoft/ui-components/notification';
 import { VisitCounterService } from '../shared/visit-counter.service';
@@ -26,6 +27,7 @@ interface NavItem {
     ModalComponent,
     NotificationComponent,
     ThemePickerComponent,
+    VersionSwitcherComponent,
     TranslocoModule,
   ],
   template: `
@@ -152,6 +154,8 @@ interface NavItem {
           </div>
 
           <div class="flex items-center gap-2">
+            <showcase-version-switcher [label]="'layout.version' | transloco" />
+
             <div
               class="flex items-center rounded-lg overflow-hidden border _shk-border text-xs font-semibold"
             >

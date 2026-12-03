@@ -6,6 +6,16 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
+    // GitHub Pages deep links: 404.html sends /v1/table to /v1/?redirect=table;
+    // restore the real URL before the router starts.
+    (function () {
+      var match = /[?&]redirect=([^&]*)/.exec(location.search);
+      if (match) {
+        history.replaceState(null, '', new URL(decodeURIComponent(match[1]), document.baseURI).href);
+      }
+    })();
+  </script>
+  <script>
     // Apply the stored theme/scheme before first paint to avoid a flash.
     (function () {
       try {

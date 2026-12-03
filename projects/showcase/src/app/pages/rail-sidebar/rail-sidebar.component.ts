@@ -56,7 +56,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             [(collapsed)]="collapsed"
             [activeLang]="transloco.getActiveLang()"
             appName=" Shirkasoft UI Components"
-            logo="/logo-sh.png"
+            logo="logo-sh.png"
             [logoutTooltip]="'sidebar.logout' | transloco"
             class="h-[560px]"
             (sectionSelected)="onSectionSelected($event)"

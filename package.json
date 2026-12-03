@@ -7,6 +7,7 @@
     "build": "ng build ui-components",
     "watch": "ng build ui-components --watch --configuration development",
     "build:showcase": "ng build showcase",
+    "deploy:showcase": "bash scripts/deploy-showcase.sh",
     "build:baseline": "node scripts/build-library-baseline.mjs",
     "build:icons": "node scripts/generate-icons.mjs",
     "build:showcase:stats": "ng build showcase --configuration production --stats-json",
@@ -14,8 +15,7 @@
     "lighthouse": "npx --yes @lhci/cli@0.14.0 autorun",
     "serve": "ng serve showcase",
     "version:patch": "bash scripts/bump-version.sh patch",
-    "version:minor": "bash scripts/bump-version.sh minor",
-    "version:major": "bash scripts/bump-version.sh major"
+    "version:minor": "bash scripts/bump-version.sh minor"
   },
   "packageManager": "pnpm@12.25.1",
   "dependencies": {

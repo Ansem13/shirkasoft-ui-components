@@ -92,6 +92,7 @@
   "layout": {
     "components": "Components",
     "root": "Shirkasoft UI Components",
+    "version": "Versión",
     "lightMode": "Modo claro",
     "darkMode": "Modo oscuro",
     "createdBy": "Creado por",

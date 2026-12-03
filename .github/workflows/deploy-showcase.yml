@@ -1,20 +1,24 @@
 name: Deploy Showcase
 
+# One documentation site per release line, on the same GitHub Pages site:
+#   main → /  (2.x, Angular 22)      1.x → /v1/  (1.x, Angular 21)
+# scripts/deploy-showcase.sh replaces only its own folder in gh-pages.
 on:
   push:
-    branches: [main, master]
+    branches: [main, '1.x']
   workflow_dispatch:
-    inputs:
-      base-href:
-        description: 'Base href for deployment'
-        required: false
-        default: './'
+
+permissions:
+  contents: write
+
+# Both lines push to gh-pages: run one deploy at a time.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -26,25 +30,12 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy this line's showcase
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          bash scripts/deploy-showcase.sh --push
         env:
-          npm_config_minimum_release_age: 0
-
-      - name: Build library
-        run: pnpm build
-
-      - name: Build showcase
-        run: npx ng build showcase --base-href "${{ github.event.inputs.base-href || './' }}" --configuration production
-
-      - name: Copy index.html as 404.html for SPA routing
-        run: cp dist/showcase/browser/index.html dist/showcase/browser/404.html
-
-      - name: Deploy showcase to public repo
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.GH_PAT }}
-          external_repository: Ansem13/shirkasoft-ui-components
-          publish_dir: ./dist/showcase/browser
-          force_orphan: true
-          user_name: 'github-actions[bot]'
-          user_email: 'github-actions[bot]@users.noreply.github.com'
+          RELEASE_BRANCH: ${{ github.ref_name }}

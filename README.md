@@ -36,10 +36,17 @@ pnpm add shirkasoft-ui-components@1.13.18
 
 ## Installation
 
+There is one release line per Angular major, each with its own npm dist-tag and
+documentation site:
+
+| Line  | Angular | Install                                    | Docs                                    |
+| ----- | ------- | ------------------------------------------ | --------------------------------------- |
+| `2.x` | 22      | `npm install shirkasoft-ui-components`     | https://ui-library.shirkasoft.com/      |
+| `1.x` | 21      | `npm install shirkasoft-ui-components@ng21`| https://ui-library.shirkasoft.com/v1/   |
+
 ```bash
-pnpm add shirkasoft-ui-components
-# or
-npm install shirkasoft-ui-components
+pnpm add shirkasoft-ui-components          # Angular 22 (latest / @ng22)
+pnpm add shirkasoft-ui-components@ng21     # Angular 21
 ```
 
 ### Peer Dependencies
@@ -1543,42 +1550,32 @@ and you do not need `pnpm build` or `pnpm watch` while developing. Production
 showcase builds (`pnpm build:showcase`) still resolve the packaged `dist/`
 output, so run `pnpm build` first for those.
 
-### Versioning
+### Versioning and release lines
+
+Each supported Angular major has its own branch, npm major, dist-tag and docs:
+
+| Branch | npm  | Angular | npm dist-tags     | Showcase | Support                                  |
+| ------ | ---- | ------- | ----------------- | -------- | ---------------------------------------- |
+| `main` | 2.x  | 22      | `latest`, `ng22`  | `/`      | Active                                   |
+| `1.x`  | 1.x  | 21      | `ng21`            | `/v1/`   | Until Angular 21 reaches end of support  |
+
+Both lines get the same features and fixes: land a change on one branch and
+`git cherry-pick` it onto the other (code is kept compatible with both majors).
+The scripts read the current branch and refuse to cross lines:
 
 ```bash
-pnpm version:patch   # 2.0.0 → 2.0.1 (creates commit + tag locally)
-pnpm version:minor   # 2.0.0 → 2.1.0
-pnpm version:major   # 2.0.0 → 3.0.0
+pnpm version:patch      # 2.0.0 → 2.0.1 on main, 1.14.0 → 1.14.1 on 1.x (commit + git tag)
+pnpm version:minor      # 2.0.0 → 2.1.0
+git push origin <branch> --follow-tags
 ```
 
-### Release lines
-
-| Line    | Angular | Status                                     |
-| ------- | ------- | ------------------------------------------ |
-| `2.x`   | 22.3+   | Active development.                        |
-| `1.x`   | 21.x    | Frozen at `1.13.18`; fixes only if critical.|
-
-When releasing from the `1.x` branch, publish with the npm dist-tag `angular21` so
-Angular 21 users can install `shirkasoft-ui-components@angular21` without touching
-the default `latest` tag.
+There is no `version:major`: a new Angular major gets a new branch and line.
 
 ### Performance
 
 Bundle sizes, the before/after comparison and the measurement methodology live
 in [PERFORMANCE.md](./PERFORMANCE.md). The showcase is **zoneless**: there is no
 `zone.js` polyfill, and every component uses `OnPush` + signals.
-
-### Push code (without publishing)
-
-```bash
-git push origin main
-```
-
-### Push code + publish to npm
-
-```bash
-git push origin main --tags
-```
 
 ---
 
@@ -1588,13 +1585,23 @@ git push origin main --tags
 
 | Workflow            | Trigger                                       | Description                                                               |
 | ------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
-| **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
-| **Deploy Showcase** | Push to `main`/`master` or manual             | Builds library + showcase, deploys to GitHub Pages public repo            |
+| **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds the library and publishes it with its line's dist-tag (`latest`+`ng22` for 2.x, `ng21` for 1.x) |
+| **Deploy Showcase** | Push to `main` or `1.x`, or manual             | Builds the line's showcase and deploys it to its gh-pages folder (`/` or `/v1/`), keeping the other |
 | **Lighthouse CI**   | Pull request or manual                        | Audits the production build (LCP, CLS, TBT) and fails on regressions      |
 
 The showcase deployment publishes `projects/showcase/public/README.md` next to
 the site, so the public deploy repository always shows the changelog of the
 version that is online.
+
+The workflows need the `NPM_TOKEN` repository secret; the deploy uses the
+built-in `GITHUB_TOKEN`.
+
+### Manual deploy of the showcase
+
+```bash
+pnpm deploy:showcase            # builds this line's site and commits it to the local gh-pages branch
+pnpm deploy:showcase -- --push  # … and pushes it
+```
 
 ### Manual publish (without GitHub Actions)
 
