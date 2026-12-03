@@ -1573,6 +1573,13 @@ git push origin <branch> --follow-tags
 
 There is no `version:major`: a new Angular major gets a new branch and line.
 
+> **1.x numbering fix.** After `1.3.15`, versions `1.13.16`–`1.13.18` and
+> `1.14.0` were published by mistake (they should have been `1.3.x`/`1.4.0`).
+> They are deprecated and the 1.x line continues at **`1.4.0`**. Because npm
+> orders `1.4.0` below `1.13.x`, apps whose `package.json` has `^1.13.x` or
+> `^1.14.0` will not receive new 1.x releases: change the dependency to
+> `shirkasoft-ui-components@ng21` (or `^1.4.0`).
+
 ### Performance
 
 Bundle sizes, the before/after comparison and the measurement methodology live
