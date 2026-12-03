@@ -148,17 +148,17 @@
   },
   "home": {
     "tag": "{{version}} · Tree-shakable",
-    "launchBadge": "La 1.14 ha llegado!!",
-    "launchTitle": "Lo nuevo de la 2.0, ahora en Angular 21",
-    "launchDesc": "La 1.14 trae a Angular 21 todo lo de la 2.0: configuración, selector de tema, temas de color y CSS puro basado en variables --shk, sin Tailwind en la librería.",
+    "launchBadge": "La 2.0 ha llegado!!",
+    "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
+    "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
     "launchCta": "Ver novedades",
-    "launchNote": "¿Tu app ya usa Angular 22? Pasa a la línea 2.x (shirkasoft-ui-components@latest).",
+    "launchNote": "¿Sigues en Angular 21? Instala shirkasoft-ui-components@ng21 (línea 1.x): tiene las mismas novedades.",
     "whatsNew": "Novedades de la 2.0",
     "whatsNewSubtitle": "Lo que cambia al pasar de 1.x a 2.0.",
     "whatsNewItems": {
       "angular22": {
-        "title": "Angular 21.2",
-        "desc": "Las mismas funcionalidades que la 2.x, compiladas y probadas con Angular 21.2 y TypeScript 5.9."
+        "title": "Angular 22.3",
+        "desc": "Nuevo toolchain, TypeScript 6, plantillas más estrictas (strictUnclaimedEventNames) y standalone por defecto."
       },
       "themes": {
         "title": "Cuatro temas de color",
