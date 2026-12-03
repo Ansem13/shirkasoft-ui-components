@@ -1,6 +1,6 @@
 <div class="relative mb-4">
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] mb-1">
+    <div class="text-sm font-medium _shk-text-surface-700 mb-1">
       {{ label() }}
     </div>
   }
@@ -35,7 +35,7 @@
         tabindex="-1"
         [disabled]="isDisabled()"
         (click)="toggle()"
-        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
+        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
         [attr.aria-label]="texts().open"
       >
         @if (timeOnly()) {

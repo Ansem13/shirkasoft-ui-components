@@ -1,4 +1,4 @@
-import { InjectionToken, Provider } from '@angular/core';
+import { InjectionToken } from '@angular/core';
 
 /** Built-in theme packs shipped with the library. */
 export type ShkThemeName = 'default' | 'ocean' | 'violet' | 'sunset' | (string & {});
@@ -40,19 +40,3 @@ export const SHK_THEME_CONFIG = new InjectionToken<ResolvedShkThemeConfig>('SHK_
   providedIn: 'root',
   factory: () => DEFAULT_SHK_THEME_CONFIG,
 });
-
-/**
- * Configures the theme system.
- *
- * ```ts
- * bootstrapApplication(App, {
- *   providers: [provideShkTheme({ defaultTheme: 'ocean', defaultScheme: 'dark' })],
- * });
- * ```
- */
-export function provideShkTheme(config: ShkThemeConfig = {}): Provider {
-  return {
-    provide: SHK_THEME_CONFIG,
-    useValue: { ...DEFAULT_SHK_THEME_CONFIG, ...config },
-  };
-}

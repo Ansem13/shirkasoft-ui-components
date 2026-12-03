@@ -1,0 +1,15 @@
+/* Development (ng serve): compile the library from its sources instead of
+ * dist/, so library edits reload instantly and rebuilding the package
+ * (which wipes dist/ui-components) never breaks the running dev server.
+ * Production builds keep tsconfig.app.json and test the packaged output. */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "shirkasoft-ui-components": ["../ui-components/src/index.ts"],
+      "shirkasoft-ui-components/*": ["../ui-components/*"],
+      "@shirkasoft/ui-components": ["../ui-components/src/index.ts"],
+      "@shirkasoft/ui-components/*": ["../ui-components/*"]
+    }
+  }
+}

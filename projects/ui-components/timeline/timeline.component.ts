@@ -16,7 +16,7 @@ import {
   LucideUserRound,
   LucideUtensils,
 } from 'shirkasoft-ui-components/icons';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { getIcon as getIconFromCentral, isIconResolver } from 'shirkasoft-ui-components/utils';
 
 /**
  * Shirkasoft UI Components.
@@ -38,7 +38,7 @@ export interface TimelineSubItem {
   subtitle?: string;
   /** Used to look up icon / color in `iconMap` and `iconColors`. */
   type?: string;
-  /** Overrides the resolved icon (name or component). */
+  /** Overrides the resolved icon (registered name or `IconNode` data). */
   icon?: string | any;
   /** Hex background for the icon box (fallback). */
   color?: string;
@@ -132,7 +132,7 @@ export const DEFAULT_SUPPLIER_ICON_COLORS: Record<
   other: { bg: '#e0fbfc', text: '#293241' },
 };
 
-/** Maps a sub-item `type` to a lucide icon component. */
+/** Maps a sub-item `type` to its icon data (`IconNode`). */
 export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
   accommodation: LucideHotel,
   air_tickets: LucideTicket,
@@ -242,7 +242,7 @@ export class TimelineComponent {
   subItemActions = input<TimelineSubItemAction[]>([]);
 
   // ---------- Sub-item icon mapping ----------
-  /** Maps a sub-item `type` to a lucide icon (name or component). */
+  /** Maps a sub-item `type` to an icon (registered name or `IconNode` data). */
   iconMap = input<{ [type: string]: string | any }>({});
   /** Maps a sub-item `type` to its icon-box colors. */
   iconColors = input<{ [type: string]: { bg: string; text: string } }>({});
@@ -336,13 +336,7 @@ export class TimelineComponent {
 
   getItemActionIconName(action: TimelineItemAction, item: TimelineItem): any {
     const icon = action.icon;
-    if (typeof icon === 'function') {
-      if (icon.prototype === undefined) {
-        return icon(item);
-      }
-      return icon;
-    }
-    return icon;
+    return isIconResolver(icon) ? icon(item) : icon;
   }
 
   getItemActionClass(action: TimelineItemAction, item: TimelineItem): string {
@@ -365,13 +359,7 @@ export class TimelineComponent {
 
   getSubItemActionIconName(action: TimelineSubItemAction, item: TimelineItem, sub: TimelineSubItem): any {
     const icon = action.icon;
-    if (typeof icon === 'function') {
-      if (icon.prototype === undefined) {
-        return icon(item, sub);
-      }
-      return icon;
-    }
-    return icon;
+    return isIconResolver(icon) ? icon(item, sub) : icon;
   }
 
   isSubItemActionVisible(action: TimelineSubItemAction, item: TimelineItem, sub: TimelineSubItem): boolean {

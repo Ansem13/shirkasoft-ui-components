@@ -1,4 +1,4 @@
-import { Directive, ElementRef, effect, inject, input } from '@angular/core';
+import { Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
 
 /** A single SVG child of an icon: `[tag, attributes?]`. */
 export type IconNode = ReadonlyArray<readonly [string, Readonly<Record<string, string | number>>?]>;
@@ -52,11 +52,16 @@ export class ShkIconDirective {
       svg.setAttribute('stroke-linecap', 'round');
       svg.setAttribute('stroke-linejoin', 'round');
 
+      this.syncAriaHidden();
+
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       if (!node) return;
 
+      // Use the element's own document instead of the global one so the
+      // directive also works during server-side rendering.
+      const doc = svg.ownerDocument;
       for (const [tag, attrs] of node) {
-        const child = document.createElementNS(SVG_NS, tag);
+        const child = doc.createElementNS(SVG_NS, tag);
         if (attrs) {
           for (const [name, value] of Object.entries(attrs)) {
             child.setAttribute(name, String(value));
@@ -65,5 +70,35 @@ export class ShkIconDirective {
         svg.appendChild(child);
       }
     });
+
+    // Attribute bindings such as `[attr.aria-label]` may land after the first
+    // effect run; re-check once the first render has completed.
+    afterNextRender(() => this.syncAriaHidden());
+  }
+
+  /** True while `aria-hidden` on the host was set by this directive. */
+  private ownsAriaHidden = false;
+
+  /**
+   * Decorative by default (same as @lucide/angular): hide the icon from
+   * assistive tech unless it is labelled or has a role. Never touches an
+   * `aria-hidden` the consumer set themselves.
+   */
+  private syncAriaHidden(): void {
+    const svg = this.svg;
+    const labelled =
+      svg.hasAttribute('aria-label') ||
+      svg.hasAttribute('aria-labelledby') ||
+      svg.hasAttribute('role');
+
+    if (labelled) {
+      if (this.ownsAriaHidden) {
+        svg.removeAttribute('aria-hidden');
+        this.ownsAriaHidden = false;
+      }
+    } else if (!svg.hasAttribute('aria-hidden')) {
+      svg.setAttribute('aria-hidden', 'true');
+      this.ownsAriaHidden = true;
+    }
   }
 }

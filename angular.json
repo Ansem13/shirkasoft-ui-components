@@ -60,6 +60,7 @@
               "outputHashing": "all"
             },
             "development": {
+              "tsConfig": "projects/showcase/tsconfig.app.dev.json",
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true

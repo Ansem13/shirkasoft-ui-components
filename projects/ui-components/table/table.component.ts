@@ -34,7 +34,7 @@ import {
 } from 'shirkasoft-ui-components/icons';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
-import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
+import { getIcon as getIconFromCentral, isIconResolver, PortalDirective } from 'shirkasoft-ui-components/utils';
 
 /** Match modes available in the column filter menu. */
 export type FilterMatchMode =
@@ -710,7 +710,7 @@ export class TableComponent {
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
 
-  /** Maps icon names to lucide components, falling back to a plus icon. */
+  /** Maps icon names to SVG data, falling back to a plus icon. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucidePlus);
 
   /** Icons used directly by the template (not part of the central map). */
@@ -2224,18 +2224,12 @@ export class TableComponent {
   }
 
   /**
-   * Resolves the row action icon: a lucide component, a function returning
-   * the icon name, or a raw string resolved by the central icon map.
+   * Resolves the row action icon: `IconNode` data, a function returning the
+   * icon for the row, or a raw string resolved by the central icon map.
    */
   getRowActionIconName(action: RowAction, rowData: any): any {
     const icon = action.icon;
-    if (typeof icon === 'function') {
-      if (icon.prototype === undefined) {
-        return icon(rowData);
-      }
-      return icon;
-    }
-    return icon;
+    return isIconResolver(icon) ? icon(rowData) : icon;
   }
 
   /** Resolves the CSS class of a row action, static or per-row function. */

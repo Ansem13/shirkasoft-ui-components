@@ -100,6 +100,24 @@ snapshot of the Tailwind utilities used by the templates). If your app already
 generates those utilities — for example a Tailwind 4 app that scans the library
 templates — import `tokens.css` instead and avoid shipping the baseline twice.
 
+The `_shk-*` utilities live in the CSS layer `shk-tokens`, which must sort
+before your utility layer so the templates' `dark:`/`hover:` variants can
+override them. `theme.css` already declares this order. With `tokens.css` and
+Tailwind 4, declare it yourself before the imports:
+
+```css
+@layer theme, base, components, shk-tokens, utilities;
+@import 'tailwindcss';
+@import 'shirkasoft-ui-components/tokens.css';
+```
+
+> **Unlayered app CSS wins.** CSS outside any `@layer` always beats layered
+> rules, whatever the specificity. A global reset such as `button { background: none }`
+> or an unlayered framework stylesheet would override the library's `_shk-*`
+> utilities (the generated `baseline.css` utilities already behaved this way).
+> Put such styles in a layer declared before `shk-tokens`, for example
+> `@layer reset, shk-tokens, shk-utilities;` and wrap them in `@layer reset { … }`.
+
 The theme is based on `--shk-*` CSS variables. To customize colors, override the variables in `:root` (light mode) and `.dark` (dark mode):
 
 ```css
@@ -138,7 +156,11 @@ separate files scoped by a `data-shk-theme` attribute:
 The `shirkasoft-ui-components/theme` entry point exposes `ShkThemeService` and
 `provideShkTheme()`. The service persists the selection in `localStorage`, follows
 `prefers-color-scheme` when the scheme is `system`, and only flips an attribute on
-`<html>` — switching themes never re-renders components.
+`<html>` — switching themes never re-renders components. `provideShkTheme()` also
+applies the stored/default theme during app initialization, so it is active even if
+no component injects `ShkThemeService`. It returns `EnvironmentProviders`, so register
+it in the application (or route/environment) providers — not in a component's
+`providers` array.
 
 ```typescript
 // app.config.ts
@@ -1146,6 +1168,10 @@ interface RailSidebarItem {
 | `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
 | `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
+The mobile hamburger uses `z-index: var(--shk-rail-hamburger-z, 1)`, enough to sit
+above the rail's own content without covering your app's fixed layers. If a positioned
+sibling covers it, raise it: `shk-rail-sidebar { --shk-rail-hamburger-z: 20; }`.
+
 | Output            | Type                   |
 | ----------------- | ---------------------- |
 | `sectionSelected` | `{ key, routerLink? }` |
@@ -1401,6 +1427,12 @@ pnpm lighthouse
 # Watch for library changes
 pnpm watch
 ```
+
+`pnpm serve` compiles the library straight from `projects/ui-components`
+(`projects/showcase/tsconfig.app.dev.json`), so library edits reload instantly
+and you do not need `pnpm build` or `pnpm watch` while developing. Production
+showcase builds (`pnpm build:showcase`) still resolve the packaged `dist/`
+output, so run `pnpm build` first for those.
 
 ### Versioning
 

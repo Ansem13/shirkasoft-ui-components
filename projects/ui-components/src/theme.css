@@ -14,5 +14,10 @@
    `tokens.css` instead to avoid shipping the baseline twice.
    ============================================================ */
 
+/* Layer order: the hand-written `_shk-*` utilities (tokens.css) sort
+   before the generated baseline utilities, so `dark:`/`hover:` variants
+   in the templates can override them. Must come before the imports. */
+@layer shk-tokens, shk-utilities;
+
 @import './tokens.css';
 @import './baseline.css';

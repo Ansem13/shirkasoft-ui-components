@@ -11,13 +11,13 @@ import { TranslocoModule } from '@jsverse/transloco';
         {{ name().charAt(0) }}{{ lastName().charAt(0) }}
       </div>
       <div class="text-center">
-        <div class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ name() }} {{ lastName() }}</div>
+        <div class="text-lg font-semibold _shk-text-surface-800">{{ name() }} {{ lastName() }}</div>
         <div class="text-sm _shk-text-surface-400">{{ email() }}</div>
       </div>
       <div class="w-full space-y-3 pt-2">
         <div class="flex justify-between text-sm">
           <span class="_shk-text-surface-400">{{ 'modalPage.role' | transloco }}</span>
-          <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ role() }}</span>
+          <span class="font-medium _shk-text-surface-700">{{ role() }}</span>
         </div>
         <div class="flex justify-between text-sm">
           <span class="_shk-text-surface-400">{{ 'modalPage.status' | transloco }}</span>
@@ -28,11 +28,11 @@ import { TranslocoModule } from '@jsverse/transloco';
         </div>
         <div class="flex justify-between text-sm">
           <span class="_shk-text-surface-400">{{ 'modalPage.memberSince' | transloco }}</span>
-          <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ since() }}</span>
+          <span class="font-medium _shk-text-surface-700">{{ since() }}</span>
         </div>
         <div class="flex justify-between text-sm">
           <span class="_shk-text-surface-400">{{ 'modalPage.team' | transloco }}</span>
-          <span class="font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">{{ team() }}</span>
+          <span class="font-medium _shk-text-surface-700">{{ team() }}</span>
         </div>
       </div>
     </div>

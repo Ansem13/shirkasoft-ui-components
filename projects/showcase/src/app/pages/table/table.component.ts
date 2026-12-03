@@ -72,7 +72,7 @@ interface User {
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Table</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800">Table</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'tablePage.desc' | transloco }}</p>
       </div>
 

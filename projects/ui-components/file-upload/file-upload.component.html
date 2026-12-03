@@ -1,13 +1,13 @@
 <div class="flex flex-col gap-2">
   @if (label()) {
-    <label class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-300)]">
+    <label class="text-sm font-medium _shk-text-surface-700">
       {{ label() }}
     </label>
   }
 
   @if (canAddMore()) {
     <div
-      class="shk-dropzone relative border-2 border-dashed _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg p-4 transition-colors hover:[border-color:var(--shk-primary-400)] dark:hover:[border-color:var(--shk-primary-500)]"
+      class="shk-dropzone relative border-2 border-dashed _shk-border rounded-lg p-4 transition-colors hover:[border-color:var(--shk-primary-400)] dark:hover:[border-color:var(--shk-primary-500)]"
       [attr.aria-invalid]="errorMessage() ? true : null"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
@@ -27,12 +27,12 @@
         (click)="fileInput.click()"
         [class.drag-over]="isDragOver()"
       >
-        <svg [shkIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle dark:[color:var(--shk-surface-600)]"></svg>
-        <span class="text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-300)]">
+        <svg [shkIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle"></svg>
+        <span class="text-sm _shk-text-surface-700">
           {{ fileUploadText() }}
         </span>
         @if (fileRecommendation()) {
-          <span class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">
+          <span class="text-xs _shk-text-surface-400">
             {{ fileRecommendation() }}
           </span>
         }
@@ -41,7 +41,7 @@
   }
 
   @if (maxReached()) {
-    <div class="text-xs _shk-text-surface-400 dark:[color:var(--shk-surface-500)] text-center py-2">
+    <div class="text-xs _shk-text-surface-400 text-center py-2">
       Máximo {{ maxFiles() }} archivos alcanzado
     </div>
   }
@@ -54,10 +54,10 @@
             <img
               [src]="previewUrl(file)"
               [alt]="file.name"
-              class="w-20 h-20 object-cover rounded-lg _shk-border dark:[border-color:var(--shk-surface-700)]"
+              class="w-20 h-20 object-cover rounded-lg _shk-border"
             />
           } @else {
-            <div class="w-20 h-20 rounded-lg _shk-border dark:[border-color:var(--shk-surface-700)] flex flex-col items-center justify-center _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] gap-1">
+            <div class="w-20 h-20 rounded-lg _shk-border flex flex-col items-center justify-center _shk-bg-surface-50 gap-1">
               <svg [shkIcon]="getIcon('file')" class="w-6 h-6 _shk-text-surface-400"></svg>
               <span class="text-[10px] _shk-text-surface-400 truncate max-w-[70px] px-1 text-center">{{ file.name }}</span>
             </div>
@@ -90,14 +90,14 @@
           @let badge = getExistingBadge(file);
           <div class="relative group w-[80px]">
             <div
-              class="w-20 h-20 rounded-lg border _shk-border dark:[border-color:var(--shk-surface-700)] overflow-hidden cursor-pointer relative"
+              class="w-20 h-20 rounded-lg border _shk-border overflow-hidden cursor-pointer relative"
               (click)="onExistingAction(file)"
               [title]="file.name"
             >
               @if (isExistingImage(file) && file.url) {
                 <img [src]="file.url" [alt]="file.name" class="w-full h-full object-cover" />
               } @else {
-                <div class="w-full h-full flex flex-col items-center justify-center gap-1 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)]">
+                <div class="w-full h-full flex flex-col items-center justify-center gap-1 _shk-bg-surface-50">
                   <svg [shkIcon]="getIcon(badge.icon)" class="w-6 h-6 _shk-text-surface-400"></svg>
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold leading-none" [class]="badge.color">
                     {{ badge.label }}
@@ -124,7 +124,7 @@
           </div>
         } @else {
           @let badge = getExistingBadge(file);
-          <div class="flex items-center gap-2 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-full pl-3 pr-1.5 py-1 text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">
+          <div class="flex items-center gap-2 _shk-bg-surface-50 border _shk-border rounded-full pl-3 pr-1.5 py-1 text-sm _shk-text-surface-700">
             <svg [shkIcon]="getIcon(badge.icon)" class="w-4 h-4 _shk-text-surface-400 shrink-0"></svg>
             <span class="max-w-[200px] truncate" [title]="file.name">{{ file.name }}</span>
             <button

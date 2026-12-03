@@ -92,12 +92,12 @@ interface Feature {
           </shk-tag>
         </div>
 
-        <h1 class="relative text-4xl sm:text-6xl font-bold tracking-tight _shk-text-surface-900 dark:[color:var(--shk-surface-800)]">
+        <h1 class="relative text-4xl sm:text-6xl font-bold tracking-tight _shk-text-surface-900">
           Shirkasoft
           <span class="gradient-text">UI Components</span>
         </h1>
 
-        <p class="relative mt-5 max-w-2xl mx-auto text-base sm:text-lg _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+        <p class="relative mt-5 max-w-2xl mx-auto text-base sm:text-lg _shk-text-surface-500">
           {{ 'home.hero' | transloco }}
         </p>
 
@@ -127,7 +127,7 @@ interface Feature {
       <!-- 2.0 launch -->
       <section
         id="whats-new"
-        class="relative my-10 rounded-3xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] overflow-hidden"
+        class="relative my-10 rounded-3xl border _shk-border _shk-bg-surface-50 overflow-hidden"
       >
         <div
           class="hero-glow pointer-events-none absolute -right-24 -top-24 w-[26rem] h-[26rem] rounded-full"
@@ -147,13 +147,13 @@ interface Feature {
           </div>
 
           <h2
-            class="mt-4 text-2xl sm:text-3xl font-bold tracking-tight _shk-text-surface-900 dark:[color:var(--shk-surface-800)]"
+            class="mt-4 text-2xl sm:text-3xl font-bold tracking-tight _shk-text-surface-900"
           >
             {{ 'home.launchTitle' | transloco }}
           </h2>
 
           <p
-            class="mt-3 max-w-3xl text-sm leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]"
+            class="mt-3 max-w-3xl text-sm leading-relaxed _shk-text-surface-500"
           >
             {{ 'home.launchDesc' | transloco }}
           </p>
@@ -171,7 +171,7 @@ interface Feature {
           </div>
 
           <h3
-            class="mt-8 text-sm font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+            class="mt-8 text-sm font-semibold _shk-text-surface-800"
           >
             {{ 'home.whatsNew' | transloco }}
             <span class="font-normal _shk-text-surface-400">— {{ 'home.whatsNewSubtitle' | transloco }}</span>
@@ -180,7 +180,7 @@ interface Feature {
           <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             @for (item of whatsNew; track item.title) {
               <div
-                class="p-4 rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)]"
+                class="p-4 rounded-2xl border _shk-border _shk-bg-surface-100"
               >
                 <div
                   class="w-9 h-9 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary"
@@ -188,12 +188,12 @@ interface Feature {
                   <svg [shkIcon]="item.icon" class="w-4 h-4"></svg>
                 </div>
                 <h4
-                  class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+                  class="font-semibold text-sm _shk-text-surface-800"
                 >
                   {{ item.title | transloco }}
                 </h4>
                 <p
-                  class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]"
+                  class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500"
                 >
                   {{ item.desc | transloco }}
                 </p>
@@ -205,7 +205,7 @@ interface Feature {
 
       <!-- Version -->
       <section class="relative my-8 flex justify-center">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border _shk-border _shk-bg-surface-50 text-xs _shk-text-surface-500">
           <span>{{ 'home.currentVersion' | transloco }}</span>
           <span class="font-semibold _shk-text-primary">{{ pkg.version }}</span>
         </div>
@@ -214,14 +214,14 @@ interface Feature {
       <!-- Install -->
       <section class="relative my-10">
         <div class="flex items-center gap-3 justify-center mb-4">
-          <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ 'home.startInSeconds' | transloco }}</h2>
+          <h2 class="text-lg font-semibold _shk-text-surface-800">{{ 'home.startInSeconds' | transloco }}</h2>
         </div>
         <div class="max-w-2xl mx-auto grid grid-cols-1 gap-3">
           @for (command of installCommands; track command) {
             <div
-              class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)]"
+              class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border _shk-border _shk-bg-surface-50"
             >
-              <code class="flex-1 min-w-0 text-xs sm:text-sm whitespace-nowrap overflow-x-auto _shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-mono [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <code class="flex-1 min-w-0 text-xs sm:text-sm whitespace-nowrap overflow-x-auto _shk-text-surface-700 font-mono [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {{ command }}
               </code>
               <shk-button
@@ -238,12 +238,12 @@ interface Feature {
       <!-- Features -->
       <section class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 my-12">
         @for (feature of features; track feature.title) {
-          <div class="p-5 rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] hover:shadow-lg hover:-translate-y-0.5 transition-all">
+          <div class="p-5 rounded-2xl border _shk-border hover:shadow-lg hover:-translate-y-0.5 transition-all">
             <div class="w-10 h-10 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary">
               <svg [shkIcon]="feature.icon" class="w-5 h-5"></svg>
             </div>
-            <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ feature.title | transloco }}</h3>
-            <p class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">{{ feature.desc | transloco }}</p>
+            <h3 class="font-semibold text-sm _shk-text-surface-800">{{ feature.title | transloco }}</h3>
+            <p class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500">{{ feature.desc | transloco }}</p>
           </div>
         }
       </section>
@@ -251,7 +251,7 @@ interface Feature {
       <!-- Component cards -->
       <section class="relative">
         <div class="flex items-center justify-between mb-5">
-          <h2 class="text-lg font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+          <h2 class="text-lg font-semibold _shk-text-surface-800">
             {{ 'home.componentsTitle' | transloco }}
           </h2>
           <span class="text-xs _shk-text-surface-400">{{ 'home.available' | transloco: { count: cards.length } }}</span>
@@ -262,14 +262,14 @@ interface Feature {
             <a
               [attr.href]="card.path"
               (click)="goEvent($event, card.path)"
-              class="group flex items-start gap-4 p-5 rounded-2xl _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] hover:shadow-lg hover:border-[color:var(--shk-primary-400)] dark:hover:border-[color:var(--shk-primary-500)] hover:-translate-y-0.5 transition-all cursor-pointer"
+              class="group flex items-start gap-4 p-5 rounded-2xl _shk-bg-surface-50 border _shk-border hover:shadow-lg hover:border-[color:var(--shk-primary-400)] dark:hover:border-[color:var(--shk-primary-500)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
               <div class="w-10 h-10 shrink-0 rounded-xl _shk-bg-primary-soft group-hover:_shk-bg-primary-border flex items-center justify-center _shk-text-primary transition-colors">
                 <svg [shkIcon]="card.icon" class="w-5 h-5"></svg>
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+                  <h3 class="font-semibold text-sm _shk-text-surface-800">
                     {{ card.label | transloco }}
                   </h3>
                   <svg
@@ -281,7 +281,7 @@ interface Feature {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                   </svg>
                 </div>
-                <p class="text-xs mt-1 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">
+                <p class="text-xs mt-1 leading-relaxed _shk-text-surface-500">
                   {{ card.desc | transloco }}
                 </p>
               </div>

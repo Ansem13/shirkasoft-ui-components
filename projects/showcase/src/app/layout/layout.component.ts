@@ -31,23 +31,23 @@ interface NavItem {
     <div class="flex h-dvh overflow-hidden">
       @if (sidebarOpen()) {
         <div
-          class="fixed inset-0 bg-black/40 z-20 lg:hidden"
+          class="fixed inset-0 bg-black/40 z-[55] lg:hidden"
           (click)="sidebarOpen.set(false)"
         ></div>
       }
 
       <aside
-        class="fixed inset-y-0 left-0 z-30 w-64 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-r _shk-border dark:[border-color:var(--shk-surface-200)] transform transition-transform duration-200 lg:relative lg:translate-x-0 flex flex-col"
+        class="fixed inset-y-0 left-0 z-[60] w-64 _shk-bg-surface-50 border-r _shk-border transform transition-transform duration-200 lg:relative lg:translate-x-0 flex flex-col"
         [class.-translate-x-full]="!sidebarOpen()"
       >
         <div
-          class="flex items-center justify-between px-5 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+          class="flex items-center justify-between px-5 py-4 border-b _shk-border"
         >
           <div class="flex items-center gap-3">
             <img src="logo-sh.png" alt="Shirkasoft" class="w-8 h-8 rounded-lg" />
             <div>
               <div
-                class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+                class="font-semibold text-sm _shk-text-surface-800"
               >
                 Shirkasoft UI
               </div>
@@ -80,10 +80,7 @@ interface NavItem {
             [class._shk-bg-primary]="rla.isActive"
             [class.text-white]="rla.isActive"
             [class.shadow-sm]="rla.isActive"
-            [class.dark:[background-color:var(--shk-primary-900)]]="rla.isActive"
-            [class.dark:[color:var(--shk-primary-300)]]="rla.isActive"
             [class._shk-text-surface-700]="!rla.isActive"
-            [class.dark:[color:var(--shk-surface-600)]]="!rla.isActive"
             [class.hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             [class.dark:hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             (click)="sidebarOpen.set(false)"
@@ -93,7 +90,31 @@ interface NavItem {
           }
         </nav>
 
-        <div class="p-4 border-t _shk-border dark:[border-color:var(--shk-surface-200)] space-y-3">
+        <div class="p-4 border-t _shk-border space-y-3">
+          <!-- On small screens the header has no room for the theme picker, so it lives here. -->
+          <div
+            class="sm:hidden flex items-center gap-2 text-xs _shk-text-surface-400"
+            role="group"
+            [attr.aria-label]="'layout.theme' | transloco"
+          >
+            <span>{{ 'layout.theme' | transloco }}</span>
+            <div class="flex items-center gap-2 ml-auto">
+              @for (item of themes; track item.name) {
+                <button
+                  type="button"
+                  (click)="theme.setTheme(item.name)"
+                  class="w-6 h-6 rounded-full border-2 transition-transform active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                  [style.background-color]="item.color"
+                  [style.border-color]="
+                    theme.theme() === item.name ? 'var(--shk-surface-600)' : 'transparent'
+                  "
+                  [attr.title]="item.label | transloco"
+                  [attr.aria-label]="item.label | transloco"
+                  [attr.aria-pressed]="theme.theme() === item.name"
+                ></button>
+              }
+            </div>
+          </div>
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <span>v{{ pkg.version }}</span>
             <span>·</span>
@@ -128,7 +149,7 @@ interface NavItem {
 
       <div class="flex-1 flex flex-col min-w-0">
         <header
-          class="flex items-center justify-between px-4 h-14 border-b _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] shrink-0"
+          class="flex items-center justify-between px-4 h-14 border-b _shk-border _shk-bg-surface-50 shrink-0"
         >
           <div class="flex items-center gap-3">
             <button
@@ -147,7 +168,7 @@ interface NavItem {
             <div class="flex items-center gap-2 text-sm _shk-text-surface-400">
               <span>{{ 'layout.root' | transloco }}</span>
               <span class="text-xs">/</span>
-              <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-medium">{{
+              <span class="_shk-text-surface-700 font-medium">{{
                 currentPageLabel() | transloco
               }}</span>
             </div>
@@ -155,7 +176,7 @@ interface NavItem {
 
           <div class="flex items-center gap-2">
             <div
-              class="hidden sm:flex items-center gap-1.5 pr-3 mr-1 border-r _shk-border dark:[border-color:var(--shk-surface-200)]"
+              class="hidden sm:flex items-center gap-1.5 pr-3 mr-1 border-r _shk-border"
               role="group"
               [attr.aria-label]="'layout.theme' | transloco"
             >
@@ -175,7 +196,7 @@ interface NavItem {
             </div>
 
             <div
-              class="flex items-center rounded-lg overflow-hidden border _shk-border dark:[border-color:var(--shk-surface-200)] text-xs font-semibold"
+              class="flex items-center rounded-lg overflow-hidden border _shk-border text-xs font-semibold"
             >
               <button
                 (click)="setLang('es')"
@@ -228,7 +249,7 @@ interface NavItem {
           </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 _shk-scrollbar _shk-bg-surface-100 dark:[background-color:var(--shk-surface-50)]">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 _shk-scrollbar _shk-bg-surface-100">
           <router-outlet />
         </main>
       </div>

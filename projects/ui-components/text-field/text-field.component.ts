@@ -14,6 +14,7 @@ import {
   inject,
   output,
   ChangeDetectorRef,
+  untracked,
 } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -23,6 +24,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge, Subscription } from 'rxjs';
 import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import {
@@ -128,24 +130,39 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     }
     return '';
   });
-  /** Prevents re-subscribing to the same form control. */
-  private subscribed = signal<boolean>(false);
+  /** Control whose status/value changes are currently observed. */
+  private observedControl: FormControl | null = null;
+  /** Subscription to `observedControl`; replaced when the control changes. */
+  private controlSubscription?: Subscription;
 
   /** Effective disabled state combining the input and the form binding. */
   isDisabled = computed(() => this.disabled() || this._disabledState());
 
-  /** Resolves the reactive control: explicit `control` or `formGroup.get(label)`. */
-  actualControl = computed(() => {
+  /**
+   * Internal control used when no reactive control is supplied (`[formField]`,
+   * `formControlName`/`ngModel` on the host, or plain `[(value)]`). The native
+   * input always needs a control for its `[formControl]` binding.
+   */
+  private readonly innerControl = new FormControl<any>('');
+
+  /** Explicit `control`, or `formGroup.get(label)`, or `undefined` if none. */
+  private externalControl = computed<FormControl | undefined>(() => {
     const ctrl = this.control();
     if (ctrl) return ctrl;
 
     const fg = this.formGroup();
     const lbl = this.label();
     if (fg && lbl) {
-      return fg.get(lbl) as FormControl;
+      return (fg.get(lbl) as FormControl | null) ?? undefined;
     }
     return undefined;
   });
+
+  /** True when the field is driven by its internal control (no reactive control given). */
+  private usesInnerControl = computed(() => !this.externalControl());
+
+  /** Resolves the reactive control: external one if any, otherwise the internal one. */
+  actualControl = computed<FormControl>(() => this.externalControl() ?? this.innerControl);
 
   /** True when the resolved control is invalid and dirty or touched. */
   shouldShowError = computed(() => {
@@ -218,6 +235,21 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   private destroyRef = inject(DestroyRef);
 
   constructor() {
+    // Internal-control mode: mirror the value model and disabled state into it
+    // so the native input shows what the form (CVA / Signal Forms) writes.
+    effect(() => {
+      if (!this.usesInnerControl()) return;
+      const value = this.value() ?? '';
+      const disabled = this.isDisabled();
+      untracked(() => {
+        if (this.innerControl.value !== value) {
+          this.innerControl.setValue(value, { emitEvent: false });
+        }
+        if (disabled && this.innerControl.enabled) this.innerControl.disable({ emitEvent: false });
+        if (!disabled && this.innerControl.disabled) this.innerControl.enable({ emitEvent: false });
+      });
+    });
+
     effect(() => {
       const ctrl = this.actualControl();
       const shouldDisable = this.isDisabled();
@@ -229,34 +261,28 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
       }
     });
 
+    // Observe the current control's status/value changes. Re-subscribes when
+    // the control changes (e.g. `[control]` arrives after init, or the field
+    // switches from its internal control to an external one).
     effect(() => {
       const ctrl = this.actualControl();
+      if (ctrl === this.observedControl) return;
 
-      if (!ctrl) {
-        this.subscribed.set(false);
-        return;
-      }
-
-      if (this.subscribed()) return;
+      this.controlSubscription?.unsubscribe();
+      this.observedControl = ctrl;
 
       if (ctrl.invalid && ctrl.touched) {
         this.hadError.set(true);
       }
 
-      ctrl.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.controlSubscription = merge(ctrl.statusChanges, ctrl.valueChanges).subscribe(() => {
         this.errorTracker.update((v) => v + 1);
-
         if (ctrl.invalid && ctrl.touched) {
           this.hadError.set(true);
         }
       });
-
-      ctrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-        this.errorTracker.update((v) => v + 1);
-      });
-
-      this.subscribed.set(true);
     });
+    this.destroyRef.onDestroy(() => this.controlSubscription?.unsubscribe());
 
     this.transloco.langChanges$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -345,6 +371,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     }
 
     input.value = formatted;
+    this._value.set(formatted);
     this.onChange(formatted);
   }
 
@@ -385,6 +412,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     if (this.formatCard()) {
       this.onCardInput(event);
     } else {
+      this._value.set(newValue);
       this.onChange(newValue);
     }
   }

@@ -91,6 +91,18 @@ export const ICONS: Record<string, IconNode> = {
 };
 
 /**
+ * True when `icon` is a per-item resolver function such as `(row) => 'pencil'`.
+ *
+ * Classes are functions too, but must never be called: a v1 `@lucide/angular`
+ * component passed by an app that has not migrated yet would throw
+ * "Class constructor cannot be invoked without 'new'". Those fall through to
+ * `getIcon()`, which renders the fallback icon instead.
+ */
+export function isIconResolver(icon: unknown): icon is (...args: any[]) => unknown {
+  return typeof icon === 'function' && !/^class[\s{]/.test(Function.prototype.toString.call(icon));
+}
+
+/**
  * Resolves the icon passed to a component into SVG data.
  * Accepts a registered string name or an icon node array.
  */

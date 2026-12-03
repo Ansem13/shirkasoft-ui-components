@@ -3,7 +3,7 @@
   <!-- ============ Sticky Header + Stepper ============ -->
   @if (showHeader()) {
     <div
-      class="sticky top-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-b _shk-border dark:[border-color:var(--shk-surface-200)] shadow-sm"
+      class="sticky top-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-b _shk-border shadow-sm"
     >
       <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
         <div class="flex items-center gap-4 mb-4">
@@ -25,11 +25,11 @@
               </span>
             }
             <div class="min-w-0">
-              <h1 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)] truncate">
+              <h1 class="text-xl font-bold _shk-text-surface-800 truncate">
                 {{ headerTitle() }}
               </h1>
               @if (headerSubtitle()) {
-                <p class="text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)] mt-0.5 truncate">
+                <p class="text-xs _shk-text-surface-500 mt-0.5 truncate">
                   {{ headerSubtitle() }}
                 </p>
               }
@@ -68,15 +68,13 @@
                   class="text-sm font-semibold transition-colors whitespace-nowrap hidden sm:inline"
                   [class._shk-text-surface-800]="currentIndex() === i"
                   [class._shk-text-surface-500]="currentIndex() !== i"
-                  [class.dark:[color:var(--shk-surface-800)]]="currentIndex() === i"
-                  [class.dark:[color:var(--shk-surface-500)]]="currentIndex() !== i"
                 >
                   {{ step.label }}
                 </span>
               </div>
 
               @if (!last) {
-                <div class="flex-1 h-0.5 _shk-bg-surface-200 dark:[background-color:var(--shk-surface-200)] relative overflow-hidden rounded-full">
+                <div class="flex-1 h-0.5 _shk-bg-surface-200 relative overflow-hidden rounded-full">
                   <div
                     class="absolute inset-y-0 left-0 _shk-bg-primary transition-all duration-300"
                     [class.w-full]="currentIndex() > i"
@@ -101,7 +99,7 @@
           ></ng-container>
         </div>
       } @else {
-        <p class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-400)]">
+        <p class="text-sm _shk-text-surface-400">
           No hay contenido definido para el paso «{{ steps()[currentIndex()].label }}».
         </p>
       }
@@ -111,11 +109,11 @@
   <!-- ============ Sticky Footer ============ -->
   @if (showFooter() && steps().length > 0) {
     <div
-      class="sticky bottom-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-t _shk-border dark:[border-color:var(--shk-surface-200)] shadow-[0_-4px_12px_rgba(0,0,0,0.04)] mt-8"
+      class="sticky bottom-0 z-20 bg-white dark:[background-color:var(--shk-surface-50)] border-t _shk-border shadow-[0_-4px_12px_rgba(0,0,0,0.04)] mt-8"
     >
       <div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-end gap-3">
         @if (showStepCounter()) {
-          <span class="text-sm _shk-text-surface-500 dark:[color:var(--shk-surface-500)] mr-auto">
+          <span class="text-sm _shk-text-surface-500 mr-auto">
             {{ stepCounterPrefix() }} {{ currentIndex() + 1 }} / {{ steps().length }}
           </span>
         }

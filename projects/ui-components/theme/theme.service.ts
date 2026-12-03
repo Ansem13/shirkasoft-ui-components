@@ -15,6 +15,9 @@ import {
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
+/** Theme packs removed in previous releases; a stored value falls back to the default. */
+const RETIRED_THEMES: readonly string[] = ['rose'];
+
 /**
  * Applies and persists the color theme.
  *
@@ -79,7 +82,7 @@ export class ShkThemeService {
     if (!this.config.persist) return;
 
     const storedTheme = this.read(this.config.storageKey);
-    if (storedTheme) this.theme.set(storedTheme);
+    if (storedTheme && !RETIRED_THEMES.includes(storedTheme)) this.theme.set(storedTheme);
 
     const storedScheme = this.read(this.config.schemeStorageKey) as ShkColorScheme | null;
     if (storedScheme === 'light' || storedScheme === 'dark' || storedScheme === 'system') {

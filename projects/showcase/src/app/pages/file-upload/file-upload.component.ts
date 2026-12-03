@@ -12,7 +12,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+        <h2 class="text-xl font-bold _shk-text-surface-800">
           File Upload
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'fileUpload.desc' | transloco }}</p>

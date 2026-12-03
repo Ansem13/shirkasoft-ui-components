@@ -13,7 +13,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Tooltip</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800">Tooltip</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'tooltip.desc' | transloco }}</p>
       </div>
 
@@ -21,15 +21,15 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         <showcase-example [title]="'tooltip.hoverMode' | transloco" [snippets]="usageHover">
           <div class="flex flex-wrap gap-8 items-center justify-center w-full p-8">
             <shk-tooltip [text]="'tooltip.top' | transloco" position="top">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverTop' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverTop' | transloco }}</span>
             </shk-tooltip>
 
             <shk-tooltip [text]="'tooltip.bottom' | transloco" position="bottom">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverBottom' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverBottom' | transloco }}</span>
             </shk-tooltip>
 
             <shk-tooltip [text]="'tooltip.right' | transloco" position="right">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverRight' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.hoverRight' | transloco }}</span>
             </shk-tooltip>
           </div>
         </showcase-example>
@@ -37,15 +37,15 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         <showcase-example [title]="'tooltip.fixedMode' | transloco" [snippets]="usageFixed">
           <div class="flex flex-wrap gap-8 items-center justify-center w-full p-8">
             <shk-tooltip [text]="'tooltip.fixedTop' | transloco" position="top" mode="fixed">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedTopLabel' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedTopLabel' | transloco }}</span>
             </shk-tooltip>
 
             <shk-tooltip [text]="'tooltip.fixedBottom' | transloco" position="bottom" mode="fixed">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedBottomLabel' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedBottomLabel' | transloco }}</span>
             </shk-tooltip>
 
             <shk-tooltip [text]="'tooltip.fixedRight' | transloco" position="right" mode="fixed">
-              <span class="px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedRightLabel' | transloco }}</span>
+              <span class="px-4 py-2 _shk-bg-surface-100 rounded-lg text-sm cursor-pointer">{{ 'tooltip.fixedRightLabel' | transloco }}</span>
             </shk-tooltip>
           </div>
         </showcase-example>
@@ -61,7 +61,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             </shk-tooltip>
 
             <shk-tooltip [text]="'tooltip.moreInfo' | transloco" position="right">
-              <button class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] rounded-lg">{{ 'tooltip.info' | transloco }}</button>
+              <button class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 rounded-lg">{{ 'tooltip.info' | transloco }}</button>
             </shk-tooltip>
           </div>
         </showcase-example>
