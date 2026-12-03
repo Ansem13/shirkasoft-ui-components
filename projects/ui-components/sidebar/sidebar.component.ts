@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { LucideLayoutDashboard, LucideDynamicIcon, LucideMenu, LucideHouse, LucideWarehouse } from '@lucide/angular';
+import { LucideLayoutDashboard, ShkIconDirective, LucideMenu, LucideHouse, LucideWarehouse } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 
@@ -47,7 +47,7 @@ export interface SidebarGroup {
 @Component({
   selector: 'shk-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, LucideDynamicIcon, TooltipComponent],
+  imports: [CommonModule, ShkIconDirective, TooltipComponent],
   templateUrl: './sidebar.component.html',
   styles: [
     `

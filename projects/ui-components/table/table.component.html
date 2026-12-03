@@ -15,7 +15,7 @@
             }}</label>
             <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
               <svg
-                [lucideIcon]="getIcon('search')"
+                [shkIcon]="getIcon('search')"
                 class="w-3.5 h-3.5 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
               ></svg>
             </div>
@@ -37,7 +37,7 @@
               [disabled]="!hasActiveFilters()"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-text-surface-600 dark:[color:var(--shk-surface-500)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             >
-              <svg [lucideIcon]="icons.clear" class="w-3.5 h-3.5"></svg>
+              <svg [shkIcon]="icons.clear" class="w-3.5 h-3.5"></svg>
               {{ tr('table.clear', 'Limpiar') }}
             </button>
           </shk-tooltip>
@@ -82,7 +82,7 @@
             [attr.aria-label]="'table.clearSelection' | transloco"
             class="table-action-btn rounded-md _shk-text-surface-500 dark:[color:var(--shk-surface-400)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
           >
-            <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+            <svg [shkIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
           </button>
           @for (action of visibleBulkActions(); track $index) {
             <button
@@ -96,7 +96,7 @@
               (click)="runBulkAction(action)"
             >
               @if (action.icon) {
-                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
               }
               {{ action.label }}
             </button>
@@ -118,7 +118,7 @@
                 (click)="action.onClick()"
               >
                 @if (action.icon) {
-                  <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                  <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
                 }
                 {{ action.label }}
               </button>
@@ -177,12 +177,12 @@
                         <shk-tooltip [text]="'table.tooltips.sort' | transloco">
                           @if (sortField() === col.field) {
                             <svg
-                              [lucideIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
+                              [shkIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
                               class="w-3.5 h-3.5 _shk-text-primary"
                             ></svg>
                           } @else {
                             <svg
-                              [lucideIcon]="getIcon('arrow-up-down')"
+                              [shkIcon]="getIcon('arrow-up-down')"
                               class="w-3.5 h-3.5 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
                             ></svg>
                           }
@@ -199,7 +199,7 @@
                             class="_shk-text-surface-400 dark:[color:var(--shk-surface-500)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
                           >
                             <svg
-                              [lucideIcon]="getIcon('filter')"
+                              [shkIcon]="getIcon('filter')"
                               class="w-3.5 h-3.5"
                               [class._shk-text-primary]="hasFilterValue(col.field) || openFilterField() === col.field"
                             ></svg>
@@ -275,9 +275,9 @@
                                 [class.shk-checked]="boolValue === true || boolValue === false"
                               >
                                 @if (boolValue === true) {
-                                  <svg [lucideIcon]="getIcon('check')"></svg>
+                                  <svg [shkIcon]="getIcon('check')"></svg>
                                 } @else if (boolValue === false) {
-                                  <svg [lucideIcon]="getIcon('x')"></svg>
+                                  <svg [shkIcon]="getIcon('x')"></svg>
                                 }
                               </span>
                               <span>{{
@@ -368,7 +368,7 @@
                                   class="inline-flex items-center justify-center gap-1 py-1 rounded-md [color:var(--shk-error-600)] hover:[background-color:var(--shk-error-50)] transition-colors"
                                   (click)="removeRule(i)"
                                 >
-                                  <svg [lucideIcon]="icons.trash" class="w-3.5 h-3.5"></svg>
+                                  <svg [shkIcon]="icons.trash" class="w-3.5 h-3.5"></svg>
                                   {{ filterLabel('removeRule') }}
                                 </button>
                               }
@@ -381,7 +381,7 @@
                                 class="w-full inline-flex items-center justify-center gap-1 py-1 rounded-md _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
                                 (click)="addRule(col)"
                               >
-                                <svg [lucideIcon]="getIcon('plus')" class="w-3.5 h-3.5"></svg>
+                                <svg [shkIcon]="getIcon('plus')" class="w-3.5 h-3.5"></svg>
                                 {{ filterLabel('addRule') }}
                               </button>
                             </div>
@@ -441,7 +441,7 @@
                   [attr.aria-label]="'common.loading' | transloco"
                 >
                   <svg
-                    [lucideIcon]="getIcon('loader')"
+                    [shkIcon]="getIcon('loader')"
                     class="w-6 h-6 animate-spin _shk-text-primary"
                   ></svg>
                 </div>
@@ -457,7 +457,7 @@
                     class="w-16 h-16 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-100)] rounded-full flex items-center justify-center mb-4"
                   >
                     <svg
-                      [lucideIcon]="getIcon('inbox')"
+                      [shkIcon]="getIcon('inbox')"
                       class="w-8 h-8 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"
                     ></svg>
                   </div>
@@ -531,14 +531,14 @@
                         @case ('boolean') {
                           @if (resolveField(rowData, col.field)) {
                             <svg
-                              [lucideIcon]="icons.yes"
+                              [shkIcon]="icons.yes"
                               class="w-4 h-4 [color:var(--shk-success-600)]"
                               role="img"
                               [attr.aria-label]="filterLabel('yes')"
                             ></svg>
                           } @else {
                             <svg
-                              [lucideIcon]="icons.no"
+                              [shkIcon]="icons.no"
                               class="w-4 h-4 [color:var(--shk-error-500)]"
                               role="img"
                               [attr.aria-label]="filterLabel('no')"
@@ -595,7 +595,7 @@
                                   [attr.aria-label]="getRowActionLabel(action, rowData)"
                                 >
                                   <svg
-                                    [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
+                                    [shkIcon]="getIcon(getRowActionIconName(action, rowData))"
                                     class="w-4 h-4"
                                   ></svg>
                                 </button>
@@ -617,7 +617,7 @@
                                 [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
                               >
                                 <svg
-                                  [lucideIcon]="getIcon('ellipsis-vertical')"
+                                  [shkIcon]="getIcon('ellipsis-vertical')"
                                   class="w-4 h-4"
                                 ></svg>
                               </button>
@@ -640,7 +640,7 @@
                                     "
                                   >
                                     <svg
-                                      [lucideIcon]="getIcon(getRowActionIconName(action, rowData))"
+                                      [shkIcon]="getIcon(getRowActionIconName(action, rowData))"
                                       class="w-3.5 h-3.5 shrink-0"
                                     ></svg>
                                     <span>{{ getRowActionLabel(action, rowData) }}</span>
@@ -662,7 +662,7 @@
                                 role="note"
                                 [attr.aria-label]="rowValidationLabel(rowData)"
                               >
-                                <svg [lucideIcon]="rowValidationIcon(rowData)"></svg>
+                                <svg [shkIcon]="rowValidationIcon(rowData)"></svg>
                               </span>
                             </shk-tooltip>
                           </div>
@@ -710,7 +710,7 @@
               {{ selectedLabel || tr('table.filterAll', 'Todos') }}
             </span>
             <svg
-              [lucideIcon]="getIcon('chevron-down')"
+              [shkIcon]="getIcon('chevron-down')"
               class="w-3.5 h-3.5 shrink-0 _shk-text-surface-400 transition-transform"
               [class.rotate-180]="multiselectOpen()"
             ></svg>
@@ -737,7 +737,7 @@
                   @if (multiple) {
                     <span class="shk-checkbox-box" [class.shk-checked]="isSelected">
                       @if (isSelected) {
-                        <svg [lucideIcon]="getIcon('check')"></svg>
+                        <svg [shkIcon]="getIcon('check')"></svg>
                       }
                     </span>
                   }
@@ -771,7 +771,7 @@
           [attr.aria-label]="tr('table.firstPage', 'Primera página')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
-          <svg [lucideIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
         </button>
         <button
           type="button"
@@ -780,7 +780,7 @@
           [attr.aria-label]="tr('table.prevPage', 'Página anterior')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
-          <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
         </button>
         <span
           class="px-2 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
@@ -793,7 +793,7 @@
           [attr.aria-label]="tr('table.nextPage', 'Página siguiente')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
-          <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
         </button>
         <button
           type="button"
@@ -802,7 +802,7 @@
           [attr.aria-label]="tr('table.lastPage', 'Última página')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:[color:var(--shk-surface-400)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
-          <svg [lucideIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
         </button>
       </div>
       <div

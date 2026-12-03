@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { LucideCirclePlus, LucideDollarSign } from '@lucide/angular';
+import { LucideCirclePlus, LucideDollarSign } from '@shirkasoft/ui-components/icons';
 import { TagComponent } from '@shirkasoft/ui-components/tag';
 
 

@@ -14,7 +14,6 @@
 @import '../../ui-components/src/themes/ocean.css';
 @import '../../ui-components/src/themes/violet.css';
 @import '../../ui-components/src/themes/sunset.css';
-@import '../../ui-components/src/themes/rose.css';
 
 /* Dark mode keeps the `.dark` class strategy used by the library. */
 @custom-variant dark (&:where(.dark, .dark *));

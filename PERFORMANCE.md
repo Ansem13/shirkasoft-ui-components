@@ -15,33 +15,30 @@ producción limpio y se pueden reproducir con los comandos del final.
 - **Initial**: `main`, `styles` y `polyfills`, lo que el navegador necesita antes
   de renderizar. Los chunks de rutas lazy se miden aparte.
 - **Paquete**: tarball generado con `npm pack` desde `dist/ui-components`.
-- **Verificación funcional**: capturas con Firefox headless sobre el build de
-  producción (home, table, date-picker, timeline, knob y toggle).
 
-> Limitación: en este entorno no hay Lighthouse, Playwright ni throttling de red,
-> por lo que **no** se publican LCP/TBT/CLS. Las cifras de bytes y módulos son
-> medidas; las de experiencia de carga quedan pendientes de una auditoría con
-> Lighthouse en CI.
+> Limitación: en el entorno de desarrollo no hay Chromium ni throttling de red,
+> así que las cifras de bytes y módulos son medidas, mientras que LCP/TBT/CLS se
+> validan con Lighthouse CI (`pnpm lighthouse`, workflow `lighthouse.yml`).
 
 ## Showcase: antes vs. después
 
-Antes = commit `b267682` (release 2.0.0). Después = esta iteración.
+Antes = commit `b267682` (release 2.0.0). Después = estado final de la 2.0.
 
-| Métrica (initial)      |          Antes |        Después |    Δ |      Δ % |
-| ---------------------- | -------------: | -------------: | ---: | -------: |
-| Sin comprimir          |    952,439 B |    823,781 B | −128,658 B |  −13.5 % |
-| gzip -9                |    177,694 B |    148,413 B |  −29,281 B |  −16.5 % |
-| brotli                 |    145,390 B |    125,445 B |  −19,945 B |  −13.7 % |
-| CSS                    |    128,296 B |     76,341 B |  −51,955 B |  −40.5 % |
-| CSS gzip               |     19,974 B |     12,644 B |   −7,330 B |  −36.7 % |
-| CSS brotli             |     10,648 B |     10,553 B |      −95 B |   −0.9 % |
-| `main` JS              |    788,267 B |    747,440 B |  −40,827 B |   −5.2 % |
-| `main` brotli          |    123,097 B |    114,892 B |   −8,205 B |   −6.7 % |
-| `polyfills`            |     35,876 B |          0 B |  −35,876 B |   −100 % |
+| Métrica (initial) |          Antes |        Después |     Δ |      Δ % |
+| ----------------- | -------------: | -------------: | ----: | -------: |
+| Sin comprimir     |        952,439 |        500,536 | −451,903 |  −47.4 % |
+| gzip -9           |        177,694 |        141,153 |  −36,541 |  −20.6 % |
+| brotli            |        145,390 |        121,890 |  −23,500 |  −16.2 % |
+| CSS               |        128,296 |         75,971 |  −52,325 |  −40.8 % |
+| CSS gzip          |         19,974 |         12,589 |   −7,385 |  −37.0 % |
+| CSS brotli        |         10,648 |         10,559 |      −89 |   −0.8 % |
+| `main` JS         |        788,267 |        424,565 | −363,702 |  −46.1 % |
+| `main` brotli     |        123,097 |        111,331 |  −11,766 |   −9.6 % |
+| `polyfills`       |         35,876 |              0 |  −35,876 |   −100 % |
 
-Chunks lazy después: **33** ficheros, 778,534 B sin comprimir (234,345 B gzip,
-207,511 B brotli). El más grande es `chart.js` (214 kB), que solo se descarga al
-entrar en la página de Chart.
+Chunks lazy: **34** ficheros, 787,350 B sin comprimir (236,900 B gzip,
+209,830 B brotli). El más grande es `chart.js` (210.6 kB), que solo se descarga
+al entrar en la página de Chart.
 
 ### Qué se optimizó
 
@@ -50,60 +47,86 @@ entrar en la página de Chart.
    ahorran 35.9 kB sin comprimir (11.6 kB brotli) y desaparece el parcheo global
    de APIs asíncronas. Los componentes de la librería usan `OnPush`, signals y
    `markForCheck()` explícito, así que no dependían de zone.
-2. **El modal ya no arrastra `@angular/forms`.** `shk-modal` usaba
+2. **Iconos como datos, no como componentes.** `@lucide/angular` declaraba un
+   componente Angular con plantilla por cada icono (133 iconos ≈ 447 kB dentro
+   de `main`). Ahora `pnpm build:icons` extrae los `node` de Lucide a SVG plano
+   (`shirkasoft-ui-components/icons`) y `ShkIconDirective` los pinta sobre el
+   `<svg>`. Mismo resultado visual, sin plantillas por icono y sin peer de
+   iconos. `main` pasa de 752.0 kB a 424.6 kB sin comprimir.
+3. **El modal ya no arrastra `@angular/forms`.** `shk-modal` usaba
    `instanceof FormControl/FormGroup` solo para recorrer errores y marcar
    controles como tocados. Ahora comprueba la forma del control (interfaz
    estructural `FormControlLike`) y no importa el paquete en runtime. Eso saca
    ~52 kB de `main` en cualquier app que use el modal sin formularios.
-3. **CSS sin duplicar el baseline.** El showcase importa `tokens.css` y deja que
+4. **CSS sin duplicar el baseline.** El showcase importa `tokens.css` y deja que
    Tailwind 4 genere las utilidades de las plantillas de la librería mediante
    `@source` (`source(none)` + dos `@source` explícitos). Antes se importaba
    `theme.css`, que incluye `baseline.css` (68.5 kB de utilidades ya compiladas),
    y Tailwind volvía a emitir parte de ellas. Resultado: −52 kB de CSS
-   (−40.5 % sin comprimir, −36.7 % gzip).
+   (−40.8 % sin comprimir, −36.9 % gzip).
 
    El CSS brotli apenas baja porque el contenido duplicado era muy compresible;
    la ganancia real está en el parseo y en el tamaño sin comprimir.
-
-4. **Peers opcionales.** `@lucide/angular`, `@jsverse/transloco` y `chart.js`
-   pasan a `peerDependenciesMeta.optional`. La entrada raíz del paquete está
-   vacía, así que cada componente se importa por su subpath y solo exige los
-   peers que realmente usa.
+5. **Presupuesto realista.** `angular.json` baja el budget de `initial` de
+   1.5 MB a **900 kB (warning) / 1 MB (error)**, por encima de los 500 kB
+   actuales pero con margen suficiente para detectar regresiones.
+6. **Peers opcionales.** `@jsverse/transloco` y `chart.js` siguen siendo peers
+   opcionales; `@lucide/angular` deja de serlo porque ya no se consume. La
+   entrada raíz del paquete está vacía, así que cada componente se importa por su
+   subpath y solo exige los peers que realmente usa.
 
 ## Librería: v1.13.18 vs 2.0
 
-| Métrica                     | 1.13.18 |  2.0 (esta iteración) |
-| --------------------------- | ------: | --------------------: |
-| Tarball                     | 369,765 B |             334,556 B |
-| Ficheros                    |      81 |                    88 |
-| JS (fesm, sin comprimir)    | 855,830 B |             756,196 B |
-| JS gzip                     | 155,530 B |             126,899 B |
-| CSS (sin comprimir)         |  15,472 B |              91,209 B |
-| CSS gzip                    |   3,120 B |              15,190 B |
+| Métrica                  | 1.13.18 | 2.0 (final) |
+| ------------------------ | ------: | ----------: |
+| Tarball                  | 369,765 |     366,791 |
+| Ficheros                 |      81 |         118 |
+| JS (fesm, sin comprimir) | 855,830 |     797,339 |
+| JS gzip                  | 155,530 |     119,532 |
+| CSS (sin comprimir)      |  15,472 |      89,639 |
+| CSS gzip                 |   3,120 |      13,820 |
 
-El CSS crece porque la 2.0 deja de depender de Tailwind: el paquete incluye el
-baseline generado (68.5 kB, 9.6 kB gzip) para que el consumidor no necesite
-Tailwind. Aun así el tarball es un 9.5 % más pequeño y el JS un 11.6 % más
-pequeño que en 1.13.18.
+El JS crece en crudo respecto al corte anterior (756,196 → 797,339) por los
+datos de los 108 iconos, pero **gzip baja** (126,899 → 119,532, −5.8 %): el SVG
+comprime mucho mejor que 108 componentes con sus plantillas. El CSS sigue
+incluyendo el baseline generado (68.5 kB, 9.6 kB gzip) para que el consumidor no
+necesite Tailwind.
 
 ### Entradas CSS publicadas
 
-| Entrada      | Contenido                                        |          Raw |         Gzip |
-| ------------ | ------------------------------------------------ | -----------: | -----------: |
-| `tokens.css` | variables `--shk-*`, dark mode y utilidades `_shk-*` | 16,264 B | 3,372 B |
-| `baseline.css` | snapshot de utilidades Tailwind usado por las plantillas | 68,550 B | 9,609 B |
-| `theme.css`  | `@import` de `tokens.css` + `baseline.css`        |      825 B |       381 B |
+| Entrada        | Contenido                                                |      Raw |   Gzip |
+| -------------- | -------------------------------------------------------- | -------: | -----: |
+| `tokens.css`   | variables `--shk-*`, dark mode y utilidades `_shk-*`      | 16,264 B | 3,372 B |
+| `baseline.css` | snapshot de utilidades Tailwind usado por las plantillas  | 68,550 B | 9,609 B |
+| `theme.css`    | `@import` de `tokens.css` + `baseline.css`                |    825 B |   381 B |
 
 Quien ya compila esas utilidades (por ejemplo una app Tailwind 4 que escanea la
 librería) puede importar `tokens.css` y ahorrarse el baseline.
 
 ## Signal Forms: coste
 
-Los componentes `shk-knob` y `shk-toggle` implementan los contratos
-`FormValueControl<number>` y `FormCheckboxControl` mediante `import type`, así
-que **no añaden código runtime a la librería**. En el showcase, la demo con
-`[formField]` vive en las páginas lazy de Knob y Toggle y comparte un chunk de
-~41 kB (9 kB brotli) que no entra en la carga inicial.
+Los siete controles (`knob`, `toggle`, `text-field`, `select`, `date-picker`,
+`price-input` y `file-upload`) implementan los contratos de Signal Forms
+mediante `import type`, así que **no añaden código runtime a la librería**. En
+el showcase, las demos con `[formField]` viven en las páginas lazy y comparten
+los chunks de esas rutas: no entran en la carga inicial.
+
+## Temas: coste
+
+Un cambio de tema solo escribe `data-shk-theme` en `<html>`; los colores son
+custom properties CSS, así que no se re-renderiza ningún componente ni se
+descarga nada nuevo. `ShkThemeService` persiste únicamente el **nombre** del
+tema y el esquema en `localStorage`:
+
+| Clave        | Valor                             |
+| ------------ | --------------------------------- |
+| `shk-theme`  | `default`, `ocean`, `violet`, `sunset` (o el que registres) |
+| `shk-scheme` | `light`, `dark`, `system`         |
+
+Los colores viven en CSS, no en JS: `tokens.css` define los valores base en
+`:root` y `.dark`, y cada pack los redefine bajo `[data-shk-theme='...']` (más
+`html.dark[data-shk-theme='...']` para superficies oscuras). Para una marca
+propia basta con sobrescribir las mismas variables en el CSS de la app.
 
 ## Cómo reproducir
 
@@ -120,6 +143,12 @@ node scripts/measure-bundle.mjs --json
 # 4. Tarball de la librería
 pnpm build
 cd dist/ui-components && npm pack
+
+# 5. Lighthouse sobre el build (requiere Chrome)
+pnpm lighthouse
+
+# 6. Regenerar los datos de iconos desde Lucide
+pnpm build:icons
 ```
 
 Para comparar dos commits, guarda la salida JSON de cada uno y difiere los
@@ -127,9 +156,7 @@ campos `initial.raw`, `initial.brotli` y `lazy.raw`.
 
 ## Próximas mediciones
 
-- Lighthouse en CI (LCP, TBT, CLS) con throttling móvil.
-- Presupuesto de bundle en `angular.json` ajustado a las cifras actuales
-  (hoy el límite es 1.5 MB, muy por encima de los 823 kB reales).
-- Analizar el peso de `@lucide/angular` (~447 kB sin comprimir en `main`):
-  es el mayor módulo del bundle inicial y el principal candidato a dividir por
-  iconos o a cargar bajo demanda.
+- Umbrales de Lighthouse más estrictos cuando haya historial estable en CI.
+- Evaluar `@defer` en más rutas pesadas (chart ya lo usa con
+  `on viewport` + `prefetch on idle`).
+- Medir el coste de los packs de tema en apps reales (cada pack son ~1 kB).

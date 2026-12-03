@@ -1,6 +1,7 @@
 import {
   Component,
   input,
+  model,
   output,
   signal,
   computed,
@@ -10,8 +11,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
-import { LucideDynamicIcon, LucideUpload } from '@lucide/angular';
+import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import type { FormValueControl } from '@angular/forms/signals';
 
 export interface FileUploadError {
   type: 'size' | 'type';
@@ -39,11 +41,11 @@ export interface ExistingFile {
  */
 @Component({
   selector: 'shk-file-upload',
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './file-upload.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FileUploadComponent implements OnDestroy {
+export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
   private transloco = inject(TranslocoService);
 
@@ -81,8 +83,14 @@ export class FileUploadComponent implements OnDestroy {
   /** Emitted when an existing file should be removed (parent deletes it). */
   existingFileRemove = output<ExistingFile>();
 
-  /** Currently selected files. */
-  selectedFiles = signal<File[]>([]);
+  /** Currently selected files. Two-way bindable and used by `[formField]`. */
+  value = model<File[]>([]);
+  /** Alias kept for the existing implementation and templates. */
+  get selectedFiles() {
+    return this.value;
+  }
+  /** Emitted when the selection changes so Signal Forms marks the field as touched. */
+  touch = output<void>();
   /** Localized error message displayed to the user. */
   errorMessage = signal<string>('');
   /** Whether the user is dragging files over the zone. */
@@ -194,6 +202,7 @@ export class FileUploadComponent implements OnDestroy {
       this.selectedFiles.set(validFiles);
     }
 
+    this.touch.emit();
     this.fileSelected.emit(this.selectedFiles());
   }
 

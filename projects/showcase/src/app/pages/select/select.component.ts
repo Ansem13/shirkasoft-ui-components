@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { FormControl, Validators } from '@angular/forms';
 import { SelectComponent } from '@shirkasoft/ui-components/select';
 
@@ -11,7 +12,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-select',
   standalone: true,
-  imports: [SelectComponent, ShowcaseExample, TranslocoModule],
+  imports: [SelectComponent, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -51,10 +52,35 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <button type="button" (click)="resetValidation()" class="px-4 py-2 text-sm font-semibold rounded-lg border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] transition-colors">{{ 'select.reset' | transloco }}</button>
         </div>
       </showcase-example>
+      <showcase-example [title]="'select.signalForms' | transloco" [snippets]="usageSignalForms">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-select [formField]="signalForm.country" [options]="countries()" [label]="'select.signalLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center">
+            {{ 'select.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().country }}</code>
+            <div class="text-xs">{{ 'select.signalHint' | transloco }}</div>
+          </div>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class SelectPage {
+  /** Signal Forms model and form tree. */
+  signalModel = signal({ country: 'mx' });
+  signalForm = form(this.signalModel);
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `signalModel = signal({ country: 'mx' });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-select [formField]="signalForm.country" [options]="countries()" label="País" />`,
+    },
+  ];
+
   private transloco = inject(TranslocoService);
   private translations = toSignal(this.transloco.selectTranslation(), { initialValue: {} });
 

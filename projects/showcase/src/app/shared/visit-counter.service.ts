@@ -6,7 +6,8 @@ import { Injectable, signal } from '@angular/core';
  * GitHub Pages is static, so there is no server that can append to a text
  * file. The count is kept by a tiny public counter service (Abacus) and cached
  * locally so the number renders instantly. If the service is unreachable the
- * component falls back to the per-browser count, never breaking the page.
+ * request is aborted after a few seconds and the cached number is kept, so the
+ * page never waits on it.
  */
 @Injectable({ providedIn: 'root' })
 export class VisitCounterService {
@@ -31,19 +32,15 @@ export class VisitCounterService {
 
   private async resolve(): Promise<void> {
     const alreadyCounted = this.readSession();
-    let path = alreadyCounted ? 'get' : 'hit';
+    let path: 'get' | 'hit' = alreadyCounted ? 'get' : 'hit';
 
     try {
-      let response = await fetch(`${this.base}/${path}/${this.namespace}/${this.key}`, {
-        headers: { accept: 'application/json' },
-      });
+      let response = await this.request(path);
 
       // A brand new key has no value yet: `get` answers 404, so register the hit.
       if (response.status === 404 && path === 'get') {
         path = 'hit';
-        response = await fetch(`${this.base}/${path}/${this.namespace}/${this.key}`, {
-          headers: { accept: 'application/json' },
-        });
+        response = await this.request(path);
       }
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -56,19 +53,27 @@ export class VisitCounterService {
       this.writeCache(data.value);
       if (!alreadyCounted) this.writeSession();
     } catch {
-      // Offline / blocked / service down: keep the cached or local number.
+      // Offline / blocked / service down: keep the cached number when there is
+      // one and never leave the badge spinning forever.
       this.source.set('local');
-      const local = this.bumpLocal();
-      this.count.set(local);
-      this.writeCache(local);
+      this.count.set(this.readCache());
     } finally {
       this.ready.set(true);
     }
   }
 
-  private bumpLocal(): number {
-    const next = (this.readCache() ?? 0) + 1;
-    return next;
+  /** Requests the counter with a hard timeout so the UI never waits forever. */
+  private async request(path: 'get' | 'hit'): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    try {
+      return await fetch(`${this.base}/${path}/${this.namespace}/${this.key}`, {
+        headers: { accept: 'application/json' },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   private readCache(): number | null {

@@ -10,7 +10,7 @@ import {
   LucidePencil,
   LucideTag,
   LucideTrash2,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

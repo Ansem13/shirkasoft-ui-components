@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { ShkIconDirective } from '@shirkasoft/ui-components/icons';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
 
 import { NotificationService } from '@shirkasoft/ui-components/notification';
@@ -38,7 +38,7 @@ import {
   LucideCopy,
   LucideRocket,
   LucideSparkles,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import pkg from '../../../../../../package.json';
 
 interface Card {
@@ -57,14 +57,13 @@ interface Feature {
 @Component({
   selector: 'showcase-home',
   standalone: true,
-  imports: [LucideDynamicIcon, ButtonComponent, TagComponent, TranslocoModule],
+  imports: [ShkIconDirective, ButtonComponent, TagComponent, TranslocoModule],
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       <!-- 2.0 announcement strip -->
       <div
-        class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs sm:text-sm font-medium"
+        class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-sm sm:text-base font-semibold"
       >
-        <svg [lucideIcon]="LucideSparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></svg>
         <span class="font-semibold">{{ 'home.launchBadge' | transloco }}</span>
         <span class="opacity-60 hidden sm:inline">·</span>
         <span class="opacity-90 hidden sm:inline">{{ 'home.launchTitle' | transloco }}</span>
@@ -139,7 +138,7 @@ interface Feature {
             <span
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold _shk-bg-primary text-white"
             >
-              <svg [lucideIcon]="LucideSparkles" class="w-3.5 h-3.5" aria-hidden="true"></svg>
+              <svg [shkIcon]="LucideSparkles" class="w-3.5 h-3.5" aria-hidden="true"></svg>
               2.0
             </span>
             <span class="text-xs font-semibold uppercase tracking-widest _shk-text-primary">
@@ -186,7 +185,7 @@ interface Feature {
                 <div
                   class="w-9 h-9 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary"
                 >
-                  <svg [lucideIcon]="item.icon" class="w-4 h-4"></svg>
+                  <svg [shkIcon]="item.icon" class="w-4 h-4"></svg>
                 </div>
                 <h4
                   class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
@@ -241,7 +240,7 @@ interface Feature {
         @for (feature of features; track feature.title) {
           <div class="p-5 rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] hover:shadow-lg hover:-translate-y-0.5 transition-all">
             <div class="w-10 h-10 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary">
-              <svg [lucideIcon]="feature.icon" class="w-5 h-5"></svg>
+              <svg [shkIcon]="feature.icon" class="w-5 h-5"></svg>
             </div>
             <h3 class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ feature.title | transloco }}</h3>
             <p class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]">{{ feature.desc | transloco }}</p>
@@ -266,7 +265,7 @@ interface Feature {
               class="group flex items-start gap-4 p-5 rounded-2xl _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] hover:shadow-lg hover:border-[color:var(--shk-primary-400)] dark:hover:border-[color:var(--shk-primary-500)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
               <div class="w-10 h-10 shrink-0 rounded-xl _shk-bg-primary-soft group-hover:_shk-bg-primary-border flex items-center justify-center _shk-text-primary transition-colors">
-                <svg [lucideIcon]="card.icon" class="w-5 h-5"></svg>
+                <svg [shkIcon]="card.icon" class="w-5 h-5"></svg>
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
@@ -405,11 +404,11 @@ export class HomePage {
   installCommands = ['npm install shirkasoft-ui-components', 'pnpm add shirkasoft-ui-components'];
 
   openGithub() {
-    window.open('https://github.com/Ansem13/shirkasoft-ui-components', '_blank');
+    window.open('https://github.com/Ansem13/shirkasoft-ui-components-code', '_blank');
   }
 
   openReleases() {
-    window.open('https://github.com/Ansem13/shirkasoft-ui-components/releases', '_blank');
+    window.open('https://github.com/Ansem13/shirkasoft-ui-components-code/releases', '_blank');
   }
 
   go(path: string) {

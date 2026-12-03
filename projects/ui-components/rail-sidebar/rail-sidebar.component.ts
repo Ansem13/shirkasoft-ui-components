@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { LucideDynamicIcon, LucideMenu, LucideX } from '@lucide/angular';
+import { ShkIconDirective, LucideMenu, LucideX } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 
@@ -65,7 +65,7 @@ let nextRailId = 0;
 @Component({
   selector: 'shk-rail-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, LucideDynamicIcon, TooltipComponent],
+  imports: [CommonModule, ShkIconDirective, TooltipComponent],
   templateUrl: './rail-sidebar.component.html',
   styleUrls: ['./rail-sidebar.component.css'],
   host: {

@@ -6,7 +6,7 @@ import { NotificationService } from '@shirkasoft/ui-components/notification';
 import { TableComponent, Column } from '@shirkasoft/ui-components/table';
 
 
-import { LucideInfo, LucidePencil, LucidePlus } from '@lucide/angular';
+import { LucideInfo, LucidePencil, LucidePlus } from '@shirkasoft/ui-components/icons';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -191,7 +191,7 @@ export class FieldsetPage {
       code: `import { FieldsetComponent, FieldsetHeaderAction } from '@shirkasoft/ui-components/fieldset';
 
 
-import { LucidePlus, LucidePencil } from '@lucide/angular';
+import { LucidePlus, LucidePencil } from '@shirkasoft/ui-components/icons';
 
 controlCollapsed = signal(true);
 

@@ -81,7 +81,10 @@
     "chooseFile": "Elegir archivo",
     "validation": "Validación",
     "validationDesc": "Sube un archivo que no sea PDF o que pese más de 100 KB para ver el borde rojo y el mensaje de error.",
-    "validationLabel": "Solo PDF de hasta 100 KB"
+    "validationLabel": "Solo PDF de hasta 100 KB",
+    "signalForms": "Signal Forms",
+    "signalLabel": "Adjuntos",
+    "signalHint": "Enlazado con [formField]"
   },
   "modal": {
     "formInvalid": "Corrige los errores del formulario antes de continuar"
@@ -98,7 +101,6 @@
     "themeOcean": "Ocean",
     "themeViolet": "Violet",
     "themeSunset": "Sunset",
-    "themeRose": "Rose",
     "nav": {
       "home": "Inicio",
       "textField": "Text Field",
@@ -137,8 +139,8 @@
   },
   "home": {
     "tag": "{{version}} · Tree-shakable",
-    "launchBadge": "La 2.0 ha llegado",
-    "launchTitle": "Angular 22, cinco temas y cero Tailwind",
+    "launchBadge": "La 2.0 ha llegado!!",
+    "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
     "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
     "launchCta": "Ver novedades",
     "launchNote": "Si sigues en Angular 21, usa la línea 1.x (última versión: 1.13.18).",
@@ -150,8 +152,8 @@
         "desc": "Nuevo toolchain, TypeScript 6, plantillas más estrictas (strictUnclaimedEventNames) y standalone por defecto."
       },
       "themes": {
-        "title": "Cinco temas de color",
-        "desc": "Default, Ocean, Violet, Sunset y Rose. Se cambian con un atributo en <html> y se integran con el modo oscuro."
+        "title": "Cuatro temas de color",
+        "desc": "Default, Ocean, Violet y Sunset. Se cambian con un atributo en <html> y se integran con el modo oscuro."
       },
       "css": {
         "title": "Librería sin Tailwind",
@@ -163,11 +165,11 @@
       },
       "signalForms": {
         "title": "Signal Forms",
-        "desc": "Knob y Toggle implementan FormValueControl y FormCheckboxControl. Enlázalos con [formField] sin coste runtime."
+        "desc": "Knob, Toggle, Text Field, Select, Date Picker, Price Input y File Upload implementan los contratos de Signal Forms. Enlázalos con [formField] sin coste runtime."
       },
       "zoneless": {
         "title": "Zoneless y ligero",
-        "desc": "El showcase funciona sin zone.js. Menos polyfills, arranque más rápido y detección de cambios basada en señales."
+        "desc": "Sin zone.js y con iconos como datos SVG: la carga inicial baja de 952 kB a 500 kB (−47 %)."
       }
     },
     "hero": "Una librería de componentes Angular moderna, tematizable y lista para producción. Construida con standalone components, señales y diseño consistente con dark mode.",
@@ -236,7 +238,10 @@
     "required": "Requerido",
     "minLength": "Longitud mínima (5)",
     "manualError": "Con error manual",
-    "manualErrorMsg": "Este campo tiene un error personalizado"
+    "manualErrorMsg": "Este campo tiene un error personalizado",
+    "signalForms": "Signal Forms",
+    "signalLabel": "Nombre",
+    "signalHint": "Enlazado con [formField]"
   },
   "toggle": {
     "desc": "Switch tipo iOS y checkbox con binding reactivo.",
@@ -305,7 +310,10 @@
     "manualError": "Con error manual",
     "manualErrorMsg": "Este país no está disponible",
     "validate": "Validar",
-    "reset": "Limpiar"
+    "reset": "Limpiar",
+    "signalForms": "Signal Forms",
+    "signalLabel": "País",
+    "signalHint": "Enlazado con [formField]"
   },
   "tablePage": {
     "newUserHint": "Deja el nombre, el email o el rol vacío para ver la fila pintada por severidad.",
@@ -492,7 +500,10 @@
     "range": "Rango de fechas",
     "rangeDesc": "Dos meses lado a lado: pulsa el inicio y el fin (se previsualiza al pasar el ratón) y luego Aplicar.",
     "markedDays": "Con días marcados",
-    "minMax": "Con mínimo y máximo"
+    "minMax": "Con mínimo y máximo",
+    "signalForms": "Signal Forms",
+    "signalLabel": "Fecha",
+    "signalHint": "Enlazado con [formField]"
   },
   "priceInput": {
     "desc": "Input de precio con toggle entre moneda y porcentaje.",
@@ -508,7 +519,10 @@
     "validationDesc": "Sin control, el error se activa con [showError]. Con [control], el borde se pone rojo cuando el FormControl es inválido y ya fue tocado.",
     "greaterThanZero": "Mayor que 0",
     "greaterThanZeroMsg": "El monto debe ser mayor que 0",
-    "validate": "Validar"
+    "validate": "Validar",
+    "signalForms": "Signal Forms",
+    "signalLabel": "Precio",
+    "signalHint": "Enlazado con [formField]"
   },
   "chart": {
     "desc": "Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.",
@@ -874,5 +888,10 @@
     "offerGuide": "Guía de oferta",
     "seasonDetail": "Temporada 2025 / Detalle",
     "hotelPlayaAzul": "Hotel Playa Azul"
+  },
+  "error": {
+    "title": "Esta página ha fallado",
+    "desc": "El resto del showcase sigue funcionando. Puedes reintentar la carga.",
+    "retry": "Reintentar"
   }
 }

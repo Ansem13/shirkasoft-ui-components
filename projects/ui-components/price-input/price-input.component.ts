@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  output,
   forwardRef,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -18,6 +19,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 
 /**
@@ -49,7 +51,7 @@ import { TranslocoService } from '@jsverse/transloco';
     },
   ],
 })
-export class PriceInputComponent implements ControlValueAccessor {
+export class PriceInputComponent implements ControlValueAccessor, FormValueControl<number | null> {
   /** Reactive control. When provided it takes precedence over `value`/`valueChange`. */
   control = input<FormControl<number | null> | undefined>(undefined);
   /** Numeric value (two-way), used when no `control` is bound. */
@@ -65,9 +67,9 @@ export class PriceInputComponent implements ControlValueAccessor {
   /** Disables the input. */
   disabled = input<boolean>(false);
   /** Minimum allowed value (clamped on blur). */
-  min = input<number>(0);
+  min = input<number | undefined>(0);
   /** Maximum allowed value (clamped on blur). */
-  max = input<number>(Infinity);
+  max = input<number | undefined>(Infinity);
   /** Maximum number of decimal places (0 = integer). */
   decimals = input<number>(2);
   /** Symbol shown in the mode toggle button when not a percentage. */
@@ -82,6 +84,8 @@ export class PriceInputComponent implements ControlValueAccessor {
   showError = input<boolean>(false);
   /** Message rendered when the field is in error state. */
   errorMessage = input<string>('');
+  /** Emitted on blur so Signal Forms can mark the field as touched. */
+  touch = output<void>();
 
   private destroyRef = inject(DestroyRef);
   private transloco = inject(TranslocoService);
@@ -176,12 +180,13 @@ export class PriceInputComponent implements ControlValueAccessor {
   onBlur(): void {
     this.focused.set(false);
     this.onTouched();
+    this.touch.emit();
 
     let v = parseFloat(this.displayText().replace(/,/g, ''));
     if (isNaN(v)) v = 0;
 
-    const min = this.min();
-    const max = this.max();
+    const min = this.min() ?? 0;
+    const max = this.max() ?? Infinity;
     if (isFinite(min) && v < min) v = min;
     if (isFinite(max) && v > max) v = max;
 
@@ -216,7 +221,7 @@ export class PriceInputComponent implements ControlValueAccessor {
 
     if (event.key === '-') {
       const input = event.target as HTMLInputElement;
-      if (this.preventNegative() || this.min() >= 0) {
+      if (this.preventNegative() || (this.min() ?? 0) >= 0) {
         event.preventDefault();
       } else if (input.value.includes('-')) {
         event.preventDefault();
@@ -233,7 +238,7 @@ export class PriceInputComponent implements ControlValueAccessor {
     const pos = input.selectionStart ?? input.value.length;
 
     let cleaned = input.value.replace(/[^0-9.,-]/g, '');
-    if (this.preventNegative() || this.min() >= 0) cleaned = cleaned.replace(/-/g, '');
+    if (this.preventNegative() || (this.min() ?? 0) >= 0) cleaned = cleaned.replace(/-/g, '');
     cleaned = cleaned.replace(/,/g, '.');
 
     const dot = cleaned.indexOf('.');

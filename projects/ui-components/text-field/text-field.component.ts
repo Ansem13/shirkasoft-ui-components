@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   input,
+  model,
   forwardRef,
   signal,
   computed,
@@ -22,11 +23,12 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideEye,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 /**
@@ -41,7 +43,7 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  */
 @Component({
   selector: 'shk-text-field',
-  imports: [CommonModule, ReactiveFormsModule, LucideDynamicIcon],
+  imports: [CommonModule, ReactiveFormsModule, ShkIconDirective],
   templateUrl: './text-field.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -52,7 +54,7 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
     },
   ],
 })
-export class TextFieldComponent implements ControlValueAccessor {
+export class TextFieldComponent implements ControlValueAccessor, FormValueControl<any> {
   private cdr = inject(ChangeDetectorRef);
 
   /** id attribute applied to the native input. */
@@ -95,6 +97,8 @@ export class TextFieldComponent implements ControlValueAccessor {
   autocomplete = input<string>('');
   /** Emitted when the search button is clicked (search mode). */
   searchButtonClick = output<void>();
+  /** Emitted on blur so Signal Forms can mark the field as touched. */
+  touch = output<void>();
   protected readonly getIcon = (name: any) => getIconFromCentral(name, LucideEye);
 
   /** Reference to the native input element. */
@@ -102,8 +106,12 @@ export class TextFieldComponent implements ControlValueAccessor {
   /** Reference to the native textarea element. */
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textarea');
 
-  /** Internal raw value of the field. */
-  private _value = signal<any>('');
+  /** Field value. Two-way bindable and used by Signal Forms `[formField]`. */
+  value = model<any>('');
+  /** Internal alias kept for the existing implementation. */
+  private get _value() {
+    return this.value;
+  }
   /** Reactive disabled state from the form control. */
   private _disabledState = signal<boolean>(false);
   /** Whether the password is currently revealed. */
@@ -125,9 +133,6 @@ export class TextFieldComponent implements ControlValueAccessor {
 
   /** Effective disabled state combining the input and the form binding. */
   isDisabled = computed(() => this.disabled() || this._disabledState());
-
-  /** Current field value. */
-  value = computed(() => this._value());
 
   /** Resolves the reactive control: explicit `control` or `formGroup.get(label)`. */
   actualControl = computed(() => {
@@ -312,6 +317,7 @@ export class TextFieldComponent implements ControlValueAccessor {
   /** Marks the field as touched and refreshes the error state. */
   onBlur(): void {
     this.onTouched();
+    this.touch.emit();
 
     this.errorTracker.update((v) => v + 1);
 

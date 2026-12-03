@@ -6,7 +6,7 @@ import { NotificationService } from '@shirkasoft/ui-components/notification';
 import { NewUserFormComponent } from './new-user-form.component';
 
 
-import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@lucide/angular';
+import { LucideEye, LucidePencil, LucideTrash2, LucideCheck, LucideX, LucidePlus, LucideCopy, LucideDownload, LucideShare2, LucideFlag } from '@shirkasoft/ui-components/icons';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';

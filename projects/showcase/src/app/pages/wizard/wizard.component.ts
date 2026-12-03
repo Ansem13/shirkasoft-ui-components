@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideInfo,
   LucideBuilding,
   LucideClipboardCheck,
   LucideUserRound,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import { NotificationService } from '@shirkasoft/ui-components/notification';
 
 import { SelectComponent, SelectOption } from '@shirkasoft/ui-components/select';
@@ -30,7 +30,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
     ShkWizardStepContent,
     TextFieldComponent,
     SelectComponent,
-    LucideDynamicIcon,
+    ShkIconDirective,
     ShowcaseExample,
     TranslocoModule,
   ],
@@ -71,7 +71,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
                 >
-                  <svg [lucideIcon]="LucideInfo" class="w-4 h-4"></svg>
+                  <svg [shkIcon]="LucideInfo" class="w-4 h-4"></svg>
                 </span>
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
@@ -105,7 +105,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
                 >
-                  <svg [lucideIcon]="LucideBuilding" class="w-4 h-4"></svg>
+                  <svg [shkIcon]="LucideBuilding" class="w-4 h-4"></svg>
                 </span>
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
@@ -133,7 +133,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
                 >
-                  <svg [lucideIcon]="LucideClipboardCheck" class="w-4 h-4"></svg>
+                  <svg [shkIcon]="LucideClipboardCheck" class="w-4 h-4"></svg>
                 </span>
                 <h3
                   class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"

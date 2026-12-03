@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PriceInputComponent } from '@shirkasoft/ui-components/price-input';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -10,6 +11,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   standalone: true,
   imports: [
     PriceInputComponent,
+    FormField,
     ShowcaseExample,
     TranslocoModule,
     ReactiveFormsModule, // para usar FormControl en el template
@@ -148,10 +150,35 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           inputId="fixed"
         />
       </showcase-example>
+      <showcase-example [title]="'priceInput.signalForms' | transloco" [snippets]="usageSignalForms">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-price-input [formField]="signalForm.price" [label]="'priceInput.signalLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center">
+            {{ 'priceInput.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().price }}</code>
+            <div class="text-xs">{{ 'priceInput.signalHint' | transloco }}</div>
+          </div>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class PriceInputPage {
+  /** Signal Forms model and form tree. */
+  signalModel = signal({ price: 49.99 });
+  signalForm = form(this.signalModel);
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `signalModel = signal({ price: 49.99 });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-price-input [formField]="signalForm.price" label="Precio" />`,
+    },
+  ];
+
   // Ejemplo básico
   price = 99.99;
   discount = 15;

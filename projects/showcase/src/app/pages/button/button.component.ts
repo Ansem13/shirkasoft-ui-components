@@ -7,7 +7,7 @@ import {
   LucideRefreshCw,
   LucideSearch,
   LucideTrash2,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
 
 

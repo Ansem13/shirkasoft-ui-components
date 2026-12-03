@@ -1,7 +1,7 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideCircleQuestionMark,
   LucideBus,
   LucideCar,
@@ -15,7 +15,7 @@ import {
   LucideTicket,
   LucideUserRound,
   LucideUtensils,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 /**
@@ -151,7 +151,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
 @Component({
   selector: 'shk-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './timeline.component.html',
   styles: [
     `

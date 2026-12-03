@@ -46,7 +46,7 @@
       [class.rotate-180]="isOpen()"
     >
       <svg
-        [lucideIcon]="getIcon('chevron-down')"
+        [shkIcon]="getIcon('chevron-down')"
         class="w-4 h-4 _shk-text-surface-400 dark:[color:var(--shk-surface-400)]"
       ></svg>
     </div>
@@ -95,7 +95,7 @@
           } @else {
             <span class="shk-select-option-label flex-1 min-w-0">{{ option.label }}</span>
             @if (option.value !== null && isSelected(option)) {
-              <svg [lucideIcon]="getIcon('check')" class="shk-select-check w-4 h-4 shrink-0"></svg>
+              <svg [shkIcon]="getIcon('check')" class="shk-select-check w-4 h-4 shrink-0"></svg>
             }
           }
         </div>
@@ -138,7 +138,7 @@
             [disabled]="currentPage() === 1"
             (click)="$event.stopPropagation(); previousPage()"
           >
-            <svg [lucideIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
           </button>
           <span class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
             {{ currentPage() }} de {{ totalPages() }}
@@ -148,7 +148,7 @@
             [disabled]="currentPage() === totalPages()"
             (click)="$event.stopPropagation(); nextPage()"
           >
-            <svg [lucideIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
           </button>
         </div>
       }

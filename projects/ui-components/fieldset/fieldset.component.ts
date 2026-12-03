@@ -1,6 +1,6 @@
 import { Component, input, model, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon, LucideChevronRight } from '@lucide/angular';
+import { ShkIconDirective, LucideChevronRight } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 /** An action button rendered on the right side of the fieldset header. */
@@ -28,7 +28,7 @@ let fieldsetCounter = 0;
 @Component({
   selector: 'shk-fieldset',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './fieldset.component.html',
   styles: [
     `

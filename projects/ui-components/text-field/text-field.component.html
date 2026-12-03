@@ -44,7 +44,7 @@
             [disabled]="isDisabledSearch"
             class="px-3 flex items-center justify-center shrink-0 _shk-bg-primary hover:[background-color:var(--shk-primary-700)] text-white border _shk-border-primary rounded-r-lg transition-colors duration-200 disabled:[background-color:var(--shk-surface-300)] dark:disabled:[background-color:var(--shk-surface-200)] disabled:[border-color:var(--shk-surface-300)] dark:disabled:[border-color:var(--shk-surface-200)] disabled:cursor-not-allowed"
           >
-            <svg [lucideIcon]="getIcon('search')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('search')" class="w-4 h-4"></svg>
           </button>
         }
 
@@ -81,9 +81,9 @@
               class="absolute right-3 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-600)] focus:outline-none"
             >
               @if (showPassword()) {
-                <svg [lucideIcon]="getIcon('eye-off')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('eye-off')" class="w-4 h-4"></svg>
               } @else {
-                <svg [lucideIcon]="getIcon('eye')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('eye')" class="w-4 h-4"></svg>
               }
             </button>
           }

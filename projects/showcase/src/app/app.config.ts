@@ -1,9 +1,14 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter, Routes } from '@angular/router';
+import {
+  ApplicationConfig,
+  provideBrowserGlobalErrorListeners,
+  provideZonelessChangeDetection,
+} from '@angular/core';
+import { provideRouter, Routes, withErrorBoundaries, withViewTransitions } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
 import { provideShkTheme } from '@shirkasoft/ui-components/theme';
 import { TranslocoHttpLoader } from './transloco-loader';
+import { ShowcaseErrorComponent } from './shared/showcase-error/showcase-error.component';
 
 import { LayoutComponent } from './layout/layout.component';
 import { HomePage } from './pages/home/home.component';
@@ -44,8 +49,13 @@ const routes: Routes = [
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      withViewTransitions(),
+      withErrorBoundaries({ defaultErrorComponent: ShowcaseErrorComponent }),
+    ),
     provideHttpClient(),
     provideShkTheme({ defaultTheme: 'default', defaultScheme: 'system' }),
     provideTransloco({

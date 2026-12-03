@@ -22,7 +22,7 @@ import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { debounceTime, Subject } from 'rxjs';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucidePlus,
   LucideFunnelX,
   LucideCircleCheck,
@@ -31,7 +31,7 @@ import {
   LucideInfo,
   LucideTriangleAlert,
   LucideOctagonAlert,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
 import { TagComponent, TagSeverity } from 'shirkasoft-ui-components/tag';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
 import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
@@ -291,7 +291,7 @@ let nextTableId = 0;
     PortalDirective,
     CommonModule,
     TranslocoModule,
-    LucideDynamicIcon,
+    ShkIconDirective,
     TagComponent,
     TooltipComponent,
   ],

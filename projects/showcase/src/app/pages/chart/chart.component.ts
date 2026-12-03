@@ -34,9 +34,13 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           }
         </div>
 
-        <div class="h-80">
-          <shk-chart [type]="selectedType()" [data]="chartData()" [options]="chartOptions" />
-        </div>
+        @defer (on viewport; prefetch on idle) {
+          <div class="h-80">
+            <shk-chart [type]="selectedType()" [data]="chartData()" [options]="chartOptions" />
+          </div>
+        } @placeholder {
+          <div class="h-80 animate-pulse rounded-xl _shk-bg-surface-100"></div>
+        }
       </showcase-example>
     </div>
   `,

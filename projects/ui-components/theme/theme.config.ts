@@ -1,7 +1,7 @@
 import { InjectionToken, Provider } from '@angular/core';
 
 /** Built-in theme packs shipped with the library. */
-export type ShkThemeName = 'default' | 'ocean' | 'violet' | 'sunset' | 'rose' | (string & {});
+export type ShkThemeName = 'default' | 'ocean' | 'violet' | 'sunset' | (string & {});
 
 /** Color scheme selection. `system` follows `prefers-color-scheme`. */
 export type ShkColorScheme = 'light' | 'dark' | 'system';
@@ -24,7 +24,7 @@ export interface ShkThemeConfig {
 
 export type ResolvedShkThemeConfig = Required<ShkThemeConfig>;
 
-export const SHK_THEMES: readonly ShkThemeName[] = ['default', 'ocean', 'violet', 'sunset', 'rose'];
+export const SHK_THEMES: readonly ShkThemeName[] = ['default', 'ocean', 'violet', 'sunset'];
 
 export const DEFAULT_SHK_THEME_CONFIG: ResolvedShkThemeConfig = {
   defaultTheme: 'default',

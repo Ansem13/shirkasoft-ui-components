@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   input,
+  model,
   output,
   viewChild,
   forwardRef,
@@ -23,8 +24,9 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { LucideDynamicIcon, LucideChevronDown } from '@lucide/angular';
+import { ShkIconDirective, LucideChevronDown } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral, PortalDirective } from 'shirkasoft-ui-components/utils';
 
 /** Option rendered by the select, optionally prefixed with a "new entry" badge. */
@@ -53,7 +55,7 @@ export interface SelectOption {
     ReactiveFormsModule,
     FormsModule,
     TranslocoModule,
-    LucideDynamicIcon,
+    ShkIconDirective,
   ],
   templateUrl: './select.component.html',
   styles: [`
@@ -140,7 +142,7 @@ export interface SelectOption {
     },
   ],
 })
-export class SelectComponent implements ControlValueAccessor {
+export class SelectComponent implements ControlValueAccessor, FormValueControl<any> {
   /** Resolves icon names to lucide components, falling back to a chevron. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronDown);
 
@@ -187,6 +189,8 @@ export class SelectComponent implements ControlValueAccessor {
 
   /** Emits when the selection changes (new value or array in multiple mode). */
   selectionChange = output<any>();
+  /** Emitted on blur/close so Signal Forms can mark the field as touched. */
+  touch = output<void>();
   /** Emits the debounced search term while typing. */
   search = output<string>();
 
@@ -199,8 +203,12 @@ export class SelectComponent implements ControlValueAccessor {
   /** Reference to the dropdown list container. */
   private dropdownContainer = viewChild<ElementRef>('dropdownContainer');
 
-  /** Underlying selection value (mirrors the reactive control). */
-  private _value = signal<any>(null);
+  /** Selection value. Two-way bindable and used by Signal Forms `[formField]`. */
+  value = model<any>(null);
+  /** Internal alias kept for the existing implementation. */
+  private get _value() {
+    return this.value;
+  }
   /** Whether the dropdown is open. */
   isOpen = signal<boolean>(false);
   /** Index of the currently focused option for keyboard navigation. */
@@ -224,9 +232,6 @@ export class SelectComponent implements ControlValueAccessor {
   /** Whether control status/value subscriptions have been attached. */
   private subscribed = signal<boolean>(false);
   private valueSubscribed = signal<boolean>(false);
-
-  /** Current selection value. */
-  value = computed(() => this._value());
 
   /** True when the select is disabled via input or by the reactive form. */
   isDisabled = computed(() => this.disabled() || this._isDisabled());
@@ -587,6 +592,7 @@ export class SelectComponent implements ControlValueAccessor {
 
   /** Marks the control as touched and updates validity and error state. */
   private markAsTouchedAndUpdate(): void {
+    this.touch.emit();
     const ctrl = this.actualControl();
     if (ctrl) {
       ctrl.markAsTouched();

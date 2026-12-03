@@ -16,7 +16,7 @@
             [attr.aria-label]="addItemTooltip()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors"
           >
-            <svg [lucideIcon]="getIcon(addItemIcon())" class="w-3.5 h-3.5"></svg>
+            <svg [shkIcon]="getIcon(addItemIcon())" class="w-3.5 h-3.5"></svg>
             {{ addItemLabel() }}
           </button>
         }
@@ -29,7 +29,7 @@
               (click)="action.onClick()"
             >
               @if (action.icon) {
-                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
               }
               {{ action.label }}
             </button>
@@ -141,7 +141,7 @@
         <ng-container *ngTemplateOutlet="customTemplates()['empty']"></ng-container>
       } @else {
         <div class="w-16 h-16 mx-auto mb-4 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-100)] rounded-full flex items-center justify-center">
-          <svg [lucideIcon]="getIcon(emptyIcon())" class="w-8 h-8 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
+          <svg [shkIcon]="getIcon(emptyIcon())" class="w-8 h-8 _shk-text-surface-400 dark:[color:var(--shk-surface-500)]"></svg>
         </div>
         <p class="text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">{{ emptyMessage() }}</p>
       }
@@ -160,7 +160,7 @@
         <div class="mb-2">
           <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
             @if (item.badgeIcon) {
-              <svg [lucideIcon]="getIcon(item.badgeIcon)" class="w-3 h-3"></svg>
+              <svg [shkIcon]="getIcon(item.badgeIcon)" class="w-3 h-3"></svg>
             }
             {{ item.badge }}
           </span>
@@ -212,7 +212,7 @@
       } @else if (noSubItemsMessage()) {
         <div class="px-4 py-6 text-center">
           <div class="inline-flex items-center gap-2 text-sm _shk-text-surface-400 dark:[color:var(--shk-surface-500)]">
-            <svg [lucideIcon]="getIcon('info')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('info')" class="w-4 h-4"></svg>
             <span class="italic">{{ noSubItemsMessage() }}</span>
           </div>
         </div>
@@ -227,7 +227,7 @@
               (click)="addSubItem.emit(item)"
               class="relative group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-lg transition-colors"
             >
-              <svg [lucideIcon]="getIcon('circle-plus')" class="w-3.5 h-3.5"></svg>
+              <svg [shkIcon]="getIcon('circle-plus')" class="w-3.5 h-3.5"></svg>
               {{ addSubItemLabel() }}
               <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
                 {{ addSubItemTooltip() }}
@@ -245,7 +245,7 @@
                   [disabled]="isItemActionDisabled(action, item)"
                   [attr.aria-label]="getItemActionLabel(action, item)"
                 >
-                  <svg [lucideIcon]="getIcon(getItemActionIconName(action, item))" class="w-3.5 h-3.5"></svg>
+                  <svg [shkIcon]="getIcon(getItemActionIconName(action, item))" class="w-3.5 h-3.5"></svg>
                 </button>
                 <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
                   {{ getItemActionLabel(action, item) }}
@@ -265,7 +265,7 @@
           [class]="sub.iconClass || 'flex items-center justify-center w-9 h-9 rounded-lg shrink-0 mt-0.5'"
           [style]="sub.iconClass ? undefined : subItemStyle(sub)"
         >
-          <svg [lucideIcon]="getIcon(subItemIconName(sub))" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon(subItemIconName(sub))" class="w-4 h-4"></svg>
         </span>
 
         <div class="flex-1 min-w-0">
@@ -285,7 +285,7 @@
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">
               @for (m of sub.meta!; track $index) {
                 <span class="flex items-center gap-1">
-                  <svg [lucideIcon]="getIcon(m.icon)" class="w-3 h-3"></svg>
+                  <svg [shkIcon]="getIcon(m.icon)" class="w-3 h-3"></svg>
                   @if (m.label) {
                     <span class="font-medium">{{ m.label }}:</span>
                   }
@@ -310,7 +310,7 @@
                   [disabled]="isSubItemActionDisabled(action, item, sub)"
                   [attr.aria-label]="getSubItemActionLabel(action, item, sub)"
                 >
-                  <svg [lucideIcon]="getIcon(getSubItemActionIconName(action, item, sub))" class="w-3.5 h-3.5"></svg>
+                  <svg [shkIcon]="getIcon(getSubItemActionIconName(action, item, sub))" class="w-3.5 h-3.5"></svg>
                 </button>
                 <span class="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover/action:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
                   {{ getSubItemActionLabel(action, item, sub) }}

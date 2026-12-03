@@ -26,7 +26,7 @@ import {
   LucideTruck,
   LucideUsers,
   LucideWallet,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
@@ -256,7 +256,7 @@ export class RailSidebarPage {
     {
       file: 'app.component.ts',
       code: `import { RailSidebarComponent, RailSidebarSection } from 'shirkasoft-ui-components/rail-sidebar';
-import { LucideChartPie, LucideChartLine } from '@lucide/angular';
+import { LucideChartPie, LucideChartLine } from '@shirkasoft/ui-components/icons';
 
 const sections: RailSidebarSection[] = [
   {

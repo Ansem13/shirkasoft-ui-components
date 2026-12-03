@@ -1,5 +1,5 @@
 import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { ShkIconDirective } from 'shirkasoft-ui-components/icons';
 import { getIcon } from 'shirkasoft-ui-components/utils';
 
 export type ButtonSeverity =
@@ -17,7 +17,7 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 @Component({
   selector: 'shk-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon],
+  imports: [ShkIconDirective],
   template: `
     <button
       [attr.type]="type()"
@@ -49,9 +49,9 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
       (click)="onClick.emit($event)"
     >
       @if (loading()) {
-        <svg [lucideIcon]="getIcon(loadingIcon())" class="shk-button-icon shk-button-spin"></svg>
+        <svg [shkIcon]="getIcon(loadingIcon())" class="shk-button-icon shk-button-spin"></svg>
       } @else if (icon()) {
-        <svg [lucideIcon]="getIcon(icon())" class="shk-button-icon"></svg>
+        <svg [shkIcon]="getIcon(icon())" class="shk-button-icon"></svg>
       }
       @if (label()) {
         <span>{{ loading() && loadingText() ? loadingText() : label() }}</span>

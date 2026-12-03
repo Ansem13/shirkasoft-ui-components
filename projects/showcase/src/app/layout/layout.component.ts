@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CommonModule } from '@angular/common';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
 import { ShkThemeService } from '@shirkasoft/ui-components/theme';
 import type { ShkThemeName } from '@shirkasoft/ui-components/theme';
@@ -21,7 +20,6 @@ interface NavItem {
   selector: 'showcase-layout',
   standalone: true,
   imports: [
-    CommonModule,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -72,8 +70,8 @@ interface NavItem {
         </div>
 
         <nav class="flex-1 overflow-y-auto p-3 space-y-1 _shk-scrollbar">
+          @for (item of navItems; track item.path) {
           <a
-            *ngFor="let item of navItems"
             [routerLink]="['/' + item.path]"
             routerLinkActive="active-nav"
             [routerLinkActiveOptions]="{ exact: item.path === '' }"
@@ -92,6 +90,7 @@ interface NavItem {
           >
             <span>{{ item.label | transloco }}</span>
           </a>
+          }
         </nav>
 
         <div class="p-4 border-t _shk-border dark:[border-color:var(--shk-surface-200)] space-y-3">
@@ -99,7 +98,7 @@ interface NavItem {
             <span>v{{ pkg.version }}</span>
             <span>·</span>
             <a
-              href="https://github.com/Ansem13/shirkasoft-ui-components"
+              href="https://github.com/Ansem13/shirkasoft-ui-components-code"
               target="_blank"
               class="hover:_shk-text-primary-700"
               >GitHub</a
@@ -258,7 +257,6 @@ export class LayoutComponent {
     { name: 'ocean', color: '#0ea5e9', label: 'layout.themeOcean' },
     { name: 'violet', color: '#8b5cf6', label: 'layout.themeViolet' },
     { name: 'sunset', color: '#f97316', label: 'layout.themeSunset' },
-    { name: 'rose', color: '#f43f5e', label: 'layout.themeRose' },
   ];
 
   navItems: NavItem[] = [

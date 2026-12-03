@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, output, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon, LucideTriangleAlert } from '@lucide/angular';
+import { ShkIconDirective, LucideTriangleAlert } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 /**
@@ -15,7 +15,7 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  */
 @Component({
   selector: 'shk-confirm-dialog',
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './confirm-dialog.component.html',
   styles: [
     `

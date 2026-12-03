@@ -43,10 +43,12 @@ import {
   LucideTriangleAlert,
   LucideUpload,
   LucideX,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
+import { ICON_BY_NAME } from 'shirkasoft-ui-components/icons';
+import type { IconNode } from 'shirkasoft-ui-components/icons';
 
-/** Maps the icon names used across the library to their Lucide component. */
-export const ICONS: Record<string, any> = {
+/** Maps the icon names used across the library to their SVG data. */
+export const ICONS: Record<string, IconNode> = {
   'arrow-left': LucideArrowLeft,
   'arrow-down': LucideArrowDown,
   'arrow-up': LucideArrowUp,
@@ -89,15 +91,15 @@ export const ICONS: Record<string, any> = {
 };
 
 /**
- * Resolves the icon passed to a component into a lucide component.
- * Accepts a registered string name, an existing lucide component or a LucideIconData object.
+ * Resolves the icon passed to a component into SVG data.
+ * Accepts a registered string name or an icon node array.
  */
-export function getIcon(icon?: any, fallback: any = LucideCircleQuestionMark): any {
+export function getIcon(icon?: any, fallback: any = LucideCircleQuestionMark): IconNode | null {
   if (!icon) return null;
   if (typeof icon === 'string') {
-    return ICONS[icon] ?? fallback;
+    return ICONS[icon] ?? ICON_BY_NAME[icon] ?? fallback;
   }
-  if (typeof icon === 'function') {
+  if (Array.isArray(icon)) {
     return icon;
   }
   return fallback;

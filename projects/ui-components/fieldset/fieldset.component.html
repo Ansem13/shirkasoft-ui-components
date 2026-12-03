@@ -22,7 +22,7 @@
         ></ng-container>
       } @else {
         @if (icon()) {
-          <svg [lucideIcon]="getIcon(icon())" class="w-4 h-4 _shk-text-primary shrink-0"></svg>
+          <svg [shkIcon]="getIcon(icon())" class="w-4 h-4 _shk-text-primary shrink-0"></svg>
         }
         <span class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)] truncate">
           {{ legend() }}
@@ -49,7 +49,7 @@
                 [disabled]="isHeaderActionDisabled(action)"
                 [attr.aria-label]="action.label"
               >
-                <svg [lucideIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
               </button>
               <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
                 {{ action.label }}
@@ -68,7 +68,7 @@
         class="shk-fieldset-toggle shrink-0"
         [disabled]="!toggleable()"
       >
-        <svg [lucideIcon]="getIcon(collapsed() ? collapsedIcon() : expandedIcon())" class="w-4 h-4 transition-transform"></svg>
+        <svg [shkIcon]="getIcon(collapsed() ? collapsedIcon() : expandedIcon())" class="w-4 h-4 transition-transform"></svg>
       </button>
     }
   </div>

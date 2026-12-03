@@ -27,7 +27,7 @@
         (click)="fileInput.click()"
         [class.drag-over]="isDragOver()"
       >
-        <svg [lucideIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle dark:[color:var(--shk-surface-600)]"></svg>
+        <svg [shkIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle dark:[color:var(--shk-surface-600)]"></svg>
         <span class="text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-300)]">
           {{ fileUploadText() }}
         </span>
@@ -58,7 +58,7 @@
             />
           } @else {
             <div class="w-20 h-20 rounded-lg _shk-border dark:[border-color:var(--shk-surface-700)] flex flex-col items-center justify-center _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)] gap-1">
-              <svg [lucideIcon]="getIcon('file')" class="w-6 h-6 _shk-text-surface-400"></svg>
+              <svg [shkIcon]="getIcon('file')" class="w-6 h-6 _shk-text-surface-400"></svg>
               <span class="text-[10px] _shk-text-surface-400 truncate max-w-[70px] px-1 text-center">{{ file.name }}</span>
             </div>
           }
@@ -67,7 +67,7 @@
             (click)="removeFile(file)"
             class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow"
           >
-            <svg [lucideIcon]="getIcon('x')" class="w-3 h-3"></svg>
+            <svg [shkIcon]="getIcon('x')" class="w-3 h-3"></svg>
           </button>
         </div>
       }
@@ -98,7 +98,7 @@
                 <img [src]="file.url" [alt]="file.name" class="w-full h-full object-cover" />
               } @else {
                 <div class="w-full h-full flex flex-col items-center justify-center gap-1 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-800)]">
-                  <svg [lucideIcon]="getIcon(badge.icon)" class="w-6 h-6 _shk-text-surface-400"></svg>
+                  <svg [shkIcon]="getIcon(badge.icon)" class="w-6 h-6 _shk-text-surface-400"></svg>
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold leading-none" [class]="badge.color">
                     {{ badge.label }}
                   </span>
@@ -107,7 +107,7 @@
               <div
                 class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition rounded-lg"
               >
-                <svg [lucideIcon]="getIcon('download')" class="w-5 h-5 text-white"></svg>
+                <svg [shkIcon]="getIcon('download')" class="w-5 h-5 text-white"></svg>
               </div>
             </div>
             <button
@@ -116,7 +116,7 @@
               class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow"
               aria-label="Remove"
             >
-              <svg [lucideIcon]="getIcon('x')" class="w-3 h-3"></svg>
+              <svg [shkIcon]="getIcon('x')" class="w-3 h-3"></svg>
             </button>
             <span class="block text-[10px] _shk-text-surface-400 truncate text-center mt-1 max-w-[80px]" [title]="file.name">
               {{ file.name }}
@@ -125,7 +125,7 @@
         } @else {
           @let badge = getExistingBadge(file);
           <div class="flex items-center gap-2 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-full pl-3 pr-1.5 py-1 text-sm _shk-text-surface-700 dark:[color:var(--shk-surface-700)]">
-            <svg [lucideIcon]="getIcon(badge.icon)" class="w-4 h-4 _shk-text-surface-400 shrink-0"></svg>
+            <svg [shkIcon]="getIcon(badge.icon)" class="w-4 h-4 _shk-text-surface-400 shrink-0"></svg>
             <span class="max-w-[200px] truncate" [title]="file.name">{{ file.name }}</span>
             <button
               type="button"
@@ -133,7 +133,7 @@
               [title]="file.name"
               class="p-1 rounded-full hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 hover:[color:var(--shk-primary-600)]"
             >
-              <svg [lucideIcon]="getIcon('download')" class="w-3.5 h-3.5"></svg>
+              <svg [shkIcon]="getIcon('download')" class="w-3.5 h-3.5"></svg>
             </button>
             <button
               type="button"
@@ -141,7 +141,7 @@
               class="p-1 rounded-full hover:[background-color:var(--shk-error-50)] _shk-text-surface-500 hover:[color:var(--shk-error-600)]"
               aria-label="Remove"
             >
-              <svg [lucideIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+              <svg [shkIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
             </button>
           </div>
         }

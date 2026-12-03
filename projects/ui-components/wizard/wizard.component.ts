@@ -10,7 +10,7 @@ import {
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideDynamicIcon, LucideChevronRight } from '@lucide/angular';
+import { ShkIconDirective, LucideChevronRight } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 /** A step of the wizard shown in the stepper. */
@@ -49,7 +49,7 @@ let wizardCounter = 0;
 @Component({
   selector: 'shk-wizard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './wizard.component.html',
   styles: [
     `

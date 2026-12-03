@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
 
 
@@ -10,7 +11,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-text-field',
   standalone: true,
-  imports: [TextFieldComponent, ReactiveFormsModule, ShowcaseExample, TranslocoModule],
+  imports: [TextFieldComponent, ReactiveFormsModule, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -45,10 +46,35 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <shk-text-field [label]="'textField.manualError' | transloco" [control]="$any(form.get('manualError'))" [errorMessage]="'textField.manualErrorMsg' | transloco" />
         </div>
       </showcase-example>
+      <showcase-example [title]="'textField.signalForms' | transloco" [snippets]="usageSignalForms">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-text-field [formField]="signalForm.name" [label]="'textField.signalLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center">
+            {{ 'textField.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().name }}</code>
+            <div class="text-xs">{{ 'textField.signalHint' | transloco }}</div>
+          </div>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class TextFieldPage {
+  /** Signal Forms model and form tree. */
+  signalModel = signal({ name: 'Ada Lovelace' });
+  signalForm = form(this.signalModel);
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `signalModel = signal({ name: 'Ada Lovelace' });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-text-field [formField]="signalForm.name" label="Nombre" />`,
+    },
+  ];
+
   form = new FormGroup({
     basic: new FormControl(''),
     withValue: new FormControl('Valor inicial'),

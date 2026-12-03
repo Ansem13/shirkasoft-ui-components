@@ -15,13 +15,13 @@
               [attr.title]="backTooltip()"
               class="shk-wizard-icon-btn shrink-0"
             >
-              <svg [lucideIcon]="getIcon('arrow-left')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('arrow-left')" class="w-4 h-4"></svg>
             </button>
           }
           <div class="flex-1 min-w-0 flex items-center gap-2.5">
             @if (headerIcon()) {
               <span class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0">
-                <svg [lucideIcon]="getIcon(headerIcon())" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon(headerIcon())" class="w-4 h-4"></svg>
               </span>
             }
             <div class="min-w-0">
@@ -57,9 +57,9 @@
                   [class.cursor-default]="!stepperClickable() || currentIndex() < i"
                 >
                   @if (currentIndex() > i) {
-                    <svg [lucideIcon]="getIcon(step.icon || 'check')" class="w-4 h-4"></svg>
+                    <svg [shkIcon]="getIcon(step.icon || 'check')" class="w-4 h-4"></svg>
                   } @else if (step.icon) {
-                    <svg [lucideIcon]="getIcon(step.icon)" class="w-4 h-4"></svg>
+                    <svg [shkIcon]="getIcon(step.icon)" class="w-4 h-4"></svg>
                   } @else {
                     {{ i + 1 }}
                   }
@@ -124,14 +124,14 @@
           @if (showCancel()) {
             <button type="button" (click)="cancel.emit()" class="shk-wizard-btn-secondary">
               @if (cancelIcon()) {
-                <svg [lucideIcon]="getIcon(cancelIcon())" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon(cancelIcon())" class="w-4 h-4"></svg>
               }
               {{ cancelLabel() }}
             </button>
           }
         } @else {
           <button type="button" (click)="onPrev()" class="shk-wizard-btn-secondary">
-            <svg [lucideIcon]="getIcon(prevIcon())" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon(prevIcon())" class="w-4 h-4"></svg>
             {{ prevLabel() }}
           </button>
         }
@@ -143,10 +143,10 @@
           class="shk-wizard-btn-primary"
         >
           @if (primaryLoading()) {
-            <svg [lucideIcon]="getIcon('loader-circle')" class="w-4 h-4 shk-wizard-spin"></svg>
+            <svg [shkIcon]="getIcon('loader-circle')" class="w-4 h-4 shk-wizard-spin"></svg>
           } @else {
             @if (primaryActionIcon()) {
-              <svg [lucideIcon]="getIcon(primaryActionIcon())" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon(primaryActionIcon())" class="w-4 h-4"></svg>
             }
           }
           {{ primaryActionLabel() }}

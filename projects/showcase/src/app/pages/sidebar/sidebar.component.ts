@@ -12,7 +12,7 @@ import {
   LucideCalculator,
   LucideChartLine,
   LucideDollarSign,
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideHome,
   LucideLogOut,
   LucidePercent,
@@ -25,14 +25,14 @@ import {
   LucideUserCog,
   LucideUsers,
   LucideWarehouse,
-} from '@lucide/angular';
+} from '@shirkasoft/ui-components/icons';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 
 @Component({
   selector: 'showcase-sidebar',
   standalone: true,
-  imports: [CommonModule, SidebarComponent, ShowcaseExample, LucideDynamicIcon, TranslocoModule],
+  imports: [CommonModule, SidebarComponent, ShowcaseExample, ShkIconDirective, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -69,7 +69,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
                 (click)="activeId.set('logout')"
                 class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors cursor-pointer"
               >
-                <svg [lucideIcon]="getIcon('log-out')" class="w-5 h-5 shrink-0"></svg>
+                <svg [shkIcon]="getIcon('log-out')" class="w-5 h-5 shrink-0"></svg>
                 <span [class.hidden]="collapsed()">{{ 'sidebar.logout' | transloco }}</span>
               </button>
             </div>
@@ -203,7 +203,7 @@ export class SidebarPage {
     {
       file: 'app.component.ts',
       code: `import { SidebarComponent, SidebarItem } from 'shirkasoft-ui-components/sidebar';
-import { LucideHome, LucideBox, LucideTags, LucideReceipt } from '@lucide/angular';
+import { LucideHome, LucideBox, LucideTags, LucideReceipt } from '@shirkasoft/ui-components/icons';
 
 const items: SidebarItem[] = [
   { id: 'home', label: 'Inicio', icon: LucideHome },

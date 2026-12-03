@@ -12,6 +12,8 @@ import {
   forwardRef,
   inject,
   input,
+  model,
+  output,
   signal,
   effect,
   untracked,
@@ -25,6 +27,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import type { FormValueControl } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import { PortalDirective } from 'shirkasoft-ui-components/utils';
 
@@ -407,7 +410,7 @@ export interface CalendarMonth {
     `,
   ],
 })
-export class DatePickerComponent implements ControlValueAccessor {
+export class DatePickerComponent implements ControlValueAccessor, FormValueControl<string | null> {
   private elementRef = inject(ElementRef);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
@@ -517,8 +520,12 @@ export class DatePickerComponent implements ControlValueAccessor {
   /** Whether the typed value is valid. */
   typingValid = signal<boolean | null>(null);
 
-  /** Underlying value: ISO string, or "start|end" ISO pair in range mode. */
-  private _value = signal<string | null>(null);
+  /** Value: ISO string, or "start|end" ISO pair in range mode. */
+  value = model<string | null>(null);
+  /** Internal alias kept for the existing implementation. */
+  private get _value() {
+    return this.value;
+  }
   /** Disabled state coming from the reactive form infrastructure. */
   private _disabledState = signal<boolean>(false);
   private subscribed = signal(false);
@@ -530,9 +537,6 @@ export class DatePickerComponent implements ControlValueAccessor {
 
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
-
-  /** Current value of the picker (internal ISO representation). */
-  value = computed(() => this._value());
 
   /** Whether the picker is disabled (input or reactive form). */
   isDisabled = computed(() => this.disabled() || this._disabledState());
@@ -902,9 +906,13 @@ export class DatePickerComponent implements ControlValueAccessor {
     if (this.showTimeColumns()) this.scheduleTimeScroll();
   }
 
+  /** Emitted on close/blur so Signal Forms can mark the field as touched. */
+  touch = output<void>();
+
   /** Closes the dropdown (discarding unapplied changes) and marks as touched. */
   close(): void {
     if (!this.isOpen()) return;
+    this.touch.emit();
     this.cancelOutsideNav();
     this.isOpen.set(false);
     this.hoverDate.set(null);

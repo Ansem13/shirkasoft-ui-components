@@ -1,5 +1,5 @@
 import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
-import { LucideDynamicIcon } from '@lucide/angular';
+import { ShkIconDirective } from 'shirkasoft-ui-components/icons';
 import { getIcon } from 'shirkasoft-ui-components/utils';
 
 /**
@@ -23,11 +23,11 @@ const SEVERITY_CLASS: Record<TagSeverity, string> = {
 @Component({
   selector: 'shk-tag',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon],
+  imports: [ShkIconDirective],
   template: `
     <span [class]="tagClass()" [style]="style()">
       @if (icon()) {
-        <svg [lucideIcon]="getIcon(icon())" class="shk-tag-icon"></svg>
+        <svg [shkIcon]="getIcon(icon())" class="shk-tag-icon"></svg>
       }
       @if (value() !== undefined && value() !== null) {
         <span>{{ value() }}</span>

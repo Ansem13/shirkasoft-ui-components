@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { JsonPipe } from '@angular/common';
 import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
 
@@ -11,7 +12,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-date-picker',
   standalone: true,
-  imports: [DatePickerComponent, ReactiveFormsModule, JsonPipe, ShowcaseExample, TranslocoModule],
+  imports: [DatePickerComponent, ReactiveFormsModule, JsonPipe, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -119,10 +120,35 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'datePicker.disabled' | transloco" [snippets]="usageDisabled">
         <shk-date-picker [label]="'datePicker.blockedDate' | transloco" view="date" [disabled]="true" />
       </showcase-example>
+      <showcase-example [title]="'datePicker.signalForms' | transloco" [snippets]="usageSignalForms">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-date-picker [formField]="signalForm.date" [label]="'datePicker.signalLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center">
+            {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().date }}</code>
+            <div class="text-xs">{{ 'datePicker.signalHint' | transloco }}</div>
+          </div>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class DatePickerPage {
+  /** Signal Forms model and form tree. */
+  signalModel = signal({ date: '2026-12-03' });
+  signalForm = form(this.signalModel);
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `signalModel = signal({ date: '2026-12-03' });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-date-picker [formField]="signalForm.date" label="Fecha" />`,
+    },
+  ];
+
   form = new FormGroup({
     startDate: new FormControl(''),
     endDate: new FormControl(''),

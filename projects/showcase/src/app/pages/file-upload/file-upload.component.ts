@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { FileUploadComponent, ExistingFile } from '@shirkasoft/ui-components/file-upload';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -7,7 +8,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 @Component({
   selector: 'showcase-file-upload',
   standalone: true,
-  imports: [FileUploadComponent, ShowcaseExample, TranslocoModule],
+  imports: [FileUploadComponent, FormField, ShowcaseExample, TranslocoModule],
   template: `
     <div class="w-full space-y-6">
       <div>
@@ -96,10 +97,35 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <p>Haz clic en el icono de descarga para simular acción.</p>
         </div>
       </showcase-example>
+      <showcase-example [title]="'fileUpload.signalForms' | transloco" [snippets]="usageSignalForms">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <shk-file-upload [formField]="signalForm.files" [label]="'fileUpload.signalLabel' | transloco" accept="*" />
+          <div class="text-sm _shk-text-surface-400 self-center">
+            {{ 'fileUpload.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().files.length }}</code>
+            <div class="text-xs">{{ 'fileUpload.signalHint' | transloco }}</div>
+          </div>
+        </div>
+      </showcase-example>
     </div>
   `,
 })
 export class FileUploadPage {
+  /** Signal Forms model and form tree. */
+  signalModel = signal({ files: [] as File[] });
+  signalForm = form(this.signalModel);
+
+  usageSignalForms: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `signalModel = signal({ files: [] as File[] });
+signalForm = form(this.signalModel);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-file-upload [formField]="signalForm.files" label="Adjuntos" accept="*" />`,
+    },
+  ];
+
   // Datos mock de archivos existentes
   mockExistingFiles: ExistingFile[] = [
     {

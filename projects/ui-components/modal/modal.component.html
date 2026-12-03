@@ -21,9 +21,9 @@
               class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 dark:[color:var(--shk-surface-500)] transition-colors"
             >
               @if (isExpanded()) {
-                <svg [lucideIcon]="getIcon('minimize-2')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('minimize-2')" class="w-4 h-4"></svg>
               } @else {
-                <svg [lucideIcon]="getIcon('maximize-2')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('maximize-2')" class="w-4 h-4"></svg>
               }
             </button>
           }
@@ -32,7 +32,7 @@
             (click)="closeModal()"
             class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 dark:[color:var(--shk-surface-500)] transition-colors"
           >
-            <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
           </button>
         </div>
       </div>
@@ -50,7 +50,7 @@
             [disabled]="loading()"
             class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-600)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
           >
-            <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
             {{ cancelLabel() }}
           </button>
           <button
@@ -60,9 +60,9 @@
             class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-emerald hover:[background-color:var(--shk-emerald-700)] rounded-lg shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
           >
             @if (loading()) {
-              <svg [lucideIcon]="getIcon('loader-circle')" class="w-4 h-4 animate-spin"></svg>
+              <svg [shkIcon]="getIcon('loader-circle')" class="w-4 h-4 animate-spin"></svg>
             } @else {
-              <svg [lucideIcon]="getIcon('check')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('check')" class="w-4 h-4"></svg>
             }
             {{ acceptLabel() }}
           </button>

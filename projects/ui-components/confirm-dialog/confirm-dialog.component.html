@@ -18,9 +18,9 @@
             }"
           >
             @if (type() === 'info') {
-              <svg [lucideIcon]="getIcon('info')" class="w-6 h-6"></svg>
+              <svg [shkIcon]="getIcon('info')" class="w-6 h-6"></svg>
             } @else {
-              <svg [lucideIcon]="getIcon('triangle-alert')" class="w-6 h-6"></svg>
+              <svg [shkIcon]="getIcon('triangle-alert')" class="w-6 h-6"></svg>
             }
           </div>
           <div>
@@ -36,7 +36,7 @@
               [disabled]="loading()"
               class="flex-1 px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-600)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center justify-center gap-2"
             >
-              <svg [lucideIcon]="getIcon('x')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
               {{ cancelLabel() }}
             </button>
           }
@@ -56,9 +56,9 @@
             [class.shadow-amber-500/20]="type() === 'warning'"
           >
             @if (loading()) {
-              <svg [lucideIcon]="getIcon('loader')" class="w-4 h-4 animate-spin"></svg>
+              <svg [shkIcon]="getIcon('loader')" class="w-4 h-4 animate-spin"></svg>
             } @else if (type() === 'danger') {
-              <svg [lucideIcon]="getIcon('trash-2')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('trash-2')" class="w-4 h-4"></svg>
             }
             {{ loading() ? loadingText() : confirmLabel() }}
           </button>

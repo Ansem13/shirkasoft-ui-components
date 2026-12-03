@@ -11,10 +11,10 @@ import {
   Notification,
 } from './notification.service';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideInfo,
   LucideTriangleAlert,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
 export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
@@ -32,7 +32,7 @@ export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
 @Component({
   selector: 'shk-notification',
   templateUrl: './notification.component.html',
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `

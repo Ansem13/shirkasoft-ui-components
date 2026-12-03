@@ -17,7 +17,7 @@
 
 ## Shirkasoft UI Components 2.0
 
-> **La 2.0 ha llegado.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **five color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
+> **La 2.0 ha llegado.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **four color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
 
 Angular 22 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
 
@@ -52,14 +52,39 @@ npm install shirkasoft-ui-components
 | @angular/router    | ^22.3.0         | components that link routes     |
 | rxjs               | ^7.8.0          | always                          |
 | @jsverse/transloco | >= 8.0.0        | select, table, date-picker, modal, file-upload… |
-| @lucide/angular    | ^1.86.0         | button, modal, tag, sidebar…    |
 | chart.js           | ^4.4.0          | chart                           |
 
-`@jsverse/transloco`, `@lucide/angular` and `chart.js` are declared as
-**optional** peers. The root entry point is empty, so you only pay for (and only
+`@jsverse/transloco` and `chart.js` are declared as **optional** peers. Icons
+ship with the library as SVG data, so there is no icon peer to install. The root entry point is empty, so you only pay for (and only
 need to install) the peers of the components you actually import.
 
 **Tailwind is not a peer dependency.** The library compiles its own CSS, so consumers do not need Tailwind at all. `theme.css` includes `baseline.css`, a generated plain-CSS snapshot of the layout utilities used by the component templates (regenerate it with `pnpm build:baseline` after touching a template). The showcase site uses Tailwind 4, but that is app code, not part of the published package.
+
+## Icons
+
+The library renders Lucide icons from plain SVG data through the
+`shirkasoft-ui-components/icons` entry point. No icon package is required and
+no Angular component is created per icon, which keeps the initial bundle small:
+
+```typescript
+import { ICON_NODES, ShkIconDirective } from 'shirkasoft-ui-components/icons';
+
+@Component({ imports: [ShkIconDirective], /* ... */ })
+export class MyComponent {
+  protected readonly plus = ICON_NODES.LucidePlus;
+}
+```
+
+```html
+<svg [shkIcon]="plus" class="w-4 h-4"></svg>
+```
+
+The icons used by the library are exported as data (`LucidePlus`,
+`LucideChevronDown`, …) and also by kebab-case name in `ICON_BY_NAME`. The same
+data can be passed to the `icon` inputs of the components, either directly or
+through `getIcon('plus')` from `shirkasoft-ui-components/utils`. To add a new
+icon, import its `LucideX` name anywhere under `projects/` and run
+`pnpm build:icons`: the entry point is generated from the Lucide sources.
 
 ## Theme Setup
 
@@ -87,7 +112,7 @@ The theme is based on `--shk-*` CSS variables. To customize colors, override the
 
 ### Built-in color themes
 
-The default (emerald) palette lives in `theme.css`. Four extra packs are shipped as
+The default (emerald) palette lives in `theme.css`. Three extra packs are shipped as
 separate files scoped by a `data-shk-theme` attribute:
 
 | Theme     | Import                                                    | Attribute                        |
@@ -96,14 +121,12 @@ separate files scoped by a `data-shk-theme` attribute:
 | `ocean`   | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
 | `violet`  | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
 | `sunset`  | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
-| `rose`    | `shirkasoft-ui-components/themes/rose.css`                | `data-shk-theme="rose"`          |
 
 ```css
 @import 'shirkasoft-ui-components/theme.css';
 @import 'shirkasoft-ui-components/themes/ocean.css';
 @import 'shirkasoft-ui-components/themes/violet.css';
 @import 'shirkasoft-ui-components/themes/sunset.css';
-@import 'shirkasoft-ui-components/themes/rose.css';
 ```
 
 ```html
@@ -185,10 +208,15 @@ To avoid a flash of the wrong theme, apply the stored values before first paint:
 The form controls implement the new Angular Signal Forms contracts, so they can
 be bound with `[formField]` in addition to `ControlValueAccessor`:
 
-| Component | Contract                          |
-| --------- | --------------------------------- |
-| Knob      | `FormValueControl<number>`        |
-| Toggle    | `FormCheckboxControl`             |
+| Component   | Contract                            |
+| ----------- | ----------------------------------- |
+| Knob        | `FormValueControl<number>`          |
+| Toggle      | `FormCheckboxControl`               |
+| TextField   | `FormValueControl<string>`          |
+| Select      | `FormValueControl<any>`             |
+| DatePicker  | `FormValueControl<string \| null>`   |
+| PriceInput  | `FormValueControl<number \| null>`   |
+| FileUpload  | `FormValueControl<File[]>`          |
 
 ```typescript
 import { signal } from '@angular/core';
@@ -241,6 +269,10 @@ reactive and template-driven forms.
 | 22  | Loading       | `shk-loading-*`      | —                    | —                      |
 | 23  | Tabs          | `shk-tabs`           | —                    | —                      |
 | 24  | Breadcrumb    | `shk-breadcrumb`     | —                    | `BreadcrumbService`    |
+
+All form controls also implement the Signal Forms contracts listed above, on top
+of `ControlValueAccessor` (except `FileUpload`, which exposes `value` and
+`touch` for `[formField]` only).
 
 ---
 
@@ -1360,6 +1392,12 @@ pnpm measure
 # Regenerate the plain-CSS baseline used by the library templates
 pnpm build:baseline
 
+# Regenerate the icon data from the Lucide sources
+pnpm build:icons
+
+# Lighthouse audit against the production build (requires Chrome)
+pnpm lighthouse
+
 # Watch for library changes
 pnpm watch
 ```
@@ -1411,6 +1449,11 @@ git push origin main --tags
 | ------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
 | **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
 | **Deploy Showcase** | Push to `main`/`master` or manual             | Builds library + showcase, deploys to GitHub Pages public repo            |
+| **Lighthouse CI**   | Pull request or manual                        | Audits the production build (LCP, CLS, TBT) and fails on regressions      |
+
+The showcase deployment publishes `projects/showcase/public/README.md` next to
+the site, so the public deploy repository always shows the changelog of the
+version that is online.
 
 ### Manual publish (without GitHub Actions)
 

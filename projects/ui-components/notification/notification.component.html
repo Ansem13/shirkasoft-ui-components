@@ -6,7 +6,7 @@
       role="alert"
     >
       <div class="shk-toast-icon">
-        <svg [lucideIcon]="getIcon(getNotificationIcon(notification.type))"></svg>
+        <svg [shkIcon]="getIcon(getNotificationIcon(notification.type))"></svg>
       </div>
       <div class="shk-toast-message">
         {{ notification.message }}
@@ -17,7 +17,7 @@
         aria-label="Close"
         class="shk-toast-close"
       >
-        <svg [lucideIcon]="getIcon('x')"></svg>
+        <svg [shkIcon]="getIcon('x')"></svg>
       </button>
     </div>
   }

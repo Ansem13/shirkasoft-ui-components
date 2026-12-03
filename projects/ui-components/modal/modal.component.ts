@@ -14,9 +14,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
-  LucideDynamicIcon,
+  ShkIconDirective,
   LucideX,
-} from '@lucide/angular';
+} from 'shirkasoft-ui-components/icons';
 import { Subscription } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModalService, ModalConfig } from './modal.service';
@@ -54,7 +54,7 @@ interface FormControlLike {
  */
 @Component({
   selector: 'shk-modal',
-  imports: [CommonModule, LucideDynamicIcon],
+  imports: [CommonModule, ShkIconDirective],
   templateUrl: './modal.component.html',
   styles: [
     `
