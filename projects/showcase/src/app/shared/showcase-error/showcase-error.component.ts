@@ -1,8 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 
 /**
- * Fallback rendered by the router error boundaries when a lazy page throws.
+ * Fallback shown when a page fails to load (Angular 21: via the router's
+ * navigation error handler, which passes the error as navigation info).
  * Keeps the shell (sidebar/header) alive instead of blanking the whole app.
  */
 @Component({
@@ -25,11 +27,14 @@ import { TranslocoModule } from '@jsverse/transloco';
   `,
 })
 export class ShowcaseErrorComponent {
-  /** Error caught by the router boundary. */
+  /** Error passed as input (when rendered directly). */
   error = input<Error | unknown>();
 
+  /** Error forwarded by the navigation error handler. */
+  private readonly navigationError = (inject(Router).currentNavigation()?.extras.info as { error?: unknown } | undefined)?.error;
+
   message(): string {
-    const error = this.error();
+    const error = this.error() ?? this.navigationError;
     if (error instanceof Error) return error.message;
     return typeof error === 'string' ? error : JSON.stringify(error ?? {});
   }

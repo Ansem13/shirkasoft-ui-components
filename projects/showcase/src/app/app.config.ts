@@ -1,9 +1,10 @@
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
+  inject,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { provideRouter, Routes, withErrorBoundaries, withViewTransitions } from '@angular/router';
+import { provideRouter, RedirectCommand, Router, Routes, withNavigationErrorHandler, withViewTransitions } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
 import { provideShk, withPersistence, withTheme } from '@shirkasoft/ui-components/config';
@@ -19,6 +20,8 @@ const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', component: HomePage },
+      // Angular 21 has no route error boundaries (Angular 22): failed page loads land here.
+      { path: 'error', component: ShowcaseErrorComponent },
       { path: 'config', loadComponent: () => import('./pages/config/config.component').then((m) => m.ConfigPage) },
       { path: 'text-field', loadComponent: () => import('./pages/text-field/text-field.component').then((m) => m.TextFieldPage) },
       { path: 'toggle', loadComponent: () => import('./pages/toggle/toggle.component').then((m) => m.TogglePage) },
@@ -55,7 +58,13 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withViewTransitions(),
-      withErrorBoundaries({ defaultErrorComponent: ShowcaseErrorComponent }),
+      withNavigationErrorHandler((error) => {
+        const router = inject(Router);
+        return new RedirectCommand(router.parseUrl('/error'), {
+          skipLocationChange: true,
+          info: { error: error.error },
+        });
+      }),
     ),
     provideHttpClient(),
     provideShk(

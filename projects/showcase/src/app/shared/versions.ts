@@ -23,4 +23,4 @@ export const SHOWCASE_VERSIONS: readonly ShowcaseVersion[] = [
 ];
 
 /** Release line of the site built from this branch. */
-export const CURRENT_VERSION_ID = 'v2';
+export const CURRENT_VERSION_ID = 'v1';
