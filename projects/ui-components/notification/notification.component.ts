@@ -32,7 +32,6 @@ export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
 @Component({
   selector: 'shk-notification',
   templateUrl: './notification.component.html',
-  standalone: true,
   imports: [CommonModule, LucideDynamicIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [

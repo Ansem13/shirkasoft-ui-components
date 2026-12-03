@@ -60,6 +60,16 @@ interface Feature {
   imports: [LucideDynamicIcon, ButtonComponent, TagComponent, TranslocoModule],
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      <!-- 2.0 announcement strip -->
+      <div
+        class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs sm:text-sm font-medium"
+      >
+        <svg [lucideIcon]="LucideSparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></svg>
+        <span class="font-semibold">{{ 'home.launchBadge' | transloco }}</span>
+        <span class="opacity-60 hidden sm:inline">·</span>
+        <span class="opacity-90 hidden sm:inline">{{ 'home.launchTitle' | transloco }}</span>
+      </div>
+
       <!-- Hero -->
       <section class="relative text-center pt-12 sm:pt-16 pb-10">
         <div class="hero-glow pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/3 w-[36rem] h-[24rem] rounded-full"></div>
@@ -112,6 +122,85 @@ interface Feature {
             </svg>
             GitHub
           </shk-button>
+        </div>
+      </section>
+
+      <!-- 2.0 launch -->
+      <section
+        id="whats-new"
+        class="relative my-10 rounded-3xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] overflow-hidden"
+      >
+        <div
+          class="hero-glow pointer-events-none absolute -right-24 -top-24 w-[26rem] h-[26rem] rounded-full"
+        ></div>
+
+        <div class="relative p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-3">
+            <span
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold _shk-bg-primary text-white"
+            >
+              <svg [lucideIcon]="LucideSparkles" class="w-3.5 h-3.5" aria-hidden="true"></svg>
+              2.0
+            </span>
+            <span class="text-xs font-semibold uppercase tracking-widest _shk-text-primary">
+              {{ 'home.launchBadge' | transloco }}
+            </span>
+          </div>
+
+          <h2
+            class="mt-4 text-2xl sm:text-3xl font-bold tracking-tight _shk-text-surface-900 dark:[color:var(--shk-surface-800)]"
+          >
+            {{ 'home.launchTitle' | transloco }}
+          </h2>
+
+          <p
+            class="mt-3 max-w-3xl text-sm leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]"
+          >
+            {{ 'home.launchDesc' | transloco }}
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <shk-button
+              severity="secondary"
+              [outlined]="true"
+              [icon]="LucideRocket"
+              (onClick)="openReleases()"
+            >
+              {{ 'home.launchCta' | transloco }}
+            </shk-button>
+            <span class="text-xs _shk-text-surface-400">{{ 'home.launchNote' | transloco }}</span>
+          </div>
+
+          <h3
+            class="mt-8 text-sm font-semibold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+          >
+            {{ 'home.whatsNew' | transloco }}
+            <span class="font-normal _shk-text-surface-400">— {{ 'home.whatsNewSubtitle' | transloco }}</span>
+          </h3>
+
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            @for (item of whatsNew; track item.title) {
+              <div
+                class="p-4 rounded-2xl border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)]"
+              >
+                <div
+                  class="w-9 h-9 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary"
+                >
+                  <svg [lucideIcon]="item.icon" class="w-4 h-4"></svg>
+                </div>
+                <h4
+                  class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+                >
+                  {{ item.title | transloco }}
+                </h4>
+                <p
+                  class="text-xs mt-1.5 leading-relaxed _shk-text-surface-500 dark:[color:var(--shk-surface-400)]"
+                >
+                  {{ item.desc | transloco }}
+                </p>
+              </div>
+            }
+          </div>
         </div>
       </section>
 
@@ -235,7 +324,7 @@ export class HomePage {
   private transloco = inject(TranslocoService);
 
   protected pkg = pkg;
-  protected ngVersion = '21';
+  protected ngVersion = '22';
   protected LucideSparkles = LucideSparkles;
   protected LucideRocket = LucideRocket;
   protected LucideCopy = LucideCopy;
@@ -280,10 +369,37 @@ export class HomePage {
     },
   ];
 
+  whatsNew: Feature[] = [
+    {
+      icon: LucideRocket,
+      title: 'home.whatsNewItems.angular22.title',
+      desc: 'home.whatsNewItems.angular22.desc',
+    },
+    {
+      icon: LucidePalette,
+      title: 'home.whatsNewItems.themes.title',
+      desc: 'home.whatsNewItems.themes.desc',
+    },
+    {
+      icon: LucideCpu,
+      title: 'home.whatsNewItems.css.title',
+      desc: 'home.whatsNewItems.css.desc',
+    },
+    {
+      icon: LucideSparkles,
+      title: 'home.whatsNewItems.api.title',
+      desc: 'home.whatsNewItems.api.desc',
+    },
+  ];
+
   installCommands = ['npm install shirkasoft-ui-components', 'pnpm add shirkasoft-ui-components'];
 
   openGithub() {
     window.open('https://github.com/Ansem13/shirkasoft-ui-components', '_blank');
+  }
+
+  openReleases() {
+    window.open('https://github.com/Ansem13/shirkasoft-ui-components/releases', '_blank');
   }
 
   go(path: string) {

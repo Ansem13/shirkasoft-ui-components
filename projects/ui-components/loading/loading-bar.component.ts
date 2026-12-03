@@ -9,7 +9,6 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 /** Progress bar with an indeterminate sweep or a determinate percentage. */
 @Component({
   selector: 'shk-loading-bar',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

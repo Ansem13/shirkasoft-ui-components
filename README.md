@@ -15,7 +15,24 @@
   <img src="projects/showcase/public/readme.png" alt="Shirkasoft UI Components showcase" />
 </p>
 
-Angular 21+ UI components library built with **Tailwind CSS**, **standalone components**, **Angular signals**, and **light/dark theme** support via CSS custom properties.
+## Shirkasoft UI Components 2.0
+
+> **La 2.0 ha llegado.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **five color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
+
+Angular 22 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
+
+### Angular compatibility
+
+| Angular version | Library line                              |
+| --------------- | ----------------------------------------- |
+| 22.3+           | `2.x` (current)                           |
+| 21.x            | `1.x` — last release: **`1.13.18`**       |
+
+Version 2.0 does **not** support Angular 21. If your app is still on Angular 21, pin the `1.x` line:
+
+```bash
+pnpm add shirkasoft-ui-components@1.13.18
+```
 
 ## Installation
 
@@ -29,21 +46,23 @@ npm install shirkasoft-ui-components
 
 | Package            | Minimum version |
 | ------------------ | --------------- |
-| @angular/common    | ^21.2.0         |
-| @angular/core      | ^21.2.0         |
-| @angular/forms     | ^21.2.0         |
-| @angular/router    | ^21.2.0         |
+| @angular/common    | ^22.3.0         |
+| @angular/core      | ^22.3.0         |
+| @angular/forms     | ^22.3.0         |
+| @angular/router    | ^22.3.0         |
 | rxjs               | ^7.8.0          |
 | @jsverse/transloco | >= 8.0.0        |
-| @lucide/angular    | ^1.17.0         |
+| @lucide/angular    | ^1.86.0         |
 | chart.js           | ^4.4.0          |
+
+**Tailwind is not a peer dependency.** The library compiles its own CSS, so consumers do not need Tailwind at all. `theme.css` includes `baseline.css`, a generated plain-CSS snapshot of the layout utilities used by the component templates (regenerate it with `pnpm build:baseline` after touching a template). The showcase site uses Tailwind 4, but that is app code, not part of the published package.
 
 ## Theme Setup
 
-Import the theme in your global `styles.css`:
+Import the base theme in your global `styles.css`:
 
 ```css
-@import '@shirkasoft/ui-components/theme.css';
+@import 'shirkasoft-ui-components/theme.css';
 ```
 
 The theme is based on `--shk-*` CSS variables. To customize colors, override the variables in `:root` (light mode) and `.dark` (dark mode):
@@ -56,12 +75,97 @@ The theme is based on `--shk-*` CSS variables. To customize colors, override the
 }
 ```
 
+### Built-in color themes
+
+The default (emerald) palette lives in `theme.css`. Four extra packs are shipped as
+separate files scoped by a `data-shk-theme` attribute:
+
+| Theme     | Import                                                    | Attribute                        |
+| --------- | --------------------------------------------------------- | -------------------------------- |
+| `default` | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
+| `ocean`   | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
+| `violet`  | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
+| `sunset`  | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
+| `rose`    | `shirkasoft-ui-components/themes/rose.css`                | `data-shk-theme="rose"`          |
+
+```css
+@import 'shirkasoft-ui-components/theme.css';
+@import 'shirkasoft-ui-components/themes/ocean.css';
+@import 'shirkasoft-ui-components/themes/violet.css';
+@import 'shirkasoft-ui-components/themes/sunset.css';
+@import 'shirkasoft-ui-components/themes/rose.css';
+```
+
+```html
+<html data-shk-theme="ocean">
+```
+
+### Theme service and providers
+
+The `shirkasoft-ui-components/theme` entry point exposes `ShkThemeService` and
+`provideShkTheme()`. The service persists the selection in `localStorage`, follows
+`prefers-color-scheme` when the scheme is `system`, and only flips an attribute on
+`<html>` — switching themes never re-renders components.
+
+```typescript
+// app.config.ts
+import { provideShkTheme } from 'shirkasoft-ui-components/theme';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideShkTheme({
+      defaultTheme: 'ocean',
+      defaultScheme: 'system',
+      persist: true,
+    }),
+  ],
+};
+```
+
+```typescript
+import { ShkThemeService } from 'shirkasoft-ui-components/theme';
+
+@Component({ /* ... */ })
+export class ThemeSwitcher {
+  readonly theme = inject(ShkThemeService);
+
+  setOcean()        { this.theme.setTheme('ocean'); }
+  toggleDarkMode()  { this.theme.toggleDark(); }
+  useSystem()       { this.theme.setScheme('system'); }
+}
+```
+
+| Option             | Default           | Description                                    |
+| ------------------ | ----------------- | ---------------------------------------------- |
+| `defaultTheme`     | `'default'`       | Theme applied when nothing is stored.          |
+| `defaultScheme`    | `'system'`        | `light`, `dark` or `system`.                   |
+| `persist`          | `true`            | Store the selection in `localStorage`.         |
+| `storageKey`       | `'shk-theme'`     | Theme storage key.                             |
+| `schemeStorageKey` | `'shk-scheme'`    | Scheme storage key.                            |
+| `attribute`        | `'data-shk-theme'`| Attribute written on `<html>`.                 |
+| `darkClass`        | `'dark'`          | Class toggled on `<html>` for dark mode.       |
+
 ### Dark mode
 
-Add the `dark` class to the `<html>` element to enable dark mode.
+Dark mode uses the `.dark` class on `<html>` and inverts `--shk-surface-50..900`.
+`ShkThemeService` handles it for you; without the service, toggle the class manually:
 
 ```typescript
 document.documentElement.classList.toggle('dark');
+```
+
+To avoid a flash of the wrong theme, apply the stored values before first paint:
+
+```html
+<script>
+  (function () {
+    var scheme = localStorage.getItem('shk-scheme');
+    var theme = localStorage.getItem('shk-theme');
+    var dark = scheme === 'dark' || (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.classList.add('dark');
+    if (theme && theme !== 'default') document.documentElement.setAttribute('data-shk-theme', theme);
+  })();
+</script>
 ```
 
 ---
@@ -84,12 +188,16 @@ document.documentElement.classList.toggle('dark');
 | 12  | Tooltip       | `shk-tooltip`        | —                    | —                      |
 | 13  | Sidebar       | `shk-sidebar`        | —                    | —                      |
 | 14  | Rail Sidebar  | `shk-rail-sidebar`   | —                    | —                      |
-| 15  | Skeleton      | `shk-skeleton`       | —                    | —                      |
-| 16  | Tag           | `shk-tag`            | —                    | —                      |
-| 17  | Button        | `shk-button`         | —                    | —                      |
-| 18  | Knob          | `shk-knob`           | ✅                   | —                      |
-| 19  | Loading       | `shk-loading-*`      | —                    | —                      |
-| 20  | Tabs          | `shk-tabs`           | —                    | —                      |
+| 15  | Timeline      | `shk-timeline`       | —                    | —                      |
+| 16  | Fieldset      | `shk-fieldset`       | —                    | —                      |
+| 17  | Wizard        | `shk-wizard`         | —                    | —                      |
+| 18  | Skeleton      | `shk-skeleton`       | —                    | —                      |
+| 19  | Tag           | `shk-tag`            | —                    | —                      |
+| 20  | Button        | `shk-button`         | —                    | —                      |
+| 21  | Knob          | `shk-knob`           | ✅                   | —                      |
+| 22  | Loading       | `shk-loading-*`      | —                    | —                      |
+| 23  | Tabs          | `shk-tabs`           | —                    | —                      |
+| 24  | Breadcrumb    | `shk-breadcrumb`     | —                    | `BreadcrumbService`    |
 
 ---
 
@@ -1197,6 +1305,9 @@ pnpm serve
 # Build the showcase
 pnpm build:showcase
 
+# Regenerate the plain-CSS baseline used by the library templates
+pnpm build:baseline
+
 # Watch for library changes
 pnpm watch
 ```
@@ -1204,10 +1315,21 @@ pnpm watch
 ### Versioning
 
 ```bash
-pnpm version:patch   # 1.0.23 → 1.0.24 (creates commit + tag locally)
-pnpm version:minor   # 1.0.23 → 1.1.0
-pnpm version:major   # 1.0.23 → 2.0.0
+pnpm version:patch   # 2.0.0 → 2.0.1 (creates commit + tag locally)
+pnpm version:minor   # 2.0.0 → 2.1.0
+pnpm version:major   # 2.0.0 → 3.0.0
 ```
+
+### Release lines
+
+| Line    | Angular | Status                                     |
+| ------- | ------- | ------------------------------------------ |
+| `2.x`   | 22.3+   | Active development.                        |
+| `1.x`   | 21.x    | Frozen at `1.13.18`; fixes only if critical.|
+
+When releasing from the `1.x` branch, publish with the npm dist-tag `angular21` so
+Angular 21 users can install `shirkasoft-ui-components@angular21` without touching
+the default `latest` tag.
 
 ### Push code (without publishing)
 

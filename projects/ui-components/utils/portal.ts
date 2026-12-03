@@ -43,7 +43,7 @@ export function portalToBody(element: HTMLElement, anchor?: HTMLElement | null):
  * }
  * ```
  */
-@Directive({ selector: '[shkPortal]', standalone: true })
+@Directive({ selector: '[shkPortal]' })
 export class PortalDirective {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
 

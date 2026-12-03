@@ -10,7 +10,6 @@ import { TabsService } from './tabs.service';
 /** Container for tab panels. Renders its projected shk-tablist/shh-tab content. */
 @Component({
   selector: 'shk-tabs',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [TabsService],
   template: `

@@ -47,7 +47,6 @@ export interface SelectOption {
  */
 @Component({
   selector: 'shk-select',
-  standalone: true,
   imports: [
     PortalDirective,
     CommonModule,
@@ -72,6 +71,11 @@ export interface SelectOption {
         transform: translateY(-4px) scale(0.98);
       }
     }
+    @keyframes shk-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
     .shk-select-option {
       border-radius: 0.375rem;
       transition: background-color 0.1s ease;
@@ -85,6 +89,18 @@ export interface SelectOption {
     }
     .shk-select-option-label {
       overflow-wrap: anywhere;
+    }
+    .spinner {
+      width: 1rem;
+      height: 1rem;
+      animation: shk-spin 0.9s linear infinite;
+      transform-origin: center;
+    }
+    .spinner .path {
+      stroke: var(--shk-surface-400);
+      stroke-linecap: round;
+      stroke-dasharray: 90, 150;
+      stroke-dashoffset: 0;
     }
     .shk-select-option-disabled {
       cursor: not-allowed;

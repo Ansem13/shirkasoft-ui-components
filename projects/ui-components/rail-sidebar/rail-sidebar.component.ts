@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectionStrategy,
   ElementRef,
   HostListener,
   Injector,
@@ -63,7 +64,7 @@ let nextRailId = 0;
  */
 @Component({
   selector: 'shk-rail-sidebar',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideDynamicIcon, TooltipComponent],
   templateUrl: './rail-sidebar.component.html',
   styleUrls: ['./rail-sidebar.component.css'],

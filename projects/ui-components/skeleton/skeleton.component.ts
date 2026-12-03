@@ -12,7 +12,6 @@ export type SkeletonAnimation = 'wave' | 'pulse' | 'none';
 /** Placeholder block shown while content is loading. */
 @Component({
   selector: 'shk-skeleton',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

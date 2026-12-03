@@ -9,7 +9,6 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
 /** Bouncing dots loading indicator. */
 @Component({
   selector: 'shk-loading-dots',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="shk-loading-dots" role="status" aria-label="Cargando">

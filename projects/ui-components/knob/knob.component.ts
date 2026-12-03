@@ -21,7 +21,6 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 /** SVG radial knob with drag and keyboard support. Implements ControlValueAccessor. */
 @Component({
   selector: 'shk-knob',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

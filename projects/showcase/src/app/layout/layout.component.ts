@@ -1,9 +1,12 @@
-import { Component, inject, signal, effect } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
+import { ShkThemeService } from '@shirkasoft/ui-components/theme';
+import type { ShkThemeName } from '@shirkasoft/ui-components/theme';
 
 import { NotificationComponent } from '@shirkasoft/ui-components/notification';
+import { VisitCounterService } from '../shared/visit-counter.service';
 
 
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -27,7 +30,7 @@ interface NavItem {
     TranslocoModule,
   ],
   template: `
-    <div class="flex h-dvh overflow-hidden" [class.dark]="darkMode()">
+    <div class="flex h-dvh overflow-hidden">
       @if (sidebarOpen()) {
         <div
           class="fixed inset-0 bg-black/40 z-20 lg:hidden"
@@ -103,6 +106,13 @@ interface NavItem {
             >
           </div>
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>{{ 'layout.visits' | transloco: { count: visits.count() ?? '—' } }}</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <img src="logoe.jpg" alt="Shirkasoft" class="w-5 h-5 rounded" />
             <span
               >{{ 'layout.createdBy' | transloco }}
@@ -146,6 +156,26 @@ interface NavItem {
 
           <div class="flex items-center gap-2">
             <div
+              class="hidden sm:flex items-center gap-1.5 pr-3 mr-1 border-r _shk-border dark:[border-color:var(--shk-surface-200)]"
+              role="group"
+              [attr.aria-label]="'layout.theme' | transloco"
+            >
+              @for (item of themes; track item.name) {
+                <button
+                  (click)="theme.setTheme(item.name)"
+                  class="w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                  [style.background-color]="item.color"
+                  [style.border-color]="
+                    theme.theme() === item.name ? 'var(--shk-surface-600)' : 'transparent'
+                  "
+                  [attr.title]="item.label | transloco"
+                  [attr.aria-label]="item.label | transloco"
+                  [attr.aria-pressed]="theme.theme() === item.name"
+                ></button>
+              }
+            </div>
+
+            <div
               class="flex items-center rounded-lg overflow-hidden border _shk-border dark:[border-color:var(--shk-surface-200)] text-xs font-semibold"
             >
               <button
@@ -171,11 +201,12 @@ interface NavItem {
             </div>
 
             <button
-              (click)="toggleDarkMode()"
+              (click)="theme.toggleDark()"
               class="p-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
-              [attr.title]="darkMode() ? ('layout.lightMode' | transloco) : ('layout.darkMode' | transloco)"
+              [attr.title]="theme.isDark() ? ('layout.lightMode' | transloco) : ('layout.darkMode' | transloco)"
+              [attr.aria-pressed]="theme.isDark()"
             >
-              @if (darkMode()) {
+              @if (theme.isDark()) {
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -217,9 +248,18 @@ interface NavItem {
 })
 export class LayoutComponent {
   sidebarOpen = signal(false);
-  darkMode = signal(false);
   protected pkg = pkg;
   protected transloco = inject(TranslocoService);
+  protected theme = inject(ShkThemeService);
+  protected visits = inject(VisitCounterService);
+
+  readonly themes: { name: ShkThemeName; color: string; label: string }[] = [
+    { name: 'default', color: '#10b981', label: 'layout.themeDefault' },
+    { name: 'ocean', color: '#0ea5e9', label: 'layout.themeOcean' },
+    { name: 'violet', color: '#8b5cf6', label: 'layout.themeViolet' },
+    { name: 'sunset', color: '#f97316', label: 'layout.themeSunset' },
+    { name: 'rose', color: '#f43f5e', label: 'layout.themeRose' },
+  ];
 
   navItems: NavItem[] = [
     { path: '', label: 'layout.nav.home' },
@@ -254,18 +294,11 @@ export class LayoutComponent {
     if (stored === 'es' || stored === 'en') {
       this.transloco.setActiveLang(stored);
     }
-    effect(() => {
-      document.documentElement.classList.toggle('dark', this.darkMode());
-    });
   }
 
   setLang(lang: string) {
     this.transloco.setActiveLang(lang);
     localStorage.setItem('shk-lang', lang);
-  }
-
-  toggleDarkMode() {
-    this.darkMode.update((v) => !v);
   }
 
   currentPageLabel(): string {

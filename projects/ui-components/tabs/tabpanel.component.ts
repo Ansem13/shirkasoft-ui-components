@@ -10,7 +10,6 @@ import { TabsService } from './tabs.service';
 /** Content section shown only while its value is the active tab. */
 @Component({
   selector: 'shk-tabpanel',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (active()) {

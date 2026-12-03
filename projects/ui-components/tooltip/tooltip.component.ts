@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectionStrategy,
   input,
   ElementRef,
   inject,
@@ -23,7 +24,7 @@ const TOOLTIP_Z_INDEX = '2147483647';
  */
 @Component({
   selector: 'shk-tooltip',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="shk-tooltip-trigger inline-flex">
       <ng-content></ng-content>

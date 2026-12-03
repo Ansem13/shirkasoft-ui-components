@@ -9,7 +9,6 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 /** Circular indeterminate spinner. */
 @Component({
   selector: 'shk-loading-spinner',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

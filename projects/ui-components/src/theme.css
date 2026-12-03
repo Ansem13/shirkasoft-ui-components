@@ -2,17 +2,17 @@
    Shirkasoft UI Components — Theme Tokens & Utility Classes
    ============================================================
    Import in your global styles.css:
-     @import '@shirkasoft/ui-components/theme.css';
+     @import 'shirkasoft-ui-components/theme.css';
 
    Override any variable at :root or .dark to customize.
-   Default palette is Zinc (neutral gray).
+   Default palette is Emerald (green).
 
-   Pseudo-class variants (hover:, focus:, dark:) are handled
-   via Tailwind arbitrary values in component templates, e.g.:
-     hover:[background-color:var(--shk-surface-100)]
-     dark:[background-color:var(--shk-surface-800)]
-     focus:[--tw-ring-color:var(--shk-primary-500)]
+   `baseline.css` is a generated, plain-CSS snapshot of the
+   utilities used by the component templates, so consuming apps
+   do not need Tailwind.
    ============================================================ */
+
+@import './baseline.css';
 
 :root {
   --shk-primary-50: #ecfdf5;
@@ -533,6 +533,37 @@ div.shk-control.shk-control-disabled {
 }
 div.shk-control.shk-control-disabled * {
   cursor: not-allowed;
+}
+
+/* ============================================================
+   Composite surfaces used by table/timeline shells.
+   ============================================================ */
+.card {
+  background-color: var(--shk-surface-50);
+  border: 1px solid var(--shk-surface-200);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.dark .card {
+  background-color: var(--shk-surface-100);
+  border-color: var(--shk-surface-200);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+@keyframes shk-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-in {
+  animation: shk-fade-in 0.25s ease-out;
 }
 
 /* ============================================================

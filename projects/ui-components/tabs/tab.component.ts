@@ -10,7 +10,6 @@ import { TabsService } from './tabs.service';
 /** A single tab header. Clicking it activates the matching panel. */
 @Component({
   selector: 'shk-tab',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button

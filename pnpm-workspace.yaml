@@ -1,6 +1,13 @@
 packages:
   - '.'
 
+# pnpm 11 reads settings from this file, not from package.json.
+# Dedupe rolldown: @angular/build pins 1.3.1, vite wants ~1.2.18 and ng-packagr
+# accepts ^1.2.0. Pinning ng-packagr to 1.2.19 lets it share vite's binary,
+# dropping from 3 native bindings to 2 (~9 MB less) without violating semver.
+overrides:
+  ng-packagr>rolldown: 1.2.19
+
 allowBuilds:
   '@parcel/watcher': true
   core-js: false
@@ -10,4 +17,4 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - postcss@8.5.25
-  - '@lucide/angular@1.30.0'
+  - '@lucide/angular@1.30.0 || 1.86.0'

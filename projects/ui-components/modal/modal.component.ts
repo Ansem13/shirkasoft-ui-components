@@ -37,7 +37,6 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  */
 @Component({
   selector: 'shk-modal',
-  standalone: true,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './modal.component.html',
   styles: [

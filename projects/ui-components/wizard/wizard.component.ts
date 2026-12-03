@@ -28,7 +28,6 @@ export interface WizardStep {
 /** Declares a step's content template: <ng-template shkWizardStepContent="stepId">…</ng-template>. */
 @Directive({
   selector: 'ng-template[shkWizardStepContent]',
-  standalone: true,
 })
 export class ShkWizardStepContent {
   stepId = input.required<string | number>({ alias: 'shkWizardStepContent' });
@@ -49,7 +48,6 @@ let wizardCounter = 0;
  */
 @Component({
   selector: 'shk-wizard',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './wizard.component.html',

@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectionStrategy,
   input,
   viewChild,
   ElementRef,
@@ -22,7 +23,7 @@ import { Chart, registerables } from 'chart.js';
  */
 @Component({
   selector: 'shk-chart',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="relative h-full w-full">
       <canvas #canvas></canvas>

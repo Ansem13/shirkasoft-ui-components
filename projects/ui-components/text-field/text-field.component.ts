@@ -41,7 +41,6 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  */
 @Component({
   selector: 'shk-text-field',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, LucideDynamicIcon],
   templateUrl: './text-field.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

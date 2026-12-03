@@ -1,5 +1,35 @@
-@import '@shirkasoft/ui-components/src/theme.css';
+/* Showcase global styles.
+ *
+ * Tailwind 4 is used ONLY by the showcase (demo site). The published library
+ * (projects/ui-components) is pure CSS + --shk-* custom properties and never
+ * ships Tailwind.
+ */
+@import 'tailwindcss';
+@import '../../ui-components/src/theme.css';
+@import '../../ui-components/src/themes/ocean.css';
+@import '../../ui-components/src/themes/violet.css';
+@import '../../ui-components/src/themes/sunset.css';
+@import '../../ui-components/src/themes/rose.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Dark mode keeps the `.dark` class strategy used by the library. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Map the library palette to Tailwind's color namespace so utilities such as
+ * `bg-primary-600` or `text-primary-700` follow the active --shk theme. */
+@theme inline {
+  --color-primary-50: var(--shk-primary-50);
+  --color-primary-100: var(--shk-primary-100);
+  --color-primary-200: var(--shk-primary-200);
+  --color-primary-300: var(--shk-primary-300);
+  --color-primary-400: var(--shk-primary-400);
+  --color-primary-500: var(--shk-primary-500);
+  --color-primary-600: var(--shk-primary-600);
+  --color-primary-700: var(--shk-primary-700);
+  --color-primary-800: var(--shk-primary-800);
+  --color-primary-900: var(--shk-primary-900);
+  --color-primary-950: var(--shk-primary-950);
+}
+
+/* Explicit sources: only the showcase. The library ships its own compiled
+ * CSS baseline, so scanning it here would duplicate every utility. */
+@source './app/**/*.{html,ts}';

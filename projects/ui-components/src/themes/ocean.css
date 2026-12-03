@@ -1,0 +1,56 @@
+/* ============================================================
+   Shirkasoft UI Components — Theme: Ocean
+   Slate surfaces + Sky accent.
+   Load after theme.css:
+     @import 'shirkasoft-ui-components/themes/ocean.css';
+   Activate: <html data-shk-theme="ocean">
+   ============================================================ */
+
+[data-shk-theme='ocean'] {
+  --shk-primary-50: #f0f9ff;
+  --shk-primary-100: #e0f2fe;
+  --shk-primary-200: #bae6fd;
+  --shk-primary-300: #7dd3fc;
+  --shk-primary-400: #38bdf8;
+  --shk-primary-500: #0ea5e9;
+  --shk-primary-600: #0284c7;
+  --shk-primary-700: #0369a1;
+  --shk-primary-800: #075985;
+  --shk-primary-900: #0c4a6e;
+  --shk-primary-950: #082f49;
+
+  --shk-surface-50: #f8fafc;
+  --shk-surface-100: #f1f5f9;
+  --shk-surface-200: #e2e8f0;
+  --shk-surface-300: #cbd5e1;
+  --shk-surface-400: #94a3b8;
+  --shk-surface-500: #64748b;
+  --shk-surface-600: #475569;
+  --shk-surface-700: #334155;
+  --shk-surface-800: #1e293b;
+  --shk-surface-900: #0f172a;
+
+  /* Keep the decorative gradient in the theme accent. */
+  --shk-emerald-400: #38bdf8;
+  --shk-emerald-600: #0284c7;
+  --shk-emerald-700: #0369a1;
+
+  --shk-scrollbar-thumb: #cbd5e1;
+  --shk-scrollbar-thumb-hover: #94a3b8;
+}
+
+html.dark[data-shk-theme='ocean'] {
+  --shk-surface-50: #0f172a;
+  --shk-surface-100: #1e293b;
+  --shk-surface-200: #334155;
+  --shk-surface-300: #475569;
+  --shk-surface-400: #64748b;
+  --shk-surface-500: #94a3b8;
+  --shk-surface-600: #cbd5e1;
+  --shk-surface-700: #e2e8f0;
+  --shk-surface-800: #f1f5f9;
+  --shk-surface-900: #f8fafc;
+
+  --shk-scrollbar-thumb: #475569;
+  --shk-scrollbar-thumb-hover: #64748b;
+}

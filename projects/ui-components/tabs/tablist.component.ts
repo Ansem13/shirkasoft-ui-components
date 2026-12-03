@@ -9,7 +9,6 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 /** Horizontal bar that contains the shk-tab headers. */
 @Component({
   selector: 'shk-tablist',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div

@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, output, signal, effect, computed } from '@angular/core';
+import { Component, ChangeDetectionStrategy, forwardRef, input, output, signal, effect, computed } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
  */
 @Component({
   selector: 'shk-toggle',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule],
   template: `
     <div class="relative">

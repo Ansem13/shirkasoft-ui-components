@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectionStrategy,
   HostListener,
   PLATFORM_ID,
   computed,
@@ -45,7 +46,7 @@ export interface SidebarGroup {
  */
 @Component({
   selector: 'shk-sidebar',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideDynamicIcon, TooltipComponent],
   templateUrl: './sidebar.component.html',
   styles: [

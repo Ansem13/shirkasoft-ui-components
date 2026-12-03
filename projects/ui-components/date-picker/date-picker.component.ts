@@ -75,7 +75,6 @@ export interface CalendarMonth {
  */
 @Component({
   selector: 'shk-date-picker',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, PortalDirective],
   templateUrl: './date-picker.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

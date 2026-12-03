@@ -15,7 +15,6 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
  */
 @Component({
   selector: 'shk-confirm-dialog',
-  standalone: true,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './confirm-dialog.component.html',
   styles: [

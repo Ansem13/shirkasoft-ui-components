@@ -286,7 +286,6 @@ let nextTableId = 0;
  */
 @Component({
   selector: 'shk-table',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PortalDirective,

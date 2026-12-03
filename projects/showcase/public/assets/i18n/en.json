@@ -81,6 +81,13 @@
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
     "createdBy": "Created by",
+    "visits": "Visits: {{count}}",
+    "theme": "Color theme",
+    "themeDefault": "Emerald (default)",
+    "themeOcean": "Ocean",
+    "themeViolet": "Violet",
+    "themeSunset": "Sunset",
+    "themeRose": "Rose",
     "nav": {
       "home": "Home",
       "textField": "Text Field",
@@ -118,7 +125,32 @@
     }
   },
   "home": {
-    "tag": "Angular {{version}} · Tree-shakable",
+    "tag": "{{version}} · Tree-shakable",
+    "launchBadge": "2.0 has arrived",
+    "launchTitle": "Angular 22, five themes and zero Tailwind",
+    "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-to-use color themes and pure CSS powered by --shk variables, with no Tailwind inside the library.",
+    "launchCta": "See what's new",
+    "launchNote": "Still on Angular 21? Use the 1.x line (latest: 1.13.18).",
+    "whatsNew": "What's new in 2.0",
+    "whatsNewSubtitle": "What changes when moving from 1.x to 2.0.",
+    "whatsNewItems": {
+      "angular22": {
+        "title": "Angular 22.3",
+        "desc": "New toolchain, TypeScript 6, stricter templates (strictUnclaimedEventNames) and standalone by default."
+      },
+      "themes": {
+        "title": "Five color themes",
+        "desc": "Default, Ocean, Violet, Sunset and Rose. Switch them with one attribute on <html>; they work with dark mode."
+      },
+      "css": {
+        "title": "Tailwind-free library",
+        "desc": "Components ship their own CSS and --shk variables. Tailwind is no longer required to consume the library."
+      },
+      "api": {
+        "title": "Provider-based configuration",
+        "desc": "provideShkTheme() and ShkThemeService configure the theme and persistence from a single place."
+      }
+    },
     "hero": "A modern, themeable and production-ready Angular component library. Built with standalone components, signals and a consistent dark mode design.",
     "explore": "Explore components",
     "currentVersion": "Current version",

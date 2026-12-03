@@ -150,7 +150,6 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
 
 @Component({
   selector: 'shk-timeline',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './timeline.component.html',

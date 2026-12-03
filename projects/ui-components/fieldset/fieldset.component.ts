@@ -27,7 +27,6 @@ let fieldsetCounter = 0;
  */
 @Component({
   selector: 'shk-fieldset',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './fieldset.component.html',

@@ -16,7 +16,6 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 /** Generic button with icon, severity variants, loading state and sizes. */
 @Component({
   selector: 'shk-button',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   template: `

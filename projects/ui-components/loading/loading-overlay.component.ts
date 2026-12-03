@@ -13,7 +13,6 @@ export type LoadingOverlayBackdrop = 'transparent' | 'light' | 'dark';
 /** Wraps content and shows a centered spinner over it while `visible` is true. */
 @Component({
   selector: 'shk-loading-overlay',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LoadingSpinnerComponent],
   template: `

@@ -39,7 +39,6 @@ export interface ExistingFile {
  */
 @Component({
   selector: 'shk-file-upload',
-  standalone: true,
   imports: [CommonModule, LucideDynamicIcon],
   templateUrl: './file-upload.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

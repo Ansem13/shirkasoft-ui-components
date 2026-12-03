@@ -22,7 +22,6 @@ const SEVERITY_CLASS: Record<TagSeverity, string> = {
 /** Small label used to highlight a value, status or category. */
 @Component({
   selector: 'shk-tag',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   template: `

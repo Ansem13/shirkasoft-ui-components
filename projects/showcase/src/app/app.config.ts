@@ -2,6 +2,7 @@ import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, Routes } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
+import { provideShkTheme } from '@shirkasoft/ui-components/theme';
 import { TranslocoHttpLoader } from './transloco-loader';
 
 import { LayoutComponent } from './layout/layout.component';
@@ -46,6 +47,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
+    provideShkTheme({ defaultTheme: 'default', defaultScheme: 'system' }),
     provideTransloco({
       config: {
         availableLangs: ['es', 'en'],

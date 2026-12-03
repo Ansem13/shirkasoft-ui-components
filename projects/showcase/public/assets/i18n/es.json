@@ -81,6 +81,13 @@
     "lightMode": "Modo claro",
     "darkMode": "Modo oscuro",
     "createdBy": "Creado por",
+    "visits": "Visitas: {{count}}",
+    "theme": "Tema de color",
+    "themeDefault": "Esmeralda (por defecto)",
+    "themeOcean": "Ocean",
+    "themeViolet": "Violet",
+    "themeSunset": "Sunset",
+    "themeRose": "Rose",
     "nav": {
       "home": "Inicio",
       "textField": "Text Field",
@@ -118,7 +125,32 @@
     }
   },
   "home": {
-    "tag": "Angular {{version}} · Tree-shakable",
+    "tag": "{{version}} · Tree-shakable",
+    "launchBadge": "La 2.0 ha llegado",
+    "launchTitle": "Angular 22, cinco temas y cero Tailwind",
+    "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
+    "launchCta": "Ver novedades",
+    "launchNote": "Si sigues en Angular 21, usa la línea 1.x (última versión: 1.13.18).",
+    "whatsNew": "Novedades de la 2.0",
+    "whatsNewSubtitle": "Lo que cambia al pasar de 1.x a 2.0.",
+    "whatsNewItems": {
+      "angular22": {
+        "title": "Angular 22.3",
+        "desc": "Nuevo toolchain, TypeScript 6, plantillas más estrictas (strictUnclaimedEventNames) y standalone por defecto."
+      },
+      "themes": {
+        "title": "Cinco temas de color",
+        "desc": "Default, Ocean, Violet, Sunset y Rose. Se cambian con un atributo en <html> y se integran con el modo oscuro."
+      },
+      "css": {
+        "title": "Librería sin Tailwind",
+        "desc": "Los componentes usan CSS propio y variables --shk. Ya no necesitas Tailwind para consumir la librería."
+      },
+      "api": {
+        "title": "Configuración por providers",
+        "desc": "provideShkTheme() y ShkThemeService configuran el tema y la persistencia desde un único sitio."
+      }
+    },
     "hero": "Una librería de componentes Angular moderna, tematizable y lista para producción. Construida con standalone components, señales y diseño consistente con dark mode.",
     "explore": "Explorar componentes",
     "currentVersion": "Versión actual",

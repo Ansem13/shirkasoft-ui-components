@@ -1,0 +1,25 @@
+/* ============================================================
+   Shirkasoft UI Components — Theme: Violet
+   Zinc surfaces + Violet accent.
+   Load after theme.css:
+     @import 'shirkasoft-ui-components/themes/violet.css';
+   Activate: <html data-shk-theme="violet">
+   ============================================================ */
+
+[data-shk-theme='violet'] {
+  --shk-primary-50: #f5f3ff;
+  --shk-primary-100: #ede9fe;
+  --shk-primary-200: #ddd6fe;
+  --shk-primary-300: #c4b5fd;
+  --shk-primary-400: #a78bfa;
+  --shk-primary-500: #8b5cf6;
+  --shk-primary-600: #7c3aed;
+  --shk-primary-700: #6d28d9;
+  --shk-primary-800: #5b21b6;
+  --shk-primary-900: #4c1d95;
+  --shk-primary-950: #2e1065;
+
+  --shk-emerald-400: #a78bfa;
+  --shk-emerald-600: #7c3aed;
+  --shk-emerald-700: #6d28d9;
+}

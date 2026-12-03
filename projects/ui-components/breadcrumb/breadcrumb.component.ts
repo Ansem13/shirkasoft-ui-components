@@ -26,7 +26,6 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
  */
 @Component({
   selector: 'shk-breadcrumb',
-  standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

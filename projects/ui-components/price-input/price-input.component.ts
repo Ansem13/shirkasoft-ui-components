@@ -38,7 +38,6 @@ import { TranslocoService } from '@jsverse/transloco';
  */
 @Component({
   selector: 'shk-price-input',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './price-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
