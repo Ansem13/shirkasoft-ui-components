@@ -23,13 +23,17 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { FormValueControl } from '@angular/forms/signals';
+import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   ShkIconDirective,
   LucideEye,
 } from 'shirkasoft-ui-components/icons';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import {
+  errorMessagesFromMap,
+  getIcon as getIconFromCentral,
+  signalErrorsToMap,
+} from 'shirkasoft-ui-components/utils';
 
 /**
  * Shirkasoft UI Components.
@@ -83,6 +87,14 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   control = input<FormControl | undefined>(undefined);
   /** Disables the field. */
   disabled = input<boolean>(false);
+  /** Errors bound automatically by the Signal Forms `[formField]` directive. */
+  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+  /** Invalid status bound automatically by `[formField]`. */
+  invalid = input<boolean>(false);
+  /** Touched status bound automatically by `[formField]`. */
+  touched = input<boolean>(false);
+  /** Dirty status bound automatically by `[formField]`. */
+  dirty = input<boolean>(false);
   /** Custom error message shown regardless of validation errors. */
   errorMessage = input<string>('');
   /** Renders a textarea instead of an input. */
@@ -147,8 +159,31 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     return undefined;
   });
 
-  /** True when the resolved control is invalid and dirty or touched. */
+  /**
+   * True when the field is driven by Signal Forms instead of a reactive control.
+   * Detected by the absence of a reactive control: `[formField]` provides the
+   * state through its `errors`/`invalid`/`touched`/`dirty` inputs.
+   */
+  protected readonly usesSignalForms = computed(() => !this.actualControl());
+
+  /**
+   * Local proxy control bound to the native input when no reactive control is
+   * provided. Signal Forms writes into the `value` model, and the effect below
+   * mirrors it into this control so the directive can render it.
+   */
+  private readonly proxyControl = new FormControl<any>('');
+
+  /** Control bound to the native input: the reactive one, or the proxy. */
+  protected readonly nativeControl = computed(
+    () => this.actualControl() ?? this.proxyControl,
+  );
+
+  /** True when the field should display its validation errors. */
   shouldShowError = computed(() => {
+    if (this.usesSignalForms()) {
+      return this.invalid() && (this.touched() || this.dirty());
+    }
+
     this.errorTracker();
 
     const ctrl = this.actualControl();
@@ -157,6 +192,10 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
 
   /** True when the control had an error before and is now valid (success state). */
   wasFixedError = computed(() => {
+    if (this.usesSignalForms()) {
+      return this.hadError() && !this.invalid() && this.touched();
+    }
+
     this.errorTracker();
 
     const ctrl = this.actualControl();
@@ -172,34 +211,24 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
       return [customError];
     }
 
+    const customErrors = this.errorMessages();
+    const translate = (key: string, params?: Record<string, any>) =>
+      this.transloco.translate(key, params);
+
+    if (this.usesSignalForms()) {
+      return errorMessagesFromMap(signalErrorsToMap(this.errors()), customErrors, translate);
+    }
+
     const ctrl = this.actualControl();
     if (!ctrl?.errors) return [];
 
-    const customErrors = this.errorMessages();
-    const t = this.transloco;
+    return errorMessagesFromMap(ctrl.errors, customErrors, translate);
+  });
 
-    return Object.keys(ctrl.errors).map((errorKey) => {
-      if (customErrors[errorKey]) return customErrors[errorKey];
-
-      switch (errorKey) {
-        case 'required':
-          return t.translate('validation.required');
-        case 'email':
-          return t.translate('validation.email');
-        case 'minlength':
-          return t.translate('validation.minlength', {
-            min: ctrl.errors!['minlength'].requiredLength,
-          });
-        case 'maxlength':
-          return t.translate('validation.maxlength', {
-            max: ctrl.errors!['maxlength'].requiredLength,
-          });
-        case 'pattern':
-          return t.translate('validation.pattern');
-        default:
-          return t.translate('validation.invalid');
-      }
-    });
+  /** Whether the field has a value (used by the password reveal button). */
+  hasValue = computed(() => {
+    const value = this._value();
+    return value !== null && value !== undefined && String(value).length > 0;
   });
 
   /** Effective input type (handles textarea and password reveal). */
@@ -218,6 +247,24 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   private destroyRef = inject(DestroyRef);
 
   constructor() {
+    // Signal Forms: mirror the model into the proxy control bound to the native
+    // input, so programmatic changes and initial values reach the DOM.
+    effect(() => {
+      if (!this.usesSignalForms()) return;
+
+      this.proxyControl.setValue(this._value() ?? '', { emitEvent: false });
+    });
+
+    // Signal Forms: remember when the field entered the error state so the
+    // "fixed" (green) state can be shown once the user corrects it.
+    effect(() => {
+      if (!this.usesSignalForms()) return;
+
+      if (this.invalid() && (this.touched() || this.dirty())) {
+        this.hadError.set(true);
+      }
+    });
+
     effect(() => {
       const ctrl = this.actualControl();
       const shouldDisable = this.isDisabled();
@@ -321,6 +368,10 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
 
     this.errorTracker.update((v) => v + 1);
 
+    if (this.usesSignalForms()) {
+      return;
+    }
+
     const ctrl = this.actualControl();
     if (ctrl?.invalid && ctrl?.touched) {
       this.hadError.set(true);
@@ -345,6 +396,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     }
 
     input.value = formatted;
+    this._value.set(formatted);
     this.onChange(formatted);
   }
 
@@ -385,6 +437,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     if (this.formatCard()) {
       this.onCardInput(event);
     } else {
+      this._value.set(newValue);
       this.onChange(newValue);
     }
   }

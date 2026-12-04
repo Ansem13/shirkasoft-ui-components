@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, form, required } from '@angular/forms/signals';
 import { FormControl, Validators } from '@angular/forms';
 import { SelectComponent } from '@shirkasoft/ui-components/select';
 
@@ -55,8 +55,11 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'select.signalForms' | transloco" [snippets]="usageSignalForms">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-select [formField]="signalForm.country" [options]="countries()" [label]="'select.signalLabel' | transloco" />
-          <div class="text-sm _shk-text-surface-400 self-center">
-            {{ 'select.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().country }}</code>
+          <shk-select [formField]="signalForm.countryEmpty" [options]="countries()" [label]="'select.signalEmptyLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center md:col-span-2">
+            {{ 'select.value' | transloco }}
+            <code class="_shk-text-primary">{{ signalModel().country }}</code> /
+            <code class="_shk-text-primary">{{ signalModel().countryEmpty || '—' }}</code>
             <div class="text-xs">{{ 'select.signalHint' | transloco }}</div>
           </div>
         </div>
@@ -65,19 +68,28 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   `,
 })
 export class SelectPage {
-  /** Signal Forms model and form tree. */
-  signalModel = signal({ country: 'mx' });
-  signalForm = form(this.signalModel);
+  /** Signal Forms model and form tree, with real validation. */
+  signalModel = signal({ country: 'mx', countryEmpty: null });
+  signalForm = form(this.signalModel, (p) => {
+    required(p.country);
+    required(p.countryEmpty);
+  });
 
   usageSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `signalModel = signal({ country: 'mx' });
-signalForm = form(this.signalModel);`,
+      code: `import { form, required } from '@angular/forms/signals';
+
+signalModel = signal({ country: 'mx', countryEmpty: null });
+signalForm = form(this.signalModel, (p) => {
+  required(p.country);
+  required(p.countryEmpty);
+});`,
     },
     {
       file: 'app.component.html',
-      code: `<shk-select [formField]="signalForm.country" [options]="countries()" label="País" />`,
+      code: `<shk-select [formField]="signalForm.country" [options]="countries" label="País" />
+<shk-select [formField]="signalForm.countryEmpty" [options]="countries" label="País (vacío)" />`,
     },
   ];
 

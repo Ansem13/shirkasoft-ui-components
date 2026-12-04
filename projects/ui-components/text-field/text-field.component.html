@@ -56,7 +56,7 @@
             [min]="type() === 'number' && preventNegative() ? '0' : null"
             (keypress)="type() === 'number' || numbersOnly() ? numberValidation($event) : null"
             [type]="effectiveType()"
-            [formControl]="$any(actualControl())"
+            [formControl]="nativeControl()"
             [placeholder]="placeholder() || label()"
             (input)="onInput($event)"
             [autocomplete]="autocomplete()"
@@ -69,15 +69,15 @@
               'border-green-500 focus:border-green-500 focus:ring-green-500': wasFixedError(),
               '_shk-border focus:[border-color:var(--shk-primary-500)] focus:[--tw-ring-color:var(--shk-primary-500)]': !shouldShowError() && !wasFixedError()
             }"
-            [class.pr-8]="type() === 'password' && actualControl()?.value?.length > 0"
-            [class.pr-3]="type() !== 'password' || !actualControl()?.value?.length"
+            [class.pr-8]="type() === 'password' && hasValue()"
+            [class.pr-3]="type() !== 'password' || !hasValue()"
           />
 
-          @if (type() === 'password' && actualControl()?.value?.length > 0) {
+          @if (type() === 'password' && hasValue()) {
             <button
               type="button"
               (click)="togglePasswordVisibility()"
-              [disabled]="actualControl()?.disabled"
+              [disabled]="isDisabled()"
               class="absolute right-3 top-1/2 -translate-y-1/2 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-600)] focus:outline-none"
             >
               @if (showPassword()) {
@@ -95,7 +95,7 @@
       <textarea
         #textarea
         [id]="id()"
-        [formControl]="$any(actualControl())"
+        [formControl]="nativeControl()"
         [placeholder]="placeholder() || label()"
         (input)="onInput($event)"
         (blur)="onBlur()"

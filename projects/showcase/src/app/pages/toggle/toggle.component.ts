@@ -3,7 +3,7 @@ import { ToggleComponent } from '@shirkasoft/ui-components/toggle';
 
 
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, form, required } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
@@ -76,9 +76,12 @@ export class TogglePage {
 
   lastChange = signal('');
 
-  /** Signal Forms model: both controls write into this signal. */
+  /** Signal Forms model: both controls write into this signal, with validation. */
   signalModel = signal({ notifications: true, marketing: false });
-  signalForm = form(this.signalModel);
+  signalForm = form(this.signalModel, (p) => {
+    required(p.notifications);
+    required(p.marketing);
+  });
 
   usageToggle: ShowcaseSnippet[] = [
     {
@@ -101,10 +104,13 @@ export class TogglePage {
   usageSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { form } from '@angular/forms/signals';
+      code: `import { form, required } from '@angular/forms/signals';
 
 signalModel = signal({ notifications: true, marketing: false });
-signalForm = form(this.signalModel);`,
+signalForm = form(this.signalModel, (p) => {
+  required(p.notifications);
+  required(p.marketing);
+});`,
     },
     {
       file: 'app.component.html',

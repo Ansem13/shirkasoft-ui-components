@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, form, required } from '@angular/forms/signals';
 import { JsonPipe } from '@angular/common';
 import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
 
@@ -123,8 +123,11 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'datePicker.signalForms' | transloco" [snippets]="usageSignalForms">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-date-picker [formField]="signalForm.date" [label]="'datePicker.signalLabel' | transloco" />
-          <div class="text-sm _shk-text-surface-400 self-center">
-            {{ 'datePicker.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().date }}</code>
+          <shk-date-picker [formField]="signalForm.dateEmpty" [label]="'datePicker.signalEmptyLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center md:col-span-2">
+            {{ 'datePicker.value' | transloco }}
+            <code class="_shk-text-primary">{{ signalModel().date }}</code> /
+            <code class="_shk-text-primary">{{ signalModel().dateEmpty || '—' }}</code>
             <div class="text-xs">{{ 'datePicker.signalHint' | transloco }}</div>
           </div>
         </div>
@@ -133,19 +136,28 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   `,
 })
 export class DatePickerPage {
-  /** Signal Forms model and form tree. */
-  signalModel = signal({ date: '2026-12-03' });
-  signalForm = form(this.signalModel);
+  /** Signal Forms model and form tree, with real validation. */
+  signalModel = signal({ date: '2026-12-03', dateEmpty: null });
+  signalForm = form(this.signalModel, (p) => {
+    required(p.date);
+    required(p.dateEmpty);
+  });
 
   usageSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `signalModel = signal({ date: '2026-12-03' });
-signalForm = form(this.signalModel);`,
+      code: `import { form, required } from '@angular/forms/signals';
+
+signalModel = signal({ date: '2026-12-03', dateEmpty: null });
+signalForm = form(this.signalModel, (p) => {
+  required(p.date);
+  required(p.dateEmpty);
+});`,
     },
     {
       file: 'app.component.html',
-      code: `<shk-date-picker [formField]="signalForm.date" label="Fecha" />`,
+      code: `<shk-date-picker [formField]="signalForm.date" label="Fecha" />
+<shk-date-picker [formField]="signalForm.dateEmpty" label="Fecha (vacía)" />`,
     },
   ];
 

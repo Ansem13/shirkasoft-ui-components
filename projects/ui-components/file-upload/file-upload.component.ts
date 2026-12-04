@@ -12,8 +12,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
 import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
-import type { FormValueControl } from '@angular/forms/signals';
+import {
+  errorMessagesFromMap,
+  getIcon as getIconFromCentral,
+  signalErrorsToMap,
+} from 'shirkasoft-ui-components/utils';
+import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 
 export interface FileUploadError {
   type: 'size' | 'type';
@@ -48,7 +52,6 @@ export interface ExistingFile {
 export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
   private transloco = inject(TranslocoService);
-
   /** Main label of the uploader. */
   label = input<string>('Cargar archivo');
   /** Accepted MIME types/extensions (e.g. 'image/*', '.pdf'). */
@@ -69,6 +72,14 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   existingFiles = input<ExistingFile[]>([]);
   /** How existing files are rendered. */
   existingDisplay = input<'chips' | 'tiles'>('chips');
+  /** Errors bound automatically by the Signal Forms `[formField]` directive. */
+  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+  /** Invalid status bound automatically by `[formField]`. */
+  invalid = input<boolean>(false);
+  /** Touched status bound automatically by `[formField]`. */
+  touched = input<boolean>(false);
+  /** Dirty status bound automatically by `[formField]`. */
+  dirty = input<boolean>(false);
 
   /** Emitted with the currently selected files. */
   fileSelected = output<File[]>();
@@ -95,6 +106,25 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   errorMessage = signal<string>('');
   /** Whether the user is dragging files over the zone. */
   isDragOver = signal<boolean>(false);
+
+  /**
+   * Error message rendered under the uploader. Local type/size errors take
+   * precedence; otherwise the first Signal Forms error is shown once the field
+   * has been touched or modified.
+   */
+  displayError = computed(() => {
+    const local = this.errorMessage();
+    if (local) return local;
+
+    if (!this.invalid() || (!this.touched() && !this.dirty())) return '';
+
+    const translate = (key: string, params?: Record<string, any>) =>
+      this.transloco.translate(key, params);
+
+    return (
+      errorMessagesFromMap(signalErrorsToMap(this.errors()), {}, translate)[0] ?? ''
+    );
+  });
 
   /** Object URLs used for image previews. */
   private previewUrls = new Map<File, string>();

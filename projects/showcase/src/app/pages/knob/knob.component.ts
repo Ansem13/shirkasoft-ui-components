@@ -3,7 +3,7 @@ import { KnobComponent } from '@shirkasoft/ui-components/knob';
 
 
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, form, max, min } from '@angular/forms/signals';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -53,8 +53,15 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
               [size]="120"
               valueColor="#10b981"
             />
+            <shk-knob
+              [formField]="signalForm.volumeEmpty"
+              [size]="120"
+              valueColor="#ef4444"
+            />
             <div class="text-sm _shk-text-surface-400">
-              {{ 'knob.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().volume }}</code>
+              {{ 'knob.value' | transloco }}
+              <code class="_shk-text-primary">{{ signalModel().volume }}</code> /
+              <code class="_shk-text-primary">{{ signalModel().volumeEmpty || '—' }}</code>
             </div>
             <span class="text-xs _shk-text-surface-400">{{ 'knob.signalHint' | transloco }}</span>
           </div>
@@ -85,21 +92,28 @@ export class KnobPage {
   percentCtrl = new FormControl<number>(65);
   value = signal(45);
 
-  /** Signal Forms model: the knob writes directly into this signal. */
-  signalModel = signal({ volume: 60 });
-  signalForm = form(this.signalModel);
+  /** Signal Forms model: the knob writes directly into this signal, with validation. */
+  signalModel = signal({ volume: 60, volumeEmpty: 30 });
+  signalForm = form(this.signalModel, (p) => {
+    min(p.volume, 0);
+    max(p.volume, 100);
+  });
 
   snippetsSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `import { form } from '@angular/forms/signals';
+      code: `import { form, max, min } from '@angular/forms/signals';
 
-signalModel = signal({ volume: 60 });
-signalForm = form(this.signalModel);`,
+signalModel = signal({ volume: 60, volumeEmpty: null });
+signalForm = form(this.signalModel, (p) => {
+  min(p.volume, 0);
+  max(p.volume, 100);
+});`,
     },
     {
       file: 'app.component.html',
-      code: `<shk-knob [formField]="signalForm.volume" [size]="120" />`,
+      code: `<shk-knob [formField]="signalForm.volume" [size]="120" />
+<shk-knob [formField]="signalForm.volumeEmpty" [size]="120" />`,
     },
   ];
 

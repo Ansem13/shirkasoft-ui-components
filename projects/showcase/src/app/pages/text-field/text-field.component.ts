@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, email, form, minLength, required } from '@angular/forms/signals';
 import { TextFieldComponent } from '@shirkasoft/ui-components/text-field';
 
 
@@ -49,8 +49,11 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'textField.signalForms' | transloco" [snippets]="usageSignalForms">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-text-field [formField]="signalForm.name" [label]="'textField.signalLabel' | transloco" />
-          <div class="text-sm _shk-text-surface-400 self-center">
-            {{ 'textField.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().name }}</code>
+          <shk-text-field [formField]="signalForm.email" type="email" [label]="'textField.signalEmailLabel' | transloco" />
+          <div class="text-sm _shk-text-surface-400 self-center md:col-span-2">
+            {{ 'textField.value' | transloco }}
+            <code class="_shk-text-primary">{{ signalModel().name }}</code> /
+            <code class="_shk-text-primary">{{ signalModel().email || '—' }}</code>
             <div class="text-xs">{{ 'textField.signalHint' | transloco }}</div>
           </div>
         </div>
@@ -59,19 +62,32 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   `,
 })
 export class TextFieldPage {
-  /** Signal Forms model and form tree. */
-  signalModel = signal({ name: 'Ada Lovelace' });
-  signalForm = form(this.signalModel);
+  /** Signal Forms model and form tree, with real validation. */
+  signalModel = signal({ name: 'Ada Lovelace', email: 'ada@lovelace.com' });
+  signalForm = form(this.signalModel, (p) => {
+    required(p.name);
+    minLength(p.name, 5);
+    required(p.email);
+    email(p.email);
+  });
 
   usageSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `signalModel = signal({ name: 'Ada Lovelace' });
-signalForm = form(this.signalModel);`,
+      code: `import { email, form, minLength, required } from '@angular/forms/signals';
+
+signalModel = signal({ name: 'Ada Lovelace', email: 'ada@lovelace.com' });
+signalForm = form(this.signalModel, (p) => {
+  required(p.name);
+  minLength(p.name, 5);
+  required(p.email);
+  email(p.email);
+});`,
     },
     {
       file: 'app.component.html',
-      code: `<shk-text-field [formField]="signalForm.name" label="Nombre" />`,
+      code: `<shk-text-field [formField]="signalForm.name" label="Nombre" />
+<shk-text-field [formField]="signalForm.email" type="email" label="Email" />`,
     },
   ];
 

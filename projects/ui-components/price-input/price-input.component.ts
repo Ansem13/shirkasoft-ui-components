@@ -19,8 +19,12 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { FormValueControl } from '@angular/forms/signals';
+import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
+import {
+  errorMessagesFromMap,
+  signalErrorsToMap,
+} from 'shirkasoft-ui-components/utils';
 
 /**
  * Shirkasoft UI Components.
@@ -66,6 +70,14 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   required = input<boolean>(false);
   /** Disables the input. */
   disabled = input<boolean>(false);
+  /** Errors bound automatically by the Signal Forms `[formField]` directive. */
+  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+  /** Invalid status bound automatically by `[formField]`. */
+  invalid = input<boolean>(false);
+  /** Touched status bound automatically by `[formField]`. */
+  touched = input<boolean>(false);
+  /** Dirty status bound automatically by `[formField]`. */
+  dirty = input<boolean>(false);
   /** Minimum allowed value (clamped on blur). */
   min = input<number | undefined>(0);
   /** Maximum allowed value (clamped on blur). */
@@ -103,25 +115,44 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   private statusTick = signal(0);
 
   /**
+   * True when the input is driven by Signal Forms instead of a reactive control.
+   * Detected by the absence of a reactive control: `[formField]` provides the
+   * state through its `errors`/`invalid`/`touched`/`dirty` inputs.
+   */
+  protected readonly usesSignalForms = computed(() => !this.control());
+
+  /**
    * Whether the error state is shown: forced with `showError`, or when the
    * bound `control` is invalid and has been touched or modified.
    */
   hasError = computed(() => {
+    if (this.usesSignalForms()) {
+      return this.showError() || (this.invalid() && (this.touched() || this.dirty()));
+    }
+
     this.statusTick();
     if (this.showError()) return true;
     const ctrl = this.control();
     return !!ctrl && ctrl.invalid && (ctrl.touched || ctrl.dirty);
   });
 
-  /** Message shown under the field: `errorMessage` or one derived from the control errors. */
+  /** Message shown under the field: `errorMessage` or one derived from the errors. */
   errorText = computed(() => {
     this.statusTick();
     const custom = this.errorMessage();
     if (custom) return custom;
+
+    const translate = (key: string, params?: Record<string, any>) =>
+      this.transloco.translate(key, params);
+
+    if (this.usesSignalForms()) {
+      return errorMessagesFromMap(signalErrorsToMap(this.errors()), {}, translate)[0] ?? '';
+    }
+
     const errors = this.control()?.errors;
     if (!errors) return '';
-    if (errors['required']) return this.transloco.translate('validation.required');
-    return this.transloco.translate('validation.invalid');
+
+    return errorMessagesFromMap(errors, {}, translate)[0] ?? '';
   });
 
   /** Effective disabled state combining the input and the form binding. */

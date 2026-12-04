@@ -8,7 +8,7 @@
   @if (canAddMore()) {
     <div
       class="shk-dropzone relative border-2 border-dashed _shk-border dark:[border-color:var(--shk-surface-700)] rounded-lg p-4 transition-colors hover:[border-color:var(--shk-primary-400)] dark:hover:[border-color:var(--shk-primary-500)]"
-      [attr.aria-invalid]="errorMessage() ? true : null"
+      [attr.aria-invalid]="displayError() ? true : null"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
@@ -149,7 +149,7 @@
     </div>
   }
 
-  @if (errorMessage()) {
-    <p class="text-xs _shk-text-red-500">{{ errorMessage() }}</p>
+  @if (displayError()) {
+    <p class="text-xs _shk-text-red-500">{{ displayError() }}</p>
   }
 </div>

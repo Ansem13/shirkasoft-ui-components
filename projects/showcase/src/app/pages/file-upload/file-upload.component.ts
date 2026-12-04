@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, form, required } from '@angular/forms/signals';
 import { FileUploadComponent, ExistingFile } from '@shirkasoft/ui-components/file-upload';
 import { TranslocoModule } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -100,8 +100,9 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'fileUpload.signalForms' | transloco" [snippets]="usageSignalForms">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <shk-file-upload [formField]="signalForm.files" [label]="'fileUpload.signalLabel' | transloco" accept="*" />
-          <div class="text-sm _shk-text-surface-400 self-center">
-            {{ 'fileUpload.value' | transloco }} <code class="_shk-text-primary">{{ signalModel().files.length }}</code>
+          <div class="text-sm _shk-text-surface-400 self-center md:col-span-2">
+            {{ 'fileUpload.value' | transloco }}
+            <code class="_shk-text-primary">{{ signalModel().files.length }}</code> archivo(s)
             <div class="text-xs">{{ 'fileUpload.signalHint' | transloco }}</div>
           </div>
         </div>
@@ -110,15 +111,21 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   `,
 })
 export class FileUploadPage {
-  /** Signal Forms model and form tree. */
+  /** Signal Forms model and form tree, with real validation (at least one file). */
   signalModel = signal({ files: [] as File[] });
-  signalForm = form(this.signalModel);
+  signalForm = form(this.signalModel, (p) => {
+    required(p.files);
+  });
 
   usageSignalForms: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `signalModel = signal({ files: [] as File[] });
-signalForm = form(this.signalModel);`,
+      code: `import { form, required } from '@angular/forms/signals';
+
+signalModel = signal({ files: [] as File[] });
+signalForm = form(this.signalModel, (p) => {
+  required(p.files);
+});`,
     },
     {
       file: 'app.component.html',

@@ -27,9 +27,13 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { FormValueControl } from '@angular/forms/signals';
+import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
-import { PortalDirective } from 'shirkasoft-ui-components/utils';
+import {
+  errorMessagesFromMap,
+  PortalDirective,
+  signalErrorsToMap,
+} from 'shirkasoft-ui-components/utils';
 
 /** Which granularity the picker edits: a day, a week, a month or a year. */
 export type DatePickerView = 'date' | 'week' | 'month' | 'year';
@@ -416,7 +420,6 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
   private transloco = inject(TranslocoService);
-
   /** HTML id for the input (for label/for pairing). */
   id = input<string>('');
   /** Granularity of the picker ('date' | 'week' | 'month' | 'year'). */
@@ -442,6 +445,14 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   control = input<FormControl | undefined>(undefined);
   /** Disables the picker. */
   disabled = input<boolean>(false);
+  /** Errors bound automatically by the Signal Forms `[formField]` directive. */
+  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+  /** Invalid status bound automatically by `[formField]`. */
+  invalid = input<boolean>(false);
+  /** Touched status bound automatically by `[formField]`. */
+  touched = input<boolean>(false);
+  /** Dirty status bound automatically by `[formField]`. */
+  dirty = input<boolean>(false);
   /** Custom error message displayed (overrides translated ones). */
   errorMessage = input<string>('');
   /** Per-validation-key custom error messages. */
@@ -552,13 +563,28 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     return (fg.get(name) as FormControl) ?? undefined;
   });
 
+  /**
+   * True when the picker is driven by Signal Forms instead of a reactive control.
+   * Detected by the absence of a reactive control: `[formField]` provides the
+   * state through its `errors`/`invalid`/`touched`/`dirty` inputs.
+   */
+  protected readonly usesSignalForms = computed(() => !this.actualControl());
+
   shouldShowError = computed(() => {
+    if (this.usesSignalForms()) {
+      return this.invalid() && (this.touched() || this.dirty());
+    }
+
     this.errorTracker();
     const ctrl = this.actualControl();
     return ctrl?.invalid && (ctrl?.dirty || ctrl?.touched);
   });
 
   wasFixedError = computed(() => {
+    if (this.usesSignalForms()) {
+      return this.hadError() && !this.invalid() && this.touched();
+    }
+
     this.errorTracker();
     const ctrl = this.actualControl();
     return this.hadError() && ctrl?.valid && ctrl?.touched;
@@ -568,15 +594,19 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     this.errorTracker();
     const customError = this.errorMessage();
     if (customError) return [customError];
+
+    const customErrors = this.errorMessages();
+    const translate = (key: string, params?: Record<string, any>) =>
+      this.transloco.translate(key, params);
+
+    if (this.usesSignalForms()) {
+      return errorMessagesFromMap(signalErrorsToMap(this.errors()), customErrors, translate);
+    }
+
     const ctrl = this.actualControl();
     if (!ctrl?.errors) return [];
-    const customErrors = this.errorMessages();
-    return Object.keys(ctrl.errors).map((key) => {
-      if (customErrors[key]) return customErrors[key];
-      return key === 'required'
-        ? this.transloco.translate('validation.required')
-        : this.transloco.translate('validation.invalid');
-    });
+
+    return errorMessagesFromMap(ctrl.errors, customErrors, translate);
   });
 
   /** Short UI texts in the picker's locale. */
@@ -783,6 +813,16 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   inputFormat = computed(() => (this.locale().startsWith('en') ? 'MM/DD/YYYY' : 'DD/MM/YYYY'));
 
   constructor() {
+    // Signal Forms: remember when the picker entered the error state so the
+    // "fixed" (green) state can be shown once the user corrects it.
+    effect(() => {
+      if (!this.usesSignalForms()) return;
+
+      if (this.invalid() && (this.touched() || this.dirty())) {
+        this.hadError.set(true);
+      }
+    });
+
     // Page or container scroll: keep the calendar next to its field.
     const doc = this.elementRef.nativeElement.ownerDocument as Document;
     const onScroll = () => this.onViewportChange();
@@ -1443,6 +1483,10 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
   /** Validates and commits the typed value on blur or Enter. */
   onInputBlur(): void {
+    this.onTouched();
+    this.touch.emit();
+    this.errorTracker.update((v) => v + 1);
+
     const text = this.typedValue().trim();
     this.isTyping.set(false);
     if (!text || text === this.typedFormOfValue()) return;
