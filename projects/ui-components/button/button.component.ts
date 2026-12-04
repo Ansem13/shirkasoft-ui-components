@@ -251,7 +251,7 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 export class ButtonComponent {
   /** Text shown inside the button. */
   label = input<string>('');
-  /** Optional leading lucide icon name or component. */
+  /** Optional leading icon: registered name (e.g. `'plus'`) or `IconNode` data. */
   icon = input<string | any>('');
   /** Position of the icon relative to the label. */
   iconPos = input<ButtonIconPosition>('left');

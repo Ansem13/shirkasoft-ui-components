@@ -1,12 +1,11 @@
 <div
-  class="rounded-xl bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden"
+  class="rounded-xl bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border overflow-hidden"
   [class.shadow-sm]="hasShadow()"
 >
   <div
     class="flex items-center gap-2 px-4 py-3"
     [class.border-b]="!collapsed()"
     [class._shk-border]="!collapsed()"
-    [class.dark:[border-color:var(--shk-surface-200)]]="!collapsed()"
   >
     <button
       type="button"
@@ -24,7 +23,7 @@
         @if (icon()) {
           <svg [shkIcon]="getIcon(icon())" class="w-4 h-4 _shk-text-primary shrink-0"></svg>
         }
-        <span class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)] truncate">
+        <span class="font-semibold text-sm _shk-text-surface-800 truncate">
           {{ legend() }}
         </span>
         @if (badge() !== undefined && badge() !== null && badge() !== '') {

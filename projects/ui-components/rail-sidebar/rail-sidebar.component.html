@@ -4,7 +4,7 @@
     <button
       #hamburger
       type="button"
-      class="rail-hamburger _shk-bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border dark:[border-color:var(--shk-surface-200)] _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+      class="rail-hamburger _shk-bg-panel-raised border _shk-border _shk-text-surface-700"
       [attr.aria-label]="openMenuLabel()"
       aria-expanded="false"
       [attr.aria-controls]="uid"
@@ -18,7 +18,7 @@
 
 <aside
   [id]="uid"
-  class="h-full flex overflow-hidden shrink-0 _shk-bg-white dark:[background-color:var(--shk-surface-50)] border-r _shk-border dark:[border-color:var(--shk-surface-100)]"
+  class="h-full flex overflow-hidden shrink-0 _shk-bg-panel border-r _shk-border"
   [class.rail-drawer]="isMobile()"
   [class.is-open]="isMobile() && mobileOpen()"
   [attr.role]="isMobile() ? 'dialog' : null"
@@ -29,7 +29,7 @@
 >
   <!-- Rail: vertical icon column -->
   <div
-    class="h-full flex flex-col items-center shrink-0 px-[0.3rem] py-2 gap-1 border-r _shk-border dark:[border-color:var(--shk-surface-100)]"
+    class="h-full flex flex-col items-center shrink-0 px-[0.3rem] py-2 gap-1 border-r _shk-border"
     [style.width]="railWidth()"
   >
     <!-- Workspace / logo -->
@@ -38,16 +38,16 @@
         type="button"
         (click)="onWorkspace()"
         [class.is-collapsed]="!expanded()"
-        class="rail-workspace w-[3.2rem] h-[3.2rem] rounded-xl _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] border-none grid place-items-center p-0 relative transition-all"
+        class="rail-workspace w-[3.2rem] h-[3.2rem] rounded-xl _shk-bg-surface-100 border-none grid place-items-center p-0 relative transition-all"
         [title]="workspaceTooltip()"
       >
         @if (logo()) {
           <img [src]="logo()" alt="Logo" class="rail-app-icon w-8 h-8 object-contain" />
         } @else {
-          <svg [shkIcon]="getIcon('menu')" class="rail-app-icon w-6 h-6 _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"></svg>
+          <svg [shkIcon]="getIcon('menu')" class="rail-app-icon w-6 h-6 _shk-text-surface-700"></svg>
         }
         @if (!expanded()) {
-          <svg [shkIcon]="getIcon('panel-right')" class="rail-toggle-icon w-5 h-5 _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"></svg>
+          <svg [shkIcon]="getIcon('panel-right')" class="rail-toggle-icon w-5 h-5 _shk-text-surface-700"></svg>
         }
       </button>
     </div>
@@ -96,17 +96,17 @@
 
   <!-- Nav: section panel (hidden when collapsed) -->
   @if (expanded()) {
-    <div class="flex-1 min-w-0 flex flex-col _shk-bg-white dark:[background-color:var(--shk-surface-50)]">
+    <div class="flex-1 min-w-0 flex flex-col _shk-bg-panel">
       <!-- Brand header -->
-      <div class="flex items-center justify-between gap-2 px-3 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-100)]">
-        <span class="nav-app text-base font-bold whitespace-nowrap overflow-hidden text-ellipsis _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+      <div class="flex items-center justify-between gap-2 px-3 py-4 border-b _shk-border">
+        <span class="nav-app text-base font-bold whitespace-nowrap overflow-hidden text-ellipsis _shk-text-surface-800">
           {{ appName() }}
         </span>
         <button
           #closeBtn
           type="button"
           (click)="onToggleSidebar()"
-          class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+          class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
           [title]="isMobile() ? closeMenuLabel() : collapseTooltip()"
           [attr.aria-label]="isMobile() ? closeMenuLabel() : collapseTooltip()"
         >
@@ -118,7 +118,7 @@
       <nav class="flex-1 overflow-y-auto _shk-scrollbar px-2 py-3">
         @if (activeSection()) {
           <div class="px-2 pb-3">
-            <span class="nav-section-label text-xs font-bold tracking-[0.08em] uppercase _shk-text-surface-400 dark:[color:var(--shk-surface-500)] block whitespace-nowrap overflow-hidden text-ellipsis">
+            <span class="nav-section-label text-xs font-bold tracking-[0.08em] uppercase _shk-text-surface-400 block whitespace-nowrap overflow-hidden text-ellipsis">
               {{ label(activeSection()!.label) }}
             </span>
           </div>
@@ -127,7 +127,7 @@
         <ul class="space-y-1">
           @for (item of navItems(); track item.id) {
             @if (item.separator) {
-              <li class="my-2 border-t _shk-border dark:[border-color:var(--shk-surface-200)]"></li>
+              <li class="my-2 border-t _shk-border"></li>
             }
 
             @if (item.children?.length) {
@@ -141,7 +141,6 @@
                   [class._shk-text-white]="isGroupActive(item)"
                   [class.shadow-md]="isGroupActive(item)"
                   [class._shk-text-surface-700]="!isGroupActive(item)"
-                  [class.dark:[color:var(--shk-surface-600)]]="!isGroupActive(item)"
                   [class.hover:[background-color:var(--shk-surface-100)]]="!isGroupActive(item)"
                   [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isGroupActive(item)"
                 >
@@ -157,7 +156,7 @@
                 </button>
 
                 @if (isGroupExpanded(item)) {
-                  <ul class="ml-3 mt-1 space-y-1 border-l-2 _shk-border dark:[border-color:var(--shk-surface-200)] pl-2">
+                  <ul class="ml-3 mt-1 space-y-1 border-l-2 _shk-border pl-2">
                     @for (child of item.children; track child.id) {
                       <li>
                         <button
@@ -169,7 +168,6 @@
                           [class._shk-text-primary-700]="isItemActive(child)"
                           [class.dark:[color:var(--shk-primary-300)]]="isItemActive(child)"
                           [class._shk-text-surface-600]="!isItemActive(child)"
-                          [class.dark:[color:var(--shk-surface-400)]]="!isItemActive(child)"
                           [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(child)"
                           [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(child)"
                           [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(child)"
@@ -199,7 +197,6 @@
                   [class._shk-text-white]="isItemActive(item)"
                   [class.shadow-md]="isItemActive(item)"
                   [class._shk-text-surface-700]="!isItemActive(item)"
-                  [class.dark:[color:var(--shk-surface-600)]]="!isItemActive(item)"
                   [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(item)"
                   [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(item)"
                 >

@@ -23,23 +23,32 @@ Angular 22 UI component library built with **standalone components**, **Angular 
 
 ### Angular compatibility
 
-| Angular version | Library line                              |
-| --------------- | ----------------------------------------- |
-| 22.3+           | `2.x` (current)                           |
-| 21.x            | `1.x` — last release: **`1.13.18`**       |
+| Angular version | Library line | npm dist-tag      | Docs                                  |
+| --------------- | ------------ | ----------------- | ------------------------------------- |
+| 22.3+           | `2.x`        | `latest`, `ng22`  | https://ui-library.shirkasoft.com/    |
+| 21.2+           | `1.x`        | `ng21`            | https://ui-library.shirkasoft.com/v1/ |
 
-Version 2.0 does **not** support Angular 21. If your app is still on Angular 21, pin the `1.x` line:
+Both lines get the same features (configuration, theme picker, themes, pure
+CSS…) and fixes; each one is built and tested with its own Angular major. If
+your app is on Angular 21:
 
 ```bash
-pnpm add shirkasoft-ui-components@1.13.18
+pnpm add shirkasoft-ui-components@ng21
 ```
 
 ## Installation
 
+There is one release line per Angular major, each with its own npm dist-tag and
+documentation site:
+
+| Line  | Angular | Install                                    | Docs                                    |
+| ----- | ------- | ------------------------------------------ | --------------------------------------- |
+| `2.x` | 22      | `npm install shirkasoft-ui-components`     | https://ui-library.shirkasoft.com/      |
+| `1.x` | 21      | `npm install shirkasoft-ui-components@ng21`| https://ui-library.shirkasoft.com/v1/   |
+
 ```bash
-pnpm add shirkasoft-ui-components
-# or
-npm install shirkasoft-ui-components
+pnpm add shirkasoft-ui-components          # Angular 22 (latest / @ng22)
+pnpm add shirkasoft-ui-components@ng21     # Angular 21
 ```
 
 ### Peer Dependencies
@@ -100,6 +109,24 @@ snapshot of the Tailwind utilities used by the templates). If your app already
 generates those utilities — for example a Tailwind 4 app that scans the library
 templates — import `tokens.css` instead and avoid shipping the baseline twice.
 
+The `_shk-*` utilities live in the CSS layer `shk-tokens`, which must sort
+before your utility layer so the templates' `dark:`/`hover:` variants can
+override them. `theme.css` already declares this order. With `tokens.css` and
+Tailwind 4, declare it yourself before the imports:
+
+```css
+@layer theme, base, components, shk-tokens, utilities;
+@import 'tailwindcss';
+@import 'shirkasoft-ui-components/tokens.css';
+```
+
+> **Unlayered app CSS wins.** CSS outside any `@layer` always beats layered
+> rules, whatever the specificity. A global reset such as `button { background: none }`
+> or an unlayered framework stylesheet would override the library's `_shk-*`
+> utilities (the generated `baseline.css` utilities already behaved this way).
+> Put such styles in a layer declared before `shk-tokens`, for example
+> `@layer reset, shk-tokens, shk-utilities;` and wrap them in `@layer reset { … }`.
+
 The theme is based on `--shk-*` CSS variables. To customize colors, override the variables in `:root` (light mode) and `.dark` (dark mode):
 
 ```css
@@ -138,7 +165,11 @@ separate files scoped by a `data-shk-theme` attribute:
 The `shirkasoft-ui-components/theme` entry point exposes `ShkThemeService` and
 `provideShkTheme()`. The service persists the selection in `localStorage`, follows
 `prefers-color-scheme` when the scheme is `system`, and only flips an attribute on
-`<html>` — switching themes never re-renders components.
+`<html>` — switching themes never re-renders components. `provideShkTheme()` also
+applies the stored/default theme during app initialization, so it is active even if
+no component injects `ShkThemeService`. It returns `EnvironmentProviders`, so register
+it in the application (or route/environment) providers — not in a component's
+`providers` array.
 
 ```typescript
 // app.config.ts
@@ -202,6 +233,115 @@ To avoid a flash of the wrong theme, apply the stored values before first paint:
 ```
 
 ---
+
+## Configuration (`shirkasoft-ui-components/config`)
+
+Library-wide options live in a single **options registry**: every option has a
+key (`dates.format`), a module, a type and a default. Configure the modules you
+need at bootstrap; change any option at runtime and every component that uses it
+updates by itself. Component inputs always win over the configured value.
+
+```typescript
+// app.config.ts
+import {
+  provideShk, withDates, withNumbers, withTheme, withOptions, withPersistence,
+} from 'shirkasoft-ui-components/config';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideShk(
+      withDates({ locale: 'es', format: 'dd/MM/yyyy', hourFormat: '24' }),
+      withNumbers({ locale: 'es-ES', currency: 'EUR', decimals: 2 }),
+      withTheme({
+        defaultTheme: 'indigo',
+        defaultScheme: 'system',
+        themes: { indigo: { primary: '#4f46e5', label: 'Índigo' }, marca: '#0f766e' },
+      }),
+      withOptions([{ key: 'app.pageSize', module: 'app', type: 'number', default: 20, label: 'Filas' }]),
+      withPersistence(), // remembers changed options in localStorage
+    ),
+  ],
+};
+```
+
+| Module          | Options                                                                                     | Used by                                   |
+| --------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `withDates`     | `dates.locale` · `dates.format` · `dates.displayStyle` · `dates.hourFormat` · `dates.weekStart` | date picker, table `date` columns        |
+| `withNumbers`   | `numbers.locale` · `numbers.currency` · `numbers.currencySymbol` · `numbers.decimals`        | price input, table `currency` columns     |
+| `withTheme`     | `theme.name` · `theme.scheme` · `theme.primary`                                              | the whole UI (CSS variables)              |
+| `withOptions`   | your own keys                                                                               | your app                                  |
+
+Without any configuration the components behave as before: dates `dd/MM/yyyy`
+(`MM/dd/yyyy` for English locales), month names in Spanish, `$` and two decimals.
+
+**Runtime changes and settings screens.** `ShkConfigService` is the registry:
+
+```typescript
+const config = inject(ShkConfigService);
+
+config.options();                        // every option: definition + current value
+config.modules();                        // ['dates', 'numbers', 'theme', 'app']
+config.get('dates.format')();            // signal → 'dd/MM/yyyy'
+config.set('numbers.currency', 'CUP');   // validated; invalid values throw
+config.reset('numbers.currency');        // back to the default (or reset() for all)
+```
+
+`set` validates against the definition (type, `choices`, `min`/`max`). Options
+with `allowCustom` (locales, currency codes, date patterns) also accept values
+outside their suggested choices.
+
+**Date patterns** (`dates.format`, `Column.dateFormat`): `yyyy y yy` year ·
+`MMMM MMM MM M` month · `dd d` day · `EEEE EEE` weekday · `HH H hh h` hour ·
+`mm` · `ss` · `a` · `'literal'` — the common Angular `DatePipe` tokens, so
+existing column patterns such as `'MMM d, y'` keep working. Table columns also
+accept the Angular named formats `shortDate`, `mediumDate`, `longDate`,
+`fullDate`, `short`, `medium`, `long` and `full`. Month and weekday names keep
+the locale's casing (`31 dic 2026`, `Dec 31, 2026`).
+
+**Decimals**: `numbers.decimals` defaults to `null`, meaning the currency's own
+digits (`$1,234.50`, `¥1,000`, `BD 1.500`); set a number to force them. The helpers `formatDate`, `formatCurrency`,
+`formatNumber` and `currencySymbol` are exported for app code too.
+
+**Custom themes** are generated from one color with CSS `color-mix()`: the color
+becomes `--shk-primary-600` and the rest of the 50–950 scale is derived. They
+are activated like the built-in ones (`theme.name`, `ShkThemeService.setTheme`).
+`theme.primary` overrides the primary color on top of any theme at runtime.
+`withTheme()` replaces `provideShkTheme()`; do not register both.
+
+**Surface palettes** (`theme.surface`): `slate`, `gray`, `zinc`, `neutral`,
+`stone` replace the neutral scale (backgrounds, borders, text) on top of any
+theme, in light and dark mode (`<html data-shk-surface="slate">`).
+
+### Theme picker (`shk-theme-picker`)
+
+A palette button that opens a panel to change the theme at runtime: **primary
+color** (`theme.primary`), **surface** (`theme.surface`) and **presets** (the
+theme packs, `theme.name`; picking one clears the color/surface overrides).
+It needs `withTheme()`; add `withPersistence()` to remember the choice.
+
+```typescript
+import { ThemePickerComponent } from 'shirkasoft-ui-components/theme-picker';
+```
+
+```html
+<shk-theme-picker />
+<!-- custom colors / labels -->
+<shk-theme-picker
+  [primaryColors]="[{ color: '#0f766e', label: 'Marca' }, { color: '#2563eb', label: 'Azul' }]"
+  [showPresets]="false"
+  triggerLabel="Personalizar tema"
+/>
+```
+
+| Input           | Type               | Default                                   |
+| --------------- | ------------------ | ----------------------------------------- |
+| `primaryColors` | `ShkPickerColor[]` | 16 colors (Tailwind 600, no red/rose)     |
+| `showSurface`   | `boolean`          | `true`                                    |
+| `showPresets`   | `boolean`          | `true` (shown with more than one preset)  |
+| `triggerLabel`  | `string`           | `'Personalizar tema'`                     |
+| `primaryLabel`  | `string`           | `'Primario'`                              |
+| `surfaceLabel`  | `string`           | `'Superficie'`                            |
+| `presetsLabel`  | `string`           | `'Temas'`                                 |
 
 ## Signal Forms (Angular 22)
 
@@ -1146,6 +1286,10 @@ interface RailSidebarItem {
 | `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
 | `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
+The mobile hamburger uses `z-index: var(--shk-rail-hamburger-z, 1)`, enough to sit
+above the rail's own content without covering your app's fixed layers. If a positioned
+sibling covers it, raise it: `shk-rail-sidebar { --shk-rail-hamburger-z: 20; }`.
+
 | Output            | Type                   |
 | ----------------- | ---------------------- |
 | `sectionSelected` | `{ key, routerLink? }` |
@@ -1402,42 +1546,45 @@ pnpm lighthouse
 pnpm watch
 ```
 
-### Versioning
+`pnpm serve` compiles the library straight from `projects/ui-components`
+(`projects/showcase/tsconfig.app.dev.json`), so library edits reload instantly
+and you do not need `pnpm build` or `pnpm watch` while developing. Production
+showcase builds (`pnpm build:showcase`) still resolve the packaged `dist/`
+output, so run `pnpm build` first for those.
+
+### Versioning and release lines
+
+Each supported Angular major has its own branch, npm major, dist-tag and docs:
+
+| Branch | npm  | Angular | npm dist-tags     | Showcase | Support                                  |
+| ------ | ---- | ------- | ----------------- | -------- | ---------------------------------------- |
+| `main` | 2.x  | 22      | `latest`, `ng22`  | `/`      | Active                                   |
+| `1.x`  | 1.x  | 21      | `ng21`            | `/v1/`   | Until Angular 21 reaches end of support  |
+
+Both lines get the same features and fixes: land a change on one branch and
+`git cherry-pick` it onto the other (code is kept compatible with both majors).
+The scripts read the current branch and refuse to cross lines:
 
 ```bash
-pnpm version:patch   # 2.0.0 → 2.0.1 (creates commit + tag locally)
-pnpm version:minor   # 2.0.0 → 2.1.0
-pnpm version:major   # 2.0.0 → 3.0.0
+pnpm version:patch      # 2.0.0 → 2.0.1 on main, 1.4.0 → 1.4.1 on 1.x (commit + git tag)
+pnpm version:minor      # 2.0.0 → 2.1.0
+git push origin <branch> --follow-tags
 ```
 
-### Release lines
+There is no `version:major`: a new Angular major gets a new branch and line.
 
-| Line    | Angular | Status                                     |
-| ------- | ------- | ------------------------------------------ |
-| `2.x`   | 22.3+   | Active development.                        |
-| `1.x`   | 21.x    | Frozen at `1.13.18`; fixes only if critical.|
-
-When releasing from the `1.x` branch, publish with the npm dist-tag `angular21` so
-Angular 21 users can install `shirkasoft-ui-components@angular21` without touching
-the default `latest` tag.
+> **1.x numbering fix.** After `1.3.15`, versions `1.13.16`–`1.13.18` and
+> `1.14.0` were published by mistake (they should have been `1.3.x`/`1.4.0`).
+> They are deprecated and the 1.x line continues at **`1.4.0`**. Because npm
+> orders `1.4.0` below `1.13.x`, apps whose `package.json` has `^1.13.x` or
+> `^1.14.0` will not receive new 1.x releases: change the dependency to
+> `shirkasoft-ui-components@ng21` (or `^1.4.0`).
 
 ### Performance
 
 Bundle sizes, the before/after comparison and the measurement methodology live
 in [PERFORMANCE.md](./PERFORMANCE.md). The showcase is **zoneless**: there is no
 `zone.js` polyfill, and every component uses `OnPush` + signals.
-
-### Push code (without publishing)
-
-```bash
-git push origin main
-```
-
-### Push code + publish to npm
-
-```bash
-git push origin main --tags
-```
 
 ---
 
@@ -1447,13 +1594,23 @@ git push origin main --tags
 
 | Workflow            | Trigger                                       | Description                                                               |
 | ------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
-| **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds library, publishes to npm, builds showcase, deploys to public repo |
-| **Deploy Showcase** | Push to `main`/`master` or manual             | Builds library + showcase, deploys to GitHub Pages public repo            |
+| **Publish to npm**  | Manual (`workflow_dispatch`) or push `v*` tag | Builds the library and publishes it with its line's dist-tag (`latest`+`ng22` for 2.x, `ng21` for 1.x) |
+| **Deploy Showcase** | Push to `main` or `1.x`, or manual             | Builds the line's showcase and deploys it to its gh-pages folder (`/` or `/v1/`), keeping the other |
 | **Lighthouse CI**   | Pull request or manual                        | Audits the production build (LCP, CLS, TBT) and fails on regressions      |
 
 The showcase deployment publishes `projects/showcase/public/README.md` next to
 the site, so the public deploy repository always shows the changelog of the
 version that is online.
+
+The workflows need the `NPM_TOKEN` repository secret; the deploy uses the
+built-in `GITHUB_TOKEN`.
+
+### Manual deploy of the showcase
+
+```bash
+pnpm deploy:showcase            # builds this line's site and commits it to the local gh-pages branch
+pnpm deploy:showcase -- --push  # … and pushes it
+```
 
 ### Manual publish (without GitHub Actions)
 

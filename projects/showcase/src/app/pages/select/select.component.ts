@@ -16,7 +16,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Select</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800">Select</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'select.desc' | transloco }}</p>
       </div>
 
@@ -49,7 +49,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         </div>
         <div class="flex gap-2 mt-4">
           <button type="button" (click)="validate()" class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-primary rounded-lg hover:[background-color:var(--shk-primary-700)] transition-colors">{{ 'select.validate' | transloco }}</button>
-          <button type="button" (click)="resetValidation()" class="px-4 py-2 text-sm font-semibold rounded-lg border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] transition-colors">{{ 'select.reset' | transloco }}</button>
+          <button type="button" (click)="resetValidation()" class="px-4 py-2 text-sm font-semibold rounded-lg border _shk-border _shk-text-surface-700 transition-colors">{{ 'select.reset' | transloco }}</button>
         </div>
       </showcase-example>
       <showcase-example [title]="'select.signalForms' | transloco" [snippets]="usageSignalForms">

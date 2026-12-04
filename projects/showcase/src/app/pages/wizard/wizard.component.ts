@@ -37,7 +37,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+        <h2 class="text-xl font-bold _shk-text-surface-800">
           Wizard
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
@@ -63,10 +63,10 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
         >
           <ng-template shkWizardStepContent="info">
             <div
-              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-xl p-6 space-y-4"
+              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border rounded-xl p-6 space-y-4"
             >
               <div
-                class="flex items-center gap-2 pb-3 border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+                class="flex items-center gap-2 pb-3 border-b _shk-border"
               >
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
@@ -74,7 +74,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                   <svg [shkIcon]="LucideInfo" class="w-4 h-4"></svg>
                 </span>
                 <h3
-                  class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                  class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.generalInfo' | transloco }}
                 </h3>
@@ -97,10 +97,10 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
 
           <ng-template shkWizardStepContent="supplier">
             <div
-              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-xl p-6 space-y-4"
+              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border rounded-xl p-6 space-y-4"
             >
               <div
-                class="flex items-center gap-2 pb-3 border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+                class="flex items-center gap-2 pb-3 border-b _shk-border"
               >
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
@@ -108,7 +108,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                   <svg [shkIcon]="LucideBuilding" class="w-4 h-4"></svg>
                 </span>
                 <h3
-                  class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                  class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.supplier' | transloco }}
                 </h3>
@@ -125,10 +125,10 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
 
           <ng-template shkWizardStepContent="review">
             <div
-              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-xl p-6 space-y-4"
+              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border rounded-xl p-6 space-y-4"
             >
               <div
-                class="flex items-center gap-2 pb-3 border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+                class="flex items-center gap-2 pb-3 border-b _shk-border"
               >
                 <span
                   class="w-9 h-9 rounded-lg _shk-bg-primary-soft _shk-text-primary flex items-center justify-center shrink-0"
@@ -136,13 +136,13 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                   <svg [shkIcon]="LucideClipboardCheck" class="w-4 h-4"></svg>
                 </span>
                 <h3
-                  class="text-lg font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                  class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.review' | transloco }}
                 </h3>
               </div>
               <div
-                class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] space-y-1.5"
+                class="text-sm _shk-text-surface-600 space-y-1.5"
               >
                 <p>
                   <span class="font-semibold">{{ 'wizard.contract' | transloco }}</span>
@@ -178,7 +178,7 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
         >
           <ng-template shkWizardStepContent="edit">
             <div
-              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border dark:[border-color:var(--shk-surface-200)] rounded-xl p-6 space-y-4"
+              class="bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border rounded-xl p-6 space-y-4"
             >
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <shk-text-field
@@ -212,22 +212,22 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
           (finish)="notify(t('wizard.wizardFinished'))"
         >
           <ng-template shkWizardStepContent="general">
-            <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            <p class="text-sm _shk-text-surface-600">
               {{ 'wizard.step1' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="suppliers">
-            <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            <p class="text-sm _shk-text-surface-600">
               {{ 'wizard.step2' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="days">
-            <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            <p class="text-sm _shk-text-surface-600">
               {{ 'wizard.step3' | transloco }}
             </p>
           </ng-template>
           <ng-template shkWizardStepContent="pax">
-            <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            <p class="text-sm _shk-text-surface-600">
               {{ 'wizard.step4' | transloco }}
             </p>
           </ng-template>

@@ -71,6 +71,19 @@ export interface SidebarGroup {
           transform: none !important;
         }
       }
+
+      /* Closed off-canvas drawer (below lg): hide it once the slide-out ends so
+         its z-index never paints over the host app and its links are not
+         reachable with Tab while it is off screen. */
+      @media (max-width: 1023.98px) {
+        .sidebar-mobile-closed {
+          visibility: hidden;
+          transition:
+            width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 0s linear 0.3s;
+        }
+      }
     `,
   ],
 })

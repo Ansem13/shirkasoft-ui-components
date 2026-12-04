@@ -37,7 +37,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+        <h2 class="text-xl font-bold _shk-text-surface-800">
           Rail Sidebar
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
@@ -47,7 +47,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example [title]="'railSidebar.title' | transloco" [snippets]="usage">
         <div
-          class="rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden flex"
+          class="rounded-xl border _shk-border overflow-hidden flex"
         >
           <shk-rail-sidebar
             [sections]="sections()"
@@ -56,7 +56,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             [(collapsed)]="collapsed"
             [activeLang]="transloco.getActiveLang()"
             appName=" Shirkasoft UI Components"
-            logo="/logo-sh.png"
+            logo="logo-sh.png"
             [logoutTooltip]="'sidebar.logout' | transloco"
             class="h-[560px]"
             (sectionSelected)="onSectionSelected($event)"
@@ -67,14 +67,14 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             <p class="text-sm _shk-text-surface-400">
               {{ 'railSidebar.section' | transloco }}
               <span
-                class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                class="font-semibold _shk-text-surface-700"
                 >{{ activeSectionKey() }}</span
               >
             </p>
             <p class="text-sm _shk-text-surface-400 mt-1">
               {{ 'railSidebar.collapsed' | transloco }}
               <span
-                class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                class="font-semibold _shk-text-surface-700"
                 >{{ collapsed() ? ('railSidebar.yes' | transloco) : ('railSidebar.no' | transloco) }}</span
               >
             </p>

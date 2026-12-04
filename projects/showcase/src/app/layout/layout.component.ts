@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
 import { ShkThemeService } from '@shirkasoft/ui-components/theme';
-import type { ShkThemeName } from '@shirkasoft/ui-components/theme';
+import { ThemePickerComponent } from '@shirkasoft/ui-components/theme-picker';
+import { VersionSwitcherComponent } from '../shared/version-switcher/version-switcher.component';
 
 import { NotificationComponent } from '@shirkasoft/ui-components/notification';
 import { VisitCounterService } from '../shared/visit-counter.service';
@@ -25,29 +26,31 @@ interface NavItem {
     RouterLinkActive,
     ModalComponent,
     NotificationComponent,
+    ThemePickerComponent,
+    VersionSwitcherComponent,
     TranslocoModule,
   ],
   template: `
     <div class="flex h-dvh overflow-hidden">
       @if (sidebarOpen()) {
         <div
-          class="fixed inset-0 bg-black/40 z-20 lg:hidden"
+          class="fixed inset-0 bg-black/40 z-[55] lg:hidden"
           (click)="sidebarOpen.set(false)"
         ></div>
       }
 
       <aside
-        class="fixed inset-y-0 left-0 z-30 w-64 _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] border-r _shk-border dark:[border-color:var(--shk-surface-200)] transform transition-transform duration-200 lg:relative lg:translate-x-0 flex flex-col"
+        class="fixed inset-y-0 left-0 z-[60] w-64 _shk-bg-surface-50 border-r _shk-border transform transition-transform duration-200 lg:relative lg:translate-x-0 flex flex-col"
         [class.-translate-x-full]="!sidebarOpen()"
       >
         <div
-          class="flex items-center justify-between px-5 py-4 border-b _shk-border dark:[border-color:var(--shk-surface-200)]"
+          class="flex items-center justify-between px-5 py-4 border-b _shk-border"
         >
           <div class="flex items-center gap-3">
             <img src="logo-sh.png" alt="Shirkasoft" class="w-8 h-8 rounded-lg" />
             <div>
               <div
-                class="font-semibold text-sm _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"
+                class="font-semibold text-sm _shk-text-surface-800"
               >
                 Shirkasoft UI
               </div>
@@ -80,10 +83,7 @@ interface NavItem {
             [class._shk-bg-primary]="rla.isActive"
             [class.text-white]="rla.isActive"
             [class.shadow-sm]="rla.isActive"
-            [class.dark:[background-color:var(--shk-primary-900)]]="rla.isActive"
-            [class.dark:[color:var(--shk-primary-300)]]="rla.isActive"
             [class._shk-text-surface-700]="!rla.isActive"
-            [class.dark:[color:var(--shk-surface-600)]]="!rla.isActive"
             [class.hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             [class.dark:hover:[background-color:var(--shk-surface-100)]]="!rla.isActive"
             (click)="sidebarOpen.set(false)"
@@ -93,12 +93,12 @@ interface NavItem {
           }
         </nav>
 
-        <div class="p-4 border-t _shk-border dark:[border-color:var(--shk-surface-200)] space-y-3">
+        <div class="p-4 border-t _shk-border space-y-3">
           <div class="flex items-center gap-2 text-xs _shk-text-surface-400">
             <span>v{{ pkg.version }}</span>
             <span>·</span>
             <a
-              href="https://github.com/Ansem13/shirkasoft-ui-components-code"
+              href="https://github.com/Ansem13/shirkasoft-ui-components"
               target="_blank"
               class="hover:_shk-text-primary-700"
               >GitHub</a
@@ -128,7 +128,7 @@ interface NavItem {
 
       <div class="flex-1 flex flex-col min-w-0">
         <header
-          class="flex items-center justify-between px-4 h-14 border-b _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] shrink-0"
+          class="flex items-center justify-between px-4 h-14 border-b _shk-border _shk-bg-surface-50 shrink-0"
         >
           <div class="flex items-center gap-3">
             <button
@@ -145,37 +145,19 @@ interface NavItem {
               </svg>
             </button>
             <div class="flex items-center gap-2 text-sm _shk-text-surface-400">
-              <span>{{ 'layout.root' | transloco }}</span>
-              <span class="text-xs">/</span>
-              <span class="_shk-text-surface-700 dark:[color:var(--shk-surface-700)] font-medium">{{
+              <span class="hidden sm:inline">{{ 'layout.root' | transloco }}</span>
+              <span class="hidden sm:inline text-xs">/</span>
+              <span class="_shk-text-surface-700 font-medium">{{
                 currentPageLabel() | transloco
               }}</span>
             </div>
           </div>
 
           <div class="flex items-center gap-2">
-            <div
-              class="hidden sm:flex items-center gap-1.5 pr-3 mr-1 border-r _shk-border dark:[border-color:var(--shk-surface-200)]"
-              role="group"
-              [attr.aria-label]="'layout.theme' | transloco"
-            >
-              @for (item of themes; track item.name) {
-                <button
-                  (click)="theme.setTheme(item.name)"
-                  class="w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-                  [style.background-color]="item.color"
-                  [style.border-color]="
-                    theme.theme() === item.name ? 'var(--shk-surface-600)' : 'transparent'
-                  "
-                  [attr.title]="item.label | transloco"
-                  [attr.aria-label]="item.label | transloco"
-                  [attr.aria-pressed]="theme.theme() === item.name"
-                ></button>
-              }
-            </div>
+            <showcase-version-switcher [label]="'layout.version' | transloco" />
 
             <div
-              class="flex items-center rounded-lg overflow-hidden border _shk-border dark:[border-color:var(--shk-surface-200)] text-xs font-semibold"
+              class="flex items-center rounded-lg overflow-hidden border _shk-border text-xs font-semibold"
             >
               <button
                 (click)="setLang('es')"
@@ -225,10 +207,17 @@ interface NavItem {
                 </svg>
               }
             </button>
+
+            <shk-theme-picker
+              [triggerLabel]="'layout.themePicker.open' | transloco"
+              [primaryLabel]="'layout.themePicker.primary' | transloco"
+              [surfaceLabel]="'layout.themePicker.surface' | transloco"
+              [presetsLabel]="'layout.themePicker.presets' | transloco"
+            />
           </div>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 _shk-scrollbar _shk-bg-surface-100 dark:[background-color:var(--shk-surface-50)]">
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 _shk-scrollbar _shk-bg-surface-100">
           <router-outlet />
         </main>
       </div>
@@ -252,15 +241,9 @@ export class LayoutComponent {
   protected theme = inject(ShkThemeService);
   protected visits = inject(VisitCounterService);
 
-  readonly themes: { name: ShkThemeName; color: string; label: string }[] = [
-    { name: 'default', color: '#10b981', label: 'layout.themeDefault' },
-    { name: 'ocean', color: '#0ea5e9', label: 'layout.themeOcean' },
-    { name: 'violet', color: '#8b5cf6', label: 'layout.themeViolet' },
-    { name: 'sunset', color: '#f97316', label: 'layout.themeSunset' },
-  ];
-
   navItems: NavItem[] = [
     { path: '', label: 'layout.nav.home' },
+    { path: 'config', label: 'layout.nav.config' },
     { path: 'text-field', label: 'layout.nav.textField' },
     { path: 'toggle', label: 'layout.nav.toggle' },
     { path: 'select', label: 'layout.nav.select' },

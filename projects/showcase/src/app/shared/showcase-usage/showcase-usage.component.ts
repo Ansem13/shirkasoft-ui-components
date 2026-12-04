@@ -17,7 +17,7 @@ export interface ShowcaseSnippet {
     <div>
       <button
         (click)="open.set(!open())"
-        class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-300)] border-t _shk-border dark:[border-color:var(--shk-surface-200)] _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+        class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold _shk-text-surface-700 border-t _shk-border _shk-bg-surface-50 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
       >
         <span class="flex items-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -39,12 +39,12 @@ export interface ShowcaseSnippet {
       @if (open()) {
         <div>
           @for (s of snippets(); track s.file) {
-            <div class="border-t _shk-border dark:[border-color:var(--shk-surface-200)]">
-              <div class="flex items-center justify-between px-4 py-2 _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)]">
-                <span class="text-xs font-medium _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">{{ s.file }}</span>
+            <div class="border-t _shk-border">
+              <div class="flex items-center justify-between px-4 py-2 _shk-bg-surface-100">
+                <span class="text-xs font-medium _shk-text-surface-500">{{ s.file }}</span>
                 <button
                   (click)="copy(s.code)"
-                  class="flex items-center gap-1 text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)] hover:_shk-text-primary-700 transition-colors"
+                  class="flex items-center gap-1 text-xs _shk-text-surface-500 hover:_shk-text-primary-700 transition-colors"
                 >
                   @if (copied() === s.code) {
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -59,7 +59,7 @@ export interface ShowcaseSnippet {
                   }
                 </button>
               </div>
-              <pre class="p-4 text-[13px] leading-relaxed overflow-x-auto _shk-bg-surface-50 dark:[background-color:var(--shk-surface-50)] _shk-text-surface-800 dark:[color:var(--shk-surface-800)]"><code>{{ s.code }}</code></pre>
+              <pre class="p-4 text-[13px] leading-relaxed overflow-x-auto _shk-bg-surface-50 _shk-text-surface-800"><code>{{ s.code }}</code></pre>
             </div>
           }
         </div>

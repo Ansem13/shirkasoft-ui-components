@@ -17,7 +17,7 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 export interface WizardStep {
   id: string | number;
   label: string;
-  /** Optional lucide icon rendered inside the step circle. */
+  /** Optional icon (name or `IconNode` data) rendered inside the step circle. */
   icon?: string;
   /** Overrides the primary footer button label for this step. */
   primaryLabel?: string;
@@ -185,7 +185,7 @@ export class WizardComponent {
   /** Shows the round back button in the header. */
   showBackButton = input<boolean>(true);
   backTooltip = input<string>('Atrás');
-  /** Optional lucide icon shown before the title. */
+  /** Optional icon (name or `IconNode` data) shown before the title. */
   headerIcon = input<string>('');
 
   // Stepper

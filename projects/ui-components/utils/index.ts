@@ -1,4 +1,4 @@
-export { getIcon, ICONS } from './icons';
+export { getIcon, ICONS, isIconResolver } from './icons';
 export { portalToBody, PortalDirective } from './portal';
 export {
   errorMessagesFromMap,

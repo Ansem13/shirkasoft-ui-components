@@ -13,7 +13,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Confirm Dialog</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800">Confirm Dialog</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'confirmDialog.desc' | transloco }}</p>
       </div>
 
@@ -31,7 +31,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         </div>
 
         @if (lastResult !== null) {
-          <div class="mt-4 p-4 rounded-lg border _shk-border _shk-bg-surface-50 dark:[background-color:var(--shk-surface-100)] text-sm">
+          <div class="mt-4 p-4 rounded-lg border _shk-border _shk-bg-surface-50 text-sm">
             {{ 'confirmDialog.result' | transloco }} <strong class="_shk-text-primary">{{ lastResult ? ('confirmDialog.accepted' | transloco) : ('confirmDialog.canceled' | transloco) }}</strong>
           </div>
         }

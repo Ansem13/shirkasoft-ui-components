@@ -34,7 +34,9 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-const files = walk(path.join(root, 'projects'));
+// Skip the generated file itself so icons that are no longer imported anywhere
+// are dropped on the next run instead of keeping themselves alive.
+const files = walk(path.join(root, 'projects')).filter((file) => file !== output);
 
 /** Component names (`LucidePlus`) referenced by the app/library. */
 const used = new Set();

@@ -17,7 +17,10 @@
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 30;
+  /* Only needs to sit above the rail's own content. A high value would paint
+     it over the host app's fixed layers (drawers, headers). Override with
+     --shk-rail-hamburger-z when needed. */
+  z-index: var(--shk-rail-hamburger-z, 1);
   display: grid;
   place-items: center;
   width: 2.5rem;

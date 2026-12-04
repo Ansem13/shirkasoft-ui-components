@@ -48,6 +48,19 @@ interface FormControlLike {
 }
 
 /**
+ * Minimal structural view of an Angular Signal Forms `FieldState`
+ * (what calling a `FieldTree` such as `form(model)` returns).
+ */
+interface SignalFieldStateLike {
+  value(): unknown;
+  errorSummary(): ReadonlyArray<{ kind: string }>;
+  markAsTouched(): void;
+}
+
+/** A form the modal knows how to validate. */
+type ModalForm = FormControlLike | SignalFieldStateLike;
+
+/**
  * Modal dialog that renders a dynamically loaded component, tracks its
  * form validity and submit outputs, and delegates accept/cancel to the
  * shared ModalService.
@@ -231,7 +244,8 @@ export class ModalComponent {
   private getFormValue(): any {
     const instance = this.componentRef?.instance;
     const form = instance ? this.getForm(instance) : null;
-    return form ? form.getRawValue?.() : undefined;
+    if (!form) return undefined;
+    return this.isSignalField(form) ? form.value() : form.getRawValue?.();
   }
 
   /** Closes the modal, calling the dynamic component's `handleCancel` if any. */
@@ -273,11 +287,16 @@ export class ModalComponent {
     const form = this.getForm(instance);
 
     if (form) {
-      this.markAllAsTouched(form);
+      // Signal Forms: markAsTouched() already cascades to every descendant.
+      if (this.isSignalField(form)) form.markAsTouched();
+      else this.markAllAsTouched(form);
       this.componentRef.changeDetectorRef.markForCheck();
       this.cdr.markForCheck();
 
-      if (this.hasRealErrors(form)) {
+      const invalid = this.isSignalField(form)
+        ? form.errorSummary().some((error) => error.kind !== 'warning')
+        : this.hasRealErrors(form);
+      if (invalid) {
         this.notificationSrv.addNotification(
           this.transloco.translate('modal.formInvalid'),
           'warning',
@@ -292,12 +311,21 @@ export class ModalComponent {
     instance.onSubmit();
   }
 
-  /** Resolves the dynamic component's form (property or getter function). */
-  private getForm(instance: any): FormControlLike | null {
+  /**
+   * Resolves the dynamic component's form: a reactive form (property or getter
+   * function) or a Signal Forms `FieldTree`, which is itself a function that
+   * returns its `FieldState`.
+   */
+  private getForm(instance: any): ModalForm | null {
     if (!instance['form']) return null;
     return typeof instance['form'] === 'function'
       ? instance['form']()
       : instance['form'];
+  }
+
+  /** True when the form is a Signal Forms `FieldState`, not a reactive control. */
+  private isSignalField(form: ModalForm): form is SignalFieldStateLike {
+    return typeof (form as SignalFieldStateLike).errorSummary === 'function';
   }
 
   /** Recursively checks for real validation errors (ignoring 'warning'). */

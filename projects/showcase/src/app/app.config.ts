@@ -6,7 +6,7 @@ import {
 import { provideRouter, Routes, withErrorBoundaries, withViewTransitions } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideTransloco } from '@jsverse/transloco';
-import { provideShkTheme } from '@shirkasoft/ui-components/theme';
+import { provideShk, withPersistence, withTheme } from '@shirkasoft/ui-components/config';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { ShowcaseErrorComponent } from './shared/showcase-error/showcase-error.component';
 
@@ -19,6 +19,7 @@ const routes: Routes = [
     component: LayoutComponent,
     children: [
       { path: '', component: HomePage },
+      { path: 'config', loadComponent: () => import('./pages/config/config.component').then((m) => m.ConfigPage) },
       { path: 'text-field', loadComponent: () => import('./pages/text-field/text-field.component').then((m) => m.TextFieldPage) },
       { path: 'toggle', loadComponent: () => import('./pages/toggle/toggle.component').then((m) => m.TogglePage) },
       { path: 'select', loadComponent: () => import('./pages/select/select.component').then((m) => m.SelectPage) },
@@ -57,7 +58,15 @@ export const appConfig: ApplicationConfig = {
       withErrorBoundaries({ defaultErrorComponent: ShowcaseErrorComponent }),
     ),
     provideHttpClient(),
-    provideShkTheme({ defaultTheme: 'default', defaultScheme: 'system' }),
+    provideShk(
+      withTheme({
+        defaultTheme: 'default',
+        defaultScheme: 'system',
+        // Custom theme generated from one color (shown in the Settings page).
+        themes: { indigo: { primary: '#4f46e5', label: 'Índigo' } },
+      }),
+      withPersistence({ storageKey: 'shk-showcase-config' }),
+    ),
     provideTransloco({
       config: {
         availableLangs: ['es', 'en'],

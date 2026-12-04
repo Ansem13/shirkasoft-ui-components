@@ -11,7 +11,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   imports: [TextFieldComponent, ReactiveFormsModule, TranslocoModule],
   template: `
     <div class="space-y-4">
-      <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">{{ message() }}</p>
+      <p class="text-sm _shk-text-surface-600">{{ message() }}</p>
 
       @if (hasForm()) {
         <div [formGroup]="form" class="space-y-3">

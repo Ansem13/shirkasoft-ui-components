@@ -148,7 +148,7 @@ export interface SelectOption {
   ],
 })
 export class SelectComponent implements ControlValueAccessor, FormValueControl<any> {
-  /** Resolves icon names to lucide components, falling back to a chevron. */
+  /** Resolves icon names to SVG data, falling back to a chevron. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronDown);
 
   /** Available options. */

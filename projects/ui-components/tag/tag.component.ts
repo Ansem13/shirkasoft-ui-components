@@ -60,7 +60,7 @@ export class TagComponent {
   severity = input<TagSeverity>('secondary');
   /** Renders the tag with fully rounded corners (pill). */
   rounded = input<boolean>(false);
-  /** Optional leading lucide icon name or component. */
+  /** Optional leading icon: registered name (e.g. `'check'`) or `IconNode` data. */
   icon = input<string | any>('');
   /** Inline styles applied to the tag. */
   style = input<Record<string, string | number>>({});

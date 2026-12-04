@@ -12,13 +12,13 @@
       (click)="$event.stopPropagation()"
     >
       <div class="shk-modal-header flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
-        <span class="font-semibold text-lg _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">{{ title() }}</span>
+        <span class="font-semibold text-lg _shk-text-surface-800">{{ title() }}</span>
         <div class="flex items-center gap-2">
           @if (showExpandButton()) {
             <button
               type="button"
               (click)="toggleExpand()"
-              class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 dark:[color:var(--shk-surface-500)] transition-colors"
+              class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
             >
               @if (isExpanded()) {
                 <svg [shkIcon]="getIcon('minimize-2')" class="w-4 h-4"></svg>
@@ -30,7 +30,7 @@
           <button
             type="button"
             (click)="closeModal()"
-            class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 dark:[color:var(--shk-surface-500)] transition-colors"
+            class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
           >
             <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
           </button>
@@ -42,13 +42,13 @@
       </div>
 
       @if (modalButtonsVisible()) {
-        <hr class="border-t _shk-border dark:[border-color:var(--shk-surface-200)] shrink-0" />
+        <hr class="border-t _shk-border shrink-0" />
         <div class="flex justify-end gap-3 px-6 py-4 shrink-0">
           <button
             type="button"
             (click)="closeModal()"
             [disabled]="loading()"
-            class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 dark:[color:var(--shk-surface-600)] _shk-bg-surface-100 dark:[background-color:var(--shk-surface-200)] hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+            class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
             {{ cancelLabel() }}

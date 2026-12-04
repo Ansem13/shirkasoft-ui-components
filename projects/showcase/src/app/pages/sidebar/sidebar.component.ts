@@ -36,7 +36,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">
+        <h2 class="text-xl font-bold _shk-text-surface-800">
           Sidebar
         </h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
@@ -46,7 +46,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example [title]="'sidebar.full' | transloco" [snippets]="usage">
         <div
-          class="relative flex h-[560px] rounded-xl border _shk-border dark:[border-color:var(--shk-surface-200)] overflow-hidden"
+          class="relative flex h-[560px] rounded-xl border _shk-border overflow-hidden"
         >
           <shk-sidebar
             [items]="navItems()"
@@ -55,7 +55,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             [activeItemId]="activeId()"
             [title]="'sidebar.appTitle' | transloco"
             [subtitle]="'sidebar.controlPanel' | transloco"
-            logo="/logo-sh.png"
+            logo="logo-sh.png"
             [defaultExpanded]="['products']"
             (itemClick)="onItemClick($event)"
             [class.sidebar-preview-closed]="!mobileOpen()"
@@ -63,7 +63,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           >
             <div
               sidebarFooter
-              class="px-3 py-2 border-t _shk-border dark:[border-color:var(--shk-surface-200)]"
+              class="px-3 py-2 border-t _shk-border"
             >
               <button
                 (click)="activeId.set('logout')"
@@ -95,7 +95,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             <p class="text-sm _shk-text-surface-400">
               {{ 'sidebar.selected' | transloco }}
               <span
-                class="font-semibold _shk-text-surface-700 dark:[color:var(--shk-surface-700)]"
+                class="font-semibold _shk-text-surface-700"
                 >{{ activeId() }}</span
               >
             </p>

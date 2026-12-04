@@ -96,6 +96,7 @@
   "layout": {
     "components": "Components",
     "root": "Shirkasoft UI Components",
+    "version": "Versión",
     "lightMode": "Modo claro",
     "darkMode": "Modo oscuro",
     "createdBy": "Creado por",
@@ -105,8 +106,10 @@
     "themeOcean": "Ocean",
     "themeViolet": "Violet",
     "themeSunset": "Sunset",
+    "themeIndigo": "Índigo (tema propio)",
     "nav": {
       "home": "Inicio",
+      "config": "Configuración",
       "textField": "Text Field",
       "toggle": "Toggle",
       "select": "Select",
@@ -131,6 +134,12 @@
       "knob": "Knob",
       "loading": "Loading",
       "breadcrumb": "Breadcrumb"
+    },
+    "themePicker": {
+      "open": "Personalizar tema",
+      "primary": "Primario",
+      "surface": "Superficie",
+      "presets": "Temas"
     }
   },
   "shared": {
@@ -142,12 +151,11 @@
     }
   },
   "home": {
-    "tag": "{{version}} · Tree-shakable",
     "launchBadge": "La 2.0 ha llegado!!",
     "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
     "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
     "launchCta": "Ver novedades",
-    "launchNote": "Si sigues en Angular 21, usa la línea 1.x (última versión: 1.13.18).",
+    "launchNote": "¿Sigues en Angular 21? Instala shirkasoft-ui-components@ng21 (línea 1.x): tiene las mismas novedades.",
     "whatsNew": "Novedades de la 2.0",
     "whatsNewSubtitle": "Lo que cambia al pasar de 1.x a 2.0.",
     "whatsNewItems": {
@@ -266,7 +274,7 @@
     "activated": "Activado",
     "deactivated": "Desactivado",
     "signalForms": "Con Signal Forms",
-    "signalHint": "Angular 22 · enlazado con [formField]",
+    "signalHint": "Signal Forms · enlazado con [formField]",
     "notifications": "Notificaciones",
     "marketing": "Marketing"
   },
@@ -840,7 +848,7 @@
     "forms": "Con reactive forms",
     "value": "Valor:",
     "signalForms": "Con Signal Forms",
-    "signalHint": "Angular 22 · enlazado con [formField]"
+    "signalHint": "Signal Forms · enlazado con [formField]"
   },
   "tabs": {
     "desc": "Tabs con contenido proyectado y binding del valor activo.",
@@ -901,5 +909,26 @@
     "title": "Esta página ha fallado",
     "desc": "El resto del showcase sigue funcionando. Puedes reintentar la carga.",
     "retry": "Reintentar"
+  },
+  "config": {
+    "title": "Configuración",
+    "desc": "Registro de opciones de la librería: formatos de fecha, números y moneda, y tema. Cada opción se puede cambiar en caliente y los componentes se actualizan solos.",
+    "resetAll": "Restablecer todo",
+    "reset": "Restablecer",
+    "preview": "Vista previa en vivo",
+    "previewDate": "Fecha",
+    "previewAmount": "Importe",
+    "formattedDate": "Fecha formateada",
+    "formattedAmount": "Importe formateado",
+    "primaryButton": "Color principal",
+    "primaryTag": "Activo",
+    "customValue": "Otro valor",
+    "themeColor": "el del tema",
+    "clear": "Quitar",
+    "modules": {
+      "dates": "Fechas",
+      "numbers": "Números y moneda",
+      "theme": "Tema"
+    }
   }
 }

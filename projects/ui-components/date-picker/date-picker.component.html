@@ -1,6 +1,6 @@
 <div class="relative mb-4">
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-600)] mb-1">
+    <div class="text-sm font-medium _shk-text-surface-700 mb-1">
       {{ label() }}
     </div>
   }
@@ -35,7 +35,7 @@
         tabindex="-1"
         [disabled]="isDisabled()"
         (click)="toggle()"
-        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 dark:[color:var(--shk-surface-400)] hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
+        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
         [attr.aria-label]="texts().open"
       >
         @if (timeOnly()) {
@@ -252,7 +252,7 @@
                   autocomplete="off"
                   class="dp-mini-input text-center font-semibold tabular-nums"
                   [class.input-error]="timeTextError()"
-                  [placeholder]="hourFormat() === '12' ? 'hh:mm AM' : 'HH:mm'"
+                  [placeholder]="effectiveHourFormat() === '12' ? 'hh:mm AM' : 'HH:mm'"
                   [value]="timeText()"
                   (keydown.enter)="commitTimeText($event)"
                   (blur)="commitTimeText($event)"
@@ -267,7 +267,7 @@
                 @if (showSeconds()) {
                   <div class="dp-weekday flex-1">{{ texts().second }}</div>
                 }
-                @if (hourFormat() === '12') {
+                @if (effectiveHourFormat() === '12') {
                   <div class="dp-weekday flex-1"></div>
                 }
               </div>
@@ -320,7 +320,7 @@
                       }
                     </div>
                   }
-                  @if (hourFormat() === '12') {
+                  @if (effectiveHourFormat() === '12') {
                     <div class="dp-time-col">
                       <button type="button" class="dp-time-item" [class.is-selected]="viewMeridiem() === 'AM'" (click)="setMeridiem('AM')">AM</button>
                       <button type="button" class="dp-time-item" [class.is-selected]="viewMeridiem() === 'PM'" (click)="setMeridiem('PM')">PM</button>

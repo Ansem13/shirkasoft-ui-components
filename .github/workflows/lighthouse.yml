@@ -3,7 +3,10 @@ name: Lighthouse CI
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main, master]
+    branches: [main, master, '1.x']
+
+permissions:
+  contents: read
 
 jobs:
   lighthouse:
@@ -19,9 +22,9 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
-        env:
-          npm_config_minimum_release_age: 0
+        # Keep the supply-chain policy on: a too-new package that must be
+        # allowed goes into `minimumReleaseAgeExclude` in pnpm-workspace.yaml.
+        run: pnpm install --frozen-lockfile
 
       - name: Build library
         run: pnpm build

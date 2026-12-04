@@ -19,7 +19,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800 dark:[color:var(--shk-surface-800)]">Fieldset</h2>
+        <h2 class="text-xl font-bold _shk-text-surface-800">Fieldset</h2>
         <p class="text-sm _shk-text-surface-400 mt-1">
           {{ 'fieldset.desc' | transloco }}
         </p>
@@ -39,7 +39,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example [title]="'fieldset.expandedByDefault' | transloco" [snippets]="usageExpanded">
         <shk-fieldset [legend]="'fieldset.generalData' | transloco" [collapsed]="false" [icon]="LucideInfo">
-          <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">
+          <p class="text-sm _shk-text-surface-600 leading-relaxed">
             {{ 'fieldset.expandedContent' | transloco }}
           </p>
         </shk-fieldset>
@@ -47,7 +47,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example [title]="'fieldset.notToggleable' | transloco" [snippets]="usageNotToggleable">
         <shk-fieldset [legend]="'fieldset.terms' | transloco" [toggleable]="false" [showToggleIcon]="false">
-          <p class="text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)] leading-relaxed">
+          <p class="text-sm _shk-text-surface-600 leading-relaxed">
             {{ 'fieldset.notCollapsible' | transloco }}
           </p>
         </shk-fieldset>
@@ -61,13 +61,13 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             [headerActions]="headerActions()"
             [(collapsed)]="controlCollapsed"
           >
-            <ul class="space-y-1 text-sm _shk-text-surface-600 dark:[color:var(--shk-surface-600)]">
+            <ul class="space-y-1 text-sm _shk-text-surface-600">
               <li>· AeroBus S.A.</li>
               <li>· Palace Hotels</li>
               <li>· Madrid Walks</li>
             </ul>
           </shk-fieldset>
-          <div class="flex items-center gap-2 text-xs _shk-text-surface-500 dark:[color:var(--shk-surface-500)]">
+          <div class="flex items-center gap-2 text-xs _shk-text-surface-500">
             <span>{{ 'fieldset.status' | transloco }}</span>
             <span class="font-semibold _shk-text-primary">
               {{ controlCollapsed() ? ('fieldset.collapsed' | transloco) : ('fieldset.expanded' | transloco) }}
@@ -75,7 +75,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             <button
               type="button"
               (click)="controlCollapsed.set(!controlCollapsed())"
-              class="px-2 py-1 rounded-md text-xs font-medium border _shk-border _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+              class="px-2 py-1 rounded-md text-xs font-medium border _shk-border _shk-text-surface-700 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
             >
               {{ 'fieldset.toggleOutside' | transloco }}
             </button>

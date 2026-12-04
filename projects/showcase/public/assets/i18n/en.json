@@ -96,6 +96,7 @@
   "layout": {
     "components": "Components",
     "root": "Shirkasoft UI Components",
+    "version": "Version",
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
     "createdBy": "Created by",
@@ -105,8 +106,10 @@
     "themeOcean": "Ocean",
     "themeViolet": "Violet",
     "themeSunset": "Sunset",
+    "themeIndigo": "Indigo (custom theme)",
     "nav": {
       "home": "Home",
+      "config": "Settings",
       "textField": "Text Field",
       "toggle": "Toggle",
       "select": "Select",
@@ -131,6 +134,12 @@
       "knob": "Knob",
       "loading": "Loading",
       "breadcrumb": "Breadcrumb"
+    },
+    "themePicker": {
+      "open": "Customize theme",
+      "primary": "Primary",
+      "surface": "Surface",
+      "presets": "Presets"
     }
   },
   "shared": {
@@ -142,12 +151,11 @@
     }
   },
   "home": {
-    "tag": "{{version}} · Tree-shakable",
     "launchBadge": "2.0 has arrived!!",
     "launchTitle": "Angular 22, four themes and zero Tailwind",
     "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-made color themes and pure CSS driven by --shk variables, with no Tailwind in the library.",
     "launchCta": "See what's new",
-    "launchNote": "Still on Angular 21? Use the 1.x line (latest: 1.13.18).",
+    "launchNote": "Still on Angular 21? Install shirkasoft-ui-components@ng21 (1.x line): it has the same features.",
     "whatsNew": "What's new in 2.0",
     "whatsNewSubtitle": "What changes when moving from 1.x to 2.0.",
     "whatsNewItems": {
@@ -266,7 +274,7 @@
     "activated": "Activated",
     "deactivated": "Deactivated",
     "signalForms": "With Signal Forms",
-    "signalHint": "Angular 22 · bound with [formField]",
+    "signalHint": "Signal Forms · bound with [formField]",
     "notifications": "Notifications",
     "marketing": "Marketing"
   },
@@ -840,7 +848,7 @@
     "forms": "With reactive forms",
     "value": "Value:",
     "signalForms": "With Signal Forms",
-    "signalHint": "Angular 22 · bound with [formField]"
+    "signalHint": "Signal Forms · bound with [formField]"
   },
   "tabs": {
     "desc": "Tabs with projected content and active value binding.",
@@ -901,5 +909,26 @@
     "title": "This page crashed",
     "desc": "The rest of the showcase keeps working. You can retry the load.",
     "retry": "Retry"
+  },
+  "config": {
+    "title": "Settings",
+    "desc": "Library options registry: date formats, numbers and currency, and theme. Every option can be changed at runtime and components update by themselves.",
+    "resetAll": "Reset all",
+    "reset": "Reset",
+    "preview": "Live preview",
+    "previewDate": "Date",
+    "previewAmount": "Amount",
+    "formattedDate": "Formatted date",
+    "formattedAmount": "Formatted amount",
+    "primaryButton": "Primary color",
+    "primaryTag": "Active",
+    "customValue": "Other value",
+    "themeColor": "theme's own",
+    "clear": "Clear",
+    "modules": {
+      "dates": "Dates",
+      "numbers": "Numbers & currency",
+      "theme": "Theme"
+    }
   }
 }

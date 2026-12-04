@@ -9,6 +9,11 @@
  * library utility classes from the templates listed in the `@source` rules
  * below. Importing `theme.css` here would ship `baseline.css` a second time.
  */
+/* Layer order: the library's `_shk-*` utilities (layer `shk-tokens`, from
+ * tokens.css) sort before Tailwind's utilities so `dark:`/`hover:` variants
+ * in the templates win over them. Must precede the imports. */
+@layer theme, base, components, shk-tokens, utilities;
+
 @import 'tailwindcss' source(none);
 @import '../../ui-components/src/tokens.css';
 @import '../../ui-components/src/themes/ocean.css';

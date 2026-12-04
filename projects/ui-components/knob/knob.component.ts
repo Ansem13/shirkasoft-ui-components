@@ -188,7 +188,9 @@ export class KnobComponent implements ControlValueAccessor, FormValueControl<num
   protected valueArc = computed(() => this.getArcPath(135, 135 + 270 * this.fraction()));
 
   writeValue(value: any): void {
-    this.value.set(this.clamp(Number(value) || this.effectiveMin()));
+    // `0` is a valid value (e.g. when min < 0); only non-numbers fall back to min.
+    const numeric = value === null || value === undefined || value === '' ? NaN : Number(value);
+    this.value.set(this.clamp(Number.isFinite(numeric) ? numeric : this.effectiveMin()));
   }
 
   registerOnChange(fn: any): void {

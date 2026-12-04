@@ -22,6 +22,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
 import {
+  ShkConfigService,
+  currencyDecimals,
+  currencySymbol,
+  formatNumber,
+  numberSeparators,
+} from 'shirkasoft-ui-components/config';
+import {
   errorMessagesFromMap,
   signalErrorsToMap,
 } from 'shirkasoft-ui-components/utils';
@@ -82,10 +89,16 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   min = input<number | undefined>(0);
   /** Maximum allowed value (clamped on blur). */
   max = input<number | undefined>(Infinity);
-  /** Maximum number of decimal places (0 = integer). */
-  decimals = input<number>(2);
-  /** Symbol shown in the mode toggle button when not a percentage. */
-  currency = input<string>('$');
+  /**
+   * Maximum number of decimal places (0 = integer). Unset = the `numbers.decimals`
+   * option, else the digits of the `numbers.currency` option (2 for USD).
+   */
+  decimals = input<number | undefined>(undefined);
+  /**
+   * Symbol shown in the mode toggle button when not a percentage. Empty = the
+   * `numbers.currencySymbol` option, else the symbol of `numbers.currency` ('$').
+   */
+  currency = input<string>('');
   /** Placeholder text of the native input. */
   placeholder = input<string>('');
   /** Accessible label; falls back to `label`. */
@@ -101,6 +114,29 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
 
   private destroyRef = inject(DestroyRef);
   private transloco = inject(TranslocoService);
+  /** Library-wide options: currency, decimals and number separators. */
+  private readonly config = inject(ShkConfigService);
+
+  /** Decimal places actually used. */
+  private readonly effectiveDecimals = computed(() =>
+    Math.max(
+      0,
+      this.decimals() ??
+        this.config.get('numbers.decimals')() ??
+        currencyDecimals(this.config.get('numbers.currency')()),
+    ),
+  );
+  /** Locale of the grouping/decimal separators. */
+  private readonly numbersLocale = computed(() => this.config.get('numbers.locale')());
+  /** Decimal separator of the locale (`.` or `,`), used while editing. */
+  private readonly decimalSeparator = computed(() => numberSeparators(this.numbersLocale()).decimal);
+  /** Symbol shown in the toggle: input, `numbers.currencySymbol`, or the currency's symbol. */
+  readonly displaySymbol = computed(
+    () =>
+      this.currency() ||
+      this.config.get('numbers.currencySymbol')() ||
+      currencySymbol(this.config.get('numbers.currency')(), this.numbersLocale()),
+  );
 
   /** Text currently shown in the input (raw while focused, formatted on blur). */
   displayText = signal<string>('');
@@ -201,10 +237,18 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     this.isPercentage.update((v) => !v);
   }
 
-  /** Selects the whole value on focus so the user can type over it. */
+  /**
+   * Switches to the editable form (no grouping, locale decimal separator) and
+   * selects it so the user can type over it or edit in the middle safely.
+   */
   onFocus(event: FocusEvent): void {
+    const input = event.target as HTMLInputElement;
     this.focused.set(true);
-    (event.target as HTMLInputElement).select();
+    this.displayText.set(this.editableNumber(this.currentValue()));
+    // Select once the new text is rendered.
+    setTimeout(() => {
+      if (this.focused()) input.select();
+    });
   }
 
   /** Clamps, rounds and formats the value when the field loses focus. */
@@ -213,7 +257,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     this.onTouched();
     this.touch.emit();
 
-    let v = parseFloat(this.displayText().replace(/,/g, ''));
+    let v = this.parseEditable(this.displayText());
     if (isNaN(v)) v = 0;
 
     const min = this.min() ?? 0;
@@ -270,20 +314,23 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
 
     let cleaned = input.value.replace(/[^0-9.,-]/g, '');
     if (this.preventNegative() || (this.min() ?? 0) >= 0) cleaned = cleaned.replace(/-/g, '');
+    // Either `.` or `,` is accepted as the decimal separator while typing.
     cleaned = cleaned.replace(/,/g, '.');
 
     const dot = cleaned.indexOf('.');
     if (dot >= 0) {
-      const dec = Math.max(0, this.decimals());
+      const dec = this.effectiveDecimals();
       const intPart = cleaned.slice(0, dot);
-      const decPart = cleaned.slice(dot + 1, dot + 1 + dec);
-      cleaned = intPart + '.' + decPart;
+      const decPart = cleaned.slice(dot + 1, dot + 1 + dec).replace(/\./g, '');
+      cleaned = dec > 0 ? intPart + '.' + decPart : intPart;
     }
 
-    input.value = cleaned;
-    const newPos = Math.min(pos, cleaned.length);
+    // Show the locale's decimal separator; keep `.` for parsing.
+    const shown = cleaned.replace('.', this.decimalSeparator());
+    input.value = shown;
+    const newPos = Math.min(pos, shown.length);
     input.setSelectionRange(newPos, newPos);
-    this.displayText.set(cleaned);
+    this.displayText.set(shown);
 
     const num = parseFloat(cleaned);
     this.setValue(isNaN(num) ? 0 : num);
@@ -301,15 +348,31 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   }
 
   private roundTo(v: number): number {
-    const factor = Math.pow(10, Math.max(0, this.decimals()));
+    const factor = Math.pow(10, this.effectiveDecimals());
     return Math.round(v * factor) / factor;
   }
 
-  /** Formats a number with thousands separator and up to `decimals` places. */
+  /** Formats a number with the locale's separators and up to `decimals` places. */
   private formatNumber(v: number): string {
     if (v == null || isNaN(v)) return '0';
-    const dec = Math.max(0, this.decimals());
-    return v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+    return formatNumber(v, this.numbersLocale(), this.effectiveDecimals());
+  }
+
+  /** Number as edited: no grouping, locale decimal separator ("1234,5" for es-ES). */
+  private editableNumber(v: number | null | undefined): string {
+    if (v == null || isNaN(v)) return '';
+    return String(this.roundTo(v)).replace('.', this.decimalSeparator());
+  }
+
+  /** Parses the editable text back to a number (either separator is accepted). */
+  private parseEditable(text: string): number {
+    return parseFloat(text.replace(/\s/g, '').replace(/,/g, '.'));
+  }
+
+  /** Value of the effective binding source (control or `value`). */
+  private currentValue(): number | null {
+    const ctrl = this.control();
+    return ctrl ? (ctrl.value as number | null) : this.value();
   }
 
   // ── ControlValueAccessor ───────────────────────────────────────────────────

@@ -5,17 +5,20 @@ Este repositorio contiene el **showcase desplegado** de
 la aplicación Angular que sirve de documentación viva de la librería.
 
 - **Showcase online:** <https://ui-library.shirkasoft.com/>
-- **Código fuente:** <https://github.com/Ansem13/shirkasoft-ui-components-code>
+- **Código fuente:** <https://github.com/Ansem13/shirkasoft-ui-components>
 - **Paquete npm:** <https://www.npmjs.com/package/shirkasoft-ui-components>
 
 > Este README se genera con el build del showcase y se publica junto a la web,
 > así que el changelog siempre corresponde a la versión desplegada.
 
-| Versión   | Angular | Estado                       |
-| --------- | ------- | ---------------------------- |
-| `2.x`     | 22.3+   | Desarrollo activo (2.0.0)    |
-| `1.x`     | 21.x    | Congelada en `1.13.18`       |
-| `0.x`     | 18-20   | Histórica                    |
+| Versión   | Angular | Estado                                         |
+| --------- | ------- | ---------------------------------------------- |
+| `2.x`     | 22.3+   | Activa — `latest` / `@ng22` (desde 2.0.0)      |
+| `1.x`     | 21.2+   | Activa — `@ng21` (desde 1.4.0, mismas novedades) |
+| `0.x`     | 18-20   | Histórica                                      |
+
+> Las versiones `1.13.16`–`1.13.18` y `1.14.0` se publicaron por error de
+> numeración y están obsoletas: la línea 1.x continúa en `1.4.0` (`@ng21`).
 
 ---
 
@@ -153,7 +156,7 @@ opcionales).
 La referencia de API, las tablas de inputs/outputs y las guías de temas,
 formularios e iconos están en el README del repositorio fuente:
 
-<https://github.com/Ansem13/shirkasoft-ui-components-code#readme>
+<https://github.com/Ansem13/shirkasoft-ui-components#readme>
 
 ## Desarrollo del showcase
 
