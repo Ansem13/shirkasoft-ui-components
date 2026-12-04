@@ -12,7 +12,11 @@
     "minlength": "Debe tener al menos {{requiredLength}} caracteres",
     "maxlength": "Debe tener máximo {{requiredLength}} caracteres",
     "pattern": "Formato inválido",
-    "invalid": "Valor inválido"
+    "invalid": "Valor inválido",
+    "min": "Debe ser mayor o igual a {{min}}",
+    "max": "Debe ser menor o igual a {{max}}",
+    "minDate": "La fecha debe ser posterior a {{minDate}}",
+    "maxDate": "La fecha debe ser anterior a {{maxDate}}"
   },
   "table": {
     "missing": {
@@ -249,7 +253,8 @@
     "manualErrorMsg": "Este campo tiene un error personalizado",
     "signalForms": "Signal Forms",
     "signalLabel": "Nombre",
-    "signalHint": "Enlazado con [formField]"
+    "signalHint": "Enlazado con [formField]",
+    "signalEmailLabel": "Email"
   },
   "toggle": {
     "desc": "Switch tipo iOS y checkbox con binding reactivo.",
@@ -321,7 +326,8 @@
     "reset": "Limpiar",
     "signalForms": "Signal Forms",
     "signalLabel": "País",
-    "signalHint": "Enlazado con [formField]"
+    "signalHint": "Enlazado con [formField]",
+    "signalEmptyLabel": "País (vacío)"
   },
   "tablePage": {
     "newUserHint": "Deja el nombre, el email o el rol vacío para ver la fila pintada por severidad.",
@@ -511,7 +517,8 @@
     "minMax": "Con mínimo y máximo",
     "signalForms": "Signal Forms",
     "signalLabel": "Fecha",
-    "signalHint": "Enlazado con [formField]"
+    "signalHint": "Enlazado con [formField]",
+    "signalEmptyLabel": "Fecha (vacía)"
   },
   "priceInput": {
     "desc": "Input de precio con toggle entre moneda y porcentaje.",
@@ -530,7 +537,8 @@
     "validate": "Validar",
     "signalForms": "Signal Forms",
     "signalLabel": "Precio",
-    "signalHint": "Enlazado con [formField]"
+    "signalHint": "Enlazado con [formField]",
+    "signalEmptyLabel": "Precio (vacío)"
   },
   "chart": {
     "desc": "Gráficas con Chart.js: bar, line, pie, doughnut, polarArea.",

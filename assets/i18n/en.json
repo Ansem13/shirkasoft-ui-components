@@ -12,7 +12,11 @@
     "minlength": "Must be at least {{requiredLength}} characters",
     "maxlength": "Must be at most {{requiredLength}} characters",
     "pattern": "Invalid format",
-    "invalid": "Invalid value"
+    "invalid": "Invalid value",
+    "min": "Must be greater than or equal to {{min}}",
+    "max": "Must be less than or equal to {{max}}",
+    "minDate": "The date must be after {{minDate}}",
+    "maxDate": "The date must be before {{maxDate}}"
   },
   "table": {
     "missing": {
@@ -249,7 +253,8 @@
     "manualErrorMsg": "This field has a custom error",
     "signalForms": "Signal Forms",
     "signalLabel": "Name",
-    "signalHint": "Bound with [formField]"
+    "signalHint": "Bound with [formField]",
+    "signalEmailLabel": "Email"
   },
   "toggle": {
     "desc": "iOS-style switch and checkbox with reactive binding.",
@@ -321,7 +326,8 @@
     "reset": "Reset",
     "signalForms": "Signal Forms",
     "signalLabel": "Country",
-    "signalHint": "Bound with [formField]"
+    "signalHint": "Bound with [formField]",
+    "signalEmptyLabel": "Country (empty)"
   },
   "tablePage": {
     "newUserHint": "Leave the name, the email or the role empty to see the row painted by severity.",
@@ -511,7 +517,8 @@
     "minMax": "With min and max",
     "signalForms": "Signal Forms",
     "signalLabel": "Date",
-    "signalHint": "Bound with [formField]"
+    "signalHint": "Bound with [formField]",
+    "signalEmptyLabel": "Date (empty)"
   },
   "priceInput": {
     "desc": "Price input with toggle between currency and percentage.",
@@ -530,7 +537,8 @@
     "validate": "Validate",
     "signalForms": "Signal Forms",
     "signalLabel": "Price",
-    "signalHint": "Bound with [formField]"
+    "signalHint": "Bound with [formField]",
+    "signalEmptyLabel": "Price (empty)"
   },
   "chart": {
     "desc": "Charts with Chart.js: bar, line, pie, doughnut, polarArea.",
