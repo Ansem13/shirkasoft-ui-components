@@ -81,6 +81,12 @@ Configuration layers, theme packs as data and a runtime dark palette.
 
 ### Fixed
 
+- **`apply()` callbacks no longer fight the service they drive.** They run
+  untracked, so a callback that reads the signals of its own service (as
+  `ShkThemeService.setScheme()` does) cannot make the registry effect re-run
+  and put the previous value back. Before, calling
+  `ShkThemeService.setScheme('light')` from the app was immediately reverted
+  to the registry's value.
 - **Table: changing `rowsPerPage` now re-slices the page.** The rows-per-page
   signal is observed with an `effect` and the current page is clamped, so the
   table no longer keeps showing the previous slice (or skips rows) while the
@@ -88,9 +94,10 @@ Configuration layers, theme packs as data and a runtime dark palette.
 
 ### Testing
 
-- Unit tests run locally with Vitest + jsdom (`ng test ui-components`, 31
-  tests) covering the palette, the layers, the sync/conflict flow and the
-  table pagination regression. They are not part of CI.
+- Unit tests run locally with Vitest + jsdom (`ng test ui-components`, 32
+  tests) covering the palette, the layers, the sync/conflict flow, the
+  `apply()` tracking regression and the table pagination regression. They are
+  not part of CI.
 
 ## [2.0.1] — 2026-12-04
 

@@ -157,8 +157,17 @@ export class ShkConfigService {
     // Runs the `apply()` callbacks whenever any of their options changes. The
     // map is a signal so registering a callback re-runs the effect and starts
     // tracking the new option.
+    //
+    // The callbacks run untracked on purpose: they usually read the signals of
+    // the service they drive (`ShkThemeService.setScheme` reads `scheme()`, for
+    // example). Tracking those reads would make the effect depend on state it
+    // writes itself, so applying a value would re-run the effect and put the
+    // previous value back.
     effect(() => {
-      for (const [key, callback] of this.appliers()) callback(this.read(key));
+      for (const [key, callback] of this.appliers()) {
+        const value = this.read(key);
+        untracked(() => callback(value));
+      }
     });
   }
 

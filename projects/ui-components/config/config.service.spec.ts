@@ -3,6 +3,7 @@
  * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
  * Belongs to Shirkasoft.
  */
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -132,5 +133,31 @@ describe('ShkConfigService', () => {
     config.set('dates.format', 'dd/MM/yyyy');
     TestBed.tick();
     expect(seen).toEqual(['', 'dd/MM/yyyy']);
+  });
+
+  it('does not track the signals an applier reads', () => {
+    const config = create();
+    const applied = signal('light');
+    const seen: unknown[] = [];
+
+    // Mirrors `ShkThemeService.setScheme()`, which reads `scheme()` to bail out
+    // when the value is the same. Those reads must not become dependencies, or
+    // the effect would re-run and restore the previous value.
+    config.apply('dates.format', (value) => {
+      applied();
+      seen.push(value);
+    });
+    // The registration itself schedules one run of the effect; flush it so the
+    // assertions below only observe what the signal change does.
+    TestBed.tick();
+    seen.length = 0;
+
+    applied.set('dark');
+    TestBed.tick();
+    expect(seen).toEqual([]);
+
+    config.set('dates.format', 'dd/MM/yyyy');
+    TestBed.tick();
+    expect(seen).toEqual(['dd/MM/yyyy']);
   });
 });
