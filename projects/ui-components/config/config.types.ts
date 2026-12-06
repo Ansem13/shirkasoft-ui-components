@@ -7,10 +7,24 @@
 /** Kind of value an option holds; drives validation and the editor a settings UI shows. */
 export type ShkOptionType = 'string' | 'number' | 'boolean' | 'select' | 'color';
 
+/**
+ * Layer an option is written to by `ShkConfigService.set()`.
+ *
+ * - `device`: the user's own preference (localStorage, `withPersistence()`).
+ * - `shared`: the system-wide value (a `ShkConfigStore`, usually the backend).
+ */
+export type ShkConfigLayer = 'device' | 'shared';
+
+/** Layer the current value of an option comes from. */
+export type ShkConfigSource = ShkConfigLayer | 'draft' | 'default';
+
 /** One allowed value of a `select` option. */
 export interface ShkOptionChoice<T = unknown> {
   value: T;
+  /** English label (fallback when there is no translation). */
   label: string;
+  /** Translation key of the label. */
+  labelKey?: string;
 }
 
 /**
@@ -27,10 +41,14 @@ export interface ShkOptionDef<T = unknown> {
   type: ShkOptionType;
   /** Value used until the option is set (or after `reset`). */
   default: T;
-  /** Human-readable name for a settings screen. */
+  /** Human-readable name for a settings screen (English fallback). */
   label?: string;
-  /** Longer help text for a settings screen. */
+  /** Translation key of `label`. */
+  labelKey?: string;
+  /** Longer help text for a settings screen (English fallback). */
   description?: string;
+  /** Translation key of `description`. */
+  descriptionKey?: string;
   /** Allowed values for `select` options. */
   choices?: readonly ShkOptionChoice<T>[];
   /**
@@ -43,8 +61,12 @@ export interface ShkOptionDef<T = unknown> {
   /** Upper bound for `number` options. */
   max?: number;
   /**
+   * Layer `set()` writes to. Defaults to `device`. While a preview is active
+   * (`ShkConfigSync.preview()`) every write goes to the draft instead.
+   */
+  scope?: ShkConfigLayer;
+  /**
    * Whether `withPersistence()` stores this option. Defaults to `true`.
-   * Options persisted elsewhere (e.g. the theme service) set it to `false`.
    */
   persist?: boolean;
 }
@@ -54,6 +76,8 @@ export interface ShkOptionEntry<T = unknown> extends ShkOptionDef<T> {
   value: T;
   /** True when the current value equals the default. */
   isDefault: boolean;
+  /** Layer the current value comes from. */
+  source: ShkConfigSource;
 }
 
 /** How the date picker shows the selected date when the field is not being edited. */

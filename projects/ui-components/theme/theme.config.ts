@@ -11,10 +11,17 @@ export interface ShkThemeConfig {
   defaultTheme?: ShkThemeName;
   /** Scheme applied when nothing is stored yet. Defaults to `system`. */
   defaultScheme?: ShkColorScheme;
-  /** Persist the selection in localStorage. Defaults to `true`. */
+  /**
+   * @deprecated The selection is stored by `ShkConfigService`
+   * (`provideShk(withTheme())`). Kept so `provideShkTheme()` keeps compiling.
+   */
   persist?: boolean;
-  /** localStorage keys. */
+  /**
+   * @deprecated Only read once to migrate a pre-2.1 selection into the
+   * registry (`shk-config`).
+   */
   storageKey?: string;
+  /** @deprecated Only read once, like {@link storageKey}. */
   schemeStorageKey?: string;
   /** Attribute written on <html>. Defaults to `data-shk-theme`. */
   attribute?: string;

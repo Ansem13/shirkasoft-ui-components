@@ -1,0 +1,146 @@
+# Changelog
+
+All notable changes to **Shirkasoft UI Components** are documented here.
+
+This changelog starts at **2.0.0**: the 1.x line is a parallel release for
+Angular 21 (`@ng21`) with the same features, so it is not repeated here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and the project adheres to [Semantic Versioning](https://semver.org/).
+
+## [2.1.0] — 2026-12-06
+
+Configuration layers, theme packs as data and a runtime dark palette.
+
+### Added
+
+#### Configuration layers (`shirkasoft-ui-components/config`)
+
+- **Three layers** for every option, read in this order: `draft` (an admin
+  preview), `device` (the user's own choice), `shared` (the system-wide value)
+  and finally the option's default. `ShkOptionEntry.source` tells a settings
+  screen where the current value comes from (`draft`, `device`, `shared` or
+  `default`).
+- **`scope` per option** (`'device' | 'shared'`): `ShkConfigService.set()`
+  writes to the option's scope (`device` by default). The layer can also be
+  forced per call: `set('theme.primary', '#2563eb', 'shared')`.
+- **Preview and commit**: `beginDraft()`, `commitDraft()`, `discardDraft()`,
+  `setShared()` and the `isPreviewing` signal. While a preview is active every
+  `set()` goes to the draft, so the same settings screen works for users and
+  administrators.
+- **`ShkConfigSync`** (`SHK_CONFIG_STORE`): `load()`, `preview()`, `save()`,
+  `discard()`, with `status`, `revision`, `error` and `isDirty`.
+- **`ShkConfigConflictError`** and **`configRevision()`**
+  (`sha256(canonical_json(values))`, first 16 hex characters) for optimistic
+  locking: a store rejects a save made on a stale revision.
+- **`withSharedConfig(store)`** to plug the shared layer (usually the backend)
+  and **`withLabels({ … })`** for apps that do not use Transloco.
+
+#### Theme
+
+- **Theme packs are data**: a pack is `{ primary, label?, surface?, vars?,
+  darkVars? }`, and the stylesheet is generated at runtime, so `theme.name`
+  works without importing `themes/*.css`. The published CSS files are still
+  shipped for apps that prefer a static import.
+- **Dark scale for any primary color** (`primaryScaleDark`): dark tints for
+  `primary-50…200`, light tones for `300…500`, the brand color for `600` and a
+  light hover for `700`. Every theme, including custom ones, has a usable dark
+  mode; the default theme gets one too (`html.dark`).
+- **`theme.surface`** neutral palette (`slate`, `gray`, `zinc`, `neutral`,
+  `stone`) applied with `data-shk-surface`, with its own dark variant.
+- **`withTheme({ primary, surface, scope })`**: a runtime primary color and
+  surface override on top of any theme, written to the configured layer.
+- **`shk-theme-picker [inline]`**: the same customizer renders embedded in a
+  page (no trigger, no popover), in the order presets → primary → surface.
+  Picking the preset's own color clears the override instead of pinning it.
+
+#### Translations
+
+- **`ShkLabels`**: the library's own labels (option names, descriptions,
+  theme packs, color names, surface palettes) are translated through Transloco
+  when it is configured, then `withLabels()` overrides, then the English
+  fallback. Labels follow `langChanges$` without a reload.
+- Every option definition now carries `labelKey`/`descriptionKey`, and
+  `ShkOptionChoice` carries `labelKey`.
+
+### Changed
+
+- **`provideShk()` persists by default** in `localStorage` under `shk-config`;
+  `withPersistence({ storageKey })` still overrides the key.
+- **`ShkThemeService` only applies the theme.** `theme.name` and
+  `theme.scheme` are options of `ShkConfigService`, which owns the value and
+  its persistence. The old `shk-theme`/`shk-scheme` keys are migrated once and
+  removed.
+- The primary override is a generated stylesheet
+  (`html[data-shk-primary][data-shk-primary]` plus `html.dark[…]`) instead of
+  an inline style, so it has a dark variant and out-ranks the theme packs.
+- `reset(key)` clears the local layer only; a shared value belongs to the
+  system.
+- `@lucide/angular` updated to 1.88.0 and the icon data regenerated
+  (108 icons).
+
+### Fixed
+
+- **Table: changing `rowsPerPage` now re-slices the page.** The rows-per-page
+  signal is observed with an `effect` and the current page is clamped, so the
+  table no longer keeps showing the previous slice (or skips rows) while the
+  pager already computed the new page count.
+
+### Testing
+
+- Unit tests run locally with Vitest + jsdom (`ng test ui-components`, 31
+  tests) covering the palette, the layers, the sync/conflict flow and the
+  table pagination regression. They are not part of CI.
+
+## [2.0.1] — 2026-12-04
+
+### Added
+
+- Full **Signal Forms** support: `errors`, `invalid`, `touched` and `dirty`
+  inputs on `shk-text-field`, `shk-select`, `shk-date-picker`,
+  `shk-price-input` and `shk-file-upload`, so `[formField]` binds them
+  automatically.
+- `utils/field-errors.ts` helpers (`signalErrorsToMap`, `errorMessagesFromMap`)
+  shared by Reactive Forms and Signal Forms.
+
+### Fixed
+
+- `shk-text-field`: proxy control for the native input when there is no
+  `FormControl`, model/DOM synchronization and `hasValue` based on the model.
+- `shk-date-picker`: blurring the input marks the field as touched.
+- `shk-file-upload`: local type/size errors are combined with the Signal Forms
+  ones.
+
+## [2.0.0] — 2026-12-03
+
+### Added
+
+- **Angular 22.3** and TypeScript 6 support with the new build pipeline.
+- **Signal Forms** contracts (`FormValueControl`, `FormCheckboxControl`) in the
+  seven form controls, imported with `import type` (no runtime cost), next to
+  the existing `ControlValueAccessor`.
+- **Icons as SVG data** in `shirkasoft-ui-components/icons`, painted with
+  `ShkIconDirective` (`<svg [shkIcon]="icon">`). `@lucide/angular` is no longer
+  a peer dependency.
+- **Four built-in themes** (`default`, `ocean`, `violet`, `sunset`) plus
+  `withTheme({ themes })` to generate a pack from one color.
+- **`ShkThemeService`** and `provideShkTheme()` in
+  `shirkasoft-ui-components/theme`.
+- **Lighthouse CI** (`lighthouserc.json` + workflow) and `pnpm lighthouse` to
+  run it locally.
+
+### Changed
+
+- **No Tailwind dependency.** The library compiles its own CSS and publishes
+  `baseline.css`; consumers do not need Tailwind. The showcase still uses
+  Tailwind 4 as application code.
+- **Zoneless**: the showcase uses `provideZonelessChangeDetection()` with
+  `polyfills: []`; `zone.js` is no longer a dependency.
+- The `rose` theme was retired to keep red for danger states.
+- Initial showcase load went from 952 kB to 500 kB uncompressed (−47.4 %);
+  `main` from 788 kB to 425 kB.
+- `pnpm` 12.25.1 pinned with `packageManager`.
+
+[2.1.0]: https://github.com/Ansem13/shirkasoft-ui-components/compare/v2.0.1...v2.1.0
+[2.0.1]: https://github.com/Ansem13/shirkasoft-ui-components/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/Ansem13/shirkasoft-ui-components/releases/tag/v2.0.0

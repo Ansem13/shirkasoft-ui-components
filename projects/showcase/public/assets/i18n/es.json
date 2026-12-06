@@ -910,11 +910,68 @@
     "desc": "El resto del showcase sigue funcionando. Puedes reintentar la carga.",
     "retry": "Reintentar"
   },
+  "theme": {
+    "options": {
+      "name": "Tema",
+      "nameDescription": "Paleta de colores de la interfaz.",
+      "scheme": "Modo",
+      "primary": "Color principal",
+      "primaryDescription": "Sustituye el color principal del tema. Vacío = el del tema.",
+      "surface": "Superficie",
+      "surfaceDescription": "Grises de fondos, bordes y texto. Vacío = los del tema."
+    },
+    "schemes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "surfaces": {
+      "theme": "El del tema",
+      "slate": "Pizarra",
+      "gray": "Gris",
+      "zinc": "Zinc",
+      "neutral": "Neutro",
+      "stone": "Piedra"
+    },
+    "presets": {
+      "default": "Esmeralda",
+      "ocean": "Océano",
+      "violet": "Violeta",
+      "sunset": "Atardecer",
+      "indigo": "Índigo"
+    },
+    "colors": {
+      "noir": "Negro",
+      "emerald": "Esmeralda",
+      "green": "Verde",
+      "lime": "Lima",
+      "orange": "Naranja",
+      "amber": "Ámbar",
+      "yellow": "Amarillo",
+      "teal": "Verde azulado",
+      "cyan": "Cian",
+      "sky": "Cielo",
+      "blue": "Azul",
+      "indigo": "Índigo",
+      "violet": "Violeta",
+      "purple": "Púrpura",
+      "fuchsia": "Fucsia",
+      "pink": "Rosa"
+    },
+    "picker": {
+      "trigger": "Personalizar tema",
+      "primary": "Primario",
+      "surface": "Superficie",
+      "presets": "Temas"
+    }
+  },
   "config": {
     "title": "Configuración",
     "desc": "Registro de opciones de la librería: formatos de fecha, números y moneda, y tema. Cada opción se puede cambiar en caliente y los componentes se actualizan solos.",
     "resetAll": "Restablecer todo",
     "reset": "Restablecer",
+    "themeInline": "Personalizador incrustado",
+    "themeInlineDesc": "El mismo componente del tema, sin botón ni popover, para una pantalla de ajustes. Mientras hay una previsualización, los cambios van al borrador.",
     "preview": "Vista previa en vivo",
     "previewDate": "Fecha",
     "previewAmount": "Importe",

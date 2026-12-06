@@ -7,6 +7,8 @@ export {
   withTheme,
   withOptions,
   withPersistence,
+  withSharedConfig,
+  withLabels,
   SHK_THEME_PRESETS,
 } from './config.providers';
 export type {
@@ -15,8 +17,13 @@ export type {
   ShkNumbersConfig,
   ShkThemeModuleConfig,
 } from './config.providers';
+export { ShkConfigSync, SHK_CONFIG_STORE, ShkConfigConflictError, configRevision } from './config.sync';
+export type { ShkConfigSnapshot, ShkConfigStore, ShkConfigSyncStatus } from './config.sync';
+export { ShkLabels, SHK_LABEL_OVERRIDES } from './labels';
 export type {
   ShkConfigKey,
+  ShkConfigLayer,
+  ShkConfigSource,
   ShkConfigValues,
   ShkDateDisplayStyle,
   ShkOptionChoice,
@@ -38,5 +45,12 @@ export {
   typedDateLayout,
 } from './formatting';
 export type { ShkIntlStyle, TypedDateLayout } from './formatting';
-export { primaryScale, SURFACE_PALETTES, BUILT_IN_PRESETS } from './theme-palette';
+export {
+  BUILT_IN_PRESETS,
+  DEFAULT_PRIMARY,
+  PRIMARY_VARS,
+  SURFACE_PALETTES,
+  primaryScale,
+  primaryScaleDark,
+} from './theme-palette';
 export type { ShkCustomTheme, ShkThemePreset } from './theme-palette';

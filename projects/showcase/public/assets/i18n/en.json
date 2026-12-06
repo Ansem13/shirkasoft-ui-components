@@ -910,11 +910,68 @@
     "desc": "The rest of the showcase keeps working. You can retry the load.",
     "retry": "Retry"
   },
+  "theme": {
+    "options": {
+      "name": "Theme",
+      "nameDescription": "Color palette of the interface.",
+      "scheme": "Mode",
+      "primary": "Primary color",
+      "primaryDescription": "Overrides the theme's primary color. Empty = the theme's own.",
+      "surface": "Surface",
+      "surfaceDescription": "Greys for backgrounds, borders and text. Empty = the theme's own."
+    },
+    "schemes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "surfaces": {
+      "theme": "The theme's own",
+      "slate": "Slate",
+      "gray": "Gray",
+      "zinc": "Zinc",
+      "neutral": "Neutral",
+      "stone": "Stone"
+    },
+    "presets": {
+      "default": "Emerald",
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "sunset": "Sunset",
+      "indigo": "Indigo"
+    },
+    "colors": {
+      "noir": "Noir",
+      "emerald": "Emerald",
+      "green": "Green",
+      "lime": "Lime",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "sky": "Sky",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "purple": "Purple",
+      "fuchsia": "Fuchsia",
+      "pink": "Pink"
+    },
+    "picker": {
+      "trigger": "Customize theme",
+      "primary": "Primary",
+      "surface": "Surface",
+      "presets": "Presets"
+    }
+  },
   "config": {
     "title": "Settings",
     "desc": "Library options registry: date formats, numbers and currency, and theme. Every option can be changed at runtime and components update by themselves.",
     "resetAll": "Reset all",
     "reset": "Reset",
+    "themeInline": "Inline customizer",
+    "themeInlineDesc": "The same theme component without a button or popover, for a settings screen. While a preview is active, changes go to the draft.",
     "preview": "Live preview",
     "previewDate": "Date",
     "previewAmount": "Amount",

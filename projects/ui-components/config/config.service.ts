@@ -16,8 +16,11 @@ import {
 } from '@angular/core';
 
 import { DATE_OPTIONS, NUMBER_OPTIONS } from './config.options';
+import { ShkLabels } from './labels';
 import type {
   ShkConfigKey,
+  ShkConfigLayer,
+  ShkConfigSource,
   ShkConfigValues,
   ShkOptionDef,
   ShkOptionEntry,
@@ -47,8 +50,11 @@ export const SHK_CONFIG_PERSISTENCE = new InjectionToken<ShkConfigPersistence>(
 );
 
 /**
- * Value held outside the registry (e.g. by `ShkThemeService`). The registry
- * reads and writes through it, so both stay in sync.
+ * Value held outside the registry. Kept for backwards compatibility: prefer
+ * `ShkConfigService.apply()` so the registry keeps owning the value.
+ *
+ * @deprecated The registry stores option values now. Bind a callback with
+ * `apply()` to react to changes instead of holding the value elsewhere.
  */
 export interface ShkOptionSource<T = unknown> {
   value: Signal<T>;
@@ -62,6 +68,16 @@ export interface ShkOptionSource<T = unknown> {
  * Components read options as signals, so changing one at runtime updates every
  * component that uses it. A settings screen can list them with `options()`.
  *
+ * Values live in layers, read in this order:
+ *
+ * 1. `draft` — the preview an admin screen is editing (`ShkConfigSync.preview()`).
+ * 2. `device` — the user's own choice (localStorage, `withPersistence()`).
+ * 3. `shared` — the system-wide value (`withSharedConfig()`, usually the backend).
+ * 4. the option's `default`.
+ *
+ * `set()` writes to the draft while a preview is active, otherwise to the
+ * option's `scope` (`device` by default).
+ *
  * ```ts
  * const config = inject(ShkConfigService);
  * config.get('dates.format')();          // 'dd/MM/yyyy'
@@ -73,23 +89,50 @@ export interface ShkOptionSource<T = unknown> {
 export class ShkConfigService {
   private readonly win = inject(DOCUMENT).defaultView;
   private readonly persistence = inject(SHK_CONFIG_PERSISTENCE, { optional: true });
+  private readonly labels = inject(ShkLabels);
 
   /** Registered definitions, by key. */
   private readonly defs = signal<ReadonlyMap<string, ShkOptionDef>>(new Map());
-  /** Values set explicitly (anything else falls back to the definition's default). */
-  private readonly values = signal<Readonly<Record<string, unknown>>>({});
-  /** Options whose value lives elsewhere. */
+  /** Values set explicitly on this device (persisted by `withPersistence()`). */
+  private readonly deviceValues = signal<Readonly<Record<string, unknown>>>({});
+  /** Values coming from the shared layer (`withSharedConfig()`). */
+  private readonly sharedValues = signal<Readonly<Record<string, unknown>>>({});
+  /** Values of the preview being edited (`null` when no preview is active). */
+  private readonly draftValues = signal<Readonly<Record<string, unknown>> | null>(null);
+  /** Options whose value lives elsewhere (legacy `bind`). */
   private readonly sources = signal<ReadonlyMap<string, ShkOptionSource>>(new Map());
+  /** Callbacks registered with `apply()`, run on every value change. */
+  private readonly appliers = signal<ReadonlyMap<string, (value: unknown) => void>>(new Map());
   /** Stored values whose option is not registered yet; applied on `register`. */
   private pending: Record<string, unknown> = {};
   /** Cached per-key signals returned by `get`. */
   private readonly cache = new Map<string, Signal<unknown>>();
 
+  /** Values set on this device, by key. */
+  readonly device = this.deviceValues.asReadonly();
+  /** Values of the shared layer, by key. */
+  readonly shared = this.sharedValues.asReadonly();
+  /** Values of the preview being edited, or `null`. */
+  readonly draft = this.draftValues.asReadonly();
+  /** `true` while an admin screen is previewing changes. */
+  readonly isPreviewing = computed(() => this.draftValues() !== null);
+
   /** Every registered option with its current value, in registration order. */
   readonly options: Signal<ShkOptionEntry[]> = computed(() =>
     [...this.defs().values()].map((def) => {
       const value = this.read(def.key);
-      return { ...def, value, isDefault: sameValue(value, def.default) } as ShkOptionEntry;
+      return {
+        ...def,
+        label: this.labels.get(def.labelKey, def.label ?? def.key),
+        description: this.labels.get(def.descriptionKey, def.description ?? ''),
+        choices: def.choices?.map((choice) => ({
+          ...choice,
+          label: this.labels.get(choice.labelKey, choice.label),
+        })),
+        value,
+        isDefault: sameValue(value, def.default),
+        source: this.sourceOf(def),
+      } as ShkOptionEntry;
     }),
   );
 
@@ -108,8 +151,15 @@ export class ShkConfigService {
     }
 
     if (this.persistence) {
-      effect(() => this.save(this.values()));
+      effect(() => this.save(this.deviceValues()));
     }
+
+    // Runs the `apply()` callbacks whenever any of their options changes. The
+    // map is a signal so registering a callback re-runs the effect and starts
+    // tracking the new option.
+    effect(() => {
+      for (const [key, callback] of this.appliers()) callback(this.read(key));
+    });
   }
 
   /** Current value of an option as a signal. Throws for unknown keys. */
@@ -140,10 +190,13 @@ export class ShkConfigService {
   /**
    * Sets an option. The value is validated against the definition (type,
    * choices, bounds); an invalid value throws and changes nothing.
+   *
+   * While a preview is active it is written to the draft; otherwise to
+   * `layer`, or to the option's `scope` (`device` by default).
    */
-  set<K extends ShkConfigKey>(key: K, value: ShkConfigValues[K]): void;
-  set(key: string, value: unknown): void;
-  set(key: string, value: unknown): void {
+  set<K extends ShkConfigKey>(key: K, value: ShkConfigValues[K], layer?: ShkConfigLayer): void;
+  set(key: string, value: unknown, layer?: ShkConfigLayer): void;
+  set(key: string, value: unknown, layer?: ShkConfigLayer): void {
     const def = this.requireDef(key);
     const valid = this.validate(def, value);
     const source = untracked(this.sources).get(key);
@@ -151,7 +204,18 @@ export class ShkConfigService {
       source.set(valid);
       return;
     }
-    this.values.update((current) => ({ ...current, [key]: valid }));
+
+    if (untracked(this.draftValues) !== null) {
+      this.draftValues.update((draft) => ({ ...draft, [key]: valid }));
+      return;
+    }
+
+    const target = layer ?? def.scope ?? 'device';
+    if (target === 'shared') {
+      this.sharedValues.update((current) => ({ ...current, [key]: valid }));
+    } else {
+      this.deviceValues.update((current) => ({ ...current, [key]: valid }));
+    }
   }
 
   /** Restores one option (or all of them) to its default. */
@@ -162,11 +226,26 @@ export class ShkConfigService {
       const source = untracked(this.sources).get(k);
       if (source) source.set(def.default);
     }
-    this.values.update((current) => {
-      if (!key) return {};
-      const { [key]: _removed, ...rest } = current;
-      return rest;
-    });
+
+    if (key) {
+      const draft = untracked(this.draftValues);
+      if (draft && key in draft) {
+        this.draftValues.update((current) => {
+          const { [key]: _removed, ...rest } = current ?? {};
+          return rest;
+        });
+        return;
+      }
+      // Only the local layer is cleared: the shared value belongs to the system.
+      this.deviceValues.update((current) => {
+        const { [key]: _removed, ...rest } = current;
+        return rest;
+      });
+      return;
+    }
+
+    this.draftValues.set(untracked(this.draftValues) === null ? null : {});
+    this.deviceValues.set({});
   }
 
   /**
@@ -186,7 +265,7 @@ export class ShkConfigService {
       if (def.persist === false) continue;
       try {
         const valid = this.validate(def, stored);
-        this.values.update((current) => ({ ...current, [def.key]: valid }));
+        this.deviceValues.update((current) => ({ ...current, [def.key]: valid }));
       } catch {
         // Stale or hand-edited storage: ignore the value, keep the default.
       }
@@ -194,12 +273,65 @@ export class ShkConfigService {
   }
 
   /**
-   * Binds an option to a value held elsewhere (used by `withTheme()` to share
-   * `theme.name`/`theme.scheme` with `ShkThemeService`).
+   * Binds an option to a value held elsewhere.
+   *
+   * @deprecated The registry owns option values now. Use `apply()` to react to
+   * changes (`theme.*` uses it) and let the layers store the value.
    */
   bind<T>(key: string, source: ShkOptionSource<T>): void {
     this.requireDef(key);
     this.sources.update((current) => new Map(current).set(key, source as ShkOptionSource));
+  }
+
+  /**
+   * Runs `callback` with the option's current value and again on every change
+   * (any layer, including the preview). Used by `withTheme()` to apply
+   * `theme.name`/`theme.scheme`/`theme.primary`/`theme.surface` to the DOM.
+   */
+  apply(key: string, callback: (value: unknown) => void): void {
+    this.requireDef(key);
+    callback(untracked(() => this.read(key)));
+    this.appliers.update((current) => new Map(current).set(key, callback));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared layer (used by `ShkConfigSync`)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Replaces the shared layer with values loaded from a store. Invalid or
+   * unknown keys are ignored, so a store from a newer build cannot break the
+   * app.
+   */
+  setShared(values: Readonly<Record<string, unknown>>): void {
+    const accepted: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(values)) {
+      const def = untracked(this.defs).get(key);
+      if (!def || def.persist === false) continue;
+      try {
+        accepted[key] = this.validate(def, value);
+      } catch {
+        // Unknown choice or stale type: keep the default for this key.
+      }
+    }
+    this.sharedValues.set(accepted);
+  }
+
+  /** Starts (or restarts) a preview: an empty draft on top of the current values. */
+  beginDraft(): void {
+    this.draftValues.set({});
+  }
+
+  /** Moves the preview values to the shared layer and closes the preview. */
+  commitDraft(): void {
+    const draft = untracked(this.draftValues) ?? {};
+    this.sharedValues.update((current) => ({ ...current, ...draft }));
+    this.draftValues.set(null);
+  }
+
+  /** Throws away the preview, keeping the previous values. */
+  discardDraft(): void {
+    this.draftValues.set(null);
   }
 
   /** Changes the defaults of registered options (`reset` returns to these). */
@@ -220,8 +352,26 @@ export class ShkConfigService {
   private read(key: string): unknown {
     const source = this.sources().get(key);
     if (source) return source.value();
-    const values = this.values();
-    return key in values ? values[key] : this.defs().get(key)?.default;
+
+    const def = this.defs().get(key);
+    const draft = this.draftValues();
+    if (draft && key in draft) return draft[key];
+    const device = this.deviceValues();
+    if (key in device) return device[key];
+    const shared = this.sharedValues();
+    if (key in shared) return shared[key];
+    return def?.default;
+  }
+
+  /** Layer the current value comes from (for settings screens). */
+  private sourceOf(def: ShkOptionDef): ShkConfigSource {
+    const source = this.sources().get(def.key);
+    if (source) return 'device';
+    const draft = this.draftValues();
+    if (draft && def.key in draft) return 'draft';
+    if (def.key in this.deviceValues()) return 'device';
+    if (def.key in this.sharedValues()) return 'shared';
+    return 'default';
   }
 
   private requireDef(key: string): ShkOptionDef {
@@ -282,12 +432,12 @@ export class ShkConfigService {
     }
   }
 
-  private save(values: Readonly<Record<string, unknown>>): void {
+  private save(device: Readonly<Record<string, unknown>>): void {
     if (!this.persistence) return;
     const defs = untracked(this.defs);
     // Keep stored values of options that are not registered yet (registered later).
     const stored: Record<string, unknown> = { ...this.pending };
-    for (const [key, value] of Object.entries(values)) {
+    for (const [key, value] of Object.entries(device)) {
       if (defs.get(key)?.persist !== false) stored[key] = value;
     }
     try {

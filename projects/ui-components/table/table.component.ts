@@ -1268,6 +1268,22 @@ export class TableComponent {
         }
       });
     });
+
+    // Re-slice the page when the rows per page change. `rowsPerPage` is an
+    // input that can change at any time (and `rowsPerPageLocal` is a
+    // `linkedSignal` that follows it); without this the table kept showing the
+    // old slice while the pager already computed more pages.
+    effect(() => {
+      const rows = this.rowsPerPageLocal();
+      untracked(() => {
+        if (this.serverSide()) return;
+        const total = this.filteredData().length;
+        const pageCount = Math.max(1, Math.ceil(total / rows));
+        const page = Math.min(Math.floor(this.first() / rows), pageCount - 1);
+        this.first.set(page * rows);
+        this.updateDisplayedData();
+      });
+    });
   }
 
   // ---------------------------------------------------------------------------

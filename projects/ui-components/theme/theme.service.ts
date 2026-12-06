@@ -15,14 +15,15 @@ import {
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-/** Theme packs removed in previous releases; a stored value falls back to the default. */
-const RETIRED_THEMES: readonly string[] = ['rose'];
-
 /**
- * Applies and persists the color theme.
+ * Applies the color theme.
  *
  * Themes are plain CSS custom properties, so switching a theme is just an
  * attribute change on `<html>` — no component re-render involved.
+ *
+ * The service only *applies*: `theme.name` and `theme.scheme` are options of
+ * `ShkConfigService`, which owns the value and its persistence (device layer,
+ * shared layer or an admin preview). `withTheme()` connects both.
  */
 @Injectable({ providedIn: 'root' })
 export class ShkThemeService {
@@ -33,10 +34,10 @@ export class ShkThemeService {
   /** Every theme name the service knows about. */
   readonly availableThemes = SHK_THEMES;
 
-  /** Currently active theme. */
+  /** Currently applied theme. */
   readonly theme = signal<ShkThemeName>(this.config.defaultTheme);
 
-  /** Currently selected scheme (`light`, `dark` or `system`). */
+  /** Currently applied scheme (`light`, `dark` or `system`). */
   readonly scheme = signal<ShkColorScheme>(this.config.defaultScheme);
 
   /** `true` when dark colors are being applied. */
@@ -48,7 +49,6 @@ export class ShkThemeService {
   private mediaQuery?: MediaQueryList;
 
   constructor() {
-    this.restore();
     this.applyTheme(this.theme());
     this.applyScheme(this.scheme());
     this.watchSystem();
@@ -56,16 +56,16 @@ export class ShkThemeService {
 
   /** Switches the active theme pack. */
   setTheme(theme: ShkThemeName): void {
+    if (this.theme() === theme) return;
     this.theme.set(theme);
     this.applyTheme(theme);
-    this.persist(this.config.storageKey, theme);
   }
 
   /** Selects light, dark or system scheme. */
   setScheme(scheme: ShkColorScheme): void {
+    if (this.scheme() === scheme) return;
     this.scheme.set(scheme);
     this.applyScheme(scheme);
-    this.persist(this.config.schemeStorageKey, scheme);
   }
 
   /** Flips between light and dark (leaves `system` on the opposite value). */
@@ -73,21 +73,9 @@ export class ShkThemeService {
     this.setScheme(this.isDark() ? 'light' : 'dark');
   }
 
-  /** Applies a theme without persisting it (useful for previews). */
+  /** Applies a theme without changing the stored value (useful for previews). */
   previewTheme(theme: ShkThemeName): void {
     this.applyTheme(theme);
-  }
-
-  private restore(): void {
-    if (!this.config.persist) return;
-
-    const storedTheme = this.read(this.config.storageKey);
-    if (storedTheme && !RETIRED_THEMES.includes(storedTheme)) this.theme.set(storedTheme);
-
-    const storedScheme = this.read(this.config.schemeStorageKey) as ShkColorScheme | null;
-    if (storedScheme === 'light' || storedScheme === 'dark' || storedScheme === 'system') {
-      this.scheme.set(storedScheme);
-    }
   }
 
   private applyTheme(theme: ShkThemeName): void {
@@ -130,23 +118,5 @@ export class ShkThemeService {
 
   private prefersDark(): boolean {
     return this.win?.matchMedia?.(DARK_QUERY).matches ?? false;
-  }
-
-  private read(key: string): string | null {
-    try {
-      return this.win?.localStorage?.getItem(key) ?? null;
-    } catch {
-      return null;
-    }
-  }
-
-  private persist(key: string, value: string): void {
-    if (!this.config.persist) return;
-
-    try {
-      this.win?.localStorage?.setItem(key, value);
-    } catch {
-      // Storage can be blocked (private mode, iframe, quota). Theme still applies.
-    }
   }
 }

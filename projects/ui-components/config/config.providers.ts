@@ -9,7 +9,6 @@ import {
   EnvironmentProviders,
   InjectionToken,
   Provider,
-  effect,
   inject,
   makeEnvironmentProviders,
   provideAppInitializer,
@@ -17,6 +16,7 @@ import {
 import {
   DEFAULT_SHK_THEME_CONFIG,
   SHK_THEME_CONFIG,
+  ShkColorScheme,
   ShkThemeConfig,
   ShkThemeService,
 } from 'shirkasoft-ui-components/theme';
@@ -27,17 +27,19 @@ import {
   ShkConfigFeature,
   ShkConfigService,
 } from './config.service';
-import type { ShkConfigValues, ShkOptionDef } from './config.types';
+import { SHK_CONFIG_STORE, ShkConfigStore } from './config.sync';
+import { SHK_LABEL_OVERRIDES } from './labels';
+import type { ShkConfigLayer, ShkConfigValues, ShkOptionDef } from './config.types';
 import {
   BUILT_IN_PRESETS,
-  PRIMARY_VARS,
   SURFACE_PALETTES,
   ShkCustomTheme,
   ShkThemePreset,
   assertHexColor,
   customThemeCss,
+  defaultDarkPrimaryCss,
   normalizeCustomTheme,
-  primaryScale,
+  primaryOverrideCss,
   surfaceCss,
 } from './theme-palette';
 
@@ -52,6 +54,12 @@ export const SHK_THEME_PRESETS = new InjectionToken<readonly ShkThemePreset[]>('
 
 /** Attribute on `<html>` that activates a `theme.surface` palette. */
 const SURFACE_ATTRIBUTE = 'data-shk-surface';
+
+/** Attribute on `<html>` that activates a `theme.primary` override. */
+const PRIMARY_ATTRIBUTE = 'data-shk-primary';
+
+/** Theme packs removed in previous releases; a stored value falls back to the default. */
+const RETIRED_THEMES: readonly string[] = ['rose'];
 
 /** A configuration module passed to `provideShk()`. */
 export interface ShkFeature {
@@ -90,9 +98,22 @@ function defaultsOf(module: string, values: object): Record<string, unknown> {
  *   ],
  * });
  * ```
+ *
+ * Options persist in localStorage by default; add `withPersistence()` to use a
+ * different key.
  */
 export function provideShk(...features: ShkFeature[]): EnvironmentProviders {
-  return makeEnvironmentProviders(features.flatMap((f) => f.ɵproviders));
+  const provided = features.flatMap((f) => f.ɵproviders);
+  // Options (theme included) persist by default. Prepended so an explicit
+  // `withPersistence({ storageKey })` still wins.
+  const hasPersistence = provided.some(
+    (provider) =>
+      (provider as { provide?: unknown }).provide === SHK_CONFIG_PERSISTENCE,
+  );
+  const defaults: Provider[] = hasPersistence
+    ? []
+    : [{ provide: SHK_CONFIG_PERSISTENCE, useValue: { storageKey: 'shk-config' } }];
+  return makeEnvironmentProviders([...defaults, ...provided]);
 }
 
 /** App defaults for the date options (`dates.*`). */
@@ -133,31 +154,41 @@ export interface ShkThemeModuleConfig extends ShkThemeConfig {
   primary?: string;
   /** Neutral palette applied on top of any theme (`theme.surface`). Empty = none. */
   surface?: string;
+  /**
+   * Layer `theme.*` writes to outside a preview. Defaults to `device`: the
+   * picker is the user's own preference and the admin screen edits a draft.
+   */
+  scope?: ShkConfigLayer;
 }
 
 /**
  * Theme module: built-in and custom themes, light/dark/system scheme and a
  * runtime primary color. Replaces `provideShkTheme()` (do not use both).
  *
- * `theme.name` and `theme.scheme` are shared with `ShkThemeService` (which
- * persists them); `theme.primary` is stored by `withPersistence()`.
+ * Theme packs are data (`vars` + `darkVars`), so `theme.name` works without
+ * importing `themes/*.css` and every pack has a dark variant.
  */
 export function withTheme(config: ShkThemeModuleConfig = {}): ShkFeature {
-  const { themes = {}, primary = '', surface = '', ...themeConfig } = config;
+  const { themes = {}, primary = '', surface = '', scope = 'device', ...themeConfig } = config;
   const resolved = { ...DEFAULT_SHK_THEME_CONFIG, ...themeConfig };
   const custom = Object.entries(themes).map(
     ([name, theme]) => [name, normalizeCustomTheme(name, theme)] as const,
   );
   if (primary) assertHexColor(primary, 'withTheme({ primary })');
-  const presets: ShkThemePreset[] = [
-    ...BUILT_IN_PRESETS,
-    ...custom.map(([name, theme]) => ({
-      name,
-      label: theme.label ?? name,
-      primary: theme.primary,
-      surface: '',
-    })),
-  ];
+
+  const customPresets: ShkThemePreset[] = custom.map(([name, theme]) => ({
+    ...theme,
+    name,
+    label: theme.label ?? name,
+    labelKey: theme.labelKey ?? `theme.presets.${name}`,
+    primary: theme.primary,
+    surface: theme.surface ?? '',
+  }));
+  const presets: ShkThemePreset[] = [...BUILT_IN_PRESETS, ...customPresets];
+  // `default` is `tokens.css` (no attribute), so it needs no rule of its own.
+  const generated = [...BUILT_IN_PRESETS, ...customPresets].filter(
+    (preset) => preset.name !== 'default',
+  );
 
   const options: ShkOptionDef[] = [
     {
@@ -165,43 +196,61 @@ export function withTheme(config: ShkThemeModuleConfig = {}): ShkFeature {
       module: 'theme',
       type: 'select',
       default: resolved.defaultTheme,
-      label: 'Tema',
-      description: 'Paleta de colores de la interfaz.',
-      choices: presets.map((preset) => ({ value: preset.name, label: preset.label })),
-      persist: false,
+      label: 'Theme',
+      labelKey: 'theme.options.name',
+      description: 'Color palette of the interface.',
+      descriptionKey: 'theme.options.nameDescription',
+      choices: presets.map((preset) => ({
+        value: preset.name,
+        label: preset.label,
+        labelKey: preset.labelKey,
+      })),
+      scope,
     },
     {
       key: 'theme.scheme',
       module: 'theme',
       type: 'select',
       default: resolved.defaultScheme,
-      label: 'Modo',
+      label: 'Mode',
+      labelKey: 'theme.options.scheme',
       choices: [
-        { value: 'system', label: 'Según el sistema' },
-        { value: 'light', label: 'Claro' },
-        { value: 'dark', label: 'Oscuro' },
+        { value: 'system', label: 'System', labelKey: 'theme.schemes.system' },
+        { value: 'light', label: 'Light', labelKey: 'theme.schemes.light' },
+        { value: 'dark', label: 'Dark', labelKey: 'theme.schemes.dark' },
       ],
-      persist: false,
+      // Light/dark is the user's own preference, never a system-wide setting.
+      scope: 'device',
     },
     {
       key: 'theme.primary',
       module: 'theme',
       type: 'color',
       default: primary,
-      label: 'Color principal',
-      description: 'Sustituye el color principal del tema. Vacío = el del tema.',
+      label: 'Primary color',
+      labelKey: 'theme.options.primary',
+      description: "Overrides the theme's primary color. Empty = the theme's own.",
+      descriptionKey: 'theme.options.primaryDescription',
+      scope,
     },
     {
       key: 'theme.surface',
       module: 'theme',
       type: 'select',
       default: surface,
-      label: 'Superficie',
-      description: 'Gama de grises de fondos, bordes y textos. Vacío = la del tema.',
+      label: 'Surface',
+      labelKey: 'theme.options.surface',
+      description: "Greys for backgrounds, borders and text. Empty = the theme's own.",
+      descriptionKey: 'theme.options.surfaceDescription',
       choices: [
-        { value: '', label: 'La del tema' },
-        ...Object.entries(SURFACE_PALETTES).map(([value, { label }]) => ({ value, label })),
+        { value: '', label: "The theme's own", labelKey: 'theme.surfaces.theme' },
+        ...Object.entries(SURFACE_PALETTES).map(([value, { label }]) => ({
+          value,
+          label,
+          labelKey: `theme.surfaces.${value}`,
+        })),
       ],
+      scope,
     },
   ];
 
@@ -214,10 +263,12 @@ export function withTheme(config: ShkThemeModuleConfig = {}): ShkFeature {
       const configService = inject(ShkConfigService);
       const nonce = inject(CSP_NONCE, { optional: true });
 
-      // Custom themes + surface palettes, as one stylesheet.
+      // Theme packs + surface palettes, as one stylesheet. Generated at runtime
+      // so `theme.name` does not depend on importing `themes/*.css`.
       const css = [
+        defaultDarkPrimaryCss(),
         surfaceCss(SURFACE_ATTRIBUTE),
-        ...custom.map(([name, theme]) => customThemeCss(name, theme, resolved.attribute)),
+        ...generated.map((preset) => customThemeCss(preset.name, preset, resolved.attribute)),
       ].join('\n');
       let style = doc.head?.querySelector<HTMLStyleElement>('style[data-shk-themes]');
       if (!style && doc.head) {
@@ -229,36 +280,94 @@ export function withTheme(config: ShkThemeModuleConfig = {}): ShkFeature {
       }
       if (style) style.textContent = css;
 
-      configService.bind('theme.name', {
-        value: themeService.theme,
-        set: (name: string) => themeService.setTheme(name),
-      });
-      configService.bind('theme.scheme', {
-        value: themeService.scheme,
-        set: (scheme: ShkConfigValues['theme.scheme']) => themeService.setScheme(scheme),
-      });
+      // Stylesheet of the primary override (an inline style cannot have a dark
+      // variant, so it is a rule with an attribute selector).
+      let primaryStyle = doc.head?.querySelector<HTMLStyleElement>('style[data-shk-primary-css]');
+      if (!primaryStyle && doc.head) {
+        primaryStyle = doc.createElement('style');
+        primaryStyle.setAttribute('data-shk-primary-css', '');
+        if (nonce) primaryStyle.setAttribute('nonce', nonce);
+        doc.head.appendChild(primaryStyle);
+      }
 
-      // Runtime primary color: inline custom properties on <html> win over any theme.
+      migrateLegacyTheme(doc, configService, resolved);
+
+      // The registry owns the value; the service only applies it.
+      configService.apply('theme.name', (name) =>
+        themeService.setTheme(name as string),
+      );
+      configService.apply('theme.scheme', (scheme) =>
+        themeService.setScheme(scheme as ShkColorScheme),
+      );
+
       const root = doc.documentElement;
-      effect(() => {
-        const color = configService.get('theme.primary')();
-        if (color) {
-          for (const [prop, value] of Object.entries(primaryScale(color))) {
-            root.style.setProperty(prop, value);
-          }
-        } else {
-          for (const prop of PRIMARY_VARS) root.style.removeProperty(prop);
-        }
+      configService.apply('theme.primary', (color) => {
+        if (primaryStyle) primaryStyle.textContent = color ? primaryOverrideCss(color as string, PRIMARY_ATTRIBUTE) : '';
+        if (color) root.setAttribute(PRIMARY_ATTRIBUTE, '');
+        else root.removeAttribute(PRIMARY_ATTRIBUTE);
       });
 
       // Runtime surface palette: an attribute selector, so light and dark both apply.
-      effect(() => {
-        const palette = configService.get('theme.surface')();
-        if (palette) root.setAttribute(SURFACE_ATTRIBUTE, palette);
+      configService.apply('theme.surface', (palette) => {
+        if (palette) root.setAttribute(SURFACE_ATTRIBUTE, palette as string);
         else root.removeAttribute(SURFACE_ATTRIBUTE);
       });
     }),
   ]);
+}
+
+/**
+ * Reads the pre-2.1 `shk-theme`/`shk-scheme` keys once and moves them into the
+ * registry, so existing users keep their theme after upgrading.
+ */
+function migrateLegacyTheme(
+  doc: Document,
+  configService: ShkConfigService,
+  resolved: typeof DEFAULT_SHK_THEME_CONFIG,
+): void {
+  const storage = doc.defaultView?.localStorage;
+  if (!storage) return;
+
+  const legacyTheme = readItem(storage, resolved.storageKey);
+  const legacyScheme = readItem(storage, resolved.schemeStorageKey);
+
+  if (
+    legacyTheme &&
+    !RETIRED_THEMES.includes(legacyTheme) &&
+    configService.value('theme.name') === resolved.defaultTheme
+  ) {
+    try {
+      configService.set('theme.name', legacyTheme);
+    } catch {
+      // A theme that no longer exists: keep the default.
+    }
+  }
+
+  if (
+    (legacyScheme === 'light' || legacyScheme === 'dark' || legacyScheme === 'system') &&
+    configService.value('theme.scheme') === resolved.defaultScheme
+  ) {
+    configService.set('theme.scheme', legacyScheme);
+  }
+
+  removeItem(storage, resolved.storageKey);
+  removeItem(storage, resolved.schemeStorageKey);
+}
+
+function readItem(storage: Storage, key: string): string | null {
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function removeItem(storage: Storage, key: string): void {
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Storage can be blocked; the migration is simply skipped next time.
+  }
 }
 
 /** Registers app-defined options in the same registry (`app.pageSize`, …). */
@@ -268,7 +377,7 @@ export function withOptions(options: readonly ShkOptionDef[]): ShkFeature {
 
 /**
  * Persists changed options in localStorage so they survive reloads.
- * Options with `persist: false` are skipped (the theme service stores its own).
+ * Options with `persist: false` are skipped.
  */
 export function withPersistence(config: { storageKey?: string } = {}): ShkFeature {
   return {
@@ -279,4 +388,32 @@ export function withPersistence(config: { storageKey?: string } = {}): ShkFeatur
       },
     ],
   };
+}
+
+/**
+ * Enables the shared layer: the system-wide values an admin screen edits.
+ *
+ * ```ts
+ * provideShk(withSharedConfig({ provide: SHK_CONFIG_STORE, useClass: ApiConfigStore }))
+ * ```
+ */
+export function withSharedConfig(store: ShkConfigStore | Provider): ShkFeature {
+  const provider: Provider =
+    typeof store === 'object' && store !== null && 'provide' in store
+      ? (store as Provider)
+      : { provide: SHK_CONFIG_STORE, useValue: store as ShkConfigStore };
+  return { ɵproviders: [provider] };
+}
+
+/**
+ * Explicit label translations for the library's own texts (theme names, option
+ * labels…). Transloco is used automatically when it is configured; this is for
+ * apps that use another i18n system. Untranslated labels fall back to English.
+ *
+ * ```ts
+ * withLabels({ 'theme.presets.ocean': 'Océano', 'theme.options.name': 'Tema' })
+ * ```
+ */
+export function withLabels(labels: Readonly<Record<string, string>>): ShkFeature {
+  return { ɵproviders: [{ provide: SHK_LABEL_OVERRIDES, useValue: labels }] };
 }
