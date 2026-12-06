@@ -55,6 +55,33 @@ describe('primaryScaleDark', () => {
   });
 });
 
+describe('BUILT_IN_PRESETS', () => {
+  it('ships the corporate pack with its hand-tuned scales', () => {
+    const corporate = BUILT_IN_PRESETS.find((preset) => preset.name === 'corporative');
+
+    expect(corporate).toBeDefined();
+    expect(corporate!.label).toBe('Corporative');
+    expect(corporate!.labelKey).toBe('theme.presets.corporative');
+    expect(corporate!.primary).toBe('#2a3f8b');
+    expect(corporate!.surface).toBe('slate');
+    expect(corporate!.vars?.['--shk-primary-600']).toBe('#2a3f8b');
+    expect(corporate!.darkVars?.['--shk-primary-600']).toBe('#4a6ad4');
+  });
+
+  it('generates the corporate CSS with both scales', () => {
+    const corporate = BUILT_IN_PRESETS.find((preset) => preset.name === 'corporative')!;
+    const css = customThemeCss('corporative', corporate, 'data-shk-theme');
+
+    expect(css).toContain("[data-shk-theme='corporative'] {");
+    expect(css).toContain("html.dark[data-shk-theme='corporative'] {");
+    expect(css).toContain('--shk-primary-600: #2a3f8b;');
+    expect(css).toContain('--shk-primary-600: #4a6ad4;');
+    // Slate surfaces in light mode and the reversed scale in dark mode.
+    expect(css).toContain('--shk-surface-50: #f8fafc;');
+    expect(css).toContain('--shk-surface-50: #0f172a;');
+  });
+});
+
 describe('customThemeCss', () => {
   it('emits a light rule and its dark counterpart', () => {
     const ocean = BUILT_IN_PRESETS.find((preset) => preset.name === 'ocean');

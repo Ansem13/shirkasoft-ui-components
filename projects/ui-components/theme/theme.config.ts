@@ -31,7 +31,13 @@ export interface ShkThemeConfig {
 
 export type ResolvedShkThemeConfig = Required<ShkThemeConfig>;
 
-export const SHK_THEMES: readonly ShkThemeName[] = ['default', 'ocean', 'violet', 'sunset'];
+export const SHK_THEMES: readonly ShkThemeName[] = [
+  'default',
+  'ocean',
+  'violet',
+  'sunset',
+  'corporative',
+];
 
 export const DEFAULT_SHK_THEME_CONFIG: ResolvedShkThemeConfig = {
   defaultTheme: 'default',

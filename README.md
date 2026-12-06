@@ -166,21 +166,23 @@ The theme is based on `--shk-*` CSS variables. To customize colors, override the
 
 ### Built-in color themes
 
-The default (emerald) palette lives in `theme.css`. Three extra packs are shipped as
+The default (emerald) palette lives in `theme.css`. Four extra packs are shipped as
 separate files scoped by a `data-shk-theme` attribute:
 
-| Theme     | Import                                                    | Attribute                        |
-| --------- | --------------------------------------------------------- | -------------------------------- |
-| `default` | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
-| `ocean`   | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
-| `violet`  | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
-| `sunset`  | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
+| Theme         | Import                                                    | Attribute                        |
+| ------------- | --------------------------------------------------------- | -------------------------------- |
+| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
+| `ocean`       | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
+| `violet`      | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
+| `sunset`      | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
+| `corporative` | `shirkasoft-ui-components/themes/corporative.css`         | `data-shk-theme="corporative"`   |
 
 ```css
 @import 'shirkasoft-ui-components/theme.css';
 @import 'shirkasoft-ui-components/themes/ocean.css';
 @import 'shirkasoft-ui-components/themes/violet.css';
 @import 'shirkasoft-ui-components/themes/sunset.css';
+@import 'shirkasoft-ui-components/themes/corporative.css';
 ```
 
 ```html

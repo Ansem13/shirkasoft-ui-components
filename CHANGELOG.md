@@ -10,6 +10,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [2.1.1] — 2026-12-06
 
+### Added
+
+- **`corporative` theme pack.** The corporate navy (`#2a3f8b`) with slate
+  surfaces joins the built-in packs (`default`, `ocean`, `violet`, `sunset`).
+  Its light and dark scales are pinned by hand, so `theme.name:
+  'corporative'` looks the same in both modes. It is also shipped as a static
+  file (`shirkasoft-ui-components/themes/corporative.css`).
+
 ### Fixed
 
 - **`ShkLabels` now reacts to translations that load after startup.** The
