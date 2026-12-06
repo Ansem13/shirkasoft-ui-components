@@ -408,8 +408,9 @@ another admin. `configRevision(values)` (`sha256(canonical_json(values))`, first
 
 The library's own texts — option names, descriptions, theme pack names, color
 names, surface palettes — are translated through **Transloco** when it is
-configured (they follow `langChanges$` without a reload), then through
-`withLabels()` overrides, and finally fall back to **English**. The keys are
+configured (they follow the active language and its translation load, without
+a reload), then through `withLabels()` overrides, and finally fall back to
+**English**. The keys are
 `theme.options.*`, `theme.schemes.*`, `theme.surfaces.*`, `theme.presets.*`,
 `theme.colors.*` and `theme.picker.*`.
 

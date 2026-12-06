@@ -24,8 +24,15 @@ export class ShkLabels {
 
   constructor() {
     if (!this.transloco) return;
-    this.transloco.langChanges$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.revision.update((value) => value + 1);
+
+    // The active language changes before its translation file is loaded, so
+    // both events bump the revision: the first paints the English fallback,
+    // the second the real translation.
+    this.transloco.langChanges$.pipe(takeUntilDestroyed()).subscribe(() => this.bump());
+
+    this.transloco.selectTranslation().pipe(takeUntilDestroyed()).subscribe({
+      next: () => this.bump(),
+      error: () => this.bump(),
     });
   }
 
@@ -50,6 +57,11 @@ export class ShkLabels {
     } catch {
       return fallback;
     }
+  }
+
+  /** Forces every signal that read `get()` to recompute. */
+  private bump(): void {
+    this.revision.update((value) => value + 1);
   }
 
   /** Transloco is an optional peer: a missing provider must not break the app. */

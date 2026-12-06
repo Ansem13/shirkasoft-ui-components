@@ -8,6 +8,20 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] — 2026-12-06
+
+### Fixed
+
+- **`ShkLabels` now reacts to translations that load after startup.** The
+  service only bumped its revision on `langChanges$`, which fires *before* the
+  translation file is loaded, so theme packs and option names kept their
+  English fallback until something else forced a re-render. It now also
+  listens to `selectTranslation()` and recomputes as soon as the translation
+  arrives (and on every later language change).
+- **Showcase dark-mode toggle.** The header button now writes `theme.scheme`
+  through `ShkConfigService` instead of only applying it, so the choice is
+  stored and survives a preset change and a page reload.
+
 ## [2.1.0] — 2026-12-06
 
 Configuration layers, theme packs as data and a runtime dark palette.
