@@ -1,4 +1,4 @@
-# Shirkasoft UI Components — Showcase y notas de la versión 2.0
+# Shirkasoft UI Components — Showcase y notas de la versión 2.1
 
 Este repositorio contiene el **showcase desplegado** de
 [Shirkasoft UI Components](https://www.npmjs.com/package/shirkasoft-ui-components):
@@ -19,6 +19,52 @@ la aplicación Angular que sirve de documentación viva de la librería.
 
 > Las versiones `1.13.16`–`1.13.18` y `1.14.0` se publicaron por error de
 > numeración y están obsoletas: la línea 1.x continúa en `1.4.0` (`@ng21`).
+
+---
+
+## Novedades de la 2.1
+
+### Configuración en capas
+
+- Cada opción se lee de cuatro sitios, en este orden: **`draft`** (la
+  previsualización de una pantalla de administración), **`device`** (la
+  preferencia del usuario, en `localStorage`), **`shared`** (el valor del
+  sistema, normalmente el backend) y el **valor por defecto**.
+- `set()` escribe en la capa del `scope` de la opción (`device` por defecto) o
+  en el borrador mientras hay una previsualización. `ShkOptionEntry.source`
+  indica de dónde viene el valor actual.
+- **`ShkConfigSync` + `ShkConfigStore`**: `load()`, `preview()`, `save()`,
+  `discard()`, con `isDirty`, `status`, `revision` y conflicto mediante
+  `ShkConfigConflictError`. `configRevision()` calcula la misma revisión que
+  usa la librería (`sha256` del JSON canónico).
+- `provideShk()` ya persiste por defecto en `shk-config`;
+  `withPersistence({ storageKey })` solo cambia la clave.
+
+### Temas
+
+- **Los packs son datos** (`vars` + `darkVars`) y el CSS se genera en runtime:
+  `theme.name` funciona sin importar `themes/*.css` (que se siguen publicando
+  para quien prefiera el import estático).
+- **Escala oscura para cualquier primario**: cada tema, incluidos los
+  personalizados, tiene su variante oscura; el botón conserva el color de marca
+  y el texto blanco sigue siendo legible.
+- **`theme.surface`** (`slate`, `gray`, `zinc`, `neutral`, `stone`) cambia los
+  grises de fondos, bordes y texto, también en modo oscuro.
+- El override de `theme.primary` pasa a ser una hoja de estilos generada, así
+  que tiene variante oscura y gana a los packs.
+
+### Picker y traducciones
+
+- **`shk-theme-picker [inline]`** incrusta el personalizador en una página
+  (sin botón ni popover), en el orden presets → primario → superficie.
+- Los textos de la librería (opciones, packs, colores y superficies) se
+  traducen con Transloco y, si no hay traducción, se muestran en inglés;
+  `withLabels()` cubre las apps que no usan Transloco.
+
+### Correcciones
+
+- **Tabla**: cambiar las filas por página vuelve a trocear la página y ajusta
+  la página actual, en lugar de mantener el corte anterior o saltarse filas.
 
 ---
 
@@ -136,12 +182,19 @@ pnpm add shirkasoft-ui-components
 ```
 
 ```typescript
-import { provideShkTheme } from 'shirkasoft-ui-components/theme';
+import { provideShk, withTheme } from 'shirkasoft-ui-components/config';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideShkTheme({ defaultTheme: 'ocean', defaultScheme: 'system' })],
+  providers: [
+    // Persiste en localStorage (`shk-config`) por defecto.
+    provideShk(withTheme({ defaultTheme: 'ocean', defaultScheme: 'system' })),
+  ],
 };
 ```
+
+> `provideShkTheme()` (entrada `shirkasoft-ui-components/theme`) sigue
+> funcionando, pero desde la 2.1 no persiste: el registro de configuración es el
+> dueño del valor.
 
 ```typescript
 import { ButtonComponent } from 'shirkasoft-ui-components/button';
