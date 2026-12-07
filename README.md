@@ -99,8 +99,9 @@ la aplicación Angular que sirve de documentación viva de la librería.
 
 ### Temas
 
-- **Cuatro temas**: `default` (esmeralda), `ocean`, `violet` y `sunset`.
-  Se ha retirado el tema `rose` para reservar el rojo a los estados de peligro.
+- **Cinco temas**: `default` (esmeralda), `ocean`, `violet`, `sunset` y
+  `corporative` (azul corporativo con superficies slate). Se ha retirado el
+  tema `rose` para reservar el rojo a los estados de peligro.
 - **`ShkThemeService` + `provideShkTheme()`** en la entrada
   `shirkasoft-ui-components/theme`: persiste únicamente el nombre del tema
   (`shk-theme`) y el esquema (`shk-scheme`) en `localStorage`; los colores son
