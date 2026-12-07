@@ -314,10 +314,10 @@ export const appConfig: ApplicationConfig = {
       withTheme({
         defaultTheme: 'indigo',
         defaultScheme: 'system',
-        themes: { indigo: { primary: '#4f46e5', label: 'Índigo' }, marca: '#0f766e' },
+        themes: { indigo: { primary: '#4f46e5', label: 'Indigo' }, brand: '#0f766e' },
       }),
-      withOptions([{ key: 'app.pageSize', module: 'app', type: 'number', default: 20, label: 'Filas' }]),
-      withLabels({ 'theme.presets.indigo': 'Índigo' }), // optional, for non-Transloco apps
+      withOptions([{ key: 'app.pageSize', module: 'app', type: 'number', default: 20, label: 'Rows' }]),
+      withLabels({ 'theme.presets.indigo': 'Indigo' }), // optional, for non-Transloco apps
     ),
   ],
 };
@@ -427,6 +427,7 @@ a reload), then through `withLabels()` overrides, and finally fall back to
 `theme.colors.*` and `theme.picker.*`.
 
 ```typescript
+// A Spanish translation, for an app that does not use Transloco.
 withLabels({
   'theme.presets.ocean': 'Océano',
   'theme.options.name': 'Tema',
@@ -445,7 +446,7 @@ over the generated dark scale:
 ```typescript
 withTheme({
   themes: {
-    marca: {
+    brand: {
       primary: '#0f766e',                       // --shk-primary-600 + derived scale
       surface: 'stone',                         // neutral palette
       darkVars: { '--shk-surface-900': '#0b1120' },
@@ -485,7 +486,7 @@ import { ThemePickerComponent } from 'shirkasoft-ui-components/theme-picker';
 
 <!-- Custom colors / labels -->
 <shk-theme-picker
-  [primaryColors]="[{ color: '#0f766e', label: 'Marca' }, { color: '#2563eb', label: 'Azul' }]"
+  [primaryColors]="[{ color: '#0f766e', label: 'Brand' }, { color: '#2563eb', label: 'Blue' }]"
   [showPresets]="false"
   triggerLabel="Customize theme"
 />
@@ -1019,14 +1020,14 @@ i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.select
 
 ```typescript
 rowValidations: Record<string, RowValidation> = {
-  valor_factura: {
-    condition: (value, row) => !row.factura_id || value == null || Number(value) <= 0,
+  invoice_total: {
+    condition: (value, row) => !row.invoice_id || value == null || Number(value) <= 0,
     severity: 'critical',
-    message: 'items.validation.valorFactura',                    // i18n key (Transloco)
-    messageParams: (value, row) => ({ invoice: row.factura_id ?? '—' }),
+    message: 'items.validation.invoiceTotal',                    // i18n key (Transloco)
+    messageParams: (value, row) => ({ invoice: row.invoice_id ?? '—' }),
   },
-  documentos: { condition: (value) => !value?.trim(), severity: 'moderate', message: 'items.validation.documentos' },
-  peso_bruto:  { condition: (value, row) => Number(value) > Number(row.peso_neto), severity: 'low' },
+  documents:    { condition: (value) => !value?.trim(), severity: 'moderate', message: 'items.validation.documents' },
+  gross_weight: { condition: (value, row) => Number(value) > Number(row.net_weight), severity: 'low' },
 };
 ```
 
@@ -1042,7 +1043,7 @@ rowValidations: Record<string, RowValidation> = {
 table = viewChild.required(TableComponent);
 
 this.modalSrv.open({
-  title: 'Nuevo usuario',
+  title: 'New user',
   component: NewUserFormComponent, // submitSuccess.emit(this.form.getRawValue())
   onAccept: (payload) => {
     const issues = this.table().validateRow(payload); // [{ field, severity, message }]
@@ -1369,6 +1370,9 @@ interface SidebarGroup {
 | `expandTooltip`   | `string`                    | `'Expandir'`                                  |
 | `collapseTooltip` | `string`                    | `'Colapsar'`                                  |
 
+> Both tooltips default to Spanish for backwards compatibility; pass your own
+> translated texts.
+
 | Output      | Type          |
 | ----------- | ------------- |
 | `itemClick` | `SidebarItem` |
@@ -1448,6 +1452,9 @@ interface RailSidebarItem {
 | `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
 | `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
+> The menu labels default to Spanish for backwards compatibility; pass your own
+> translated texts.
+
 The mobile hamburger uses `z-index: var(--shk-rail-hamburger-z, 1)`, enough to sit
 above the rail's own content without covering your app's fixed layers. If a positioned
 sibling covers it, raise it: `shk-rail-sidebar { --shk-rail-hamburger-z: 20; }`.
@@ -1498,8 +1505,8 @@ Placeholder block shown while content is loading. Rectangular or circular, with 
 Small label used to highlight a value, status or category.
 
 ```html
-<shk-tag value="Activo" severity="success" [rounded]="true" />
-<shk-tag value="Precio" severity="contrast" icon="dollar-sign" />
+<shk-tag value="Active" severity="success" [rounded]="true" />
+<shk-tag value="Price" severity="contrast" icon="dollar-sign" />
 ```
 
 ```typescript
@@ -1523,9 +1530,9 @@ Generic button with severity variants, lucide icons, sizes and a loading state. 
 
 ```html
 <shk-button label="Add" icon="plus" (onClick)="create()" />
-<shk-button label="Eliminar" severity="danger" [outlined]="true" />
-<shk-button [label]="loading() ? 'Cargando…' : 'Guardar'" [loading]="loading()" />
-<shk-button icon="search" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
+<shk-button label="Delete" severity="danger" [outlined]="true" />
+<shk-button [label]="loading() ? 'Loading…' : 'Save'" [loading]="loading()" />
+<shk-button icon="search" severity="secondary" [rounded]="true" ariaLabel="Search" />
 ```
 
 ```typescript
@@ -1600,11 +1607,11 @@ SVG radial knob with pointer drag and keyboard (arrow keys) support. Implements
 A set of reusable loading indicators: spinner, indeterminate/determinate bar, dots and overlay.
 
 ```html
-<shk-loading-spinner [size]="'2.5rem'" [thickness]="4" label="Cargando…" />
+<shk-loading-spinner [size]="'2.5rem'" [thickness]="4" label="Loading…" />
 <shk-loading-bar [indeterminate]="true" height="0.5rem" />
 <shk-loading-bar [indeterminate]="false" [progress]="progress()" />
-<shk-loading-dots [count]="5" label="Enviando…" />
-<shk-loading-overlay [visible]="loading" message="Cargando datos…" [backdrop]="'light'">
+<shk-loading-dots [count]="5" label="Sending…" />
+<shk-loading-overlay [visible]="loading" message="Loading data…" [backdrop]="'light'">
   <!-- content to cover -->
 </shk-loading-overlay>
 ```
