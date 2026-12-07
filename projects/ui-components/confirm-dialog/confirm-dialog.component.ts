@@ -1,7 +1,8 @@
-import { Component, ChangeDetectionStrategy, input, output, signal, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, input, output, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ShkIconDirective, LucideTriangleAlert } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
  * Shirkasoft UI Components.
@@ -54,22 +55,40 @@ import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 export class ConfirmDialogComponent implements OnDestroy {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideTriangleAlert);
 
-  /** Title shown in the dialog header. */
-  title = input<string>('Confirmar acción');
-  /** Message body of the dialog. */
-  message = input<string>('¿Está seguro de realizar esta acción?');
-  /** Label of the confirm button. */
-  confirmLabel = input<string>('Confirmar');
-  /** Label of the cancel button. */
-  cancelLabel = input<string>('Cancelar');
+  private readonly labels = inject(ShkLabels);
+
+  /** Title shown in the dialog header. Defaults to the translated label. */
+  title = input<string | undefined>(undefined);
+  /** Message body of the dialog. Defaults to the translated label. */
+  message = input<string | undefined>(undefined);
+  /** Label of the confirm button. Defaults to the translated label. */
+  confirmLabel = input<string | undefined>(undefined);
+  /** Label of the cancel button. Defaults to the translated label. */
+  cancelLabel = input<string | undefined>(undefined);
   /** Text shown on the confirm button while `loading` is true. */
-  loadingText = input<string>('Procesando…');
+  loadingText = input<string | undefined>(undefined);
   /** Visual style: 'danger', 'info' or 'warning'. */
   type = input<'danger' | 'info' | 'warning'>('danger');
   /** Shows a spinner and disables the confirm button. */
   loading = input<boolean>(false);
   /** Whether the cancel button is shown. */
   showCancel = input<boolean>(true);
+
+  protected readonly titleText = computed(
+    () => this.title() ?? this.labels.get('ui.confirmDialog.title', 'Confirm action'),
+  );
+  protected readonly messageText = computed(
+    () => this.message() ?? this.labels.get('ui.confirmDialog.message', 'Are you sure you want to continue?'),
+  );
+  protected readonly confirmText = computed(
+    () => this.confirmLabel() ?? this.labels.get('ui.confirmDialog.confirm', 'Confirm'),
+  );
+  protected readonly cancelText = computed(
+    () => this.cancelLabel() ?? this.labels.get('ui.confirmDialog.cancel', 'Cancel'),
+  );
+  protected readonly loadingLabel = computed(
+    () => this.loadingText() ?? this.labels.get('ui.confirmDialog.loading', 'Processing…'),
+  );
 
   /** Controls dialog visibility. */
   visible = signal<boolean>(false);

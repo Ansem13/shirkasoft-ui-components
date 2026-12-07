@@ -11,8 +11,8 @@
             <button
               type="button"
               (click)="back.emit()"
-              [attr.aria-label]="backTooltip()"
-              [attr.title]="backTooltip()"
+              [attr.aria-label]="backText()"
+              [attr.title]="backText()"
               class="shk-wizard-icon-btn shrink-0"
             >
               <svg [shkIcon]="getIcon('arrow-left')" class="w-4 h-4"></svg>
@@ -100,7 +100,7 @@
         </div>
       } @else {
         <p class="text-sm _shk-text-surface-400">
-          No hay contenido definido para el paso «{{ steps()[currentIndex()].label }}».
+          {{ emptyStepText() }}
         </p>
       }
     }
@@ -114,7 +114,7 @@
       <div class="w-full px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-end gap-3">
         @if (showStepCounter()) {
           <span class="text-sm _shk-text-surface-500 mr-auto">
-            {{ stepCounterPrefix() }} {{ currentIndex() + 1 }} / {{ steps().length }}
+            {{ stepText() }} {{ currentIndex() + 1 }} / {{ steps().length }}
           </span>
         }
 
@@ -124,13 +124,13 @@
               @if (cancelIcon()) {
                 <svg [shkIcon]="getIcon(cancelIcon())" class="w-4 h-4"></svg>
               }
-              {{ cancelLabel() }}
+              {{ cancelText() }}
             </button>
           }
         } @else {
           <button type="button" (click)="onPrev()" class="shk-wizard-btn-secondary">
             <svg [shkIcon]="getIcon(prevIcon())" class="w-4 h-4"></svg>
-            {{ prevLabel() }}
+            {{ prevText() }}
           </button>
         }
 

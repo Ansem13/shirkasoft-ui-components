@@ -5,11 +5,13 @@ import {
   ChangeDetectionStrategy,
   computed,
   contentChildren,
+  inject,
   input,
   model,
   output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideChevronRight } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
@@ -172,6 +174,8 @@ let wizardCounter = 0;
 export class WizardComponent {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronRight);
 
+  private readonly labels = inject(ShkLabels);
+
   /** Steps definition shown in the stepper and used to resolve step content. */
   steps = input<WizardStep[]>([]);
   /** Active step id. Two-way bindable with [(currentStep)]. Null resolves to the first step. */
@@ -184,7 +188,7 @@ export class WizardComponent {
   headerSubtitle = input<string>('');
   /** Shows the round back button in the header. */
   showBackButton = input<boolean>(true);
-  backTooltip = input<string>('Atrás');
+  backTooltip = input<string | undefined>(undefined);
   /** Optional icon (name or `IconNode` data) shown before the title. */
   headerIcon = input<string>('');
 
@@ -198,19 +202,19 @@ export class WizardComponent {
   showFooter = input<boolean>(true);
   /** Shows a "Paso X / N" counter on the left of the footer. */
   showStepCounter = input<boolean>(false);
-  stepCounterPrefix = input<string>('Paso');
+  stepCounterPrefix = input<string | undefined>(undefined);
   /** Shows the Cancel button on the first step (instead of a back button). */
   showCancel = input<boolean>(true);
   /** Auto-advances to the next step on the primary button when it is not the last step. */
   advanceOnNext = input<boolean>(true);
 
-  prevLabel = input<string>('Atrás');
+  prevLabel = input<string | undefined>(undefined);
   prevIcon = input<string>('chevron-left');
-  cancelLabel = input<string>('Cancelar');
+  cancelLabel = input<string | undefined>(undefined);
   cancelIcon = input<string>('x');
-  nextLabel = input<string>('Continuar');
+  nextLabel = input<string | undefined>(undefined);
   nextIcon = input<string>('chevron-right');
-  finishLabel = input<string>('Finalizar');
+  finishLabel = input<string | undefined>(undefined);
   finishIcon = input<string>('check');
 
   /** Overrides the primary footer button label for every step. */
@@ -242,11 +246,37 @@ export class WizardComponent {
   isFirstStep = computed(() => this.currentIndex() === 0);
   isLastStep = computed(() => this.currentIndex() === this.steps().length - 1);
 
+  // ---------- Resolved labels (input override → translation key → English) ----------
+  protected readonly backText = computed(
+    () => this.backTooltip() ?? this.labels.get('ui.wizard.back', 'Back'),
+  );
+  protected readonly stepText = computed(
+    () => this.stepCounterPrefix() ?? this.labels.get('ui.wizard.step', 'Step'),
+  );
+  protected readonly prevText = computed(
+    () => this.prevLabel() ?? this.labels.get('ui.wizard.prev', 'Back'),
+  );
+  protected readonly cancelText = computed(
+    () => this.cancelLabel() ?? this.labels.get('ui.wizard.cancel', 'Cancel'),
+  );
+  protected readonly nextText = computed(
+    () => this.nextLabel() ?? this.labels.get('ui.wizard.next', 'Continue'),
+  );
+  protected readonly finishText = computed(
+    () => this.finishLabel() ?? this.labels.get('ui.wizard.finish', 'Finish'),
+  );
+  /** Placeholder shown when the active step declares no content template. */
+  protected readonly emptyStepText = computed(() =>
+    this.labels.get('ui.wizard.emptyStep', 'No content defined for step "{{step}}".', {
+      step: this.currentStepObj()?.label ?? '',
+    }),
+  );
+
   primaryActionLabel = computed(() => {
     if (this.primaryLabel()) return this.primaryLabel()!;
     const step = this.currentStepObj();
     if (step?.primaryLabel) return step.primaryLabel;
-    return this.isLastStep() ? this.finishLabel() : this.nextLabel();
+    return this.isLastStep() ? this.finishText() : this.nextText();
   });
 
   primaryActionIcon = computed(() => {

@@ -22,6 +22,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ModalService, ModalConfig } from './modal.service';
 import { NotificationService } from 'shirkasoft-ui-components/notification';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
  * Shirkasoft UI Components.
@@ -113,6 +114,7 @@ export class ModalComponent {
   private destroyRef = inject(DestroyRef);
   private modalSrv = inject(ModalService);
   private transloco = inject(TranslocoService);
+  private labels = inject(ShkLabels);
   private cdr = inject(ChangeDetectorRef);
 
   /** Reference where the dynamic content is rendered. */
@@ -147,10 +149,14 @@ export class ModalComponent {
   modalButtonsVisible = computed(() => this.currentConfig()?.showButtons ?? true);
   /** Whether the expand/fullscreen button is shown. */
   showExpandButton = computed(() => this.currentConfig()?.showExpandButton ?? false);
-  /** Resolved cancel button label. */
-  cancelLabel = computed(() => this.currentConfig()?.cancelLabel || 'Cancelar');
-  /** Resolved accept button label. */
-  acceptLabel = computed(() => this.currentConfig()?.acceptLabel || 'Aceptar');
+  /** Resolved cancel button label (config → `modal.cancel` → English). */
+  cancelLabel = computed(
+    () => this.currentConfig()?.cancelLabel || this.labels.get('ui.modal.cancel', 'Cancel'),
+  );
+  /** Resolved accept button label (config → `modal.accept` → English). */
+  acceptLabel = computed(
+    () => this.currentConfig()?.acceptLabel || this.labels.get('ui.modal.accept', 'Accept'),
+  );
 
   constructor() {
     effect(() => {

@@ -13,11 +13,11 @@
           <button
             type="button"
             (click)="addItem.emit()"
-            [attr.aria-label]="addItemTooltip()"
+            [attr.aria-label]="addTooltipText()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors"
           >
             <svg [shkIcon]="getIcon(addItemIcon())" class="w-3.5 h-3.5"></svg>
-            {{ addItemLabel() }}
+            {{ addText() }}
           </button>
         }
         @for (action of headerActions(); track $index) {
@@ -143,7 +143,7 @@
         <div class="w-16 h-16 mx-auto mb-4 _shk-bg-surface-100 rounded-full flex items-center justify-center">
           <svg [shkIcon]="getIcon(emptyIcon())" class="w-8 h-8 _shk-text-surface-400"></svg>
         </div>
-        <p class="text-sm _shk-text-surface-400">{{ emptyMessage() }}</p>
+        <p class="text-sm _shk-text-surface-400">{{ emptyText() }}</p>
       }
     </div>
   }
@@ -172,7 +172,7 @@
       @let subCount = (item.subItems?.length || 0);
       @if (item.subtitle || (showSubItemCount() && subCount > 0)) {
         <div class="text-xs _shk-text-surface-400 mt-1">
-          {{ item.subtitle || (subCount + ' ' + subItemCountLabel()) }}
+          {{ item.subtitle || (subCount + ' ' + countText()) }}
         </div>
       }
       @if (showDescription && item.description) {
@@ -228,9 +228,9 @@
               class="relative group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-lg transition-colors"
             >
               <svg [shkIcon]="getIcon('circle-plus')" class="w-3.5 h-3.5"></svg>
-              {{ addSubItemLabel() }}
+              {{ addSubText() }}
               <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
-                {{ addSubItemTooltip() }}
+                {{ addSubTooltipText() }}
               </span>
             </button>
           }
@@ -272,7 +272,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             @if (sub.optional) {
               <span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded _shk-bg-amber-soft _shk-text-amber-600 dark:[color:var(--shk-amber-400)]">
-                {{ sub.optionalLabel || optionalLabel() }}
+                {{ sub.optionalLabel || optionalText() }}
               </span>
             }
             <span class="font-medium _shk-text-surface-800 text-sm truncate">{{ sub.title }}</span>

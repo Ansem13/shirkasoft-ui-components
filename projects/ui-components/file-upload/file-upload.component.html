@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-2">
-  @if (label()) {
+  @if (labelText()) {
     <label class="text-sm font-medium _shk-text-surface-700">
-      {{ label() }}
+      {{ labelText() }}
     </label>
   }
 
@@ -29,7 +29,7 @@
       >
         <svg [shkIcon]="getIcon('upload')" class="w-8 h-8 _shk-icon-subtle"></svg>
         <span class="text-sm _shk-text-surface-700">
-          {{ fileUploadText() }}
+          {{ selectText() }}
         </span>
         @if (fileRecommendation()) {
           <span class="text-xs _shk-text-surface-400">
@@ -78,7 +78,7 @@
         (click)="changeFiles()"
         class="text-xs _shk-text-primary hover:[color:var(--shk-primary-700)] dark:[color:var(--shk-primary-400)] dark:hover:[color:var(--shk-primary-300)] underline cursor-pointer bg-transparent border-0"
       >
-        {{ changeFilesText() }}
+        {{ changeText() }}
       </button>
     }
   }

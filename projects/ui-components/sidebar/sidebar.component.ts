@@ -15,6 +15,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { LucideLayoutDashboard, ShkIconDirective, LucideMenu, LucideHouse, LucideWarehouse } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 export interface SidebarItem {
   id: string;
@@ -122,9 +123,19 @@ export class SidebarComponent {
   /** Optional transform applied to item labels (e.g. i18n). */
   labelPipe = input<(label: string) => string>((label: string) => label);
   /** Tooltip for the expand action. */
-  expandTooltip = input<string>('Expandir');
+  expandTooltip = input<string | undefined>(undefined);
   /** Tooltip for the collapse action. */
-  collapseTooltip = input<string>('Colapsar');
+  collapseTooltip = input<string | undefined>(undefined);
+
+  private readonly labels = inject(ShkLabels);
+
+  // ---------- Resolved labels (input override → translation key → English) ----------
+  protected readonly expandText = computed(
+    () => this.expandTooltip() ?? this.labels.get('ui.sidebar.expand', 'Expand'),
+  );
+  protected readonly collapseText = computed(
+    () => this.collapseTooltip() ?? this.labels.get('ui.sidebar.collapse', 'Collapse'),
+  );
 
   /** Collapsed state, bindable with [(collapsed)]. */
   collapsed = model<boolean>(false);

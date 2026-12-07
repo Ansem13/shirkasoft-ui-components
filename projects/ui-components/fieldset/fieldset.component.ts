@@ -1,5 +1,6 @@
-import { Component, input, model, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, model, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideChevronRight } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 
@@ -122,9 +123,19 @@ export class FieldsetComponent {
   /** CSS classes for the extra shadow styling of the panel. */
   hasShadow = input<boolean>(true);
   /** Accessible label for the expand action. */
-  expandLabel = input<string>('Expandir');
+  expandLabel = input<string | undefined>(undefined);
   /** Accessible label for the collapse action. */
-  collapseLabel = input<string>('Colapsar');
+  collapseLabel = input<string | undefined>(undefined);
+
+  private readonly labels = inject(ShkLabels);
+
+  // ---------- Resolved labels (input override → translation key → English) ----------
+  protected readonly expandText = computed(
+    () => this.expandLabel() ?? this.labels.get('ui.fieldset.expand', 'Expand'),
+  );
+  protected readonly collapseText = computed(
+    () => this.collapseLabel() ?? this.labels.get('ui.fieldset.collapse', 'Collapse'),
+  );
 
   /** Emits the new expanded state when toggled. */
   toggle = output<boolean>();

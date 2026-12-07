@@ -1,4 +1,5 @@
-import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
  * Shirkasoft UI Components.
@@ -17,7 +18,7 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
       [style]="{ height: height(), borderRadius: rounded() ? '9999px' : undefined }"
       role="progressbar"
       [attr.aria-valuenow]="indeterminate() ? undefined : progress()"
-      aria-label="Progreso"
+      [attr.aria-label]="ariaText()"
     >
       <div
         class="shk-loading-bar-fill"
@@ -66,6 +67,14 @@ export class LoadingBarComponent {
   color = input<string>('');
   /** Renders fully rounded ends. */
   rounded = input<boolean>(true);
+
+  private readonly labels = inject(ShkLabels);
+
+  /** Accessible name of the progress bar. Defaults to the translated "Progress". */
+  ariaLabel = input<string | undefined>(undefined);
+  protected readonly ariaText = computed(
+    () => this.ariaLabel() ?? this.labels.get('ui.loading.progress', 'Progress'),
+  );
 
   /** Fill width/style for the determinate mode, empty for indeterminate. */
   protected fillStyle = computed(() => {

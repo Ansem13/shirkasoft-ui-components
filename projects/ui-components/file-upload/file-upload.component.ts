@@ -10,7 +10,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoService } from '@jsverse/transloco';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -47,22 +47,22 @@ export interface ExistingFile {
 })
 export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
-  private transloco = inject(TranslocoService);
+  private readonly labels = inject(ShkLabels);
 
-  /** Main label of the uploader. */
-  label = input<string>('Cargar archivo');
+  /** Main label of the uploader. Defaults to the translated label. */
+  label = input<string | undefined>(undefined);
   /** Accepted MIME types/extensions (e.g. 'image/*', '.pdf'). */
   accept = input<string>('image/*');
   /** Maximum allowed size per file (bytes). */
   maxFileSize = input<number>(2 * 1024 * 1024);
   /** Maximum number of files (0 = unlimited). */
   maxFiles = input<number>(0);
-  /** Text of the file picker button. */
-  fileUploadText = input<string>('Seleccionar archivo');
+  /** Text of the file picker button. Defaults to the translated label. */
+  fileUploadText = input<string | undefined>(undefined);
   /** Helper text shown next to the label. */
   fileRecommendation = input<string>('');
-  /** Text shown when files are already loaded. */
-  changeFilesText = input<string>('Cambiar archivos');
+  /** Text shown when files are already loaded. Defaults to the translated label. */
+  changeFilesText = input<string | undefined>(undefined);
   /** Enables selecting more than one file at once. */
   multiple = input<boolean>(false);
   /** Files already stored by the parent (read-only; the component only emits events). */
@@ -95,6 +95,19 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   errorMessage = signal<string>('');
   /** Whether the user is dragging files over the zone. */
   isDragOver = signal<boolean>(false);
+
+  /** Main label, resolved from `ui.fileUpload.label` when the caller passes none. */
+  protected readonly labelText = computed(
+    () => this.label() ?? this.labels.get('ui.fileUpload.label', 'Upload file'),
+  );
+  /** Text of the picker button, resolved from `ui.fileUpload.select`. */
+  protected readonly selectText = computed(
+    () => this.fileUploadText() ?? this.labels.get('ui.fileUpload.select', 'Select file'),
+  );
+  /** Text shown once files are loaded, resolved from `ui.fileUpload.change`. */
+  protected readonly changeText = computed(
+    () => this.changeFilesText() ?? this.labels.get('ui.fileUpload.change', 'Change files'),
+  );
 
   /** Object URLs used for image previews. */
   private previewUrls = new Map<File, string>();
@@ -189,7 +202,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
       const currentCount = this.selectedFiles().length;
       const allowed = max - currentCount;
       if (validFiles.length > allowed) {
-        const errorMsg = this.transloco.translate('fileUpload.maxFiles', undefined, `Máximo ${max} archivos permitidos`);
+        const errorMsg = this.labels.get('ui.fileUpload.maxFiles', '{{count}} files maximum', { count: max });
         this.errorMessage.set(errorMsg);
         return;
       }
@@ -229,7 +242,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
       if (!valid) {
         return {
           type: 'type',
-          message: this.transloco.translate('fileUpload.invalidType', { accept: acceptStr }, `Tipo de archivo no válido. Formatos aceptados: ${acceptStr}`),
+          message: this.labels.get('ui.fileUpload.invalidType', 'Invalid file type. Accepted formats: {{accept}}', { accept: acceptStr }),
           file,
         };
       }
@@ -238,7 +251,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (this.maxFileSize() > 0 && file.size > this.maxFileSize()) {
       return {
         type: 'size',
-        message: this.transloco.translate('fileUpload.fileTooLarge', { size: this.formatFileSize(this.maxFileSize()) }, `El archivo excede el tamaño máximo de ${this.formatFileSize(this.maxFileSize())}`),
+        message: this.labels.get('ui.fileUpload.fileTooLarge', 'The file exceeds the maximum size of {{size}}', { size: this.formatFileSize(this.maxFileSize()) }),
         file,
       };
     }
@@ -251,7 +264,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (this.maxFileSize() > 0 && file.size > this.maxFileSize() * 0.9) {
       return {
         type: 'size',
-        message: this.transloco.translate('fileUpload.sizeWarning', { size: this.formatFileSize(this.maxFileSize()) }, `El archivo está cerca del límite de tamaño (${this.formatFileSize(this.maxFileSize())})`),
+        message: this.labels.get('ui.fileUpload.sizeWarning', 'The file is close to the size limit ({{size}})', { size: this.formatFileSize(this.maxFileSize()) }),
         file,
       };
     }

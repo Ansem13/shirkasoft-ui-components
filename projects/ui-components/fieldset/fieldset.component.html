@@ -63,7 +63,7 @@
       <button
         type="button"
         (click)="onToggle()"
-        [attr.aria-label]="collapsed() ? expandLabel() : collapseLabel()"
+        [attr.aria-label]="collapsed() ? expandText() : collapseText()"
         class="shk-fieldset-toggle shrink-0"
         [disabled]="!toggleable()"
       >
