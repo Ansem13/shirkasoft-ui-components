@@ -39,24 +39,36 @@ export class ShkLabels {
   /**
    * Translation of `key`, or `fallback` when there is none. Reads the language
    * signal, so it can be used inside `computed`.
+   *
+   * `params` interpolates `{{name}}` placeholders in the translation, in the
+   * explicit override and in the fallback, so a count or a step name works
+   * with or without Transloco.
    */
-  get(key: string | undefined, fallback: string): string {
+  get(key: string | undefined, fallback: string, params?: Record<string, unknown>): string {
     this.revision();
-    if (!key) return fallback;
+    if (!key) return this.interpolate(fallback, params);
 
     const override = this.overrides[key];
-    if (override) return override;
+    if (override) return this.interpolate(override, params);
 
     const transloco = this.transloco;
-    if (!transloco) return fallback;
+    if (!transloco) return this.interpolate(fallback, params);
 
     try {
-      const value = transloco.translate(key);
+      const value = transloco.translate(key, params);
       // Transloco returns the key (or an empty string) when it is missing.
-      return value && value !== key ? value : fallback;
+      return value && value !== key ? value : this.interpolate(fallback, params);
     } catch {
-      return fallback;
+      return this.interpolate(fallback, params);
     }
+  }
+
+  /** Fills `{{name}}` placeholders left in an override or an English fallback. */
+  private interpolate(template: string, params?: Record<string, unknown>): string {
+    if (!params) return template;
+    return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) =>
+      name in params ? String(params[name]) : match,
+    );
   }
 
   /** Forces every signal that read `get()` to recompute. */
