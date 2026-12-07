@@ -987,6 +987,46 @@
       "dates": "Fechas",
       "numbers": "Números y moneda",
       "theme": "Tema"
+    },
+    "options": {
+      "dates": {
+        "locale": "Idioma de las fechas",
+        "localeDescription": "Nombres de meses y días del calendario.",
+        "format": "Formato de fecha",
+        "formatDescription": "Cómo se escriben y muestran las fechas en campos y tablas.",
+        "formatAuto": "Automático (según el idioma)",
+        "displayStyle": "Fecha seleccionada",
+        "displayStyleDescription": "Cómo muestra el selector la fecha elegida.",
+        "displayStyleLong": "Larga (31 de diciembre de 2026)",
+        "displayStyleMedium": "Media (31 dic 2026)",
+        "displayStyleShort": "Corta (31/12/26)",
+        "displayStyleFormat": "Con el formato de fecha",
+        "hourFormat": "Formato de hora",
+        "hourFormat24": "24 horas (14:30)",
+        "hourFormat12": "12 horas (02:30 PM)",
+        "weekStart": "Primer día de la semana",
+        "weekStartAuto": "Según el idioma",
+        "weekStartMonday": "Lunes",
+        "weekStartSunday": "Domingo",
+        "weekStartSaturday": "Sábado"
+      },
+      "numbers": {
+        "locale": "Formato numérico",
+        "localeDescription": "Separadores de miles y decimales (1.234,56 o 1,234.56).",
+        "currency": "Moneda",
+        "currencyDescription": "Moneda por defecto para importes y columnas de moneda.",
+        "currencyUsd": "Dólar estadounidense (USD)",
+        "currencyEur": "Euro (EUR)",
+        "currencyCup": "Peso cubano (CUP)",
+        "currencyMxn": "Peso mexicano (MXN)",
+        "currencyGbp": "Libra esterlina (GBP)",
+        "currencyBrl": "Real brasileño (BRL)",
+        "currencySymbol": "Símbolo de moneda",
+        "currencySymbolDescription": "Vacío = el propio de la moneda ($, €…).",
+        "decimals": "Decimales",
+        "decimalsDescription": "Cifras decimales de los importes.",
+        "decimalsAuto": "Según la moneda (USD 2, JPY 0)"
+      }
     }
   }
 }
