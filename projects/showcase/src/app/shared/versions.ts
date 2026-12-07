@@ -25,8 +25,8 @@ export interface ShowcaseVersion {
 }
 
 export const SHOWCASE_VERSIONS: readonly ShowcaseVersion[] = [
-  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/', announcements: true, npmTag: '' },
-  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/', announcements: false, npmTag: 'ng21' },
+  { id: 'v2', label: 'v2.x', angular: 'Angular 22', path: '/', announcements: false, npmTag: '' },
+  { id: 'v1', label: 'v1.x', angular: 'Angular 21', path: '/v1/', announcements: true, npmTag: 'ng21' },
 ];
 
 /** Release line of the site built from this branch. */

@@ -61,7 +61,7 @@ interface Feature {
   template: `
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
       @if (showAnnouncements) {
-        <!-- 2.0 announcement strip -->
+        <!-- 1.5 announcement strip -->
         <div
           class="-mx-4 sm:-mx-6 -mt-4 sm:-mt-6 mb-2 px-4 py-2.5 _shk-bg-primary text-white flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center text-sm sm:text-base font-semibold"
         >
@@ -115,7 +115,7 @@ interface Feature {
         </div>
       </section>
 
-      <!-- 2.0 launch (only on the line being launched) -->
+      <!-- 1.5 launch (only on the line being launched) -->
       @if (showAnnouncements) {
       <section
         id="whats-new"
@@ -131,7 +131,7 @@ interface Feature {
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold _shk-bg-primary text-white"
             >
               <svg [shkIcon]="LucideSparkles" class="w-3.5 h-3.5" aria-hidden="true"></svg>
-              2.0
+              1.5
             </span>
             <span class="text-xs font-semibold uppercase tracking-widest _shk-text-primary">
               {{ 'home.launchBadge' | transloco }}
@@ -364,34 +364,29 @@ export class HomePage {
 
   whatsNew: Feature[] = [
     {
-      icon: LucideRocket,
-      title: 'home.whatsNewItems.angular22.title',
-      desc: 'home.whatsNewItems.angular22.desc',
+      icon: LucideLayers,
+      title: 'home.whatsNewItems.layers.title',
+      desc: 'home.whatsNewItems.layers.desc',
     },
     {
       icon: LucidePalette,
-      title: 'home.whatsNewItems.themes.title',
-      desc: 'home.whatsNewItems.themes.desc',
+      title: 'home.whatsNewItems.themePacks.title',
+      desc: 'home.whatsNewItems.themePacks.desc',
     },
     {
-      icon: LucideCpu,
-      title: 'home.whatsNewItems.css.title',
-      desc: 'home.whatsNewItems.css.desc',
+      icon: LucideSliders,
+      title: 'home.whatsNewItems.inlinePicker.title',
+      desc: 'home.whatsNewItems.inlinePicker.desc',
     },
     {
       icon: LucideSparkles,
-      title: 'home.whatsNewItems.api.title',
-      desc: 'home.whatsNewItems.api.desc',
+      title: 'home.whatsNewItems.labels.title',
+      desc: 'home.whatsNewItems.labels.desc',
     },
     {
-      icon: LucideLayers,
-      title: 'home.whatsNewItems.signalForms.title',
-      desc: 'home.whatsNewItems.signalForms.desc',
-    },
-    {
-      icon: LucideCpu,
-      title: 'home.whatsNewItems.zoneless.title',
-      desc: 'home.whatsNewItems.zoneless.desc',
+      icon: LucideTable,
+      title: 'home.whatsNewItems.table.title',
+      desc: 'home.whatsNewItems.table.desc',
     },
   ];
 

@@ -147,37 +147,33 @@
     }
   },
   "home": {
-    "launchBadge": "2.0 has arrived!!",
-    "launchTitle": "Angular 22, four themes and zero Tailwind",
-    "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-made color themes and pure CSS driven by --shk variables, with no Tailwind in the library.",
+    "launchBadge": "1.5 has arrived!!",
+    "launchTitle": "Configuration layers, theme packs as data and an inline picker",
+    "launchDesc": "Version 1.5 brings the 2.x line to Angular 21: options in layers with preview and save, theme packs generated at runtime with a dark scale for any color, an inline picker for settings screens and translatable library labels.",
     "launchCta": "See what's new",
-    "launchNote": "Still on Angular 21? Install shirkasoft-ui-components@ng21 (1.x line): it has the same features.",
-    "whatsNew": "What's new in 2.0",
-    "whatsNewSubtitle": "What changes when moving from 1.x to 2.0.",
+    "launchNote": "On Angular 22? The 2.x line already has the same features.",
+    "whatsNew": "What's new in 1.5",
+    "whatsNewSubtitle": "What changes when moving from 1.4 to 1.5.",
     "whatsNewItems": {
-      "angular22": {
-        "title": "Angular 22.3",
-        "desc": "New toolchain, TypeScript 6, stricter templates (strictUnclaimedEventNames) and standalone by default."
+      "layers": {
+        "title": "Layers and preview",
+        "desc": "Every option is read from draft, device, shared and default. `ShkConfigSync` loads, previews and saves the system configuration."
       },
-      "themes": {
-        "title": "Four color themes",
-        "desc": "Default, Ocean, Violet and Sunset. Switch them with one attribute on <html>; they work with dark mode."
+      "themePacks": {
+        "title": "Theme packs as data",
+        "desc": "The theme CSS is generated at runtime, with no `themes/*.css` import, and every primary color gets its own dark scale."
       },
-      "css": {
-        "title": "Tailwind-free library",
-        "desc": "Components ship their own CSS and --shk variables. Tailwind is no longer required to consume the library."
+      "inlinePicker": {
+        "title": "Inline picker",
+        "desc": "`shk-theme-picker [inline]` embeds in a settings screen with no button or popover, and writes to the draft during a preview."
       },
-      "api": {
-        "title": "Provider-based configuration",
-        "desc": "provideShkTheme() and ShkThemeService configure the theme and persistence from a single place."
+      "labels": {
+        "title": "Translated labels",
+        "desc": "The library's own texts follow the Transloco language (or `withLabels()`), with English as the fallback."
       },
-      "signalForms": {
-        "title": "Signal Forms",
-        "desc": "Knob, Toggle, Text Field, Select, Date Picker, Price Input and File Upload implement the Signal Forms contracts. Bind them with [formField] at zero runtime cost."
-      },
-      "zoneless": {
-        "title": "Zoneless and lean",
-        "desc": "No zone.js and icons as SVG data: the initial load drops from 952 kB to 500 kB (−47 %)."
+      "table": {
+        "title": "Table",
+        "desc": "Changing rows per page splits the page again and adjusts the current page instead of keeping the previous slice."
       }
     },
     "hero": "A modern, themeable and production-ready Angular component library. Built with standalone components, signals and a consistent dark mode design.",

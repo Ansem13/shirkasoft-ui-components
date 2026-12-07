@@ -19,11 +19,39 @@
 > `2.x` (Angular 22) — install it with `pnpm add shirkasoft-ui-components@ng21`.
 > Docs: https://ui-library.shirkasoft.com/v1/
 
-## Shirkasoft UI Components 2.0
+## Shirkasoft UI Components 1.5
 
-> **La 2.0 ha llegado.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **four color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
+> **Version 1.5 has arrived.** The `1.x` line (Angular 21) catches up with
+> `2.x`: the configuration registry gains **layers** (device / shared / draft)
+> with an admin preview, **theme packs as data** with a generated **dark scale
+> for any primary color**, an **inline theme picker**, translated library labels
+> and a table pagination fix.
 
-Angular 22 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
+### What's new in 1.5
+
+- **Configuration layers**: every option is read from `draft` → `device` →
+  `shared` → `default`. `ShkConfigService.set()` writes to the layer of the
+  option's `scope` (`device` by default), or to the draft while a preview is
+  active (`beginDraft()`/`commitDraft()`/`discardDraft()`).
+- **`ShkConfigSync` + `ShkConfigStore`**: load, preview and save the system
+  configuration, with `isDirty`, `status`, `revision` and conflict handling
+  through `ShkConfigConflictError`.
+- **Theme packs as data** (`vars`/`darkVars`): the CSS is generated at runtime,
+  so `theme.name` works without importing `themes/*.css`. A new
+  `corporative` pack ships alongside `ocean`, `violet` and `sunset`.
+- **Dark scale for any primary color**: every theme (custom ones included) gets
+  its generated dark variant.
+- **`shk-theme-picker [inline]`** to embed it in a settings screen, and library
+  labels translatable with Transloco (`withLabels()` as an alternative), with
+  English as the fallback.
+- **Table**: changing rows per page splits the page again and adjusts the
+  current page instead of keeping the previous slice.
+- **Compatibility**: `provideShkTheme()`, `ShkThemeService.setTheme()`/
+  `setScheme()` and the `shk-theme`/`shk-scheme` keys keep working exactly as
+  in previous releases. With `withTheme()` the same calls store the value in the
+  configuration registry.
+
+Angular 21 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
 
 ### Angular compatibility
 
@@ -143,21 +171,23 @@ The theme is based on `--shk-*` CSS variables. To customize colors, override the
 
 ### Built-in color themes
 
-The default (emerald) palette lives in `theme.css`. Three extra packs are shipped as
+The default (emerald) palette lives in `theme.css`. Four extra packs are shipped as
 separate files scoped by a `data-shk-theme` attribute:
 
-| Theme     | Import                                                    | Attribute                        |
-| --------- | --------------------------------------------------------- | -------------------------------- |
-| `default` | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
-| `ocean`   | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
-| `violet`  | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
-| `sunset`  | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
+| Theme         | Import                                                    | Attribute                        |
+| ------------- | --------------------------------------------------------- | -------------------------------- |
+| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
+| `ocean`       | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
+| `violet`      | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
+| `sunset`      | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
+| `corporative` | `shirkasoft-ui-components/themes/corporative.css`         | `data-shk-theme="corporative"`   |
 
 ```css
 @import 'shirkasoft-ui-components/theme.css';
 @import 'shirkasoft-ui-components/themes/ocean.css';
 @import 'shirkasoft-ui-components/themes/violet.css';
 @import 'shirkasoft-ui-components/themes/sunset.css';
+@import 'shirkasoft-ui-components/themes/corporative.css';
 ```
 
 ```html
@@ -167,26 +197,35 @@ separate files scoped by a `data-shk-theme` attribute:
 ### Theme service and providers
 
 The `shirkasoft-ui-components/theme` entry point exposes `ShkThemeService` and
-`provideShkTheme()`. The service persists the selection in `localStorage`, follows
-`prefers-color-scheme` when the scheme is `system`, and only flips an attribute on
-`<html>` — switching themes never re-renders components. `provideShkTheme()` also
-applies the stored/default theme during app initialization, so it is active even if
-no component injects `ShkThemeService`. It returns `EnvironmentProviders`, so register
-it in the application (or route/environment) providers — not in a component's
-`providers` array.
+`provideShkTheme()`. The service **only applies** the theme: it flips an
+attribute and a class on `<html>`, follows `prefers-color-scheme` when the
+scheme is `system`, and never re-renders components.
+
+With `provideShk(withTheme(...))` the values are owned by the configuration
+registry (`theme.name`/`theme.scheme` in `shirkasoft-ui-components/config`),
+which also persists them (device layer, shared layer or an admin preview).
+`provideShkTheme()` keeps working exactly as in previous releases: the service
+restores and persists the selection in `localStorage` (`shk-theme`/
+`shk-scheme`). Do not register both: when `withTheme()` is present it owns the
+values and `ShkThemeService` only applies them.
 
 ```typescript
-// app.config.ts
-import { provideShkTheme } from 'shirkasoft-ui-components/theme';
+// app.config.ts — recommended
+import { provideShk, withTheme } from 'shirkasoft-ui-components/config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideShkTheme({
-      defaultTheme: 'ocean',
-      defaultScheme: 'system',
-      persist: true,
-    }),
+    provideShk(withTheme({ defaultTheme: 'ocean', defaultScheme: 'system' })),
   ],
+};
+```
+
+```typescript
+// app.config.ts — previous releases, still supported
+import { provideShkTheme } from 'shirkasoft-ui-components/theme';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideShkTheme({ defaultTheme: 'ocean', defaultScheme: 'system' })],
 };
 ```
 
@@ -203,35 +242,51 @@ export class ThemeSwitcher {
 }
 ```
 
+`setTheme`/`setScheme` on the service apply the value and store it: with
+`withTheme()` they write `theme.name`/`theme.scheme` in the registry, and with
+`provideShkTheme()` they keep persisting in `localStorage`. A settings screen can
+equally write the options directly (`config.set('theme.name', …)`).
+
 | Option             | Default           | Description                                    |
 | ------------------ | ----------------- | ---------------------------------------------- |
 | `defaultTheme`     | `'default'`       | Theme applied when nothing is stored.          |
 | `defaultScheme`    | `'system'`        | `light`, `dark` or `system`.                   |
-| `persist`          | `true`            | Store the selection in `localStorage`.         |
-| `storageKey`       | `'shk-theme'`     | Theme storage key.                             |
-| `schemeStorageKey` | `'shk-scheme'`    | Scheme storage key.                            |
 | `attribute`        | `'data-shk-theme'`| Attribute written on `<html>`.                 |
 | `darkClass`        | `'dark'`          | Class toggled on `<html>` for dark mode.       |
+| `persist`          | `true`            | Store the selection in `localStorage` (legacy `provideShkTheme()`). |
+| `storageKey`       | `'shk-theme'`     | Theme storage key (legacy `provideShkTheme()`). |
+| `schemeStorageKey` | `'shk-scheme'`    | Scheme storage key (legacy `provideShkTheme()`). |
 
 ### Dark mode
 
 Dark mode uses the `.dark` class on `<html>` and inverts `--shk-surface-50..900`.
-`ShkThemeService` handles it for you; without the service, toggle the class manually:
+Every primary color gets its own dark scale (dark tints for `primary-50…200`,
+light tones for `300…500`, the brand color for `600` and a light hover for
+`700`), so buttons keep their brand color and white text stays readable.
+`ShkThemeService` handles the class for you; without the service, toggle it
+manually:
 
 ```typescript
 document.documentElement.classList.toggle('dark');
 ```
 
-To avoid a flash of the wrong theme, apply the stored values before first paint:
+To avoid a flash of the wrong theme, apply the stored values before first paint.
+With `withTheme()` the options live in the `shk-config` JSON (with the legacy
+`provideShkTheme()` they stay in `shk-theme`/`shk-scheme`):
 
 ```html
 <script>
   (function () {
-    var scheme = localStorage.getItem('shk-scheme');
-    var theme = localStorage.getItem('shk-theme');
-    var dark = scheme === 'dark' || (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark) document.documentElement.classList.add('dark');
-    if (theme && theme !== 'default') document.documentElement.setAttribute('data-shk-theme', theme);
+    try {
+      var config = JSON.parse(localStorage.getItem('shk-config') || '{}');
+      var scheme = config['theme.scheme'];
+      var theme = config['theme.name'];
+      var dark = scheme === 'dark' || (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      if (theme && theme !== 'default') document.documentElement.setAttribute('data-shk-theme', theme);
+      if (config['theme.primary']) document.documentElement.setAttribute('data-shk-primary', '');
+      if (config['theme.surface']) document.documentElement.setAttribute('data-shk-surface', config['theme.surface']);
+    } catch (e) { /* storage blocked or empty */ }
   })();
 </script>
 ```
@@ -248,7 +303,7 @@ updates by itself. Component inputs always win over the configured value.
 ```typescript
 // app.config.ts
 import {
-  provideShk, withDates, withNumbers, withTheme, withOptions, withPersistence,
+  provideShk, withDates, withNumbers, withTheme, withOptions, withLabels,
 } from 'shirkasoft-ui-components/config';
 
 export const appConfig: ApplicationConfig = {
@@ -262,18 +317,24 @@ export const appConfig: ApplicationConfig = {
         themes: { indigo: { primary: '#4f46e5', label: 'Índigo' }, marca: '#0f766e' },
       }),
       withOptions([{ key: 'app.pageSize', module: 'app', type: 'number', default: 20, label: 'Filas' }]),
-      withPersistence(), // remembers changed options in localStorage
+      withLabels({ 'theme.presets.indigo': 'Índigo' }), // optional, for non-Transloco apps
     ),
   ],
 };
 ```
 
-| Module          | Options                                                                                     | Used by                                   |
-| --------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `withDates`     | `dates.locale` · `dates.format` · `dates.displayStyle` · `dates.hourFormat` · `dates.weekStart` | date picker, table `date` columns        |
-| `withNumbers`   | `numbers.locale` · `numbers.currency` · `numbers.currencySymbol` · `numbers.decimals`        | price input, table `currency` columns     |
-| `withTheme`     | `theme.name` · `theme.scheme` · `theme.primary`                                              | the whole UI (CSS variables)              |
-| `withOptions`   | your own keys                                                                               | your app                                  |
+Options persist in `localStorage` (`shk-config`) by default; use
+`withPersistence({ storageKey })` only to change the key.
+
+| Module            | Options                                                                                       | Used by                                   |
+| ----------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `withDates`       | `dates.locale` · `dates.format` · `dates.displayStyle` · `dates.hourFormat` · `dates.weekStart` | date picker, table `date` columns        |
+| `withNumbers`     | `numbers.locale` · `numbers.currency` · `numbers.currencySymbol` · `numbers.decimals`          | price input, table `currency` columns     |
+| `withTheme`       | `theme.name` · `theme.scheme` · `theme.primary` · `theme.surface`                              | the whole UI (CSS variables)              |
+| `withOptions`     | your own keys                                                                                 | your app                                  |
+| `withPersistence` | — (storage key)                                                                               | the registry                              |
+| `withSharedConfig`| — (a `ShkConfigStore`)                                                                        | the shared layer (usually the backend)    |
+| `withLabels`      | — (translation overrides)                                                                     | the library's own labels                  |
 
 Without any configuration the components behave as before: dates `dd/MM/yyyy`
 (`MM/dd/yyyy` for English locales), month names in Spanish, `$` and two decimals.
@@ -283,10 +344,11 @@ Without any configuration the components behave as before: dates `dd/MM/yyyy`
 ```typescript
 const config = inject(ShkConfigService);
 
-config.options();                        // every option: definition + current value
+config.options();                        // every option: definition + value + source
 config.modules();                        // ['dates', 'numbers', 'theme', 'app']
 config.get('dates.format')();            // signal → 'dd/MM/yyyy'
 config.set('numbers.currency', 'CUP');   // validated; invalid values throw
+config.set('theme.primary', '#2563eb', 'shared'); // force a layer
 config.reset('numbers.currency');        // back to the default (or reset() for all)
 ```
 
@@ -306,11 +368,98 @@ the locale's casing (`31 dic 2026`, `Dec 31, 2026`).
 digits (`$1,234.50`, `¥1,000`, `BD 1.500`); set a number to force them. The helpers `formatDate`, `formatCurrency`,
 `formatNumber` and `currencySymbol` are exported for app code too.
 
+### Layers, preview and shared configuration
+
+Every option is read from four places, in this order:
+
+1. `draft` — the preview an admin screen is editing.
+2. `device` — the user's own choice (localStorage).
+3. `shared` — the system-wide value (the backend).
+4. the option's `default`.
+
+`set()` writes to the draft while a preview is active; otherwise to the layer
+given as third argument, or to the option's `scope` (`device` by default).
+An explicit layer (`set('theme.scheme', 'dark', 'device')`) bypasses the
+preview, so a settings screen never swallows the user's own choice.
+`ShkOptionEntry.source` tells a settings screen where the current value comes
+from, so the same screen serves users and administrators.
+
+```typescript
+import { SHK_CONFIG_STORE, ShkConfigStore, ShkConfigSync } from 'shirkasoft-ui-components/config';
+
+// The app implements the store (usually over HTTP); the library never does.
+@Injectable({ providedIn: 'root' })
+export class ApiConfigStore implements ShkConfigStore {
+  load() { /* GET /config → { values, revision } */ }
+  save(values, revision) { /* PUT /config → { values, revision } */ }
+}
+
+provideShk(
+  withTheme({ scope: 'shared' }),            // system-wide theme
+  withSharedConfig({ provide: SHK_CONFIG_STORE, useClass: ApiConfigStore }),
+);
+```
+
+```typescript
+const sync = inject(ShkConfigSync);
+
+await sync.load();   // shared values from the backend
+sync.preview();      // the screen now edits a draft (live preview)
+sync.isDirty();      // true once something changed
+await sync.save();   // draft → backend
+sync.discard();      // throw the draft away
+```
+
+`save()` sends the revision it loaded; a store must reject a stale one with
+`ShkConfigConflictError` so a lost update is detected instead of overwriting
+another admin. `configRevision(values)` (`sha256(canonical_json(values))`, first
+16 hex characters) computes the same string the library uses, and
+`sync.status()` / `sync.error()` expose the operation state.
+
+### Library labels
+
+The library's own texts — option names, descriptions, theme pack names, color
+names, surface palettes — are translated through **Transloco** when it is
+configured (they follow the active language and its translation load, without
+a reload), then through `withLabels()` overrides, and finally fall back to
+**English**. The keys are
+`theme.options.*`, `theme.schemes.*`, `theme.surfaces.*`, `theme.presets.*`,
+`theme.colors.*` and `theme.picker.*`.
+
+```typescript
+withLabels({
+  'theme.presets.ocean': 'Océano',
+  'theme.options.name': 'Tema',
+  'theme.surfaces.slate': 'Pizarra',
+});
+```
+
+### Theme packs as data
+
+A pack is plain data — `{ primary, label?, surface?, vars?, darkVars? }` — and
+the stylesheet is generated at runtime, so `theme.name` works **without**
+importing `themes/*.css` (those files are still published for apps that prefer a
+static import). `vars` are light-mode custom properties, `darkVars` are merged
+over the generated dark scale:
+
+```typescript
+withTheme({
+  themes: {
+    marca: {
+      primary: '#0f766e',                       // --shk-primary-600 + derived scale
+      surface: 'stone',                         // neutral palette
+      darkVars: { '--shk-surface-900': '#0b1120' },
+    },
+  },
+});
+```
+
 **Custom themes** are generated from one color with CSS `color-mix()`: the color
-becomes `--shk-primary-600` and the rest of the 50–950 scale is derived. They
-are activated like the built-in ones (`theme.name`, `ShkThemeService.setTheme`).
-`theme.primary` overrides the primary color on top of any theme at runtime.
-`withTheme()` replaces `provideShkTheme()`; do not register both.
+becomes `--shk-primary-600` and the rest of the 50–950 scale is derived. The
+dark scale is generated too, so any primary color works in both schemes.
+`theme.primary` overrides the primary color on top of any theme at runtime
+(`<html data-shk-primary>`), and `withTheme()` replaces `provideShkTheme()`; do
+not register both.
 
 **Surface palettes** (`theme.surface`): `slate`, `gray`, `zinc`, `neutral`,
 `stone` replace the neutral scale (backgrounds, borders, text) on top of any
@@ -318,36 +467,45 @@ theme, in light and dark mode (`<html data-shk-surface="slate">`).
 
 ### Theme picker (`shk-theme-picker`)
 
-A palette button that opens a panel to change the theme at runtime: **primary
-color** (`theme.primary`), **surface** (`theme.surface`) and **presets** (the
-theme packs, `theme.name`; picking one clears the color/surface overrides).
-It needs `withTheme()`; add `withPersistence()` to remember the choice.
+A palette button that opens a panel to change the theme at runtime: **presets**
+(the theme packs, `theme.name`; picking one clears the color/surface overrides),
+**primary color** (`theme.primary`) and **surface** (`theme.surface`). It needs
+`withTheme()`; options persist by default.
 
 ```typescript
 import { ThemePickerComponent } from 'shirkasoft-ui-components/theme-picker';
 ```
 
 ```html
+<!-- User preference (header) -->
 <shk-theme-picker />
-<!-- custom colors / labels -->
+
+<!-- Embedded in a settings screen, no button or popover -->
+<shk-theme-picker [inline]="true" />
+
+<!-- Custom colors / labels -->
 <shk-theme-picker
   [primaryColors]="[{ color: '#0f766e', label: 'Marca' }, { color: '#2563eb', label: 'Azul' }]"
   [showPresets]="false"
-  triggerLabel="Personalizar tema"
+  triggerLabel="Customize theme"
 />
 ```
 
-| Input           | Type               | Default                                   |
-| --------------- | ------------------ | ----------------------------------------- |
-| `primaryColors` | `ShkPickerColor[]` | 16 colors (Tailwind 600, no red/rose)     |
-| `showSurface`   | `boolean`          | `true`                                    |
-| `showPresets`   | `boolean`          | `true` (shown with more than one preset)  |
-| `triggerLabel`  | `string`           | `'Personalizar tema'`                     |
-| `primaryLabel`  | `string`           | `'Primario'`                              |
-| `surfaceLabel`  | `string`           | `'Superficie'`                            |
-| `presetsLabel`  | `string`           | `'Temas'`                                 |
+While `ShkConfigSync.preview()` is active, every write of the picker goes to the
+draft, so the same component serves users and administrators.
 
-## Signal Forms (Angular 22)
+| Input           | Type               | Default                                      |
+| --------------- | ------------------ | -------------------------------------------- |
+| `primaryColors` | `ShkPickerColor[]` | 16 colors (Tailwind 600, no red/rose)        |
+| `showSurface`   | `boolean`          | `true`                                       |
+| `showPresets`   | `boolean`          | `true` (shown with more than one preset)     |
+| `inline`        | `boolean`          | `false` (renders the panel without a trigger)|
+| `triggerLabel`  | `string`           | translated, `'Customize theme'` fallback     |
+| `primaryLabel`  | `string`           | translated, `'Primary'` fallback             |
+| `surfaceLabel`  | `string`           | translated, `'Surface'` fallback             |
+| `presetsLabel`  | `string`           | translated, `'Themes'` fallback              |
+
+## Signal Forms (Angular 21)
 
 The form controls implement the new Angular Signal Forms contracts, so they can
 be bound with `[formField]` in addition to `ControlValueAccessor`:
@@ -1157,13 +1315,13 @@ Brand/logo header, round collapse toggle with tooltip, expandable groups with ne
   [(collapsed)]="collapsed"
   [activeItemId]="activeId"
   title="WS Admin"
-  subtitle="Panel de control"
+  subtitle="Control panel"
   logo="/logo.svg"
   [defaultExpanded]="['products']"
   (itemClick)="onItemClick($event)"
 >
   <div sidebarFooter>
-    <button (click)="logout()">Cerrar sesión</button>
+    <button (click)="logout()">Sign out</button>
   </div>
 </shk-sidebar>
 ```
@@ -1228,7 +1386,7 @@ interface SidebarGroup {
 
 ### Rail Sidebar (`shk-rail-sidebar`)
 
-Sidebar estilo rail + nav, una columna vertical de iconos (una por sección) y un panel con el menú de la sección activa, con subgrupos expandibles, toggle de idioma, botón de logout y colapso.
+Rail + nav sidebar: a vertical column of icons (one per section) and a panel with the active section menu, with expandable subgroups, language toggle, sign-out button and collapse.
 
 ```html
 <shk-rail-sidebar
@@ -1250,10 +1408,10 @@ Sidebar estilo rail + nav, una columna vertical de iconos (una por sección) y u
 interface RailSidebarSection {
   key: string;
   label: string;
-  icon?: string; // nombre del icono Lucide
-  routerLink?: string; // ruta de la sección (selección automática por URL)
-  matchPrefixes?: string[]; // prefijos de URL que activan la sección
-  items?: RailSidebarItem[]; // menú del panel cuando la sección está activa
+  icon?: string; // Lucide icon name
+  routerLink?: string; // section route (auto-selected from the URL)
+  matchPrefixes?: string[]; // URL prefixes that activate the section
+  items?: RailSidebarItem[]; // panel menu while the section is active
 }
 
 interface RailSidebarItem {
@@ -1261,8 +1419,8 @@ interface RailSidebarItem {
   label: string;
   icon?: string;
   routerLink?: string;
-  children?: RailSidebarItem[]; // subgrupo expandible
-  roles?: string[]; // filtro por rol (userRole)
+  children?: RailSidebarItem[]; // expandable subgroup
+  roles?: string[]; // role filter (userRole)
   badge?: string | number;
   disabled?: boolean;
   separator?: boolean;
@@ -1272,21 +1430,21 @@ interface RailSidebarItem {
 | Input              | Type                   | Default                                                   |
 | ------------------ | ---------------------- | --------------------------------------------------------- |
 | `sections`         | `RailSidebarSection[]` | `[]`                                                      |
-| `activeUrl`        | `string`               | `''` — activa la sección por `matchPrefixes`/`routerLink` |
+| `activeUrl`        | `string`               | `''` — selects the section from `matchPrefixes`/`routerLink` |
 | `activeSectionKey` | `string` (model)       | `''`                                                      |
 | `collapsed`        | `boolean` (model)      | `false`                                                   |
 | `activeLang`       | `string`               | `'es'`                                                    |
-| `langs`            | `string[]`             | `['es', 'en']` — idiomas al togglear                      |
-| `logo`             | `string`               | `''` — imagen del workspace                               |
-| `appName`          | `string`               | `''` — título del panel                                   |
-| `userRole`         | `string`               | `''` — filtra `items.roles`                               |
-| `labelPipe`        | `(label) => string`    | identidad (para transloco)                                |
+| `langs`            | `string[]`             | `['es', 'en']` — languages the toggle cycles              |
+| `logo`             | `string`               | `''` — workspace image                                    |
+| `appName`          | `string`               | `''` — panel title                                        |
+| `userRole`         | `string`               | `''` — filters `items.roles`                              |
+| `labelPipe`        | `(label) => string`    | identity (e.g. a Transloco translate fn)                  |
 | `railWidth`        | `string`               | `'4.5rem'`                                                |
 | `expandedWidth`    | `string`               | `'16.5rem'`                                               |
-| `responsive`       | `boolean`              | `true` — hamburguesa + drawer debajo de `mobileBreakpoint` |
-| `mobileBreakpoint` | `number`               | `1024` (px de ancho de ventana)                           |
-| `mobileOpen`       | `boolean` (model)      | `false` — drawer abierto en móvil                         |
-| `showMobileToggle` | `boolean`              | `true` — botón hamburguesa propio                         |
+| `responsive`       | `boolean`              | `true` — hamburger + drawer below `mobileBreakpoint`      |
+| `mobileBreakpoint` | `number`               | `1024` (viewport width in px)                             |
+| `mobileOpen`       | `boolean` (model)      | `false` — drawer open on mobile                           |
+| `showMobileToggle` | `boolean`              | `true` — renders its own hamburger button                 |
 | `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
 | `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
@@ -1303,7 +1461,7 @@ sibling covers it, raise it: `shk-rail-sidebar { --shk-rail-hamburger-z: 20; }`.
 | `toggleSidebar`   | `void`                 |
 | `workspaceClick`  | `void`                 |
 
-**Móvil.** Con una ventana más angosta que `mobileBreakpoint`, el sidebar no ocupa ancho: muestra un botón hamburguesa (arriba a la izquierda) y el menú completo (rail + panel) se abre como drawer sobre el contenido. Se cierra tocando el fondo, con Escape, con la X del panel o al elegir una opción; mientras está abierto la página no hace scroll. Si tu app ya tiene una barra superior, usa `[showMobileToggle]="false"` y abre/cierra con `[(mobileOpen)]`:
+**Mobile.** Below `mobileBreakpoint` the sidebar takes no width: it shows a hamburger button (top left) and the whole menu (rail + panel) opens as a drawer over the content. It closes on backdrop click, Escape, the panel's X or picking an item; while open the page does not scroll. If your app already has a top bar, use `[showMobileToggle]="false"` and open/close it with `[(mobileOpen)]`:
 
 ```html
 <button class="lg:hidden" (click)="menuOpen.set(true)">☰</button>
@@ -1364,7 +1522,7 @@ type TagSeverity = 'secondary' | 'success' | 'info' | 'warning' | 'danger' | 'co
 Generic button with severity variants, lucide icons, sizes and a loading state. Icons are resolved by name from a built-in lucide registry (`plus`, `pencil`, `trash-2`, `search`, `arrow-right`, …).
 
 ```html
-<shk-button label="Añadir" icon="plus" (onClick)="create()" />
+<shk-button label="Add" icon="plus" (onClick)="create()" />
 <shk-button label="Eliminar" severity="danger" [outlined]="true" />
 <shk-button [label]="loading() ? 'Cargando…' : 'Guardar'" [loading]="loading()" />
 <shk-button icon="search" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
@@ -1570,7 +1728,7 @@ Both lines get the same features and fixes: land a change on one branch and
 The scripts read the current branch and refuse to cross lines:
 
 ```bash
-pnpm version:patch      # 2.0.0 → 2.0.1 on main, 1.4.0 → 1.4.1 on 1.x (commit + git tag)
+pnpm version:patch      # 2.1.0 → 2.1.1 on main, 1.5.0 → 1.5.1 on 1.x (commit + git tag)
 pnpm version:minor      # 2.0.0 → 2.1.0
 git push origin <branch> --follow-tags
 ```

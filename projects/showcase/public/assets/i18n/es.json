@@ -147,37 +147,33 @@
     }
   },
   "home": {
-    "launchBadge": "La 2.0 ha llegado!!",
-    "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
-    "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
+    "launchBadge": "La 1.5 ha llegado!!",
+    "launchTitle": "Capas de configuración, temas como datos y picker incrustado",
+    "launchDesc": "La 1.5 trae a Angular 21 todo lo de la línea 2.x: opciones por capas con vista previa y guardado, packs de tema generados en runtime con escala oscura para cualquier color, picker incrustado en pantallas de ajustes y etiquetas de la librería traducibles.",
     "launchCta": "Ver novedades",
-    "launchNote": "¿Sigues en Angular 21? Instala shirkasoft-ui-components@ng21 (línea 1.x): tiene las mismas novedades.",
-    "whatsNew": "Novedades de la 2.0",
-    "whatsNewSubtitle": "Lo que cambia al pasar de 1.x a 2.0.",
+    "launchNote": "¿Usas Angular 22? La línea 2.x ya tiene las mismas novedades.",
+    "whatsNew": "Novedades de la 1.5",
+    "whatsNewSubtitle": "Lo que cambia al pasar de 1.4 a 1.5.",
     "whatsNewItems": {
-      "angular22": {
-        "title": "Angular 22.3",
-        "desc": "Nuevo toolchain, TypeScript 6, plantillas más estrictas (strictUnclaimedEventNames) y standalone por defecto."
+      "layers": {
+        "title": "Capas y vista previa",
+        "desc": "Cada opción se lee de borrador, usuario, sistema y valor por defecto. `ShkConfigSync` carga, previsualiza y guarda la configuración del sistema."
       },
-      "themes": {
-        "title": "Cuatro temas de color",
-        "desc": "Default, Ocean, Violet y Sunset. Se cambian con un atributo en <html> y se integran con el modo oscuro."
+      "themePacks": {
+        "title": "Temas como datos",
+        "desc": "El CSS del tema se genera en runtime, sin importar `themes/*.css`, y cada color principal obtiene su propia escala oscura."
       },
-      "css": {
-        "title": "Librería sin Tailwind",
-        "desc": "Los componentes usan CSS propio y variables --shk. Ya no necesitas Tailwind para consumir la librería."
+      "inlinePicker": {
+        "title": "Picker incrustado",
+        "desc": "`shk-theme-picker [inline]` se integra en una pantalla de ajustes, sin botón ni popover, y escribe en el borrador durante una vista previa."
       },
-      "api": {
-        "title": "Configuración por providers",
-        "desc": "provideShkTheme() y ShkThemeService configuran el tema y la persistencia desde un único sitio."
+      "labels": {
+        "title": "Etiquetas traducibles",
+        "desc": "Los textos de la librería siguen el idioma de Transloco (o `withLabels()`), con inglés como respaldo."
       },
-      "signalForms": {
-        "title": "Signal Forms",
-        "desc": "Knob, Toggle, Text Field, Select, Date Picker, Price Input y File Upload implementan los contratos de Signal Forms. Enlázalos con [formField] sin coste runtime."
-      },
-      "zoneless": {
-        "title": "Zoneless y ligero",
-        "desc": "Sin zone.js y con iconos como datos SVG: la carga inicial baja de 952 kB a 500 kB (−47 %)."
+      "table": {
+        "title": "Tabla",
+        "desc": "Cambiar las filas por página vuelve a trocear la página y ajusta la página actual en lugar de mantener el corte anterior."
       }
     },
     "hero": "Una librería de componentes Angular moderna, tematizable y lista para producción. Construida con standalone components, señales y diseño consistente con dark mode.",
