@@ -27,6 +27,8 @@ import {
   ShkConfigFeature,
   ShkConfigService,
 } from './config.service';
+import { SHK_CONFIG_STORE, ShkConfigStore } from './config.sync';
+import { SHK_LABEL_OVERRIDES } from './labels';
 import type { ShkConfigValues, ShkOptionDef } from './config.types';
 import {
   BUILT_IN_PRESETS,
@@ -268,7 +270,7 @@ export function withOptions(options: readonly ShkOptionDef[]): ShkFeature {
 
 /**
  * Persists changed options in localStorage so they survive reloads.
- * Options with `persist: false` are skipped (the theme service stores its own).
+ * Options with `persist: false` are skipped.
  */
 export function withPersistence(config: { storageKey?: string } = {}): ShkFeature {
   return {
@@ -279,4 +281,32 @@ export function withPersistence(config: { storageKey?: string } = {}): ShkFeatur
       },
     ],
   };
+}
+
+/**
+ * Enables the shared layer: the system-wide values an admin screen edits.
+ *
+ * ```ts
+ * provideShk(withSharedConfig({ provide: SHK_CONFIG_STORE, useClass: ApiConfigStore }))
+ * ```
+ */
+export function withSharedConfig(store: ShkConfigStore | Provider): ShkFeature {
+  const provider: Provider =
+    typeof store === 'object' && store !== null && 'provide' in store
+      ? (store as Provider)
+      : { provide: SHK_CONFIG_STORE, useValue: store as ShkConfigStore };
+  return { ɵproviders: [provider] };
+}
+
+/**
+ * Explicit label translations for the library's own texts (theme names, option
+ * labels…). Transloco is used automatically when it is configured; this is for
+ * apps that use another i18n system. Untranslated labels fall back to English.
+ *
+ * ```ts
+ * withLabels({ 'theme.presets.ocean': 'Océano', 'theme.options.name': 'Tema' })
+ * ```
+ */
+export function withLabels(labels: Readonly<Record<string, string>>): ShkFeature {
+  return { ɵproviders: [{ provide: SHK_LABEL_OVERRIDES, useValue: labels }] };
 }

@@ -7,6 +7,8 @@ export {
   withTheme,
   withOptions,
   withPersistence,
+  withSharedConfig,
+  withLabels,
   SHK_THEME_PRESETS,
 } from './config.providers';
 export type {
@@ -15,8 +17,13 @@ export type {
   ShkNumbersConfig,
   ShkThemeModuleConfig,
 } from './config.providers';
+export { ShkConfigSync, SHK_CONFIG_STORE, ShkConfigConflictError, configRevision } from './config.sync';
+export type { ShkConfigSnapshot, ShkConfigStore, ShkConfigSyncStatus } from './config.sync';
+export { ShkLabels, SHK_LABEL_OVERRIDES } from './labels';
 export type {
   ShkConfigKey,
+  ShkConfigLayer,
+  ShkConfigSource,
   ShkConfigValues,
   ShkDateDisplayStyle,
   ShkOptionChoice,
