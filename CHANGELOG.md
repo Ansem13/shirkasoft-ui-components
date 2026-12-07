@@ -8,6 +8,41 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-07
+
+Every built-in text of the components is translatable and falls back to English
+instead of being hardcoded in Spanish.
+
+### Added
+
+- **`ui.*` translation keys for component copy.** The confirm dialog, file
+  upload, timeline, wizard, rail sidebar, sidebar, fieldset, select, loading
+  indicators and modal resolve their own labels through `ShkLabels`
+  (`ui.confirmDialog.*`, `ui.fileUpload.*`, `ui.timeline.*`, `ui.wizard.*`,
+  `ui.railSidebar.*`, `ui.sidebar.*`, `ui.fieldset.*`, `ui.select.*`,
+  `ui.loading.*`, `ui.modal.*`), then `withLabels()` and finally English.
+- **`ShkLabels.get(key, fallback, params?)`** interpolates `{{name}}`
+  placeholders in the translation, the explicit override and the English
+  fallback, so counts and step names work with or without Transloco.
+- **New accessible-name inputs** on the loading indicators (`ariaLabel` of
+  `shk-loading-spinner`, `-dots` and `-bar`) and a translated placeholder for
+  the wizard's step without content (`ui.wizard.emptyStep`).
+
+### Changed
+
+- **Label inputs are overrides.** `label`, `message`, `confirmLabel`,
+  `placeholder`, `openMenuLabel`, the timeline/wizard texts, the sidebar and
+  fieldset tooltips and the modal buttons now default to `undefined`; the
+  component resolves its key. Passing a string behaves exactly as before.
+- **Table fallbacks are English**: filter modes, row severities, `Clear`,
+  pagination and `Resize column` labels.
+- **Select**: the placeholder, the "no selection" option, the search box and
+  the loading-more footer resolve `ui.select.*`.
+- **Select `errorMessages`** defaults to `{}`, so the built-in
+  `validation.required` key applies instead of a hardcoded Spanish message.
+- **ConfirmDialogService** only forwards the labels the caller sets, instead of
+  filling the rest with Spanish literals.
+
 ## [2.1.1] — 2026-12-06
 
 ### Added

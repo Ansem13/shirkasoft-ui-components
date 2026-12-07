@@ -15,6 +15,28 @@
   <img src="projects/showcase/public/readme.png" alt="Shirkasoft UI Components showcase" />
 </p>
 
+## Shirkasoft UI Components 2.2
+
+> **Version 2.2 has arrived.** Every built-in text of the components (confirm
+> dialog, uploader, timeline, wizard, sidebars, select, loading indicators and
+> modal) now resolves through **Transloco** with an English fallback instead of
+> being hardcoded in Spanish. Inputs are optional overrides, so passing your own
+> text keeps working exactly as before.
+
+### What's new in 2.2
+
+- **Translatable component copy**: built-in labels use the `ui.*` keys
+  (`ui.confirmDialog.*`, `ui.fileUpload.*`, `ui.timeline.*`, `ui.wizard.*`,
+  `ui.railSidebar.*`, `ui.sidebar.*`, `ui.fieldset.*`, `ui.select.*`,
+  `ui.loading.*`, `ui.modal.*`), then `withLabels()` overrides, then English.
+- **Inputs are overrides**: every label input defaults to `undefined`, so the
+  component resolves it. Bind it to replace the text or to localize it yourself.
+- **`ShkLabels.get(key, fallback, params?)`** interpolates `{{placeholders}}` in
+  translations, overrides and fallbacks (counts, step names).
+- **English fallbacks in the table**: filter modes, row severities, clear,
+  pagination and resize labels. The select no longer overrides
+  `validation.required` with a hardcoded message.
+
 ## Shirkasoft UI Components 2.1
 
 > **Version 2.1 has arrived.** Version 2.1 turns the configuration registry into
@@ -411,12 +433,29 @@ another admin. `configRevision(values)` (`sha256(canonical_json(values))`, first
 ### Library labels
 
 The library's own texts — option names, descriptions, theme pack names, color
-names, surface palettes — are translated through **Transloco** when it is
-configured (they follow the active language and its translation load, without
-a reload), then through `withLabels()` overrides, and finally fall back to
-**English**. The keys are
-`theme.options.*`, `theme.schemes.*`, `theme.surfaces.*`, `theme.presets.*`,
-`theme.colors.*` and `theme.picker.*`.
+names, surface palettes **and every built-in component label** — are translated
+through **Transloco** when it is configured (they follow the active language and
+its translation load, without a reload), then through `withLabels()` overrides,
+and finally fall back to **English**. The keys are `theme.options.*`,
+`theme.schemes.*`, `theme.surfaces.*`, `theme.presets.*`, `theme.colors.*`,
+`theme.picker.*` and the `ui.*` block below.
+
+Component label inputs (`label`, `placeholder`, `confirmLabel`,
+`openMenuLabel`…) are **overrides**: they default to `undefined` and the
+component resolves its own key. Pass a translated string, or translate the
+`ui.*` key once and let every instance pick it up.
+
+| Namespace | Keys |
+| --------- | ---- |
+| `ui.confirmDialog` | `title`, `message`, `confirm`, `cancel`, `loading` |
+| `ui.fileUpload` | `label`, `select`, `change` |
+| `ui.timeline` | `add`, `addItem`, `addSubItem`, `items`, `empty`, `optional` |
+| `ui.wizard` | `back`, `step`, `prev`, `cancel`, `next`, `finish`, `emptyStep` (`{{step}}`) |
+| `ui.railSidebar` | `home`, `logout`, `collapse`, `openMenu`, `closeMenu` |
+| `ui.sidebar` / `ui.fieldset` | `expand`, `collapse` |
+| `ui.select` | `placeholder`, `noSelection`, `search`, `loadMore` |
+| `ui.loading` | `loading`, `progress` (accessible names) |
+| `ui.modal` | `cancel`, `accept` |
 
 ```typescript
 // A Spanish translation, for an app that does not use Transloco.
@@ -677,7 +716,7 @@ interface SelectOption {
 | ---------------------- | --------------------------- | ---------------------------------------- |
 | `options`              | `SelectOption[]`            | `[]`                                     |
 | `label`                | `string`                    | `undefined`                              |
-| `placeholder`          | `string`                    | `'Select...'`                            |
+| `placeholder`          | `string`                    | `undefined` (`ui.select.placeholder`)    |
 | `disabled`             | `boolean`                   | `false`                                  |
 | `control`              | `FormControl`               | `undefined`                              |
 | `formGroup`            | `FormGroup`                 | `undefined`                              |
@@ -693,7 +732,7 @@ interface SelectOption {
 | `showEmptyOption`      | `boolean`                   | `true`                                   |
 | `emptyMessageKey`      | `string`                    | `'common.no_records'`                    |
 | `validCombinations`    | `string[][]`                | `undefined`                              |
-| `errorMessages`        | `{ [key: string]: string }` | `{ required: 'This field is required' }` |
+| `errorMessages`        | `{ [key: string]: string }` | `{}` (built-in `validation.*` keys)      |
 
 | Output            | Type     |
 | ----------------- | -------- |
@@ -1079,7 +1118,7 @@ columns: Column[] = [
   [globalFilterFields]="['name', 'country.name', 'agent', 'status']" searchPlaceholder="Search keyword" />
 ```
 
-Filter i18n keys (built-in Spanish fallbacks when missing): `table.clear`, `table.clearFilters`, `table.resizeColumn`, `table.filter.{matchAll, matchAny, addRule, removeRule, apply, clear, any, selectedCount, yes, no}`, `table.filter.matchModes.<mode>`, `table.{firstPage, prevPage, nextPage, lastPage}`.
+Filter i18n keys (built-in English fallbacks when missing): `table.clear`, `table.clearFilters`, `table.resizeColumn`, `table.filter.{matchAll, matchAny, addRule, removeRule, apply, clear, any, selectedCount, yes, no}`, `table.filter.matchModes.<mode>`, `table.{firstPage, prevPage, nextPage, lastPage}`.
 
 ---
 
@@ -1236,7 +1275,7 @@ async deleteItem() {
 | Input          | Type                              | Default                               |
 | -------------- | --------------------------------- | ------------------------------------- |
 | `title`        | `string`                          | `'Confirm action'`                    |
-| `message`      | `string`                          | `'Are you sure you want to proceed?'` |
+| `message`      | `string`                          | `'Are you sure you want to continue?'` |
 | `confirmLabel` | `string`                          | `'Confirm'`                           |
 | `cancelLabel`  | `string`                          | `'Cancel'`                            |
 | `loadingText`  | `string`                          | `'Processing…'`                       |
@@ -1359,11 +1398,11 @@ interface SidebarGroup {
 | `userRole`        | `string`                    | `''` (filters items by `roles`)               |
 | `defaultExpanded` | `string[]`                  | `[]` (groups expanded on init)                |
 | `labelPipe`       | `(label: string) => string` | identity (e.g. pass a Transloco translate fn) |
-| `expandTooltip`   | `string`                    | `'Expandir'`                                  |
-| `collapseTooltip` | `string`                    | `'Colapsar'`                                  |
+| `expandTooltip`   | `string`                    | `undefined` (`ui.sidebar.expand`)             |
+| `collapseTooltip` | `string`                    | `undefined` (`ui.sidebar.collapse`)           |
 
-> Both tooltips default to Spanish for backwards compatibility; pass your own
-> translated texts.
+> Both tooltips resolve their `ui.sidebar.*` key (English fallback: `Expand` /
+> `Collapse`); pass your own text to override them.
 
 | Output      | Type          |
 | ----------- | ------------- |
@@ -1441,11 +1480,11 @@ interface RailSidebarItem {
 | `mobileBreakpoint` | `number`               | `1024` (viewport width in px)                             |
 | `mobileOpen`       | `boolean` (model)      | `false` — drawer open on mobile                           |
 | `showMobileToggle` | `boolean`              | `true` — renders its own hamburger button                 |
-| `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
-| `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
+| `openMenuLabel`    | `string`               | `undefined` (`ui.railSidebar.openMenu`)                   |
+| `closeMenuLabel`   | `string`               | `undefined` (`ui.railSidebar.closeMenu`)                  |
 
-> The menu labels default to Spanish for backwards compatibility; pass your own
-> translated texts.
+> The menu labels resolve their `ui.railSidebar.*` key (English fallback:
+> `Open menu` / `Close menu`); pass your own text to override them.
 
 The mobile hamburger uses `z-index: var(--shk-rail-hamburger-z, 1)`, enough to sit
 above the rail's own content without covering your app's fixed layers. If a positioned
