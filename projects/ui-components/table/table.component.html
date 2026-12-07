@@ -30,7 +30,7 @@
           </div>
         }
         @if (showClearButton() && (hasFilterableColumns() || showSearch())) {
-          <shk-tooltip [text]="tr('table.clearFilters', 'Limpiar búsqueda, filtros y orden')">
+          <shk-tooltip [text]="tr('table.clearFilters', 'Clear search, filters and sorting')">
             <button
               type="button"
               (click)="clearAll()"
@@ -38,7 +38,7 @@
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border _shk-border _shk-text-surface-600 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <svg [shkIcon]="icons.clear" class="w-3.5 h-3.5"></svg>
-              {{ tr('table.clear', 'Limpiar') }}
+              {{ tr('table.clear', 'Clear') }}
             </button>
           </shk-tooltip>
         }
@@ -419,7 +419,7 @@
                     role="separator"
                     aria-orientation="vertical"
                     tabindex="0"
-                    [attr.aria-label]="tr('table.resizeColumn', 'Redimensionar columna') + ': ' + col.header"
+                    [attr.aria-label]="tr('table.resizeColumn', 'Resize column') + ': ' + col.header"
                     [attr.aria-valuenow]="resizedWidthPx(col)"
                     (pointerdown)="startResize($event, col)"
                     (click)="$event.stopPropagation()"
@@ -707,7 +707,7 @@
             (click)="multiselectOpen.set(!multiselectOpen())"
           >
             <span class="truncate" [class._shk-text-surface-400]="!selectedLabel">
-              {{ selectedLabel || tr('table.filterAll', 'Todos') }}
+              {{ selectedLabel || tr('table.filterAll', 'All') }}
             </span>
             <svg
               [shkIcon]="getIcon('chevron-down')"
@@ -768,7 +768,7 @@
           type="button"
           (click)="goToFirst()"
           [disabled]="isFirstPage()"
-          [attr.aria-label]="tr('table.firstPage', 'Primera página')"
+          [attr.aria-label]="tr('table.firstPage', 'First page')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [shkIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
@@ -777,7 +777,7 @@
           type="button"
           (click)="prev()"
           [disabled]="isFirstPage()"
-          [attr.aria-label]="tr('table.prevPage', 'Página anterior')"
+          [attr.aria-label]="tr('table.prevPage', 'Previous page')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [shkIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
@@ -790,7 +790,7 @@
           type="button"
           (click)="next()"
           [disabled]="isLastPage()"
-          [attr.aria-label]="tr('table.nextPage', 'Página siguiente')"
+          [attr.aria-label]="tr('table.nextPage', 'Next page')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [shkIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
@@ -799,7 +799,7 @@
           type="button"
           (click)="goToLast()"
           [disabled]="isLastPage()"
-          [attr.aria-label]="tr('table.lastPage', 'Última página')"
+          [attr.aria-label]="tr('table.lastPage', 'Last page')"
           class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
         >
           <svg [shkIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
