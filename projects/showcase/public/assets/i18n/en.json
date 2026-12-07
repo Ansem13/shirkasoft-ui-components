@@ -64,6 +64,11 @@
     "tooltips": {
       "sort": "Sort",
       "filter": "Filter"
+    },
+    "severity": {
+      "low": "Row with observations",
+      "moderate": "Row with warnings",
+      "critical": "Row with errors"
     }
   },
   "fileUpload": {
@@ -1015,6 +1020,70 @@
         "decimalsDescription": "Decimal places for amounts.",
         "decimalsAuto": "By currency (USD 2, JPY 0)"
       }
+    }
+  },
+  "ui": {
+    "confirmDialog": {
+      "title": "Confirm action",
+      "message": "Are you sure you want to continue?",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "loading": "Processing…"
+    },
+    "fileUpload": {
+      "label": "Upload file",
+      "select": "Select file",
+      "change": "Change files",
+      "maxFiles": "{{count}} files maximum",
+      "invalidType": "Invalid file type. Accepted formats: {{accept}}",
+      "fileTooLarge": "The file exceeds the maximum size of {{size}}",
+      "sizeWarning": "The file is close to the size limit ({{size}})"
+    },
+    "timeline": {
+      "add": "Add",
+      "addItem": "Add item",
+      "addSubItem": "Add sub-item",
+      "items": "items",
+      "empty": "No items",
+      "optional": "Optional"
+    },
+    "wizard": {
+      "back": "Back",
+      "step": "Step",
+      "prev": "Back",
+      "cancel": "Cancel",
+      "next": "Continue",
+      "finish": "Finish",
+      "emptyStep": "No content defined for step \"{{step}}\"."
+    },
+    "railSidebar": {
+      "home": "Home",
+      "logout": "Sign out",
+      "collapse": "Collapse",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "sidebar": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "fieldset": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "select": {
+      "placeholder": "Select…",
+      "noSelection": "- No selection -",
+      "search": "Search…",
+      "loadMore": "Loading more results…"
+    },
+    "loading": {
+      "loading": "Loading",
+      "progress": "Progress"
+    },
+    "modal": {
+      "cancel": "Cancel",
+      "accept": "Accept"
     }
   }
 }

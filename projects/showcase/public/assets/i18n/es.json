@@ -64,6 +64,11 @@
     "tooltips": {
       "sort": "Ordenar",
       "filter": "Filtrar"
+    },
+    "severity": {
+      "low": "Fila con observaciones",
+      "moderate": "Fila con advertencias",
+      "critical": "Fila con errores"
     }
   },
   "fileUpload": {
@@ -1015,6 +1020,70 @@
         "decimalsDescription": "Cifras decimales de los importes.",
         "decimalsAuto": "Según la moneda (USD 2, JPY 0)"
       }
+    }
+  },
+  "ui": {
+    "confirmDialog": {
+      "title": "Confirmar acción",
+      "message": "¿Está seguro de realizar esta acción?",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "loading": "Procesando…"
+    },
+    "fileUpload": {
+      "label": "Cargar archivo",
+      "select": "Seleccionar archivo",
+      "change": "Cambiar archivos",
+      "maxFiles": "Máximo {{count}} archivos permitidos",
+      "invalidType": "Tipo de archivo no válido. Formatos aceptados: {{accept}}",
+      "fileTooLarge": "El archivo excede el tamaño máximo de {{size}}",
+      "sizeWarning": "El archivo está cerca del límite de tamaño ({{size}})"
+    },
+    "timeline": {
+      "add": "Añadir",
+      "addItem": "Añadir elemento",
+      "addSubItem": "Añadir sub-elemento",
+      "items": "elementos",
+      "empty": "Sin elementos",
+      "optional": "Opcional"
+    },
+    "wizard": {
+      "back": "Atrás",
+      "step": "Paso",
+      "prev": "Atrás",
+      "cancel": "Cancelar",
+      "next": "Continuar",
+      "finish": "Finalizar",
+      "emptyStep": "No hay contenido definido para el paso «{{step}}»."
+    },
+    "railSidebar": {
+      "home": "Inicio",
+      "logout": "Cerrar sesión",
+      "collapse": "Colapsar",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú"
+    },
+    "sidebar": {
+      "expand": "Expandir",
+      "collapse": "Colapsar"
+    },
+    "fieldset": {
+      "expand": "Expandir",
+      "collapse": "Colapsar"
+    },
+    "select": {
+      "placeholder": "Seleccionar...",
+      "noSelection": "- Sin selección -",
+      "search": "Buscar...",
+      "loadMore": "Cargando más resultados..."
+    },
+    "loading": {
+      "loading": "Cargando",
+      "progress": "Progreso"
+    },
+    "modal": {
+      "cancel": "Cancelar",
+      "accept": "Aceptar"
     }
   }
 }
