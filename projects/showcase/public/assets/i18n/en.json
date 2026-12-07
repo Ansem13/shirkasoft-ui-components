@@ -902,6 +902,62 @@
     "desc": "The rest of the showcase keeps working. You can retry the load.",
     "retry": "Retry"
   },
+  "theme": {
+    "options": {
+      "name": "Theme",
+      "nameDescription": "Color palette of the interface.",
+      "scheme": "Mode",
+      "primary": "Primary color",
+      "primaryDescription": "Overrides the theme's primary color. Empty = the theme's own.",
+      "surface": "Surface",
+      "surfaceDescription": "Greys for backgrounds, borders and text. Empty = the theme's own."
+    },
+    "schemes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "surfaces": {
+      "theme": "The theme's own",
+      "slate": "Slate",
+      "gray": "Gray",
+      "zinc": "Zinc",
+      "neutral": "Neutral",
+      "stone": "Stone"
+    },
+    "presets": {
+      "default": "Emerald",
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "sunset": "Sunset",
+      "indigo": "Indigo",
+      "corporative": "Corporative"
+    },
+    "colors": {
+      "noir": "Noir",
+      "emerald": "Emerald",
+      "green": "Green",
+      "lime": "Lime",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "sky": "Sky",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "purple": "Purple",
+      "fuchsia": "Fuchsia",
+      "pink": "Pink"
+    },
+    "picker": {
+      "trigger": "Customize theme",
+      "primary": "Primary",
+      "surface": "Surface",
+      "presets": "Presets"
+    }
+  },
   "config": {
     "title": "Settings",
     "desc": "Library options registry: date formats, numbers and currency, and theme. Every option can be changed at runtime and components update by themselves.",
@@ -921,6 +977,48 @@
       "dates": "Dates",
       "numbers": "Numbers & currency",
       "theme": "Theme"
+    },
+    "themeInline": "Inline customizer",
+    "themeInlineDesc": "The same theme component, with no button or popover, for a settings screen. While a preview is active, changes go to the draft.",
+    "options": {
+      "dates": {
+        "locale": "Date language",
+        "localeDescription": "Month and day names in the calendar.",
+        "format": "Date format",
+        "formatDescription": "How dates are written and shown in fields and tables.",
+        "formatAuto": "Automatic (by language)",
+        "displayStyle": "Selected date",
+        "displayStyleDescription": "How the date picker shows the selected value.",
+        "displayStyleLong": "Long (31 December 2026)",
+        "displayStyleMedium": "Medium (31 Dec 2026)",
+        "displayStyleShort": "Short (31/12/26)",
+        "displayStyleFormat": "With the date format",
+        "hourFormat": "Time format",
+        "hourFormat24": "24 hours (14:30)",
+        "hourFormat12": "12 hours (02:30 PM)",
+        "weekStart": "First day of the week",
+        "weekStartAuto": "By language",
+        "weekStartMonday": "Monday",
+        "weekStartSunday": "Sunday",
+        "weekStartSaturday": "Saturday"
+      },
+      "numbers": {
+        "locale": "Number format",
+        "localeDescription": "Thousands and decimal separators (1,234.56 or 1.234,56).",
+        "currency": "Currency",
+        "currencyDescription": "Default currency for amounts and currency columns.",
+        "currencyUsd": "US dollar (USD)",
+        "currencyEur": "Euro (EUR)",
+        "currencyCup": "Cuban peso (CUP)",
+        "currencyMxn": "Mexican peso (MXN)",
+        "currencyGbp": "Pound sterling (GBP)",
+        "currencyBrl": "Brazilian real (BRL)",
+        "currencySymbol": "Currency symbol",
+        "currencySymbolDescription": "Empty = the currency’s own ($, €…).",
+        "decimals": "Decimals",
+        "decimalsDescription": "Decimal places for amounts.",
+        "decimalsAuto": "By currency (USD 2, JPY 0)"
+      }
     }
   }
 }

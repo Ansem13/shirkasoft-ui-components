@@ -11,6 +11,7 @@ import { DatePickerComponent } from '@shirkasoft/ui-components/date-picker';
 import { PriceInputComponent } from '@shirkasoft/ui-components/price-input';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
 import { TagComponent } from '@shirkasoft/ui-components/tag';
+import { ThemePickerComponent } from '@shirkasoft/ui-components/theme-picker';
 import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.component';
 import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
 
@@ -27,6 +28,7 @@ const FIELD =
     PriceInputComponent,
     ButtonComponent,
     TagComponent,
+    ThemePickerComponent,
   ],
   template: `
     <div class="w-full space-y-6">
@@ -62,6 +64,13 @@ const FIELD =
               <shk-tag [value]="'config.primaryTag' | transloco" severity="success" />
             </div>
           </div>
+        </div>
+      </showcase-example>
+
+      <showcase-example [title]="'config.themeInline' | transloco" [snippets]="themeSnippets">
+        <p class="text-sm _shk-text-surface-400 mb-4">{{ 'config.themeInlineDesc' | transloco }}</p>
+        <div class="max-w-sm">
+          <shk-theme-picker [inline]="true" />
         </div>
       </showcase-example>
 
@@ -278,7 +287,7 @@ export class ConfigPage {
   protected readonly previewSnippets: ShowcaseSnippet[] = [
     {
       file: 'app.config.ts',
-      code: `import { provideShk, withDates, withNumbers, withTheme, withPersistence } from 'shirkasoft-ui-components/config';
+      code: `import { provideShk, withDates, withNumbers, withTheme } from 'shirkasoft-ui-components/config';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -286,7 +295,7 @@ export const appConfig: ApplicationConfig = {
       withDates({ locale: 'es', format: 'dd/MM/yyyy' }),
       withNumbers({ locale: 'es-ES', currency: 'EUR' }),
       withTheme({ defaultTheme: 'indigo', themes: { indigo: { primary: '#4f46e5', label: 'Índigo' } } }),
-      withPersistence(),
+      // las opciones se guardan en localStorage (\`shk-config\`) por defecto
     ),
   ],
 };`,
@@ -299,6 +308,44 @@ config.options();                       // registro: definición + valor actual
 config.get('dates.format')();           // signal → 'dd/MM/yyyy'
 config.set('numbers.currency', 'CUP');  // todos los componentes se actualizan
 config.reset('numbers.currency');       // vuelve al valor por defecto`,
+    },
+  ];
+
+  /** Picker inline y capas de configuración (1.5). */
+  protected readonly themeSnippets: ShowcaseSnippet[] = [
+    {
+      file: 'settings.component.html',
+      code: `<!-- Sin botón ni popover: se incrusta en la pantalla -->
+<shk-theme-picker [inline]="true" />`,
+    },
+    {
+      file: 'app.config.ts',
+      code: `provideShk(
+  withTheme({
+    defaultTheme: 'indigo',
+    // El tema del sistema se guarda en la capa compartida (backend)
+    scope: 'shared',
+    themes: {
+      indigo: {
+        primary: '#4f46e5',                 // escala 50–950 clara y oscura
+        label: 'Índigo',
+        surface: 'slate',
+        darkVars: { '--shk-surface-900': '#0b1120' },
+      },
+    },
+  }),
+  withSharedConfig({ provide: SHK_CONFIG_STORE, useClass: ApiConfigStore }),
+)`,
+    },
+    {
+      file: 'admin-config.component.ts',
+      code: `const sync = inject(ShkConfigSync);
+
+await sync.load();   // valores del sistema desde el backend
+sync.preview();      // a partir de aquí, set() escribe en el borrador
+// …el picker inline y los editores cambian el borrador en vivo…
+await sync.save();   // borrador → backend (revisión + conflicto)
+sync.discard();      // o se descarta sin tocar lo guardado`,
     },
   ];
 }
@@ -343,12 +390,28 @@ const MODULE_SNIPPETS: Record<string, ShowcaseSnippet[]> = {
   withTheme({
     defaultTheme: 'indigo',
     defaultScheme: 'system',
+    primary: '',            // theme.primary: color sobre cualquier tema ('' = el del tema)
+    surface: '',            // theme.surface: slate | gray | zinc | neutral | stone
+    scope: 'device',        // capa de escritura del picker (device = preferencia del usuario)
     themes: {
-      indigo: { primary: '#4f46e5', label: 'Índigo' }, // escala 50–950 generada
+      indigo: { primary: '#4f46e5', label: 'Índigo' }, // escala 50–950 clara y oscura
       marca: '#0f766e',
     },
   }),
 )`,
+    },
+    {
+      file: 'app.config.ts',
+      code: `// Los packs son datos: el CSS se genera en runtime, sin importar themes/*.css
+withTheme({
+  themes: {
+    marca: {
+      primary: '#0f766e',
+      surface: 'stone',
+      darkVars: { '--shk-surface-900': '#0b1120' },
+    },
+  },
+})`,
     },
   ],
 };

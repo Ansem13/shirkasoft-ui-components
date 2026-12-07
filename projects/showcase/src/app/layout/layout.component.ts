@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ModalComponent } from '@shirkasoft/ui-components/modal';
+import { ShkConfigService } from '@shirkasoft/ui-components/config';
 import { ShkThemeService } from '@shirkasoft/ui-components/theme';
 import { ThemePickerComponent } from '@shirkasoft/ui-components/theme-picker';
 import { VersionSwitcherComponent } from '../shared/version-switcher/version-switcher.component';
@@ -182,7 +183,7 @@ interface NavItem {
             </div>
 
             <button
-              (click)="theme.toggleDark()"
+              (click)="toggleDark()"
               class="p-2 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
               [attr.title]="theme.isDark() ? ('layout.lightMode' | transloco) : ('layout.darkMode' | transloco)"
               [attr.aria-pressed]="theme.isDark()"
@@ -239,7 +240,17 @@ export class LayoutComponent {
   protected pkg = pkg;
   protected transloco = inject(TranslocoService);
   protected theme = inject(ShkThemeService);
+  private readonly config = inject(ShkConfigService);
   protected visits = inject(VisitCounterService);
+
+  /**
+   * The theme service only *applies* values; the stored value belongs to
+   * `ShkConfigService`. Writing `theme.scheme` there is what makes the choice
+   * survive the next preset change (and a reload).
+   */
+  protected toggleDark(): void {
+    this.config.set('theme.scheme', this.theme.isDark() ? 'light' : 'dark');
+  }
 
   navItems: NavItem[] = [
     { path: '', label: 'layout.nav.home' },
