@@ -68,6 +68,11 @@
     "tooltips": {
       "sort": "Sort",
       "filter": "Filter"
+    },
+    "severity": {
+      "low": "Row with observations",
+      "moderate": "Row with warnings",
+      "critical": "Row with errors"
     }
   },
   "fileUpload": {
@@ -987,6 +992,106 @@
       "dates": "Dates",
       "numbers": "Numbers & currency",
       "theme": "Theme"
+    },
+    "options": {
+      "dates": {
+        "locale": "Date language",
+        "localeDescription": "Month and day names in the calendar.",
+        "format": "Date format",
+        "formatDescription": "How dates are written and shown in fields and tables.",
+        "formatAuto": "Automatic (by language)",
+        "displayStyle": "Selected date",
+        "displayStyleDescription": "How the date picker shows the selected value.",
+        "displayStyleLong": "Long (31 December 2026)",
+        "displayStyleMedium": "Medium (31 Dec 2026)",
+        "displayStyleShort": "Short (31/12/26)",
+        "displayStyleFormat": "With the date format",
+        "hourFormat": "Time format",
+        "hourFormat24": "24 hours (14:30)",
+        "hourFormat12": "12 hours (02:30 PM)",
+        "weekStart": "First day of the week",
+        "weekStartAuto": "By language",
+        "weekStartMonday": "Monday",
+        "weekStartSunday": "Sunday",
+        "weekStartSaturday": "Saturday"
+      },
+      "numbers": {
+        "locale": "Number format",
+        "localeDescription": "Thousands and decimal separators (1,234.56 or 1.234,56).",
+        "currency": "Currency",
+        "currencyDescription": "Default currency for amounts and currency columns.",
+        "currencyUsd": "US dollar (USD)",
+        "currencyEur": "Euro (EUR)",
+        "currencyCup": "Cuban peso (CUP)",
+        "currencyMxn": "Mexican peso (MXN)",
+        "currencyGbp": "Pound sterling (GBP)",
+        "currencyBrl": "Brazilian real (BRL)",
+        "currencySymbol": "Currency symbol",
+        "currencySymbolDescription": "Empty = the currency’s own ($, €…).",
+        "decimals": "Decimals",
+        "decimalsDescription": "Decimal places for amounts.",
+        "decimalsAuto": "By currency (USD 2, JPY 0)"
+      }
+    }
+  },
+  "ui": {
+    "confirmDialog": {
+      "title": "Confirm action",
+      "message": "Are you sure you want to continue?",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "loading": "Processing…"
+    },
+    "fileUpload": {
+      "label": "Upload file",
+      "select": "Select file",
+      "change": "Change files"
+    },
+    "timeline": {
+      "add": "Add",
+      "addItem": "Add item",
+      "addSubItem": "Add sub-item",
+      "items": "items",
+      "empty": "No items",
+      "optional": "Optional"
+    },
+    "wizard": {
+      "back": "Back",
+      "step": "Step",
+      "prev": "Back",
+      "cancel": "Cancel",
+      "next": "Continue",
+      "finish": "Finish",
+      "emptyStep": "No content defined for step \"{{step}}\"."
+    },
+    "railSidebar": {
+      "home": "Home",
+      "logout": "Sign out",
+      "collapse": "Collapse",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "sidebar": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "fieldset": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "select": {
+      "placeholder": "Select…",
+      "noSelection": "- No selection -",
+      "search": "Search…",
+      "loadMore": "Loading more results…"
+    },
+    "loading": {
+      "loading": "Loading",
+      "progress": "Progress"
+    },
+    "modal": {
+      "cancel": "Cancel",
+      "accept": "Accept"
     }
   }
 }
