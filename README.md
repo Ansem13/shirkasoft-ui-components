@@ -371,6 +371,8 @@ Every option is read from four places, in this order:
 
 `set()` writes to the draft while a preview is active; otherwise to the layer
 given as third argument, or to the option's `scope` (`device` by default).
+An explicit layer (`set('theme.scheme', 'dark', 'device')`) bypasses the
+preview, so a settings screen never swallows the user's own choice.
 `ShkOptionEntry.source` tells a settings screen where the current value comes
 from, so the same screen serves users and administrators.
 

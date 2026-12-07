@@ -29,6 +29,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - **Showcase dark-mode toggle.** The header button now writes `theme.scheme`
   through `ShkConfigService` instead of only applying it, so the choice is
   stored and survives a preset change and a page reload.
+- **An explicit layer now bypasses an active preview.** `ShkConfigService.set()`
+  sent every write to the draft while `beginDraft()` was active, so toggling
+  light/dark from the header inside a settings screen ended up in the draft
+  and was discarded on exit. Passing the layer (`set('theme.scheme', 'dark',
+  'device')`) now writes it where it belongs.
 
 ## [2.1.0] — 2026-12-06
 

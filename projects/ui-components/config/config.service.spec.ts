@@ -86,6 +86,23 @@ describe('ShkConfigService', () => {
     expect(config.shared()['app.mode']).toBe('dark');
   });
 
+  it('lets an explicit layer bypass the preview', () => {
+    const config = create({ options: EXTRA_OPTIONS });
+    config.beginDraft();
+
+    // e.g. the header light/dark toggle while an admin screen is editing:
+    // that choice is the user's, so it must not enter the draft.
+    config.set('app.mode', 'dark', 'device');
+
+    expect(config.value('app.mode')).toBe('dark');
+    expect(config.options().find((option) => option.key === 'app.mode')?.source).toBe('device');
+    expect(config.device()['app.mode']).toBe('dark');
+    expect(config.draft()).toEqual({});
+
+    config.discardDraft();
+    expect(config.value('app.mode')).toBe('dark');
+  });
+
   it('discards the draft without touching the shared layer', () => {
     const config = create({ options: EXTRA_OPTIONS });
     config.setShared({ 'app.mode': 'dark' });

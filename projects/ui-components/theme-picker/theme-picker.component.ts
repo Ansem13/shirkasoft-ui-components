@@ -333,18 +333,20 @@ export class ThemePickerComponent {
   protected setPrimary(color: string): void {
     // Picking the preset's own color clears the override instead of pinning it.
     const own = this.currentPreset()?.primary.toLowerCase();
-    this.config.set('theme.primary', color.toLowerCase() === own ? '' : color, 'device');
+    this.config.set('theme.primary', color.toLowerCase() === own ? '' : color);
   }
 
   protected setSurface(name: string): void {
-    this.config.set('theme.surface', name === this.currentPreset()?.surface ? '' : name, 'device');
+    this.config.set('theme.surface', name === this.currentPreset()?.surface ? '' : name);
   }
 
   /** Applies a theme pack and clears the primary/surface overrides. */
   protected setPreset(name: string): void {
-    this.config.set('theme.name', name, 'device');
-    this.config.set('theme.primary', '', 'device');
-    this.config.set('theme.surface', '', 'device');
+    // No explicit layer: while an admin preview is open these values belong
+    // to the draft (the screen saves them for every user).
+    this.config.set('theme.name', name);
+    this.config.set('theme.primary', '');
+    this.config.set('theme.surface', '');
   }
 
   protected onDocumentPointerDown(event: PointerEvent): void {

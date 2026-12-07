@@ -201,7 +201,9 @@ export class ShkConfigService {
    * choices, bounds); an invalid value throws and changes nothing.
    *
    * While a preview is active it is written to the draft; otherwise to
-   * `layer`, or to the option's `scope` (`device` by default).
+   * `layer`, or to the option's `scope` (`device` by default). An explicit
+   * `layer` always wins, so a device-only choice (e.g. light/dark) can be
+   * written while a preview is open without entering the draft.
    */
   set<K extends ShkConfigKey>(key: K, value: ShkConfigValues[K], layer?: ShkConfigLayer): void;
   set(key: string, value: unknown, layer?: ShkConfigLayer): void;
@@ -214,7 +216,9 @@ export class ShkConfigService {
       return;
     }
 
-    if (untracked(this.draftValues) !== null) {
+    // An explicit layer bypasses the preview: the caller is saying where the
+    // value belongs (the user's light/dark choice is never part of a draft).
+    if (layer === undefined && untracked(this.draftValues) !== null) {
       this.draftValues.update((draft) => ({ ...draft, [key]: valid }));
       return;
     }
