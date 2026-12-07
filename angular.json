@@ -27,6 +27,16 @@
             }
           },
           "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "ui-components:build",
+            "tsConfig": "projects/ui-components/tsconfig.spec.json",
+            "providersFile": "projects/ui-components/test-providers.ts",
+            "runner": "vitest",
+            "include": ["../**/*.spec.ts"]
+          }
         }
       }
     },

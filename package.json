@@ -11,6 +11,7 @@
     "build:baseline": "node scripts/build-library-baseline.mjs",
     "build:icons": "node scripts/generate-icons.mjs",
     "build:showcase:stats": "ng build showcase --configuration production --stats-json",
+    "test": "ng test ui-components --watch=false",
     "measure": "node scripts/measure-bundle.mjs",
     "lighthouse": "npx --yes @lhci/cli@0.14.0 autorun",
     "serve": "ng serve showcase",
@@ -37,10 +38,12 @@
     "@tailwindcss/postcss": "4.3.5",
     "autoprefixer": "^10.7.1",
     "chart.js": "^4.6.2",
+    "jsdom": "^31.0.1",
     "ng-packagr": "^21.2.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "tailwindcss": "4.3.5",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }
