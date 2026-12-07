@@ -54,6 +54,15 @@ function setup(overrides?: Record<string, string>): {
   };
 }
 
+/** An app that does not configure Transloco: only overrides and fallbacks apply. */
+function setupWithoutTransloco(overrides?: Record<string, string>): ShkLabels {
+  TestBed.configureTestingModule({
+    providers: overrides ? [{ provide: SHK_LABEL_OVERRIDES, useValue: overrides }] : [],
+  });
+
+  return TestBed.inject(ShkLabels);
+}
+
 describe('ShkLabels', () => {
   beforeEach(() => localStorage.clear());
 
@@ -106,5 +115,34 @@ describe('ShkLabels', () => {
     loader.push('en', {});
 
     expect(label()).toBe('Ocean');
+  });
+
+  it('interpolates params in the translation', () => {
+    const { labels, loader } = setup();
+    const label = computed(() => labels.get('wizard.emptyStep', 'No content for {{step}}', { step: 'Summary' }));
+
+    loader.push('en', { wizard: { emptyStep: 'Nothing rendered for {{step}}' } });
+
+    expect(label()).toBe('Nothing rendered for Summary');
+  });
+
+  it('interpolates params in the English fallback without Transloco', () => {
+    const labels = setupWithoutTransloco();
+
+    expect(labels.get('timeline.items', '{{count}} items', { count: 3 })).toBe('3 items');
+  });
+
+  it('interpolates params in an explicit override', () => {
+    const { labels } = setup({ 'wizard.emptyStep': 'Sin contenido para {{step}}' });
+
+    expect(labels.get('wizard.emptyStep', 'No content for {{step}}', { step: 'Resumen' })).toBe(
+      'Sin contenido para Resumen',
+    );
+  });
+
+  it('leaves unknown placeholders untouched', () => {
+    const labels = setupWithoutTransloco();
+
+    expect(labels.get('x.y', 'Hello {{name}}', { other: 1 })).toBe('Hello {{name}}');
   });
 });

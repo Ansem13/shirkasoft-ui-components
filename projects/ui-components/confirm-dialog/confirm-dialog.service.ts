@@ -55,14 +55,16 @@ export class ConfirmDialogService {
       environmentInjector: this.injector,
     });
 
-    this.dialogRef.setInput('title',        config.title        ?? 'Confirmar acción');
-    this.dialogRef.setInput('message',      config.message);
-    this.dialogRef.setInput('confirmLabel', config.confirmLabel ?? 'Confirmar');
-    this.dialogRef.setInput('cancelLabel',  config.cancelLabel  ?? 'Cancelar');
-    this.dialogRef.setInput('loadingText',  config.loadingText  ?? 'Procesando…');
-    this.dialogRef.setInput('type',         config.type         ?? 'danger');
-    this.dialogRef.setInput('showCancel',   config.showCancel   ?? true);
-    this.dialogRef.setInput('loading',      config.loading      ?? false);
+    // Only the values the caller set are forwarded: the dialog resolves the
+    // rest from its own translation keys, with an English fallback.
+    if (config.title !== undefined) this.dialogRef.setInput('title', config.title);
+    this.dialogRef.setInput('message', config.message);
+    if (config.confirmLabel !== undefined) this.dialogRef.setInput('confirmLabel', config.confirmLabel);
+    if (config.cancelLabel !== undefined) this.dialogRef.setInput('cancelLabel', config.cancelLabel);
+    if (config.loadingText !== undefined) this.dialogRef.setInput('loadingText', config.loadingText);
+    this.dialogRef.setInput('type', config.type ?? 'danger');
+    this.dialogRef.setInput('showCancel', config.showCancel ?? true);
+    this.dialogRef.setInput('loading', config.loading ?? false);
 
     document.body.appendChild(this.dialogRef.location.nativeElement);
     this.appRef.attachView(this.dialogRef.hostView);
