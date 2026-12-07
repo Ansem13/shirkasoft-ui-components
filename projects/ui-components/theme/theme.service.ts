@@ -9,6 +9,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import {
   SHK_THEMES,
   SHK_THEME_CONFIG,
+  SHK_THEME_WRITER,
   ShkColorScheme,
   ShkThemeName,
 } from './theme.config';
@@ -19,24 +20,33 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 const RETIRED_THEMES: readonly string[] = ['rose'];
 
 /**
- * Applies and persists the color theme.
+ * Applies the color theme.
  *
  * Themes are plain CSS custom properties, so switching a theme is just an
  * attribute change on `<html>` — no component re-render involved.
+ *
+ * With `withTheme()`, `theme.name` and `theme.scheme` are options of
+ * `ShkConfigService`, which owns the value and its persistence (device layer,
+ * shared layer or an admin preview). The service only applies them.
+ *
+ * Apps that still use the 1.x `provideShkTheme()` keep the previous behaviour:
+ * the service restores and persists the selection in `localStorage`.
  */
 @Injectable({ providedIn: 'root' })
 export class ShkThemeService {
   private readonly doc = inject(DOCUMENT);
   private readonly config = inject(SHK_THEME_CONFIG);
+  /** Registry-backed writer, provided by `withTheme()`. */
+  private readonly writer = inject(SHK_THEME_WRITER, { optional: true });
   private readonly win = this.doc.defaultView;
 
   /** Every theme name the service knows about. */
   readonly availableThemes = SHK_THEMES;
 
-  /** Currently active theme. */
+  /** Currently applied theme. */
   readonly theme = signal<ShkThemeName>(this.config.defaultTheme);
 
-  /** Currently selected scheme (`light`, `dark` or `system`). */
+  /** Currently applied scheme (`light`, `dark` or `system`). */
   readonly scheme = signal<ShkColorScheme>(this.config.defaultScheme);
 
   /** `true` when dark colors are being applied. */
@@ -48,7 +58,8 @@ export class ShkThemeService {
   private mediaQuery?: MediaQueryList;
 
   constructor() {
-    this.restore();
+    // `provideShkTheme()` (1.x) has no registry: keep restoring its stored values.
+    if (!this.writer) this.restore();
     this.applyTheme(this.theme());
     this.applyScheme(this.scheme());
     this.watchSystem();
@@ -56,6 +67,16 @@ export class ShkThemeService {
 
   /** Switches the active theme pack. */
   setTheme(theme: ShkThemeName): void {
+    if (this.writer) {
+      // The registry owns the value; writing back only when it really changes
+      // keeps the `apply()` callbacks from fighting with the service.
+      if (this.writer.theme !== theme) this.writer.setTheme(theme);
+      if (this.theme() !== theme) this.theme.set(theme);
+      this.applyTheme(theme);
+      return;
+    }
+
+    if (this.theme() === theme) return;
     this.theme.set(theme);
     this.applyTheme(theme);
     this.persist(this.config.storageKey, theme);
@@ -63,6 +84,14 @@ export class ShkThemeService {
 
   /** Selects light, dark or system scheme. */
   setScheme(scheme: ShkColorScheme): void {
+    if (this.writer) {
+      if (this.writer.scheme !== scheme) this.writer.setScheme(scheme);
+      if (this.scheme() !== scheme) this.scheme.set(scheme);
+      this.applyScheme(scheme);
+      return;
+    }
+
+    if (this.scheme() === scheme) return;
     this.scheme.set(scheme);
     this.applyScheme(scheme);
     this.persist(this.config.schemeStorageKey, scheme);
@@ -73,7 +102,7 @@ export class ShkThemeService {
     this.setScheme(this.isDark() ? 'light' : 'dark');
   }
 
-  /** Applies a theme without persisting it (useful for previews). */
+  /** Applies a theme without changing the stored value (useful for previews). */
   previewTheme(theme: ShkThemeName): void {
     this.applyTheme(theme);
   }

@@ -45,5 +45,12 @@ export {
   typedDateLayout,
 } from './formatting';
 export type { ShkIntlStyle, TypedDateLayout } from './formatting';
-export { primaryScale, SURFACE_PALETTES, BUILT_IN_PRESETS } from './theme-palette';
+export {
+  BUILT_IN_PRESETS,
+  DEFAULT_PRIMARY,
+  PRIMARY_VARS,
+  SURFACE_PALETTES,
+  primaryScale,
+  primaryScaleDark,
+} from './theme-palette';
 export type { ShkCustomTheme, ShkThemePreset } from './theme-palette';

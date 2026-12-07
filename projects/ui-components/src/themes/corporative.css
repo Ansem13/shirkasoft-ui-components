@@ -1,0 +1,66 @@
+/* ============================================================
+   Shirkasoft UI Components — Theme: Corporative
+   Corporate navy + Slate surfaces.
+   Load after theme.css:
+     @import 'shirkasoft-ui-components/themes/corporative.css';
+   Activate: <html data-shk-theme="corporative">
+   ============================================================ */
+
+[data-shk-theme='corporative'] {
+  --shk-primary-50: #f2f5fe;
+  --shk-primary-100: #e2eafc;
+  --shk-primary-200: #cad9fe;
+  --shk-primary-300: #a6beff;
+  --shk-primary-400: #7c9dfc;
+  --shk-primary-500: #5f82f3;
+  --shk-primary-600: #2a3f8b;
+  --shk-primary-700: #172455;
+  --shk-primary-800: #121d44;
+  --shk-primary-900: #0e1635;
+  --shk-primary-950: #0b1129;
+
+  --shk-surface-50: #f8fafc;
+  --shk-surface-100: #f1f5f9;
+  --shk-surface-200: #e2e8f0;
+  --shk-surface-300: #cbd5e1;
+  --shk-surface-400: #94a3b8;
+  --shk-surface-500: #64748b;
+  --shk-surface-600: #475569;
+  --shk-surface-700: #334155;
+  --shk-surface-800: #1e293b;
+  --shk-surface-900: #0f172a;
+
+  /* Keep the decorative accent in the theme accent. */
+  --shk-emerald-400: #5f82f3;
+  --shk-emerald-600: #2a3f8b;
+  --shk-emerald-700: #172455;
+}
+
+html.dark[data-shk-theme='corporative'] {
+  --shk-primary-50: #141d3d;
+  --shk-primary-100: #172455;
+  --shk-primary-200: #2a3f8b;
+  --shk-primary-300: #a6beff;
+  --shk-primary-400: #7c9dfc;
+  --shk-primary-500: #5f82f3;
+  --shk-primary-600: #4a6ad4;
+  --shk-primary-700: #5f82f3;
+  --shk-primary-800: #334ba1;
+  --shk-primary-900: #2a3f8b;
+  --shk-primary-950: #172455;
+
+  --shk-surface-50: #0f172a;
+  --shk-surface-100: #1e293b;
+  --shk-surface-200: #334155;
+  --shk-surface-300: #475569;
+  --shk-surface-400: #64748b;
+  --shk-surface-500: #94a3b8;
+  --shk-surface-600: #cbd5e1;
+  --shk-surface-700: #e2e8f0;
+  --shk-surface-800: #f1f5f9;
+  --shk-surface-900: #f8fafc;
+
+  --shk-emerald-400: #7c9dfc;
+  --shk-emerald-600: #4a6ad4;
+  --shk-emerald-700: #5f82f3;
+}

@@ -8,10 +8,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   SHK_THEME_PRESETS,
   SURFACE_PALETTES,
   ShkConfigService,
+  ShkLabels,
+  ShkThemePreset,
 } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective } from 'shirkasoft-ui-components/icons';
 import { getIcon } from 'shirkasoft-ui-components/utils';
@@ -26,8 +29,10 @@ import { getIcon } from 'shirkasoft-ui-components/utils';
 export interface ShkPickerColor {
   /** Hex color; it becomes `--shk-primary-600` (`theme.primary`). */
   color: string;
-  /** Accessible name / tooltip. */
+  /** Accessible name / tooltip (English fallback). */
   label: string;
+  /** Translation key of the label. */
+  labelKey?: string;
 }
 
 /**
@@ -35,128 +40,156 @@ export interface ShkPickerColor {
  * purpose: red is reserved for danger states.
  */
 export const DEFAULT_PRIMARY_COLORS: readonly ShkPickerColor[] = [
-  { color: '#334155', label: 'Noir' },
-  { color: '#059669', label: 'Emerald' },
-  { color: '#16a34a', label: 'Green' },
-  { color: '#65a30d', label: 'Lime' },
-  { color: '#ea580c', label: 'Orange' },
-  { color: '#d97706', label: 'Amber' },
-  { color: '#ca8a04', label: 'Yellow' },
-  { color: '#0d9488', label: 'Teal' },
-  { color: '#0891b2', label: 'Cyan' },
-  { color: '#0284c7', label: 'Sky' },
-  { color: '#2563eb', label: 'Blue' },
-  { color: '#4f46e5', label: 'Indigo' },
-  { color: '#7c3aed', label: 'Violet' },
-  { color: '#9333ea', label: 'Purple' },
-  { color: '#c026d3', label: 'Fuchsia' },
-  { color: '#db2777', label: 'Pink' },
+  { color: '#334155', label: 'Noir', labelKey: 'theme.colors.noir' },
+  { color: '#059669', label: 'Emerald', labelKey: 'theme.colors.emerald' },
+  { color: '#16a34a', label: 'Green', labelKey: 'theme.colors.green' },
+  { color: '#65a30d', label: 'Lime', labelKey: 'theme.colors.lime' },
+  { color: '#ea580c', label: 'Orange', labelKey: 'theme.colors.orange' },
+  { color: '#d97706', label: 'Amber', labelKey: 'theme.colors.amber' },
+  { color: '#ca8a04', label: 'Yellow', labelKey: 'theme.colors.yellow' },
+  { color: '#0d9488', label: 'Teal', labelKey: 'theme.colors.teal' },
+  { color: '#0891b2', label: 'Cyan', labelKey: 'theme.colors.cyan' },
+  { color: '#0284c7', label: 'Sky', labelKey: 'theme.colors.sky' },
+  { color: '#2563eb', label: 'Blue', labelKey: 'theme.colors.blue' },
+  { color: '#4f46e5', label: 'Indigo', labelKey: 'theme.colors.indigo' },
+  { color: '#7c3aed', label: 'Violet', labelKey: 'theme.colors.violet' },
+  { color: '#9333ea', label: 'Purple', labelKey: 'theme.colors.purple' },
+  { color: '#c026d3', label: 'Fuchsia', labelKey: 'theme.colors.fuchsia' },
+  { color: '#db2777', label: 'Pink', labelKey: 'theme.colors.pink' },
 ];
 
 let pickerCounter = 0;
 
 /**
- * Theme customizer: a palette button that opens a panel to pick the primary
- * color, the surface (neutral) palette and a theme preset at runtime.
+ * Theme customizer: a palette button that opens a panel to pick a theme preset,
+ * the primary color and the surface (neutral) palette at runtime.
  *
- * It edits the `theme.primary`, `theme.surface` and `theme.name` options, so it
- * needs `provideShk(withTheme(...))`; add `withPersistence()` to remember the
- * choice. Without `withTheme()` it renders nothing.
+ * It edits the `theme.name`, `theme.primary` and `theme.surface` options, so it
+ * needs `provideShk(withTheme(...))`. Without `withTheme()` it renders nothing.
  *
  * ```html
+ * <!-- User preference (device layer) -->
  * <shk-theme-picker />
+ *
+ * <!-- Embedded in a settings screen (admin preview writes the draft) -->
+ * <shk-theme-picker [inline]="true" />
  * ```
+ *
+ * While `ShkConfigSync.preview()` is active every write goes to the draft, so
+ * the same component serves the user and the admin without knowing about
+ * layers.
  */
 @Component({
   selector: 'shk-theme-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ShkIconDirective],
+  imports: [ShkIconDirective, NgTemplateOutlet],
   host: {
     class: 'shk-theme-picker',
+    '[class.is-inline]': 'inline()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '(document:keydown.escape)': 'onEscape()',
   },
   template: `
     @if (available) {
-      <button
-        #trigger
-        type="button"
-        class="shk-tp-trigger"
-        aria-haspopup="dialog"
-        [attr.aria-expanded]="open()"
-        [attr.aria-controls]="panelId"
-        [attr.aria-label]="triggerLabel()"
-        [attr.title]="triggerLabel()"
-        (click)="toggle()"
-      >
-        <svg [shkIcon]="paletteIcon" class="shk-tp-trigger-icon"></svg>
-      </button>
-
-      @if (open()) {
-        <div class="shk-tp-panel _shk-bg-panel-raised" role="dialog" [id]="panelId" [attr.aria-label]="triggerLabel()">
-          <div class="shk-tp-section">
-            <span class="shk-tp-title" [id]="panelId + '-primary'">{{ primaryLabel() }}</span>
-            <div class="shk-tp-swatches" role="group" [attr.aria-labelledby]="panelId + '-primary'">
-              @for (item of primaryColors(); track item.color) {
-                <button
-                  type="button"
-                  class="shk-tp-swatch"
-                  [style.background-color]="item.color"
-                  [class.is-selected]="item.color.toLowerCase() === activePrimary()"
-                  [attr.aria-pressed]="item.color.toLowerCase() === activePrimary()"
-                  [attr.aria-label]="item.label"
-                  [attr.title]="item.label"
-                  (click)="setPrimary(item.color)"
-                ></button>
-              }
-            </div>
-          </div>
-
-          @if (showSurface()) {
-            <div class="shk-tp-section">
-              <span class="shk-tp-title" [id]="panelId + '-surface'">{{ surfaceLabel() }}</span>
-              <div class="shk-tp-swatches" role="group" [attr.aria-labelledby]="panelId + '-surface'">
-                @for (item of surfaces; track item.name) {
-                  <button
-                    type="button"
-                    class="shk-tp-swatch"
-                    [style.background-color]="item.color"
-                    [class.is-selected]="item.name === activeSurface()"
-                    [attr.aria-pressed]="item.name === activeSurface()"
-                    [attr.aria-label]="item.label"
-                    [attr.title]="item.label"
-                    (click)="setSurface(item.name)"
-                  ></button>
-                }
-              </div>
-            </div>
-          }
-
-          @if (showPresets() && presets.length > 1) {
-            <div class="shk-tp-section">
-              <span class="shk-tp-title" [id]="panelId + '-presets'">{{ presetsLabel() }}</span>
-              <div class="shk-tp-segmented" role="group" [attr.aria-labelledby]="panelId + '-presets'">
-                @for (preset of presets; track preset.name) {
-                  <button
-                    type="button"
-                    class="shk-tp-segment"
-                    [class.is-active]="preset.name === themeName() && isPresetPure()"
-                    [attr.aria-pressed]="preset.name === themeName() && isPresetPure()"
-                    (click)="setPreset(preset.name)"
-                  >
-                    {{ preset.label }}
-                  </button>
-                }
-              </div>
-            </div>
-          }
+      @if (inline()) {
+        <div
+          class="shk-tp-panel is-inline"
+          role="group"
+          [attr.aria-label]="triggerText()"
+        >
+          <ng-container *ngTemplateOutlet="sections" />
         </div>
+      } @else {
+        <button
+          #trigger
+          type="button"
+          class="shk-tp-trigger"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="open()"
+          [attr.aria-controls]="panelId"
+          [attr.aria-label]="triggerText()"
+          [attr.title]="triggerText()"
+          (click)="toggle()"
+        >
+          <svg [shkIcon]="paletteIcon" class="shk-tp-trigger-icon"></svg>
+        </button>
+
+        @if (open()) {
+          <div
+            class="shk-tp-panel _shk-bg-panel-raised"
+            role="dialog"
+            [id]="panelId"
+            [attr.aria-label]="triggerText()"
+          >
+            <ng-container *ngTemplateOutlet="sections" />
+          </div>
+        }
       }
     }
+
+    <ng-template #sections>
+      @if (showPresets() && presets.length > 1) {
+        <div class="shk-tp-section">
+          <span class="shk-tp-title" [id]="panelId + '-presets'">{{ presetsText() }}</span>
+          <div class="shk-tp-segmented" role="group" [attr.aria-labelledby]="panelId + '-presets'">
+            @for (preset of presets; track preset.name) {
+              <button
+                type="button"
+                class="shk-tp-segment"
+                [class.is-active]="preset.name === themeName() && isPresetPure()"
+                [attr.aria-pressed]="preset.name === themeName() && isPresetPure()"
+                (click)="setPreset(preset.name)"
+              >
+                {{ presetLabel(preset) }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="shk-tp-section">
+        <span class="shk-tp-title" [id]="panelId + '-primary'">{{ primaryText() }}</span>
+        <div class="shk-tp-swatches" role="group" [attr.aria-labelledby]="panelId + '-primary'">
+          @for (item of primaryColors(); track item.color) {
+            <button
+              type="button"
+              class="shk-tp-swatch"
+              [style.background-color]="item.color"
+              [class.is-selected]="item.color.toLowerCase() === activePrimary()"
+              [attr.aria-pressed]="item.color.toLowerCase() === activePrimary()"
+              [attr.aria-label]="colorLabel(item)"
+              [attr.title]="colorLabel(item)"
+              (click)="setPrimary(item.color)"
+            ></button>
+          }
+        </div>
+      </div>
+
+      @if (showSurface()) {
+        <div class="shk-tp-section">
+          <span class="shk-tp-title" [id]="panelId + '-surface'">{{ surfaceText() }}</span>
+          <div class="shk-tp-swatches" role="group" [attr.aria-labelledby]="panelId + '-surface'">
+            @for (item of surfaces; track item.name) {
+              <button
+                type="button"
+                class="shk-tp-swatch"
+                [style.background-color]="item.color"
+                [class.is-selected]="item.name === activeSurface()"
+                [attr.aria-pressed]="item.name === activeSurface()"
+                [attr.aria-label]="surfaceName(item.name)"
+                [attr.title]="surfaceName(item.name)"
+                (click)="setSurface(item.name)"
+              ></button>
+            }
+          </div>
+        </div>
+      }
+    </ng-template>
   `,
   styles: [
     `
       :host { position: relative; display: inline-flex; }
+      :host(.is-inline) { display: block; width: 100%; }
       .shk-tp-trigger {
         display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
         border: 0; border-radius: 9999px; cursor: pointer; color: #fff;
@@ -172,6 +205,11 @@ let pickerCounter = 0;
         border: 1px solid var(--shk-surface-200);
         box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
         display: grid; gap: 0.875rem; text-align: left;
+      }
+      /* Embedded: the host card already provides the surface. */
+      .shk-tp-panel.is-inline {
+        position: static; width: 100%; max-width: none; padding: 0;
+        border: 0; border-radius: 0; box-shadow: none; background: transparent;
       }
       .shk-tp-title { display: block; margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--shk-surface-600); }
       .shk-tp-swatches { display: grid; grid-template-columns: repeat(8, 1.375rem); gap: 0.5rem; }
@@ -202,6 +240,7 @@ let pickerCounter = 0;
 })
 export class ThemePickerComponent {
   private readonly config = inject(ShkConfigService);
+  private readonly labels = inject(ShkLabels);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
 
@@ -211,11 +250,14 @@ export class ThemePickerComponent {
   readonly showSurface = input<boolean>(true);
   /** Shows the theme presets section (needs more than one preset). */
   readonly showPresets = input<boolean>(true);
-  /** Accessible name and tooltip of the button. */
-  readonly triggerLabel = input<string>('Personalizar tema');
-  readonly primaryLabel = input<string>('Primario');
-  readonly surfaceLabel = input<string>('Superficie');
-  readonly presetsLabel = input<string>('Temas');
+  /** Renders the panel inline (no button, no popover) to embed it in a page. */
+  readonly inline = input<boolean>(false);
+
+  /** Accessible name and tooltip of the button. Defaults to the translated label. */
+  readonly triggerLabel = input<string | undefined>(undefined);
+  readonly primaryLabel = input<string | undefined>(undefined);
+  readonly surfaceLabel = input<string | undefined>(undefined);
+  readonly presetsLabel = input<string | undefined>(undefined);
 
   /** `theme.*` options exist only when the app uses `withTheme()`. */
   protected readonly available = this.config.has('theme.primary') && this.config.has('theme.surface');
@@ -230,6 +272,19 @@ export class ThemePickerComponent {
     label: palette.label,
     color: palette.scale[5],
   }));
+
+  protected readonly triggerText = computed(
+    () => this.triggerLabel() ?? this.labels.get('theme.picker.trigger', 'Customize theme'),
+  );
+  protected readonly primaryText = computed(
+    () => this.primaryLabel() ?? this.labels.get('theme.picker.primary', 'Primary'),
+  );
+  protected readonly surfaceText = computed(
+    () => this.surfaceLabel() ?? this.labels.get('theme.picker.surface', 'Surface'),
+  );
+  protected readonly presetsText = computed(
+    () => this.presetsLabel() ?? this.labels.get('theme.picker.presets', 'Themes'),
+  );
 
   protected readonly themeName = computed(() =>
     this.available ? this.config.get<string>('theme.name')() : '',
@@ -255,6 +310,22 @@ export class ThemePickerComponent {
   /** True while no primary/surface override is applied on top of the preset. */
   protected readonly isPresetPure = computed(() => !this.primaryOverride() && !this.surfaceOverride());
 
+  /** Translated name of a preset. */
+  protected presetLabel(preset: ShkThemePreset): string {
+    return this.labels.get(preset.labelKey, preset.label);
+  }
+
+  /** Translated name of a primary color. */
+  protected colorLabel(item: ShkPickerColor): string {
+    return this.labels.get(item.labelKey, item.label);
+  }
+
+  /** Translated name of a surface palette. */
+  protected surfaceName(name: string): string {
+    const palette = SURFACE_PALETTES[name];
+    return this.labels.get(`theme.surfaces.${name}`, palette?.label ?? name);
+  }
+
   protected toggle(): void {
     this.open.update((open) => !open);
   }
@@ -271,6 +342,8 @@ export class ThemePickerComponent {
 
   /** Applies a theme pack and clears the primary/surface overrides. */
   protected setPreset(name: string): void {
+    // No explicit layer: while an admin preview is open these values belong
+    // to the draft (the screen saves them for every user).
     this.config.set('theme.name', name);
     this.config.set('theme.primary', '');
     this.config.set('theme.surface', '');

@@ -11,10 +11,17 @@ export interface ShkThemeConfig {
   defaultTheme?: ShkThemeName;
   /** Scheme applied when nothing is stored yet. Defaults to `system`. */
   defaultScheme?: ShkColorScheme;
-  /** Persist the selection in localStorage. Defaults to `true`. */
+  /**
+   * @deprecated The selection is stored by `ShkConfigService`
+   * (`provideShk(withTheme())`). Kept so `provideShkTheme()` keeps compiling.
+   */
   persist?: boolean;
-  /** localStorage keys. */
+  /**
+   * @deprecated Only read once to migrate a pre-2.1 selection into the
+   * registry (`shk-config`).
+   */
   storageKey?: string;
+  /** @deprecated Only read once, like {@link storageKey}. */
   schemeStorageKey?: string;
   /** Attribute written on <html>. Defaults to `data-shk-theme`. */
   attribute?: string;
@@ -24,7 +31,13 @@ export interface ShkThemeConfig {
 
 export type ResolvedShkThemeConfig = Required<ShkThemeConfig>;
 
-export const SHK_THEMES: readonly ShkThemeName[] = ['default', 'ocean', 'violet', 'sunset'];
+export const SHK_THEMES: readonly ShkThemeName[] = [
+  'default',
+  'ocean',
+  'violet',
+  'sunset',
+  'corporative',
+];
 
 export const DEFAULT_SHK_THEME_CONFIG: ResolvedShkThemeConfig = {
   defaultTheme: 'default',
@@ -40,3 +53,20 @@ export const SHK_THEME_CONFIG = new InjectionToken<ResolvedShkThemeConfig>('SHK_
   providedIn: 'root',
   factory: () => DEFAULT_SHK_THEME_CONFIG,
 });
+
+/**
+ * Writer installed by `withTheme()` so the 1.x `ShkThemeService.setTheme()`
+ * and `setScheme()` keep updating the stored value (`theme.name`/`theme.scheme`)
+ * instead of only painting the DOM.
+ */
+export interface ShkThemeWriter {
+  /** Theme stored in the registry (`theme.name`). */
+  readonly theme: string;
+  /** Scheme stored in the registry (`theme.scheme`). */
+  readonly scheme: string;
+  setTheme(theme: string): void;
+  setScheme(scheme: string): void;
+}
+
+/** Registry-backed writer; only present when the app uses `withTheme()`. */
+export const SHK_THEME_WRITER = new InjectionToken<ShkThemeWriter>('SHK_THEME_WRITER');
