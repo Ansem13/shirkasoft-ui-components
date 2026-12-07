@@ -26,6 +26,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideChevronDown } from 'shirkasoft-ui-components/icons';
 import {
   errorMessagesFromMap,
@@ -151,6 +152,8 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   /** Resolves icon names to SVG data, falling back to a chevron. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucideChevronDown);
 
+  private readonly labels = inject(ShkLabels);
+
   /** Available options. */
   options = input<SelectOption[]>([]);
   /** Enables multi-select mode. */
@@ -158,7 +161,7 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   /** Restricts multi-selection to the given value combinations. */
   validCombinations = input<string[][] | undefined>(undefined);
   /** Placeholder shown when there is no selection. */
-  placeholder = input<string>('Seleccionar...');
+  placeholder = input<string | undefined>(undefined);
   /** Label used to bind the control inside a `formGroup`. */
   label = input<string | undefined>(undefined);
   /** Shows a loading state while options are being fetched. */
@@ -188,9 +191,7 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   /** Dirty status bound automatically by `[formField]`. */
   dirty = input<boolean>(false);
   /** Custom per-validation-error messages shown under the select. */
-  errorMessages = input<{ [key: string]: string }>({
-    required: 'Este campo es requerido',
-  });
+  errorMessages = input<{ [key: string]: string }>({});
   /** Keeps the search term when options reload. */
   preserveSearchOnLoad = input<boolean>(false);
   /** Translation key of the "no records" empty message. */
@@ -293,12 +294,23 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
     return this.hadError() && ctrl?.valid && ctrl?.touched;
   });
 
+  /** Placeholder of the trigger, resolved from `select.placeholder`. */
+  protected readonly placeholderText = computed(
+    () => this.placeholder() ?? this.labels.get('ui.select.placeholder', 'Select…'),
+  );
+  /** Placeholder of the in-dropdown search box. */
+  protected readonly searchText = computed(() => this.labels.get('ui.select.search', 'Search…'));
+  /** Text of the pagination footer while the next page loads. */
+  protected readonly loadMoreText = computed(
+    () => this.labels.get('ui.select.loadMore', 'Loading more results…'),
+  );
+
   /** Text shown in the trigger: the selected label(s) or the placeholder. */
   displayValue = computed(() => {
     const val = this._value();
     const opts = this.options();
     const isMultiple = this.multiple();
-    const ph = this.placeholder();
+    const ph = this.placeholderText();
 
     if (!val || (Array.isArray(val) && val.length === 0)) {
       return ph;
@@ -397,7 +409,10 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
     const opts = this.paginatedOptions().filter((option) => !option.custom);
 
     if (!this.multiple() && this.showEmptyOption()) {
-      return [{ label: '- Sin selección -', value: null } as SelectOption, ...opts];
+      return [
+        { label: this.labels.get('ui.select.noSelection', '- No selection -'), value: null } as SelectOption,
+        ...opts,
+      ];
     }
 
     return opts;

@@ -257,29 +257,29 @@ const MATCH_MODES: Partial<Record<FilterKind, FilterMatchMode[]>> = {
 
 /** Fallback labels used when the `table.filter.*` translations are missing. */
 const FILTER_LABELS: Record<string, string> = {
-  startsWith: 'Empieza con',
-  contains: 'Contiene',
-  notContains: 'No contiene',
-  endsWith: 'Termina con',
-  equals: 'Igual a',
-  notEquals: 'Distinto de',
-  lt: 'Menor que',
-  lte: 'Menor o igual que',
-  gt: 'Mayor que',
-  gte: 'Mayor o igual que',
-  dateIs: 'La fecha es',
-  dateIsNot: 'La fecha no es',
-  dateBefore: 'La fecha es anterior a',
-  dateAfter: 'La fecha es posterior a',
-  matchAll: 'Coincidir todas',
-  matchAny: 'Coincidir alguna',
-  addRule: 'Agregar regla',
-  removeRule: 'Quitar regla',
-  apply: 'Aplicar',
-  clear: 'Limpiar',
-  any: 'Cualquiera',
-  selectedCount: '{{count}} seleccionados',
-  yes: 'Sí',
+  startsWith: 'Starts with',
+  contains: 'Contains',
+  notContains: 'Does not contain',
+  endsWith: 'Ends with',
+  equals: 'Equals',
+  notEquals: 'Not equal to',
+  lt: 'Less than',
+  lte: 'Less than or equal to',
+  gt: 'Greater than',
+  gte: 'Greater than or equal to',
+  dateIs: 'Date is',
+  dateIsNot: 'Date is not',
+  dateBefore: 'Date is before',
+  dateAfter: 'Date is after',
+  matchAll: 'Match all',
+  matchAny: 'Match any',
+  addRule: 'Add rule',
+  removeRule: 'Remove rule',
+  apply: 'Apply',
+  clear: 'Clear',
+  any: 'Any',
+  selectedCount: '{{count}} selected',
+  yes: 'Yes',
   no: 'No',
 };
 
@@ -1120,9 +1120,9 @@ export class TableComponent {
     if (title) return title;
     const severity = this.rowSeverity(row);
     const fallbacks: Record<RowSeverity, string> = {
-      low: 'Fila con observaciones',
-      moderate: 'Fila con advertencias',
-      critical: 'Fila con errores',
+      low: 'Row with observations',
+      moderate: 'Row with warnings',
+      critical: 'Row with errors',
     };
     return severity
       ? this.tr(`table.severity.${severity}`, fallbacks[severity])
