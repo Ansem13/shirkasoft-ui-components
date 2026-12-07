@@ -1,5 +1,6 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import {
   ShkIconDirective,
   LucideCircleQuestionMark,
@@ -199,6 +200,8 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
 export class TimelineComponent {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideCircleQuestionMark);
 
+  private readonly labels = inject(ShkLabels);
+
   /** Timeline data. */
   items = input<TimelineItem[]>([]);
 
@@ -221,23 +224,23 @@ export class TimelineComponent {
   showSubItemPrice = input<boolean>(true);
   /** Auto-append "N {subItemCountLabel}" under the title when the item has no subtitle. */
   showSubItemCount = input<boolean>(false);
-  subItemCountLabel = input<string>('elementos');
+  subItemCountLabel = input<string | undefined>(undefined);
 
   // ---------- Header ----------
   showHeader = input<boolean>(true);
   headerTitle = input<string>('');
   /** Convenience "add" button in the header. */
   showAddItem = input<boolean>(false);
-  addItemLabel = input<string>('Añadir');
+  addItemLabel = input<string | undefined>(undefined);
   addItemIcon = input<string>('plus');
-  addItemTooltip = input<string>('Añadir elemento');
+  addItemTooltip = input<string | undefined>(undefined);
   headerActions = input<TimelineAction[]>([]);
 
   // ---------- Actions ----------
   /** Renders "+ Añadir sub-elemento" in each card footer. */
   showAddSubItem = input<boolean>(false);
-  addSubItemLabel = input<string>('Añadir');
-  addSubItemTooltip = input<string>('Añadir sub-elemento');
+  addSubItemLabel = input<string | undefined>(undefined);
+  addSubItemTooltip = input<string | undefined>(undefined);
   itemActions = input<TimelineItemAction[]>([]);
   subItemActions = input<TimelineSubItemAction[]>([]);
 
@@ -251,17 +254,43 @@ export class TimelineComponent {
 
   // ---------- Empty state ----------
   showEmptyState = input<boolean>(true);
-  emptyMessage = input<string>('Sin elementos');
+  emptyMessage = input<string | undefined>(undefined);
   emptyIcon = input<string | any>('calendar-days');
 
   // ---------- Labels ----------
-  editTooltip = input<string>('Editar');
-  deleteTooltip = input<string>('Eliminar');
-  optionalLabel = input<string>('Opcional');
+  /** Kept for backwards compatibility: item actions carry their own labels. */
+  editTooltip = input<string | undefined>(undefined);
+  /** Kept for backwards compatibility: item actions carry their own labels. */
+  deleteTooltip = input<string | undefined>(undefined);
+  optionalLabel = input<string | undefined>(undefined);
+  /** Empty hides the placeholder entirely. */
   noSubItemsMessage = input<string>('');
 
   /** Custom content templates: keys 'marker', 'opposite', 'content', 'description', 'subItem', 'empty'. */
   customTemplates = input<{ [key: string]: any }>({});
+
+  // ---------- Resolved labels (input override → translation key → English) ----------
+  protected readonly countText = computed(
+    () => this.subItemCountLabel() ?? this.labels.get('ui.timeline.items', 'items'),
+  );
+  protected readonly addText = computed(
+    () => this.addItemLabel() ?? this.labels.get('ui.timeline.add', 'Add'),
+  );
+  protected readonly addTooltipText = computed(
+    () => this.addItemTooltip() ?? this.labels.get('ui.timeline.addItem', 'Add item'),
+  );
+  protected readonly addSubText = computed(
+    () => this.addSubItemLabel() ?? this.labels.get('ui.timeline.add', 'Add'),
+  );
+  protected readonly addSubTooltipText = computed(
+    () => this.addSubItemTooltip() ?? this.labels.get('ui.timeline.addSubItem', 'Add sub-item'),
+  );
+  protected readonly emptyText = computed(
+    () => this.emptyMessage() ?? this.labels.get('ui.timeline.empty', 'No items'),
+  );
+  protected readonly optionalText = computed(
+    () => this.optionalLabel() ?? this.labels.get('ui.timeline.optional', 'Optional'),
+  );
 
   // ---------- Outputs ----------
   addItem = output<void>();

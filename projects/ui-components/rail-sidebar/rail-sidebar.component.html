@@ -5,7 +5,7 @@
       #hamburger
       type="button"
       class="rail-hamburger _shk-bg-panel-raised border _shk-border _shk-text-surface-700"
-      [attr.aria-label]="openMenuLabel()"
+      [attr.aria-label]="openMenuText()"
       aria-expanded="false"
       [attr.aria-controls]="uid"
       (click)="openMobile()"
@@ -23,7 +23,7 @@
   [class.is-open]="isMobile() && mobileOpen()"
   [attr.role]="isMobile() ? 'dialog' : null"
   [attr.aria-modal]="isMobile() && mobileOpen() ? 'true' : null"
-  [attr.aria-label]="isMobile() ? appName() || openMenuLabel() : null"
+  [attr.aria-label]="isMobile() ? appName() || openMenuText() : null"
   [attr.inert]="isMobile() && !mobileOpen() ? '' : null"
   [style.width]="width()"
 >
@@ -39,7 +39,7 @@
         (click)="onWorkspace()"
         [class.is-collapsed]="!expanded()"
         class="rail-workspace w-[3.2rem] h-[3.2rem] rounded-xl _shk-bg-surface-100 border-none grid place-items-center p-0 relative transition-all"
-        [title]="workspaceTooltip()"
+        [title]="homeText()"
       >
         @if (logo()) {
           <img [src]="logo()" alt="Logo" class="rail-app-icon w-8 h-8 object-contain" />
@@ -87,7 +87,7 @@
         type="button"
         (click)="onLogout()"
         class="rail-icon rail-logout w-[3.4rem] h-[3.4rem] rounded-[0.85rem] grid place-items-center transition-all cursor-pointer"
-        [title]="logoutTooltip()"
+        [title]="logoutText()"
       >
         <svg [shkIcon]="getIcon('log-out')" class="w-5 h-5"></svg>
       </button>
@@ -107,8 +107,8 @@
           type="button"
           (click)="onToggleSidebar()"
           class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
-          [title]="isMobile() ? closeMenuLabel() : collapseTooltip()"
-          [attr.aria-label]="isMobile() ? closeMenuLabel() : collapseTooltip()"
+          [title]="isMobile() ? closeMenuText() : collapseText()"
+          [attr.aria-label]="isMobile() ? closeMenuText() : collapseText()"
         >
           <svg [shkIcon]="isMobile() ? closeIcon : getIcon('panel-right')" class="w-4 h-4"></svg>
         </button>

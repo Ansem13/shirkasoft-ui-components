@@ -20,6 +20,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ShkIconDirective, LucideMenu, LucideX } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 export interface RailSidebarItem {
   id: string;
@@ -103,13 +104,13 @@ export class RailSidebarComponent {
   /** Width when a section is expanded. */
   expandedWidth = input<string>('16.5rem');
   /** Tooltip for the workspace/home action. */
-  workspaceTooltip = input<string>('Inicio');
+  workspaceTooltip = input<string | undefined>(undefined);
   /** Tooltip for the logout action. */
-  logoutTooltip = input<string>('Cerrar sesión');
+  logoutTooltip = input<string | undefined>(undefined);
   /** Tooltip for collapsing the sidebar. */
-  collapseTooltip = input<string>('Colapsar');
+  collapseTooltip = input<string | undefined>(undefined);
   /** Tooltip for expanding the sidebar. */
-  expandTooltip = input<string>('Expandir');
+  expandTooltip = input<string | undefined>(undefined);
 
   /** Turns the sidebar into a hamburger + drawer below `mobileBreakpoint`. */
   responsive = input<boolean>(true);
@@ -123,9 +124,28 @@ export class RailSidebarComponent {
   /** Mobile drawer open state, bindable with [(mobileOpen)]. */
   mobileOpen = model<boolean>(false);
   /** Accessible label of the hamburger button. */
-  openMenuLabel = input<string>('Abrir menú');
+  openMenuLabel = input<string | undefined>(undefined);
   /** Accessible label of the drawer close button. */
-  closeMenuLabel = input<string>('Cerrar menú');
+  closeMenuLabel = input<string | undefined>(undefined);
+
+  private readonly labels = inject(ShkLabels);
+
+  // ---------- Resolved labels (input override → translation key → English) ----------
+  protected readonly homeText = computed(
+    () => this.workspaceTooltip() ?? this.labels.get('ui.railSidebar.home', 'Home'),
+  );
+  protected readonly logoutText = computed(
+    () => this.logoutTooltip() ?? this.labels.get('ui.railSidebar.logout', 'Sign out'),
+  );
+  protected readonly collapseText = computed(
+    () => this.collapseTooltip() ?? this.labels.get('ui.railSidebar.collapse', 'Collapse'),
+  );
+  protected readonly openMenuText = computed(
+    () => this.openMenuLabel() ?? this.labels.get('ui.railSidebar.openMenu', 'Open menu'),
+  );
+  protected readonly closeMenuText = computed(
+    () => this.closeMenuLabel() ?? this.labels.get('ui.railSidebar.closeMenu', 'Close menu'),
+  );
 
   /** Emitted when a section is selected, with its key and optional route. */
   sectionSelected = output<RailSidebarSectionEvent>();

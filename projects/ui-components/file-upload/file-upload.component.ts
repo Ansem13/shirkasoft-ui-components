@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
 import {
   errorMessagesFromMap,
@@ -52,20 +53,21 @@ export interface ExistingFile {
 export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
   private transloco = inject(TranslocoService);
-  /** Main label of the uploader. */
-  label = input<string>('Cargar archivo');
+  private readonly labels = inject(ShkLabels);
+  /** Main label of the uploader. Defaults to the translated label. */
+  label = input<string | undefined>(undefined);
   /** Accepted MIME types/extensions (e.g. 'image/*', '.pdf'). */
   accept = input<string>('image/*');
   /** Maximum allowed size per file (bytes). */
   maxFileSize = input<number>(2 * 1024 * 1024);
   /** Maximum number of files (0 = unlimited). */
   maxFiles = input<number>(0);
-  /** Text of the file picker button. */
-  fileUploadText = input<string>('Seleccionar archivo');
+  /** Text of the file picker button. Defaults to the translated label. */
+  fileUploadText = input<string | undefined>(undefined);
   /** Helper text shown next to the label. */
   fileRecommendation = input<string>('');
-  /** Text shown when files are already loaded. */
-  changeFilesText = input<string>('Cambiar archivos');
+  /** Text shown when files are already loaded. Defaults to the translated label. */
+  changeFilesText = input<string | undefined>(undefined);
   /** Enables selecting more than one file at once. */
   multiple = input<boolean>(false);
   /** Files already stored by the parent (read-only; the component only emits events). */
@@ -106,6 +108,19 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   errorMessage = signal<string>('');
   /** Whether the user is dragging files over the zone. */
   isDragOver = signal<boolean>(false);
+
+  /** Main label, resolved from `fileUpload.label` when the caller passes none. */
+  protected readonly labelText = computed(
+    () => this.label() ?? this.labels.get('ui.fileUpload.label', 'Upload file'),
+  );
+  /** Text of the picker button, resolved from `fileUpload.select`. */
+  protected readonly selectText = computed(
+    () => this.fileUploadText() ?? this.labels.get('ui.fileUpload.select', 'Select file'),
+  );
+  /** Text shown once files are loaded, resolved from `fileUpload.change`. */
+  protected readonly changeText = computed(
+    () => this.changeFilesText() ?? this.labels.get('ui.fileUpload.change', 'Change files'),
+  );
 
   /**
    * Error message rendered under the uploader. Local type/size errors take

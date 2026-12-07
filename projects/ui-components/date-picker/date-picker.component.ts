@@ -1899,7 +1899,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   }
 
   private invalidValue(value: unknown): null {
-    console.warn('[shk-date-picker] Valor de fecha no válido, se ignora:', value);
+    console.warn('[shk-date-picker] Invalid date value, ignored:', value);
     return null;
   }
 

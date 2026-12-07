@@ -24,8 +24,8 @@
             }
           </div>
           <div>
-            <h3 class="text-lg font-bold _shk-text-surface-800">{{ title() }}</h3>
-            <p class="_shk-text-surface-500 text-sm leading-relaxed mb-6">{{ message() }}</p>
+            <h3 class="text-lg font-bold _shk-text-surface-800">{{ titleText() }}</h3>
+            <p class="_shk-text-surface-500 text-sm leading-relaxed mb-6">{{ messageText() }}</p>
           </div>
         </div>
         <div class="flex gap-3">
@@ -37,7 +37,7 @@
               class="flex-1 px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
-              {{ cancelLabel() }}
+              {{ cancelText() }}
             </button>
           }
           <button
@@ -60,7 +60,7 @@
             } @else if (type() === 'danger') {
               <svg [shkIcon]="getIcon('trash-2')" class="w-4 h-4"></svg>
             }
-            {{ loading() ? loadingText() : confirmLabel() }}
+            {{ loading() ? loadingLabel() : confirmText() }}
           </button>
         </div>
       </div>

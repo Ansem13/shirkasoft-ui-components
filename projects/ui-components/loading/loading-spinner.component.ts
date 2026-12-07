@@ -1,4 +1,5 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
  * Shirkasoft UI Components.
@@ -18,7 +19,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
         height: size(),
       }"
       role="status"
-      aria-label="Cargando"
+      [attr.aria-label]="ariaText()"
     >
       <div
         class="shk-loading-spinner-circle"
@@ -74,4 +75,12 @@ export class LoadingSpinnerComponent {
   color = input<string>('');
   /** Optional text shown under the spinner. */
   label = input<string>('');
+
+  private readonly labels = inject(ShkLabels);
+
+  /** Accessible name of the indicator. Defaults to the translated "Loading". */
+  ariaLabel = input<string | undefined>(undefined);
+  protected readonly ariaText = computed(
+    () => this.ariaLabel() ?? this.labels.get('ui.loading.loading', 'Loading'),
+  );
 }

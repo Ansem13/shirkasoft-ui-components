@@ -1,4 +1,5 @@
-import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
  * Shirkasoft UI Components.
@@ -11,7 +12,7 @@ import { Component, computed, input, ChangeDetectionStrategy } from '@angular/co
   selector: 'shk-loading-dots',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="shk-loading-dots" role="status" aria-label="Cargando">
+    <span class="shk-loading-dots" role="status" [attr.aria-label]="ariaText()">
       @for (dot of dots(); track $index) {
         <span
           class="shk-loading-dot"
@@ -73,6 +74,14 @@ export class LoadingDotsComponent {
   count = input<number>(3);
   /** Optional text shown next to the dots. */
   label = input<string>('');
+
+  private readonly labels = inject(ShkLabels);
+
+  /** Accessible name of the indicator. Defaults to the translated "Loading". */
+  ariaLabel = input<string | undefined>(undefined);
+  protected readonly ariaText = computed(
+    () => this.ariaLabel() ?? this.labels.get('ui.loading.loading', 'Loading'),
+  );
 
   /** Array of dot indices to render based on the `count` input. */
   protected dots = computed(() => Array.from({ length: Math.max(1, this.count()) }));
