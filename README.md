@@ -25,22 +25,22 @@
 
 ### What's new in 2.1
 
-- **Capas de configuración**: cada opción se lee de `draft` → `device` →
-  `shared` → `default`. `ShkConfigService.set()` escribe en la capa del
-  `scope` de la opción (`device` por defecto), o en el borrador mientras hay
-  una previsualización (`beginDraft()`/`commitDraft()`/`discardDraft()`).
-- **`ShkConfigSync` + `ShkConfigStore`**: cargar, previsualizar y guardar la
-  configuración del sistema, con `isDirty`, `status`, `revision` y conflicto
-  mediante `ShkConfigConflictError`.
-- **Packs de tema como datos** (`vars`/`darkVars`): el CSS se genera en runtime,
-  así que `theme.name` funciona sin importar `themes/*.css`.
-- **Escala oscura para cualquier primario**: cada tema (incluidos los
-  personalizados) tiene su variante oscura generada.
-- **`shk-theme-picker [inline]`** para incrustarlo en una pantalla de ajustes,
-  y labels de la librería traducibles con Transloco (`withLabels()` como
-  alternativa), con inglés como respaldo.
-- **Tabla**: cambiar las filas por página vuelve a trocear la página y ajusta
-  la página actual en lugar de quedarse con el corte anterior.
+- **Configuration layers**: every option is read from `draft` → `device` →
+  `shared` → `default`. `ShkConfigService.set()` writes to the layer of the
+  option's `scope` (`device` by default), or to the draft while a preview is
+  active (`beginDraft()`/`commitDraft()`/`discardDraft()`).
+- **`ShkConfigSync` + `ShkConfigStore`**: load, preview and save the system
+  configuration, with `isDirty`, `status`, `revision` and conflict handling
+  through `ShkConfigConflictError`.
+- **Theme packs as data** (`vars`/`darkVars`): the CSS is generated at runtime,
+  so `theme.name` works without importing `themes/*.css`.
+- **Dark scale for any primary color**: every theme (custom ones included) gets
+  its generated dark variant.
+- **`shk-theme-picker [inline]`** to embed it in a settings screen, and library
+  labels translatable with Transloco (`withLabels()` as an alternative), with
+  English as the fallback.
+- **Table**: changing rows per page splits the page again and adjusts the
+  current page instead of keeping the previous slice.
 
 ## Shirkasoft UI Components 2.0
 
@@ -479,7 +479,7 @@ import { ThemePickerComponent } from 'shirkasoft-ui-components/theme-picker';
 <shk-theme-picker
   [primaryColors]="[{ color: '#0f766e', label: 'Marca' }, { color: '#2563eb', label: 'Azul' }]"
   [showPresets]="false"
-  triggerLabel="Personalizar tema"
+  triggerLabel="Customize theme"
 />
 ```
 
@@ -1307,13 +1307,13 @@ Brand/logo header, round collapse toggle with tooltip, expandable groups with ne
   [(collapsed)]="collapsed"
   [activeItemId]="activeId"
   title="WS Admin"
-  subtitle="Panel de control"
+  subtitle="Control panel"
   logo="/logo.svg"
   [defaultExpanded]="['products']"
   (itemClick)="onItemClick($event)"
 >
   <div sidebarFooter>
-    <button (click)="logout()">Cerrar sesión</button>
+    <button (click)="logout()">Sign out</button>
   </div>
 </shk-sidebar>
 ```
@@ -1378,7 +1378,7 @@ interface SidebarGroup {
 
 ### Rail Sidebar (`shk-rail-sidebar`)
 
-Sidebar estilo rail + nav, una columna vertical de iconos (una por sección) y un panel con el menú de la sección activa, con subgrupos expandibles, toggle de idioma, botón de logout y colapso.
+Rail + nav sidebar: a vertical column of icons (one per section) and a panel with the active section menu, with expandable subgroups, language toggle, sign-out button and collapse.
 
 ```html
 <shk-rail-sidebar
@@ -1400,10 +1400,10 @@ Sidebar estilo rail + nav, una columna vertical de iconos (una por sección) y u
 interface RailSidebarSection {
   key: string;
   label: string;
-  icon?: string; // nombre del icono Lucide
-  routerLink?: string; // ruta de la sección (selección automática por URL)
-  matchPrefixes?: string[]; // prefijos de URL que activan la sección
-  items?: RailSidebarItem[]; // menú del panel cuando la sección está activa
+  icon?: string; // Lucide icon name
+  routerLink?: string; // section route (auto-selected from the URL)
+  matchPrefixes?: string[]; // URL prefixes that activate the section
+  items?: RailSidebarItem[]; // panel menu while the section is active
 }
 
 interface RailSidebarItem {
@@ -1411,8 +1411,8 @@ interface RailSidebarItem {
   label: string;
   icon?: string;
   routerLink?: string;
-  children?: RailSidebarItem[]; // subgrupo expandible
-  roles?: string[]; // filtro por rol (userRole)
+  children?: RailSidebarItem[]; // expandable subgroup
+  roles?: string[]; // role filter (userRole)
   badge?: string | number;
   disabled?: boolean;
   separator?: boolean;
@@ -1422,21 +1422,21 @@ interface RailSidebarItem {
 | Input              | Type                   | Default                                                   |
 | ------------------ | ---------------------- | --------------------------------------------------------- |
 | `sections`         | `RailSidebarSection[]` | `[]`                                                      |
-| `activeUrl`        | `string`               | `''` — activa la sección por `matchPrefixes`/`routerLink` |
+| `activeUrl`        | `string`               | `''` — selects the section from `matchPrefixes`/`routerLink` |
 | `activeSectionKey` | `string` (model)       | `''`                                                      |
 | `collapsed`        | `boolean` (model)      | `false`                                                   |
 | `activeLang`       | `string`               | `'es'`                                                    |
-| `langs`            | `string[]`             | `['es', 'en']` — idiomas al togglear                      |
-| `logo`             | `string`               | `''` — imagen del workspace                               |
-| `appName`          | `string`               | `''` — título del panel                                   |
-| `userRole`         | `string`               | `''` — filtra `items.roles`                               |
-| `labelPipe`        | `(label) => string`    | identidad (para transloco)                                |
+| `langs`            | `string[]`             | `['es', 'en']` — languages the toggle cycles              |
+| `logo`             | `string`               | `''` — workspace image                                    |
+| `appName`          | `string`               | `''` — panel title                                        |
+| `userRole`         | `string`               | `''` — filters `items.roles`                              |
+| `labelPipe`        | `(label) => string`    | identity (e.g. a Transloco translate fn)                  |
 | `railWidth`        | `string`               | `'4.5rem'`                                                |
 | `expandedWidth`    | `string`               | `'16.5rem'`                                               |
-| `responsive`       | `boolean`              | `true` — hamburguesa + drawer debajo de `mobileBreakpoint` |
-| `mobileBreakpoint` | `number`               | `1024` (px de ancho de ventana)                           |
-| `mobileOpen`       | `boolean` (model)      | `false` — drawer abierto en móvil                         |
-| `showMobileToggle` | `boolean`              | `true` — botón hamburguesa propio                         |
+| `responsive`       | `boolean`              | `true` — hamburger + drawer below `mobileBreakpoint`      |
+| `mobileBreakpoint` | `number`               | `1024` (viewport width in px)                             |
+| `mobileOpen`       | `boolean` (model)      | `false` — drawer open on mobile                           |
+| `showMobileToggle` | `boolean`              | `true` — renders its own hamburger button                 |
 | `openMenuLabel`    | `string`               | `'Abrir menú'`                                            |
 | `closeMenuLabel`   | `string`               | `'Cerrar menú'`                                           |
 
@@ -1453,7 +1453,7 @@ sibling covers it, raise it: `shk-rail-sidebar { --shk-rail-hamburger-z: 20; }`.
 | `toggleSidebar`   | `void`                 |
 | `workspaceClick`  | `void`                 |
 
-**Móvil.** Con una ventana más angosta que `mobileBreakpoint`, el sidebar no ocupa ancho: muestra un botón hamburguesa (arriba a la izquierda) y el menú completo (rail + panel) se abre como drawer sobre el contenido. Se cierra tocando el fondo, con Escape, con la X del panel o al elegir una opción; mientras está abierto la página no hace scroll. Si tu app ya tiene una barra superior, usa `[showMobileToggle]="false"` y abre/cierra con `[(mobileOpen)]`:
+**Mobile.** Below `mobileBreakpoint` the sidebar takes no width: it shows a hamburger button (top left) and the whole menu (rail + panel) opens as a drawer over the content. It closes on backdrop click, Escape, the panel's X or picking an item; while open the page does not scroll. If your app already has a top bar, use `[showMobileToggle]="false"` and open/close it with `[(mobileOpen)]`:
 
 ```html
 <button class="lg:hidden" (click)="menuOpen.set(true)">☰</button>
@@ -1514,7 +1514,7 @@ type TagSeverity = 'secondary' | 'success' | 'info' | 'warning' | 'danger' | 'co
 Generic button with severity variants, lucide icons, sizes and a loading state. Icons are resolved by name from a built-in lucide registry (`plus`, `pencil`, `trash-2`, `search`, `arrow-right`, …).
 
 ```html
-<shk-button label="Añadir" icon="plus" (onClick)="create()" />
+<shk-button label="Add" icon="plus" (onClick)="create()" />
 <shk-button label="Eliminar" severity="danger" [outlined]="true" />
 <shk-button [label]="loading() ? 'Cargando…' : 'Guardar'" [loading]="loading()" />
 <shk-button icon="search" severity="secondary" [rounded]="true" ariaLabel="Buscar" />
