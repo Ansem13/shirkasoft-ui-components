@@ -152,33 +152,33 @@
     }
   },
   "home": {
-    "launchBadge": "1.5 has arrived!!",
-    "launchTitle": "Configuration layers, theme packs as data and an inline picker",
-    "launchDesc": "Version 1.5 brings the 2.x line to Angular 21: options in layers with preview and save, theme packs generated at runtime with a dark scale for any color, an inline picker for settings screens and translatable library labels.",
+    "launchBadge": "1.6 has arrived!!",
+    "launchTitle": "Every library text, translatable and English by default",
+    "launchDesc": "Version 1.6 closes the internationalization gap: the dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels through Transloco (ui.* keys) with English as the fallback, and every input is an optional override. The table fallbacks are English too.",
     "launchCta": "See what's new",
     "launchNote": "On Angular 22? The 2.x line already has the same features.",
-    "whatsNew": "What's new in 1.5",
-    "whatsNewSubtitle": "What changes when moving from 1.4 to 1.5.",
+    "whatsNew": "What's new in 1.6",
+    "whatsNewSubtitle": "What changes when moving from 1.5 to 1.6.",
     "whatsNewItems": {
-      "layers": {
-        "title": "Layers and preview",
-        "desc": "Every option is read from draft, device, shared and default. `ShkConfigSync` loads, previews and saves the system configuration."
+      "copy": {
+        "title": "Translatable component copy",
+        "desc": "The dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels from the `ui.*` Transloco keys."
       },
-      "themePacks": {
-        "title": "Theme packs as data",
-        "desc": "The theme CSS is generated at runtime, with no `themes/*.css` import, and every primary color gets its own dark scale."
+      "overrides": {
+        "title": "Inputs are overrides",
+        "desc": "`label`, `placeholder`, `confirmLabel`, `openMenuLabel` and the rest default to `undefined`: the component resolves its key and you only override it to show different text."
       },
-      "inlinePicker": {
-        "title": "Inline picker",
-        "desc": "`shk-theme-picker [inline]` embeds in a settings screen with no button or popover, and writes to the draft during a preview."
-      },
-      "labels": {
-        "title": "Translated labels",
-        "desc": "The library's own texts follow the Transloco language (or `withLabels()`), with English as the fallback."
+      "params": {
+        "title": "Parameter interpolation",
+        "desc": "`ShkLabels.get(key, fallback, params)` interpolates `{{count}}` or `{{step}}` in the translation, in the `withLabels()` override and in the English fallback."
       },
       "table": {
-        "title": "Table",
-        "desc": "Changing rows per page splits the page again and adjusts the current page instead of keeping the previous slice."
+        "title": "English table",
+        "desc": "Filter modes, row severities, clear, pagination and resize column stop being hardcoded in Spanish when the translations are missing."
+      },
+      "select": {
+        "title": "Consistent select",
+        "desc": "The placeholder, the \"no selection\" option, the search box and \"loading more results\" use `ui.select.*`, and `errorMessages` is empty so it no longer overrides `validation.required`."
       }
     },
     "hero": "A modern, themeable and production-ready Angular component library. Built with standalone components, signals and a consistent dark mode design.",
