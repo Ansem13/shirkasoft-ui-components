@@ -152,14 +152,26 @@
     }
   },
   "home": {
-    "launchBadge": "La 1.6 ha llegado!!",
-    "launchTitle": "Todos los textos de la librería, traducibles y en inglés por defecto",
-    "launchDesc": "La 1.6 cierra la deuda de internacionalización: el diálogo, el uploader, el timeline, el wizard, las barras laterales, el select, los indicadores de carga y el modal resuelven sus etiquetas por Transloco (claves ui.*) con inglés como respaldo, y cada input es un override opcional. Los fallbacks de la tabla también pasan a inglés.",
+    "launchBadge": "La 1.5 ha llegado!!",
+    "launchTitle": "Capas de configuración, temas como datos y todos los textos de la librería traducibles",
+    "launchDesc": "La 1.5 trae a Angular 21 todo lo de la línea 2.x: opciones por capas con vista previa y guardado, packs de tema generados en runtime con escala oscura para cualquier color y picker incrustado en pantallas de ajustes. Además cierra la deuda de internacionalización: el diálogo, el uploader, el timeline, el wizard, las barras laterales, el select, los indicadores de carga y el modal resuelven sus etiquetas por Transloco (claves ui.*) con inglés como respaldo, y cada input es un override opcional.",
     "launchCta": "Ver novedades",
     "launchNote": "¿Usas Angular 22? La línea 2.x ya tiene las mismas novedades.",
-    "whatsNew": "Novedades de la 1.6",
-    "whatsNewSubtitle": "Lo que cambia al pasar de 1.5 a 1.6.",
+    "whatsNew": "Novedades de la 1.5",
+    "whatsNewSubtitle": "Lo que cambia al pasar de 1.4 a 1.5.",
     "whatsNewItems": {
+      "layers": {
+        "title": "Capas y vista previa",
+        "desc": "Cada opción se lee de borrador, usuario, sistema y valor por defecto. `ShkConfigSync` carga, previsualiza y guarda la configuración del sistema."
+      },
+      "themePacks": {
+        "title": "Temas como datos",
+        "desc": "El CSS del tema se genera en runtime, sin importar `themes/*.css`, y cada color principal obtiene su propia escala oscura."
+      },
+      "inlinePicker": {
+        "title": "Picker incrustado",
+        "desc": "`shk-theme-picker [inline]` se integra en una pantalla de ajustes, sin botón ni popover, y escribe en el borrador durante una vista previa."
+      },
       "copy": {
         "title": "Textos de componentes traducibles",
         "desc": "El diálogo, el uploader, el timeline, el wizard, las barras laterales, el select, los indicadores de carga y el modal resuelven sus etiquetas por las claves `ui.*` de Transloco."
@@ -173,8 +185,8 @@
         "desc": "`ShkLabels.get(clave, respaldo, params)` interpola `{{count}}` o `{{step}}` en la traducción, en el override de `withLabels()` y en el respaldo inglés."
       },
       "table": {
-        "title": "Tabla en inglés",
-        "desc": "Los modos de filtro, las severidades de fila, limpiar, la paginación y redimensionar columna dejan de estar en español fijo cuando faltan las traducciones."
+        "title": "Tabla",
+        "desc": "Cambiar las filas por página vuelve a trocear la página y ajusta la página actual, y los modos de filtro, las severidades de fila, limpiar, la paginación y redimensionar columna usan inglés en lugar de español fijo cuando faltan las traducciones."
       },
       "select": {
         "title": "Select coherente",

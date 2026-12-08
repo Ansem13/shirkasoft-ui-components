@@ -152,14 +152,26 @@
     }
   },
   "home": {
-    "launchBadge": "1.6 has arrived!!",
-    "launchTitle": "Every library text, translatable and English by default",
-    "launchDesc": "Version 1.6 closes the internationalization gap: the dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels through Transloco (ui.* keys) with English as the fallback, and every input is an optional override. The table fallbacks are English too.",
+    "launchBadge": "1.5 has arrived!!",
+    "launchTitle": "Configuration layers, theme packs as data and every library text translatable",
+    "launchDesc": "Version 1.5 brings the 2.x line to Angular 21: options in layers with preview and save, theme packs generated at runtime with a dark scale for any color and an inline picker for settings screens. It also closes the internationalization gap: the dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels through Transloco (ui.* keys) with English as the fallback, and every input is an optional override.",
     "launchCta": "See what's new",
     "launchNote": "On Angular 22? The 2.x line already has the same features.",
-    "whatsNew": "What's new in 1.6",
-    "whatsNewSubtitle": "What changes when moving from 1.5 to 1.6.",
+    "whatsNew": "What's new in 1.5",
+    "whatsNewSubtitle": "What changes when moving from 1.4 to 1.5.",
     "whatsNewItems": {
+      "layers": {
+        "title": "Layers and preview",
+        "desc": "Every option is read from draft, device, shared and default. `ShkConfigSync` loads, previews and saves the system configuration."
+      },
+      "themePacks": {
+        "title": "Theme packs as data",
+        "desc": "The theme CSS is generated at runtime, with no `themes/*.css` import, and every primary color gets its own dark scale."
+      },
+      "inlinePicker": {
+        "title": "Inline picker",
+        "desc": "`shk-theme-picker [inline]` embeds in a settings screen with no button or popover, and writes to the draft during a preview."
+      },
       "copy": {
         "title": "Translatable component copy",
         "desc": "The dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels from the `ui.*` Transloco keys."
@@ -173,8 +185,8 @@
         "desc": "`ShkLabels.get(key, fallback, params)` interpolates `{{count}}` or `{{step}}` in the translation, in the `withLabels()` override and in the English fallback."
       },
       "table": {
-        "title": "English table",
-        "desc": "Filter modes, row severities, clear, pagination and resize column stop being hardcoded in Spanish when the translations are missing."
+        "title": "Table",
+        "desc": "Changing rows per page splits the page again and adjusts the current page, and filter modes, row severities, clear, pagination and resize column fall back to English instead of hardcoded Spanish."
       },
       "select": {
         "title": "Consistent select",
