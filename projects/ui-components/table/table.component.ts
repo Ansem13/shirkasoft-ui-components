@@ -1275,7 +1275,7 @@ export class TableComponent {
   // ---------------------------------------------------------------------------
 
   /**
-   * Translates a key, falling back to a built-in (Spanish) label when the app
+   * Translates a key, falling back to a built-in (English) label when the app
    * doesn't provide it. Reads the translation signals so template calls are
    * re-evaluated when the language or the loaded translations change.
    */
@@ -1284,7 +1284,11 @@ export class TableComponent {
     this.currentLang();
     const value = this.transloco.translate(key, params);
     if (value && value !== key) return value;
-    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => String(params?.[name] ?? ''));
+    // Same rule as ShkLabels: a placeholder without a param stays as written.
+    if (!params) return fallback;
+    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name: string) =>
+      Object.hasOwn(params, name) ? String(params[name]) : match,
+    );
   }
 
   /** Translated label of a filter menu text (`table.filter.<name>`). */

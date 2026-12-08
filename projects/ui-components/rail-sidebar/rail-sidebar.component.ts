@@ -109,7 +109,10 @@ export class RailSidebarComponent {
   logoutTooltip = input<string | undefined>(undefined);
   /** Tooltip for collapsing the sidebar. */
   collapseTooltip = input<string | undefined>(undefined);
-  /** Tooltip for expanding the sidebar. */
+  /**
+   * Kept for backwards compatibility: the toggle only renders while a section
+   * is expanded, so there is no expand control to label.
+   */
   expandTooltip = input<string | undefined>(undefined);
 
   /** Turns the sidebar into a hamburger + drawer below `mobileBreakpoint`. */

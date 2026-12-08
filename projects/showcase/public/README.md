@@ -1,4 +1,4 @@
-# Shirkasoft UI Components — Showcase y notas de la versión 1.6
+# Shirkasoft UI Components — Showcase y notas de la versión 1.5
 
 Este repositorio contiene el **showcase desplegado** de
 [Shirkasoft UI Components](https://www.npmjs.com/package/shirkasoft-ui-components):
@@ -14,19 +14,65 @@ la aplicación Angular que sirve de documentación viva de la librería.
 | Versión   | Angular | Estado                                         |
 | --------- | ------- | ---------------------------------------------- |
 | `2.x`     | 22.3+   | Activa — `latest` / `@ng22` (desde 2.0.0)      |
-| `1.x`     | 21.2+   | Activa — `@ng21` (desde 1.6.0, mismas novedades) |
+| `1.x`     | 21.2+   | Activa — `@ng21` (desde 1.5.0, mismas novedades) |
 | `0.x`     | 18-20   | Histórica                                      |
 
 > Las versiones `1.13.16`–`1.13.18` y `1.14.0` se publicaron por error de
-> numeración y están obsoletas: la línea 1.x continúa en `1.6.0` (`@ng21`).
+> numeración y están obsoletas: la línea 1.x continúa en `1.5.0` (`@ng21`).
 
 ---
 
-## Novedades de la 1.6
+## Novedades de la 1.5
 
-La 1.6 cierra la deuda de internacionalización: los textos propios de los
-componentes dejan de estar fijados en español, se resuelven con Transloco y, si
-no hay traducción, se muestran en inglés.
+La línea 1.x (Angular 21) se pone al día con la 2.x: mismas opciones, mismos
+temas y el mismo picker, compilados con Angular 21. Además cierra la deuda de
+internacionalización: los textos propios de los componentes dejan de estar
+fijados en español, se resuelven con Transloco y, si no hay traducción, se
+muestran en inglés.
+
+### Configuración en capas
+
+- Cada opción se lee de cuatro sitios, en este orden: **`draft`** (la
+  previsualización de una pantalla de administración), **`device`** (la
+  preferencia del usuario, en `localStorage`), **`shared`** (el valor del
+  sistema, normalmente el backend) y el **valor por defecto**.
+- `set()` escribe en la capa del `scope` de la opción (`device` por defecto) o
+  en el borrador mientras hay una previsualización. `ShkOptionEntry.source`
+  indica de dónde viene el valor actual.
+- **`ShkConfigSync` + `ShkConfigStore`**: `load()`, `preview()`, `save()`,
+  `discard()`, con `isDirty`, `status`, `revision` y conflicto mediante
+  `ShkConfigConflictError`. `configRevision()` calcula la misma revisión que
+  usa la librería (`sha256` del JSON canónico).
+- `provideShk()` ya persiste por defecto en `shk-config`;
+  `withPersistence({ storageKey })` solo cambia la clave.
+
+### Temas
+
+- **Los packs son datos** (`vars` + `darkVars`) y el CSS se genera en runtime:
+  `theme.name` funciona sin importar `themes/*.css` (que se siguen publicando
+  para quien prefiera el import estático). Se suma el pack `corporative` a
+  `ocean`, `violet` y `sunset`.
+- **Escala oscura para cualquier primario**: cada tema, incluidos los
+  personalizados, tiene su variante oscura; el botón conserva el color de marca
+  y el texto blanco sigue siendo legible.
+- **`theme.surface`** (`slate`, `gray`, `zinc`, `neutral`, `stone`) cambia los
+  grises de fondos, bordes y texto, también en modo oscuro.
+- El override de `theme.primary` pasa a ser una hoja de estilos generada, así
+  que tiene variante oscura y gana a los packs.
+
+### Picker y traducciones
+
+- **`shk-theme-picker [inline]`** incrusta el personalizador en una página
+  (sin botón ni popover), en el orden presets → primario → superficie.
+- Los textos de la librería (opciones, packs, colores y superficies) se
+  traducen con Transloco y, si no hay traducción, se muestran en inglés;
+  `withLabels()` cubre las apps que no usan Transloco.
+
+### Compatibilidad con la 1.x
+
+- `provideShkTheme()`, `ShkThemeService.setTheme()`/`setScheme()` y las claves
+  `shk-theme`/`shk-scheme` siguen funcionando igual. Con `withTheme()` esas
+  mismas llamadas guardan el valor en el registro de configuración.
 
 ### Textos de componentes traducibles
 
@@ -57,12 +103,21 @@ no hay traducción, se muestran en inglés.
 
 ### Tabla y select
 
-- **Tabla**: los modos de filtro, las severidades de fila, «limpiar», la
-  paginación y «redimensionar columna» usan etiquetas inglesas cuando faltan las
-  traducciones.
+- **Tabla**: cambiar las filas por página vuelve a trocear la página y ajusta
+  la página actual, en lugar de mantener el corte anterior o saltarse filas. Los
+  modos de filtro, las severidades de fila, «limpiar», la paginación y
+  «redimensionar columna» usan etiquetas inglesas cuando faltan las traducciones.
 - **Select**: el placeholder, la opción «sin selección», el buscador y
   «cargando más resultados» usan `ui.select.*`, y `errorMessages` queda vacío
-  para no pisar `validation.required`.
+  para no pisar `validation.required`. Los mensajes `validation.*` pasan por
+  `ShkLabels` con respaldo inglés (antes, sin traducción, se veía la clave), y
+  `minlength`/`maxlength` reciben tanto `{{requiredLength}}` como `{{min}}`/`{{max}}`.
+
+### Al actualizar desde la 1.4
+
+- Si tu app está en español y **no** define las claves `ui.*` (ni con Transloco
+  ni con `withLabels()`), los textos por defecto pasarán a verse en inglés.
+  Añade las claves `ui.*` a tu `es.json` o pásalas con `withLabels()`.
 
 ---
 

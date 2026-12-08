@@ -312,28 +312,36 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
     if (!ctrl?.errors) return [];
 
     const customErrors = this.errorMessages();
-    const t = this.transloco;
+    const labels = this.labels;
 
     return Object.keys(ctrl.errors).map((errorKey) => {
       if (customErrors[errorKey]) return customErrors[errorKey];
 
+      // `requiredLength` and `min`/`max` are both passed so either placeholder
+      // name works in the app's translations.
       switch (errorKey) {
         case 'required':
-          return t.translate('validation.required');
+          return labels.get('validation.required', 'This field is required');
         case 'email':
-          return t.translate('validation.email');
-        case 'minlength':
-          return t.translate('validation.minlength', {
-            min: ctrl.errors!['minlength'].requiredLength,
+          return labels.get('validation.email', 'Invalid email');
+        case 'minlength': {
+          const requiredLength = ctrl.errors!['minlength'].requiredLength;
+          return labels.get('validation.minlength', 'Must be at least {{min}} characters', {
+            requiredLength,
+            min: requiredLength,
           });
-        case 'maxlength':
-          return t.translate('validation.maxlength', {
-            max: ctrl.errors!['maxlength'].requiredLength,
+        }
+        case 'maxlength': {
+          const requiredLength = ctrl.errors!['maxlength'].requiredLength;
+          return labels.get('validation.maxlength', 'Must be at most {{max}} characters', {
+            requiredLength,
+            max: requiredLength,
           });
+        }
         case 'pattern':
-          return t.translate('validation.pattern');
+          return labels.get('validation.pattern', 'Invalid format');
         default:
-          return t.translate('validation.invalid');
+          return labels.get('validation.invalid', 'Invalid value');
       }
     });
   });

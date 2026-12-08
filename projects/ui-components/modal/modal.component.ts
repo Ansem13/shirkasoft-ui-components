@@ -149,11 +149,11 @@ export class ModalComponent {
   modalButtonsVisible = computed(() => this.currentConfig()?.showButtons ?? true);
   /** Whether the expand/fullscreen button is shown. */
   showExpandButton = computed(() => this.currentConfig()?.showExpandButton ?? false);
-  /** Resolved cancel button label (config → `modal.cancel` → English). */
+  /** Resolved cancel button label (config → `ui.modal.cancel` → English). */
   cancelLabel = computed(
     () => this.currentConfig()?.cancelLabel || this.labels.get('ui.modal.cancel', 'Cancel'),
   );
-  /** Resolved accept button label (config → `modal.accept` → English). */
+  /** Resolved accept button label (config → `ui.modal.accept` → English). */
   acceptLabel = computed(
     () => this.currentConfig()?.acceptLabel || this.labels.get('ui.modal.accept', 'Accept'),
   );

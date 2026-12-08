@@ -19,37 +19,16 @@
 > `2.x` (Angular 22) — install it with `pnpm add shirkasoft-ui-components@ng21`.
 > Docs: https://ui-library.shirkasoft.com/v1/
 
-## Shirkasoft UI Components 1.6
-
-> **Version 1.6 has arrived.** Every built-in text of the components (confirm
-> dialog, uploader, timeline, wizard, sidebars, select, loading indicators and
-> modal) now resolves through **Transloco** with an English fallback instead of
-> being hardcoded in Spanish. Inputs are optional overrides, so passing your own
-> text keeps working exactly as before.
-
-### What's new in 1.6
-
-- **Translatable component copy**: built-in labels use the `ui.*` keys
-  (`ui.confirmDialog.*`, `ui.fileUpload.*`, `ui.timeline.*`, `ui.wizard.*`,
-  `ui.railSidebar.*`, `ui.sidebar.*`, `ui.fieldset.*`, `ui.select.*`,
-  `ui.loading.*`, `ui.modal.*`), then `withLabels()` overrides, then English.
-- **Inputs are overrides**: every label input defaults to `undefined`, so the
-  component resolves it. Bind it to replace the text or to localize it yourself.
-- **`ShkLabels.get(key, fallback, params?)`** interpolates `{{placeholders}}` in
-  translations, overrides and fallbacks (counts, step names).
-- **English fallbacks in the table**: filter modes, row severities, clear,
-  pagination and resize labels. The select no longer overrides
-  `validation.required` with a hardcoded message.
-- **Uploader errors**: the type/size messages fall back to English instead of
-  Spanish.
-
 ## Shirkasoft UI Components 1.5
 
 > **Version 1.5 has arrived.** The `1.x` line (Angular 21) catches up with
 > `2.x`: the configuration registry gains **layers** (device / shared / draft)
 > with an admin preview, **theme packs as data** with a generated **dark scale
-> for any primary color**, an **inline theme picker**, translated library labels
-> and a table pagination fix.
+> for any primary color** and an **inline theme picker**. Every built-in text of
+> the components (confirm dialog, uploader, timeline, wizard, sidebars, select,
+> loading indicators and modal) now resolves through **Transloco** with an
+> English fallback instead of being hardcoded in Spanish. Inputs are optional
+> overrides, so passing your own text keeps working exactly as before.
 
 ### What's new in 1.5
 
@@ -65,15 +44,32 @@
   `corporative` pack ships alongside `ocean`, `violet` and `sunset`.
 - **Dark scale for any primary color**: every theme (custom ones included) gets
   its generated dark variant.
-- **`shk-theme-picker [inline]`** to embed it in a settings screen, and library
-  labels translatable with Transloco (`withLabels()` as an alternative), with
-  English as the fallback.
+- **`shk-theme-picker [inline]`** to embed it in a settings screen.
+- **Translatable component copy**: built-in labels use the `ui.*` keys
+  (`ui.confirmDialog.*`, `ui.fileUpload.*`, `ui.timeline.*`, `ui.wizard.*`,
+  `ui.railSidebar.*`, `ui.sidebar.*`, `ui.fieldset.*`, `ui.select.*`,
+  `ui.loading.*`, `ui.modal.*`), then `withLabels()` overrides, then English.
+- **Inputs are overrides**: every label input defaults to `undefined`, so the
+  component resolves it. Bind it to replace the text or to localize it yourself.
+- **`ShkLabels.get(key, fallback, params?)`** interpolates `{{placeholders}}` in
+  translations, overrides and fallbacks (counts, step names).
 - **Table**: changing rows per page splits the page again and adjusts the
-  current page instead of keeping the previous slice.
+  current page instead of keeping the previous slice. Filter modes, row
+  severities, clear, pagination and resize labels fall back to English.
+- **Select**: it no longer overrides `validation.required` with a hardcoded
+  message: its `validation.*` messages resolve through `ShkLabels` with an
+  English fallback (before, a missing translation showed the raw key), and
+  `minlength`/`maxlength` receive both `{{requiredLength}}` and `{{min}}`/`{{max}}`.
+- **Uploader errors**: the type/size messages fall back to English instead of
+  Spanish.
 - **Compatibility**: `provideShkTheme()`, `ShkThemeService.setTheme()`/
   `setScheme()` and the `shk-theme`/`shk-scheme` keys keep working exactly as
   in previous releases. With `withTheme()` the same calls store the value in the
   configuration registry.
+
+> **Upgrading from 1.4:** an app in Spanish that does not define the `ui.*`
+> keys (in Transloco or with `withLabels()`) will now show the default texts in
+> English. Add the `ui.*` keys to your `es.json` or pass them with `withLabels()`.
 
 Angular 21 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
 
