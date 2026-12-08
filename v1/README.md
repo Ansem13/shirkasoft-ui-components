@@ -1,4 +1,4 @@
-# Shirkasoft UI Components — Showcase y notas de la versión 2.0
+# Shirkasoft UI Components — Showcase y notas de la versión 1.6
 
 Este repositorio contiene el **showcase desplegado** de
 [Shirkasoft UI Components](https://www.npmjs.com/package/shirkasoft-ui-components):
@@ -14,27 +14,71 @@ la aplicación Angular que sirve de documentación viva de la librería.
 | Versión   | Angular | Estado                                         |
 | --------- | ------- | ---------------------------------------------- |
 | `2.x`     | 22.3+   | Activa — `latest` / `@ng22` (desde 2.0.0)      |
-| `1.x`     | 21.2+   | Activa — `@ng21` (desde 1.4.0, mismas novedades) |
+| `1.x`     | 21.2+   | Activa — `@ng21` (desde 1.6.0, mismas novedades) |
 | `0.x`     | 18-20   | Histórica                                      |
 
 > Las versiones `1.13.16`–`1.13.18` y `1.14.0` se publicaron por error de
-> numeración y están obsoletas: la línea 1.x continúa en `1.4.0` (`@ng21`).
+> numeración y están obsoletas: la línea 1.x continúa en `1.6.0` (`@ng21`).
 
 ---
 
-## Novedades generales de la 2.0
+## Novedades de la 1.6
+
+La 1.6 cierra la deuda de internacionalización: los textos propios de los
+componentes dejan de estar fijados en español, se resuelven con Transloco y, si
+no hay traducción, se muestran en inglés.
+
+### Textos de componentes traducibles
+
+- El diálogo de confirmación, el uploader, el timeline, el wizard, las barras
+  laterales, el select, los indicadores de carga y el modal resuelven sus
+  etiquetas con las claves `ui.*`: `ui.confirmDialog.*`, `ui.fileUpload.*`,
+  `ui.timeline.*`, `ui.wizard.*`, `ui.railSidebar.*`, `ui.sidebar.*`,
+  `ui.fieldset.*`, `ui.select.*`, `ui.loading.*` y `ui.modal.*`.
+- La cascada es siempre la misma: **input** → **`withLabels()`** → **Transloco**
+  → **inglés**. El paquete no publica ningún JSON de idioma: el inglés vive en
+  el propio código y las claves se documentan en el README del repositorio.
+
+### Los inputs son overrides
+
+- `label`, `message`, `confirmLabel`, `placeholder`, `openMenuLabel`, los textos
+  del timeline y del wizard, los tooltips de sidebar y fieldset y los botones
+  del modal pasan a `undefined` por defecto: el componente resuelve su clave.
+- Pasar tu propio texto sigue funcionando exactamente igual que antes.
+
+### Interpolación con parámetros
+
+- `ShkLabels.get(clave, respaldo, params?)` interpola `{{count}}`, `{{size}}` o
+  `{{step}}` en la traducción, en el override de `withLabels()` y en el respaldo
+  inglés, así que los contadores y el paso sin contenido del wizard funcionan
+  con o sin Transloco.
+- `ConfirmDialogService` solo envía las etiquetas que el llamante indica, en
+  lugar de rellenar el resto con literales en español.
+
+### Tabla y select
+
+- **Tabla**: los modos de filtro, las severidades de fila, «limpiar», la
+  paginación y «redimensionar columna» usan etiquetas inglesas cuando faltan las
+  traducciones.
+- **Select**: el placeholder, la opción «sin selección», el buscador y
+  «cargando más resultados» usan `ui.select.*`, y `errorMessages` queda vacío
+  para no pisar `validation.required`.
+
+---
+
+## Novedades generales de la 2.0 (en la línea 1.x)
 
 ### Plataforma
 
-- **Angular 22.3** y TypeScript 6 con el nuevo pipeline de build.
+- **Angular 21.2** y TypeScript 5.9 con el nuevo pipeline de build.
 - **Zoneless real**: el showcase usa `provideZonelessChangeDetection()` y
   `polyfills: []`; `zone.js` ya no es dependencia.
 - **Sin Tailwind como dependencia.** La librería compila su propio CSS y publica
   `baseline.css` (snapshot de las utilidades que usan las plantillas), de modo
   que el consumidor no necesita Tailwind. La web del showcase sí usa Tailwind 4
   como código de aplicación.
-- **Angular 22.3 en el showcase**: `provideBrowserGlobalErrorListeners()`,
-  `withErrorBoundaries()` con componente de error, `withViewTransitions()`,
+- **Angular 21 en el showcase**: `provideBrowserGlobalErrorListeners()`,
+  `withNavigationErrorHandler()` con ruta de error, `withViewTransitions()`,
   `@defer (on viewport; prefetch on idle)` en Chart y `@for` en la navegación.
 
 ### Formularios
@@ -95,7 +139,7 @@ la aplicación Angular que sirve de documentación viva de la librería.
 
 ## Changelog por componente
 
-| Componente        | Novedades de la 2.0 |
+| Componente        | Novedades de la 2.0 en la línea 1.x |
 | ----------------- | ------------------- |
 | **TextField**     | Contrato `FormValueControl<string>` (`[formField]`, `touch` en blur). Mantiene CVA, modo búsqueda, textarea, decimales y mensajes de error localizados. |
 | **Toggle**        | Contrato `FormCheckboxControl`; modos `toggle` y `checkbox`, tamaños y estados deshabilitado/error. |

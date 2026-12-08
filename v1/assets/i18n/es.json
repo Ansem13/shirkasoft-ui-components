@@ -64,6 +64,11 @@
     "tooltips": {
       "sort": "Ordenar",
       "filter": "Filtrar"
+    },
+    "severity": {
+      "low": "Fila con observaciones",
+      "moderate": "Fila con advertencias",
+      "critical": "Fila con errores"
     }
   },
   "fileUpload": {
@@ -147,37 +152,33 @@
     }
   },
   "home": {
-    "launchBadge": "La 2.0 ha llegado!!",
-    "launchTitle": "Angular 22, cuatro temas y cero Tailwind",
-    "launchDesc": "La versión 2.0 se construye sobre Angular 22.3: componentes más rápidos con OnPush, temas de color listos para usar y CSS puro basado en variables --shk, sin Tailwind en la librería.",
+    "launchBadge": "La 1.6 ha llegado!!",
+    "launchTitle": "Todos los textos de la librería, traducibles y en inglés por defecto",
+    "launchDesc": "La 1.6 cierra la deuda de internacionalización: el diálogo, el uploader, el timeline, el wizard, las barras laterales, el select, los indicadores de carga y el modal resuelven sus etiquetas por Transloco (claves ui.*) con inglés como respaldo, y cada input es un override opcional. Los fallbacks de la tabla también pasan a inglés.",
     "launchCta": "Ver novedades",
-    "launchNote": "¿Sigues en Angular 21? Instala shirkasoft-ui-components@ng21 (línea 1.x): tiene las mismas novedades.",
-    "whatsNew": "Novedades de la 2.0",
-    "whatsNewSubtitle": "Lo que cambia al pasar de 1.x a 2.0.",
+    "launchNote": "¿Usas Angular 22? La línea 2.x ya tiene las mismas novedades.",
+    "whatsNew": "Novedades de la 1.6",
+    "whatsNewSubtitle": "Lo que cambia al pasar de 1.5 a 1.6.",
     "whatsNewItems": {
-      "angular22": {
-        "title": "Angular 22.3",
-        "desc": "Nuevo toolchain, TypeScript 6, plantillas más estrictas (strictUnclaimedEventNames) y standalone por defecto."
+      "copy": {
+        "title": "Textos de componentes traducibles",
+        "desc": "El diálogo, el uploader, el timeline, el wizard, las barras laterales, el select, los indicadores de carga y el modal resuelven sus etiquetas por las claves `ui.*` de Transloco."
       },
-      "themes": {
-        "title": "Cuatro temas de color",
-        "desc": "Default, Ocean, Violet y Sunset. Se cambian con un atributo en <html> y se integran con el modo oscuro."
+      "overrides": {
+        "title": "Los inputs son overrides",
+        "desc": "`label`, `placeholder`, `confirmLabel`, `openMenuLabel` y compañía pasan a `undefined` por defecto: el componente resuelve su clave y tú solo la sobrescribes si quieres otro texto."
       },
-      "css": {
-        "title": "Librería sin Tailwind",
-        "desc": "Los componentes usan CSS propio y variables --shk. Ya no necesitas Tailwind para consumir la librería."
+      "params": {
+        "title": "Interpolación con parámetros",
+        "desc": "`ShkLabels.get(clave, respaldo, params)` interpola `{{count}}` o `{{step}}` en la traducción, en el override de `withLabels()` y en el respaldo inglés."
       },
-      "api": {
-        "title": "Configuración por providers",
-        "desc": "provideShkTheme() y ShkThemeService configuran el tema y la persistencia desde un único sitio."
+      "table": {
+        "title": "Tabla en inglés",
+        "desc": "Los modos de filtro, las severidades de fila, limpiar, la paginación y redimensionar columna dejan de estar en español fijo cuando faltan las traducciones."
       },
-      "signalForms": {
-        "title": "Signal Forms",
-        "desc": "Knob, Toggle, Text Field, Select, Date Picker, Price Input y File Upload implementan los contratos de Signal Forms. Enlázalos con [formField] sin coste runtime."
-      },
-      "zoneless": {
-        "title": "Zoneless y ligero",
-        "desc": "Sin zone.js y con iconos como datos SVG: la carga inicial baja de 952 kB a 500 kB (−47 %)."
+      "select": {
+        "title": "Select coherente",
+        "desc": "El placeholder, la opción «sin selección», el buscador y «cargando más resultados» usan `ui.select.*`, y `errorMessages` queda vacío para no pisar `validation.required`."
       }
     },
     "hero": "Una librería de componentes Angular moderna, tematizable y lista para producción. Construida con standalone components, señales y diseño consistente con dark mode.",
@@ -902,6 +903,62 @@
     "desc": "El resto del showcase sigue funcionando. Puedes reintentar la carga.",
     "retry": "Reintentar"
   },
+  "theme": {
+    "options": {
+      "name": "Tema",
+      "nameDescription": "Paleta de colores de la interfaz.",
+      "scheme": "Modo",
+      "primary": "Color principal",
+      "primaryDescription": "Sustituye el color principal del tema. Vacío = el del tema.",
+      "surface": "Superficie",
+      "surfaceDescription": "Grises de fondos, bordes y texto. Vacío = los del tema."
+    },
+    "schemes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "surfaces": {
+      "theme": "El del tema",
+      "slate": "Pizarra",
+      "gray": "Gris",
+      "zinc": "Zinc",
+      "neutral": "Neutro",
+      "stone": "Piedra"
+    },
+    "presets": {
+      "default": "Esmeralda",
+      "ocean": "Océano",
+      "violet": "Violeta",
+      "sunset": "Atardecer",
+      "indigo": "Índigo",
+      "corporative": "Corporativo"
+    },
+    "colors": {
+      "noir": "Negro",
+      "emerald": "Esmeralda",
+      "green": "Verde",
+      "lime": "Lima",
+      "orange": "Naranja",
+      "amber": "Ámbar",
+      "yellow": "Amarillo",
+      "teal": "Verde azulado",
+      "cyan": "Cian",
+      "sky": "Cielo",
+      "blue": "Azul",
+      "indigo": "Índigo",
+      "violet": "Violeta",
+      "purple": "Púrpura",
+      "fuchsia": "Fucsia",
+      "pink": "Rosa"
+    },
+    "picker": {
+      "trigger": "Personalizar tema",
+      "primary": "Primario",
+      "surface": "Superficie",
+      "presets": "Temas"
+    }
+  },
   "config": {
     "title": "Configuración",
     "desc": "Registro de opciones de la librería: formatos de fecha, números y moneda, y tema. Cada opción se puede cambiar en caliente y los componentes se actualizan solos.",
@@ -921,6 +978,112 @@
       "dates": "Fechas",
       "numbers": "Números y moneda",
       "theme": "Tema"
+    },
+    "themeInline": "Personalizador incrustado",
+    "themeInlineDesc": "El mismo componente del tema, sin botón ni popover, para una pantalla de ajustes. Mientras hay una previsualización, los cambios van al borrador.",
+    "options": {
+      "dates": {
+        "locale": "Idioma de las fechas",
+        "localeDescription": "Nombres de meses y días del calendario.",
+        "format": "Formato de fecha",
+        "formatDescription": "Cómo se escriben y muestran las fechas en campos y tablas.",
+        "formatAuto": "Automático (según el idioma)",
+        "displayStyle": "Fecha seleccionada",
+        "displayStyleDescription": "Cómo muestra el selector la fecha elegida.",
+        "displayStyleLong": "Larga (31 de diciembre de 2026)",
+        "displayStyleMedium": "Media (31 dic 2026)",
+        "displayStyleShort": "Corta (31/12/26)",
+        "displayStyleFormat": "Con el formato de fecha",
+        "hourFormat": "Formato de hora",
+        "hourFormat24": "24 horas (14:30)",
+        "hourFormat12": "12 horas (02:30 PM)",
+        "weekStart": "Primer día de la semana",
+        "weekStartAuto": "Según el idioma",
+        "weekStartMonday": "Lunes",
+        "weekStartSunday": "Domingo",
+        "weekStartSaturday": "Sábado"
+      },
+      "numbers": {
+        "locale": "Formato numérico",
+        "localeDescription": "Separadores de miles y decimales (1.234,56 o 1,234.56).",
+        "currency": "Moneda",
+        "currencyDescription": "Moneda por defecto para importes y columnas de moneda.",
+        "currencyUsd": "Dólar estadounidense (USD)",
+        "currencyEur": "Euro (EUR)",
+        "currencyCup": "Peso cubano (CUP)",
+        "currencyMxn": "Peso mexicano (MXN)",
+        "currencyGbp": "Libra esterlina (GBP)",
+        "currencyBrl": "Real brasileño (BRL)",
+        "currencySymbol": "Símbolo de moneda",
+        "currencySymbolDescription": "Vacío = el propio de la moneda ($, €…).",
+        "decimals": "Decimales",
+        "decimalsDescription": "Cifras decimales de los importes.",
+        "decimalsAuto": "Según la moneda (USD 2, JPY 0)"
+      }
+    }
+  },
+  "ui": {
+    "confirmDialog": {
+      "title": "Confirmar acción",
+      "message": "¿Está seguro de realizar esta acción?",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "loading": "Procesando…"
+    },
+    "fileUpload": {
+      "label": "Cargar archivo",
+      "select": "Seleccionar archivo",
+      "change": "Cambiar archivos",
+      "maxFiles": "Máximo {{count}} archivos permitidos",
+      "invalidType": "Tipo de archivo no válido. Formatos aceptados: {{accept}}",
+      "fileTooLarge": "El archivo excede el tamaño máximo de {{size}}",
+      "sizeWarning": "El archivo está cerca del límite de tamaño ({{size}})"
+    },
+    "timeline": {
+      "add": "Añadir",
+      "addItem": "Añadir elemento",
+      "addSubItem": "Añadir sub-elemento",
+      "items": "elementos",
+      "empty": "Sin elementos",
+      "optional": "Opcional"
+    },
+    "wizard": {
+      "back": "Atrás",
+      "step": "Paso",
+      "prev": "Atrás",
+      "cancel": "Cancelar",
+      "next": "Continuar",
+      "finish": "Finalizar",
+      "emptyStep": "No hay contenido definido para el paso «{{step}}»."
+    },
+    "railSidebar": {
+      "home": "Inicio",
+      "logout": "Cerrar sesión",
+      "collapse": "Colapsar",
+      "openMenu": "Abrir menú",
+      "closeMenu": "Cerrar menú"
+    },
+    "sidebar": {
+      "expand": "Expandir",
+      "collapse": "Colapsar"
+    },
+    "fieldset": {
+      "expand": "Expandir",
+      "collapse": "Colapsar"
+    },
+    "select": {
+      "placeholder": "Seleccionar...",
+      "noSelection": "- Sin selección -",
+      "search": "Buscar...",
+      "loadMore": "Cargando más resultados..."
+    },
+    "loading": {
+      "loading": "Cargando",
+      "progress": "Progreso"
+    },
+    "modal": {
+      "cancel": "Cancelar",
+      "accept": "Aceptar"
     }
   }
 }

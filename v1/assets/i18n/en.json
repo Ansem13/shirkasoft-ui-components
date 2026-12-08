@@ -64,6 +64,11 @@
     "tooltips": {
       "sort": "Sort",
       "filter": "Filter"
+    },
+    "severity": {
+      "low": "Row with observations",
+      "moderate": "Row with warnings",
+      "critical": "Row with errors"
     }
   },
   "fileUpload": {
@@ -147,37 +152,33 @@
     }
   },
   "home": {
-    "launchBadge": "2.0 has arrived!!",
-    "launchTitle": "Angular 22, four themes and zero Tailwind",
-    "launchDesc": "Version 2.0 is built on Angular 22.3: faster OnPush components, ready-made color themes and pure CSS driven by --shk variables, with no Tailwind in the library.",
+    "launchBadge": "1.6 has arrived!!",
+    "launchTitle": "Every library text, translatable and English by default",
+    "launchDesc": "Version 1.6 closes the internationalization gap: the dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels through Transloco (ui.* keys) with English as the fallback, and every input is an optional override. The table fallbacks are English too.",
     "launchCta": "See what's new",
-    "launchNote": "Still on Angular 21? Install shirkasoft-ui-components@ng21 (1.x line): it has the same features.",
-    "whatsNew": "What's new in 2.0",
-    "whatsNewSubtitle": "What changes when moving from 1.x to 2.0.",
+    "launchNote": "On Angular 22? The 2.x line already has the same features.",
+    "whatsNew": "What's new in 1.6",
+    "whatsNewSubtitle": "What changes when moving from 1.5 to 1.6.",
     "whatsNewItems": {
-      "angular22": {
-        "title": "Angular 22.3",
-        "desc": "New toolchain, TypeScript 6, stricter templates (strictUnclaimedEventNames) and standalone by default."
+      "copy": {
+        "title": "Translatable component copy",
+        "desc": "The dialog, the uploader, the timeline, the wizard, the sidebars, the select, the loading indicators and the modal resolve their labels from the `ui.*` Transloco keys."
       },
-      "themes": {
-        "title": "Four color themes",
-        "desc": "Default, Ocean, Violet and Sunset. Switch them with one attribute on <html>; they work with dark mode."
+      "overrides": {
+        "title": "Inputs are overrides",
+        "desc": "`label`, `placeholder`, `confirmLabel`, `openMenuLabel` and the rest default to `undefined`: the component resolves its key and you only override it to show different text."
       },
-      "css": {
-        "title": "Tailwind-free library",
-        "desc": "Components ship their own CSS and --shk variables. Tailwind is no longer required to consume the library."
+      "params": {
+        "title": "Parameter interpolation",
+        "desc": "`ShkLabels.get(key, fallback, params)` interpolates `{{count}}` or `{{step}}` in the translation, in the `withLabels()` override and in the English fallback."
       },
-      "api": {
-        "title": "Provider-based configuration",
-        "desc": "provideShkTheme() and ShkThemeService configure the theme and persistence from a single place."
+      "table": {
+        "title": "English table",
+        "desc": "Filter modes, row severities, clear, pagination and resize column stop being hardcoded in Spanish when the translations are missing."
       },
-      "signalForms": {
-        "title": "Signal Forms",
-        "desc": "Knob, Toggle, Text Field, Select, Date Picker, Price Input and File Upload implement the Signal Forms contracts. Bind them with [formField] at zero runtime cost."
-      },
-      "zoneless": {
-        "title": "Zoneless and lean",
-        "desc": "No zone.js and icons as SVG data: the initial load drops from 952 kB to 500 kB (−47 %)."
+      "select": {
+        "title": "Consistent select",
+        "desc": "The placeholder, the \"no selection\" option, the search box and \"loading more results\" use `ui.select.*`, and `errorMessages` is empty so it no longer overrides `validation.required`."
       }
     },
     "hero": "A modern, themeable and production-ready Angular component library. Built with standalone components, signals and a consistent dark mode design.",
@@ -902,6 +903,62 @@
     "desc": "The rest of the showcase keeps working. You can retry the load.",
     "retry": "Retry"
   },
+  "theme": {
+    "options": {
+      "name": "Theme",
+      "nameDescription": "Color palette of the interface.",
+      "scheme": "Mode",
+      "primary": "Primary color",
+      "primaryDescription": "Overrides the theme's primary color. Empty = the theme's own.",
+      "surface": "Surface",
+      "surfaceDescription": "Greys for backgrounds, borders and text. Empty = the theme's own."
+    },
+    "schemes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "surfaces": {
+      "theme": "The theme's own",
+      "slate": "Slate",
+      "gray": "Gray",
+      "zinc": "Zinc",
+      "neutral": "Neutral",
+      "stone": "Stone"
+    },
+    "presets": {
+      "default": "Emerald",
+      "ocean": "Ocean",
+      "violet": "Violet",
+      "sunset": "Sunset",
+      "indigo": "Indigo",
+      "corporative": "Corporative"
+    },
+    "colors": {
+      "noir": "Noir",
+      "emerald": "Emerald",
+      "green": "Green",
+      "lime": "Lime",
+      "orange": "Orange",
+      "amber": "Amber",
+      "yellow": "Yellow",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "sky": "Sky",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "purple": "Purple",
+      "fuchsia": "Fuchsia",
+      "pink": "Pink"
+    },
+    "picker": {
+      "trigger": "Customize theme",
+      "primary": "Primary",
+      "surface": "Surface",
+      "presets": "Presets"
+    }
+  },
   "config": {
     "title": "Settings",
     "desc": "Library options registry: date formats, numbers and currency, and theme. Every option can be changed at runtime and components update by themselves.",
@@ -921,6 +978,112 @@
       "dates": "Dates",
       "numbers": "Numbers & currency",
       "theme": "Theme"
+    },
+    "themeInline": "Inline customizer",
+    "themeInlineDesc": "The same theme component, with no button or popover, for a settings screen. While a preview is active, changes go to the draft.",
+    "options": {
+      "dates": {
+        "locale": "Date language",
+        "localeDescription": "Month and day names in the calendar.",
+        "format": "Date format",
+        "formatDescription": "How dates are written and shown in fields and tables.",
+        "formatAuto": "Automatic (by language)",
+        "displayStyle": "Selected date",
+        "displayStyleDescription": "How the date picker shows the selected value.",
+        "displayStyleLong": "Long (31 December 2026)",
+        "displayStyleMedium": "Medium (31 Dec 2026)",
+        "displayStyleShort": "Short (31/12/26)",
+        "displayStyleFormat": "With the date format",
+        "hourFormat": "Time format",
+        "hourFormat24": "24 hours (14:30)",
+        "hourFormat12": "12 hours (02:30 PM)",
+        "weekStart": "First day of the week",
+        "weekStartAuto": "By language",
+        "weekStartMonday": "Monday",
+        "weekStartSunday": "Sunday",
+        "weekStartSaturday": "Saturday"
+      },
+      "numbers": {
+        "locale": "Number format",
+        "localeDescription": "Thousands and decimal separators (1,234.56 or 1.234,56).",
+        "currency": "Currency",
+        "currencyDescription": "Default currency for amounts and currency columns.",
+        "currencyUsd": "US dollar (USD)",
+        "currencyEur": "Euro (EUR)",
+        "currencyCup": "Cuban peso (CUP)",
+        "currencyMxn": "Mexican peso (MXN)",
+        "currencyGbp": "Pound sterling (GBP)",
+        "currencyBrl": "Brazilian real (BRL)",
+        "currencySymbol": "Currency symbol",
+        "currencySymbolDescription": "Empty = the currency’s own ($, €…).",
+        "decimals": "Decimals",
+        "decimalsDescription": "Decimal places for amounts.",
+        "decimalsAuto": "By currency (USD 2, JPY 0)"
+      }
+    }
+  },
+  "ui": {
+    "confirmDialog": {
+      "title": "Confirm action",
+      "message": "Are you sure you want to continue?",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "loading": "Processing…"
+    },
+    "fileUpload": {
+      "label": "Upload file",
+      "select": "Select file",
+      "change": "Change files",
+      "maxFiles": "{{count}} files maximum",
+      "invalidType": "Invalid file type. Accepted formats: {{accept}}",
+      "fileTooLarge": "The file exceeds the maximum size of {{size}}",
+      "sizeWarning": "The file is close to the size limit ({{size}})"
+    },
+    "timeline": {
+      "add": "Add",
+      "addItem": "Add item",
+      "addSubItem": "Add sub-item",
+      "items": "items",
+      "empty": "No items",
+      "optional": "Optional"
+    },
+    "wizard": {
+      "back": "Back",
+      "step": "Step",
+      "prev": "Back",
+      "cancel": "Cancel",
+      "next": "Continue",
+      "finish": "Finish",
+      "emptyStep": "No content defined for step \"{{step}}\"."
+    },
+    "railSidebar": {
+      "home": "Home",
+      "logout": "Sign out",
+      "collapse": "Collapse",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
+    },
+    "sidebar": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "fieldset": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    },
+    "select": {
+      "placeholder": "Select…",
+      "noSelection": "- No selection -",
+      "search": "Search…",
+      "loadMore": "Loading more results…"
+    },
+    "loading": {
+      "loading": "Loading",
+      "progress": "Progress"
+    },
+    "modal": {
+      "cancel": "Cancel",
+      "accept": "Accept"
     }
   }
 }
