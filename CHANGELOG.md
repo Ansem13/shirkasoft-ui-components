@@ -10,6 +10,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-10
+
 ### Added
 
 - **Table `paginator` input.** With `[paginator]="false"` every filtered row is
