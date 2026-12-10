@@ -163,3 +163,55 @@ describe('TableComponent column alignment', () => {
     expect(cells[1].classList.contains('text-right')).toBe(true);
   });
 });
+
+describe('TableComponent clickable rows', () => {
+  beforeEach(() => localStorage.clear());
+
+  async function clickable(): Promise<{ fixture: ComponentFixture<TableComponent>; clicked: unknown[] }> {
+    const fixture = await setup(3);
+    const clicked: unknown[] = [];
+    fixture.componentInstance.rowClick.subscribe((row) => clicked.push(row));
+    fixture.componentRef.setInput('rowClickable', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { fixture, clicked };
+  }
+
+  it('emits the row on click and makes rows focusable', async () => {
+    const { fixture, clicked } = await clickable();
+    const row: HTMLElement = fixture.nativeElement.querySelectorAll('tbody tr.shk-data-row')[1];
+    expect(row.getAttribute('tabindex')).toBe('0');
+    row.querySelector('td')!.click();
+    expect(clicked).toEqual([{ id: 1, name: 'Row 1' }]);
+  });
+
+  it('emits on Enter and Space only from the row itself', async () => {
+    const { fixture, clicked } = await clickable();
+    const row: HTMLElement = fixture.nativeElement.querySelector('tbody tr.shk-data-row');
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    row.querySelector('td')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(clicked.length).toBe(2);
+  });
+
+  it('does not emit nor focus rows when off', async () => {
+    const fixture = await setup(3);
+    const clicked: unknown[] = [];
+    fixture.componentInstance.rowClick.subscribe((row) => clicked.push(row));
+    const row: HTMLElement = fixture.nativeElement.querySelector('tbody tr.shk-data-row');
+    row.querySelector('td')!.click();
+    expect(clicked).toEqual([]);
+    expect(row.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('highlights the active row by dataKey', async () => {
+    const { fixture } = await clickable();
+    fixture.componentRef.setInput('activeRow', { id: 2, name: 'stale copy' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tbody tr.shk-data-row'));
+    expect(rows.map((r) => r.classList.contains('shk-row-active'))).toEqual([false, false, true]);
+    expect(rows[2].getAttribute('aria-current')).toBe('true');
+  });
+});

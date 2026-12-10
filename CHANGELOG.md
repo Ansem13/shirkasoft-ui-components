@@ -16,6 +16,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   shown and the pager is hidden: for short read-only tables (e.g. inside a
   modal). Switching it at runtime re-slices the rows. Ignored with
   `serverSide`.
+- **Table clickable rows.** `rowClickable` makes each row focusable and
+  emits `rowClick` on click, Enter or Space (controls inside the row are
+  ignored). `activeRow` highlights the current row by `dataKey`, with
+  `aria-current`.
 - **Column `align`.** `'left' | 'center' | 'right'` aligns the header and the
   cells of a column, e.g. `'right'` for amounts.
 - **Button ARIA inputs.** `ariaExpanded`, `ariaPressed`, `ariaHaspopup`,

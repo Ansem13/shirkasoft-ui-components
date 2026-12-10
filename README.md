@@ -1142,6 +1142,8 @@ interface FilterChangeEvent {
 | `isRowSelectable`    | `(row: any) => boolean`              | `undefined`    |
 | `bulkActions`        | `BulkAction[]`                       | `[]`           |
 | `selection`          | `any[]` (two-way `[(selection)]`)    | `[]`           |
+| `rowClickable`       | `boolean`                            | `false`        |
+| `activeRow`          | `any` (compared by `dataKey`)        | `null`         |
 
 | Output            | Type                |
 | ----------------- | ------------------- |
@@ -1152,8 +1154,16 @@ interface FilterChangeEvent {
 | `refresh`         | `void`              |
 | `columnResize`    | `{ field: string; width: number \| null }` |
 | `selectionChange` | `any[]`             |
+| `rowClick`        | `any` (the row)     |
 
 **Row selection.** With `[selectable]="true"` a leading checkbox column is rendered. The header checkbox selects/deselects the rows of the current page (indeterminate when partially selected); selection persists across pages and is keyed by `dataKey`. While rows are selected, `bulkActions` appear in the header and receive the selected rows. In client mode, rows removed from `data` are dropped from the selection automatically (not while `loading` is true, nor while `data` is still empty before the first load); in server mode, reset it via `[(selection)]` or `clearSelection()`. The selection is independent of the global search and column filters: rows hidden by a filter stay selected and are passed to `bulkActions` too. With `[selectOnRowClick]="true"` a click anywhere on the row toggles it (clicks on buttons, links and form controls inside the row are ignored).
+
+**Clickable rows.** With `[rowClickable]="true"` each row works as a button: pointer cursor, focusable with Tab, and click, Enter or Space emit `(rowClick)` with the row (clicks on buttons, links and form controls inside it are ignored). `[activeRow]` highlights the current row, compared by `dataKey`, and marks it with `aria-current`. Typical use: open a detail below the table.
+
+```html
+<shk-table [data]="versions()" [columns]="columns" [rowClickable]="true"
+           [activeRow]="selected()" (rowClick)="open($event)" />
+```
 
 ```html
 <shk-table [data]="users()" [columns]="columns" [selectable]="true"

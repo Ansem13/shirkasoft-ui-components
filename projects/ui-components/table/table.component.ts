@@ -467,16 +467,24 @@ let nextTableId = 0;
         opacity: 0.4;
         cursor: not-allowed;
       }
-      tr.shk-row-selected {
+      tr.shk-row-clickable:focus-visible {
+        outline: 2px solid var(--shk-primary-500);
+        outline-offset: -2px;
+      }
+      tr.shk-row-selected,
+      tr.shk-row-active {
         background-color: color-mix(in srgb, var(--shk-primary-50) 60%, transparent);
       }
-      tr.shk-row-selected:hover {
+      tr.shk-row-selected:hover,
+      tr.shk-row-active:hover {
         background-color: color-mix(in srgb, var(--shk-primary-50) 90%, transparent);
       }
-      :host-context(.dark) tr.shk-row-selected {
+      :host-context(.dark) tr.shk-row-selected,
+      :host-context(.dark) tr.shk-row-active {
         background-color: color-mix(in srgb, var(--shk-primary-900) 20%, transparent);
       }
-      :host-context(.dark) tr.shk-row-selected:hover {
+      :host-context(.dark) tr.shk-row-selected:hover,
+      :host-context(.dark) tr.shk-row-active:hover {
         background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
       }
       .sr-only {
@@ -886,9 +894,23 @@ export class TableComponent {
   bulkActions = input<BulkAction[]>([]);
   /** Selected rows. Supports two-way binding via `[(selection)]`. */
   selection = model<any[]>([]);
+  /**
+   * Rows act as a single control: pointer cursor, focusable with Tab and
+   * activated with click, Enter or Space, emitting `rowClick`. Clicks on
+   * buttons, links and form controls inside the row are ignored. Use it to
+   * open a detail; with `selectOnRowClick` the click selects instead.
+   */
+  rowClickable = input<boolean>(false);
+  /**
+   * Row highlighted as the current one (for example the detail shown below
+   * the table). Compared by `dataKey`, so it survives data reloads.
+   */
+  activeRow = input<any>(null);
 
   /** Emits when the user clicks the refresh button. */
   refresh = output<void>();
+  /** Emits the clicked row when `rowClickable` is on. */
+  rowClick = output<any>();
   /** Emits page changes (server-side mode) with first/rows/page info. */
   pageChange = output<PageChangeEvent>();
   /** Emits the active column filters (server-side mode). */
@@ -1671,11 +1693,30 @@ export class TableComponent {
   }
 
   /** Row click: toggles the selection when `selectOnRowClick` is on. */
-  onRowClick(event: MouseEvent, row: any): void {
-    if (!this.selectable() || !this.selectOnRowClick()) return;
+  onRowClick(event: Event, row: any): void {
+    const selecting = this.selectable() && this.selectOnRowClick();
+    if (!selecting && !this.rowClickable()) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest('button, a, input, select, textarea, label, [role="button"], [data-shk-select]')) return;
-    this.toggleRowSelection(row);
+    if (selecting) {
+      this.toggleRowSelection(row);
+      return;
+    }
+    this.rowClick.emit(row);
+  }
+
+  /** Enter or Space on a focused clickable row (only the row itself, not its controls). */
+  onRowKeydown(event: KeyboardEvent, row: any): void {
+    if (!this.rowClickable() || event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.rowClick.emit(row);
+  }
+
+  /** Whether the row is the one given in `activeRow`. */
+  isRowActive(row: any): boolean {
+    const active = this.activeRow();
+    return active != null && this.getSelectionKey(active) === this.getSelectionKey(row);
   }
 
   /**
