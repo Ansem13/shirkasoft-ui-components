@@ -10,6 +10,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Text field `ariaLabel`.** Accessible name for fields without a visible
+  label (e.g. a percentage in a table row).
+
+### Fixed
+
+- **Text field label linked to its input.** The label was a `<div>`; it is
+  now a `<label for>` pointing at the input (with a generated `id` when none
+  is given). Screen readers announce it and clicking it focuses the field.
+
 ## [2.2.2] — 2026-12-10
 
 ### Added

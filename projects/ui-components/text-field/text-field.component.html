@@ -1,8 +1,8 @@
 <div class="relative mb-4">
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 mb-1">
+    <label class="block text-sm font-medium _shk-text-surface-700 mb-1" [for]="inputId()">
       {{ label() }}
-    </div>
+    </label>
   }
 
   <div class="relative">
@@ -12,7 +12,8 @@
           @let isDisabledSearch = actualControl().disabled || isDisabled();
           <input
             #input
-            [id]="id()"
+            [id]="inputId()"
+            [attr.aria-label]="ariaLabel() || null"
             type="text"
             [value]="displayValue() || ''"
             [placeholder]="placeholder() || label()"
@@ -54,7 +55,8 @@
           }
           <input
             #input
-            [id]="id()"
+            [id]="inputId()"
+            [attr.aria-label]="ariaLabel() || null"
             [maxlength]="maxLength() || (formatCard() ? 19 : null)"
             [min]="type() === 'number' && preventNegative() ? '0' : null"
             (keypress)="type() === 'number' || numbersOnly() ? numberValidation($event) : null"
@@ -102,7 +104,8 @@
     @if (isTextArea()) {
       <textarea
         #textarea
-        [id]="id()"
+        [id]="inputId()"
+        [attr.aria-label]="ariaLabel() || null"
         [formControl]="$any(actualControl())"
         [placeholder]="placeholder() || label()"
         (input)="onInput($event)"

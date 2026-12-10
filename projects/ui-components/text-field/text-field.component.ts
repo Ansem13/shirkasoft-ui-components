@@ -48,6 +48,8 @@ import {
  * Text input (or textarea) that implements ControlValueAccessor with built-in
  * validation messages, card/number formatting, password reveal and search mode.
  */
+let nextTextFieldId = 0;
+
 @Component({
   selector: 'shk-text-field',
   imports: [CommonModule, ReactiveFormsModule, ShkIconDirective],
@@ -64,8 +66,13 @@ import {
 export class TextFieldComponent implements ControlValueAccessor, FormValueControl<any> {
   private cdr = inject(ChangeDetectorRef);
 
-  /** id attribute applied to the native input. */
+  /** id attribute applied to the native input. Generated when empty, so the label is always linked. */
   id = input<string>('');
+  /** Accessible name when there is no visible label (e.g. a field in a table row). */
+  ariaLabel = input<string>('');
+  private readonly autoId = `shk-text-field-${nextTextFieldId++}`;
+  /** id of the native input: the given one or a generated one. */
+  protected readonly inputId = computed(() => this.id() || this.autoId);
   /** Formats the value as a credit card number (XXXX-XXXX-XXXX-XXXX). */
   formatCard = input<boolean>(false);
   /** Blocks the minus sign from being typed. */
