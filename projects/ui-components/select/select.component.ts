@@ -164,6 +164,11 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   placeholder = input<string | undefined>(undefined);
   /** Label used to bind the control inside a `formGroup`. */
   label = input<string | undefined>(undefined);
+  /**
+   * Accessible name when there is no visible label (e.g. a select in a table
+   * row). Takes precedence over `label` for screen readers.
+   */
+  ariaLabel = input<string>('');
   /** Shows a loading state while options are being fetched. */
   isLoading = input<boolean>(false);
   /** Marks that all options have been loaded (used with pagination + search). */

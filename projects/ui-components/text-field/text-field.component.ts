@@ -27,6 +27,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge, Subscription } from 'rxjs';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import {
   ShkIconDirective,
   LucideEye,
@@ -109,6 +110,13 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   displayValue = input<string>('');
   /** Native autocomplete attribute. */
   autocomplete = input<string>('');
+  /**
+   * Icon drawn inside the field, before the text (registered name or
+   * `IconNode` data), e.g. `'mail'` for an email or `'key-round'` for a password.
+   */
+  prefixIcon = input<string | any>(null);
+  /** Read-only: the value can be selected and copied but not edited. */
+  readonly = input<boolean>(false);
   /** Emitted when the search button is clicked (search mode). */
   searchButtonClick = output<void>();
   /** Emitted on blur so Signal Forms can mark the field as touched. */
@@ -130,6 +138,14 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   private _disabledState = signal<boolean>(false);
   /** Whether the password is currently revealed. */
   showPassword = signal<boolean>(false);
+  private readonly labels = inject(ShkLabels);
+  /** Accessible name of the show/hide password button. */
+  protected readonly passwordToggleLabel = computed(() =>
+    this.showPassword()
+      ? this.labels.get('ui.textField.hidePassword', 'Hide password')
+      : this.labels.get('ui.textField.showPassword', 'Show password'),
+  );
+  protected readonly prefixIconNode = computed(() => (this.prefixIcon() ? getIconFromCentral(this.prefixIcon()) : null));
   /** Tracks whether the control was in error at some point (for "was fixed" UX). */
   hadError = signal<boolean>(false);
   /** Counter bumped to trigger recomputation of derived error signals. */

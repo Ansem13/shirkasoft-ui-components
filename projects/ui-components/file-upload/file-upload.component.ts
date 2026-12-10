@@ -8,6 +8,8 @@ import {
   ChangeDetectionStrategy,
   inject,
   OnDestroy,
+  ElementRef,
+  viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
@@ -74,6 +76,14 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   existingFiles = input<ExistingFile[]>([]);
   /** How existing files are rendered. */
   existingDisplay = input<'chips' | 'tiles'>('chips');
+  /**
+   * `'box'` (default) draws the drop zone, the previews and the label.
+   * `'trigger'` draws nothing of its own: only the projected content and the
+   * error message. The picker is opened with `open()` from your own trigger,
+   * e.g. a "Change" button next to a large preview, or the last cell of a
+   * sortable grid.
+   */
+  display = input<'box' | 'trigger'>('box');
   /** Errors bound automatically by the Signal Forms `[formField]` directive. */
   errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   /** Invalid status bound automatically by `[formField]`. */
@@ -102,6 +112,8 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   get selectedFiles() {
     return this.value;
   }
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+
   /** Emitted when the selection changes so Signal Forms marks the field as touched. */
   touch = output<void>();
   /** Localized error message displayed to the user. */
@@ -317,6 +329,14 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (this.selectedFiles().length === 0) {
       this.fileRemoved.emit();
     }
+  }
+
+  /**
+   * Opens the native file picker. With a single file the new pick replaces the
+   * current one; cancelling the picker keeps it.
+   */
+  open(): void {
+    this.fileInput()?.nativeElement.click();
   }
 
   /** Clears all selected files and previews. */

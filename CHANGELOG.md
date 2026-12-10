@@ -10,6 +10,28 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **`ariaLabel` on `shk-toggle` and `shk-select`.** Accessible name for
+  controls without a visible label (a checkbox or a select in a table row).
+  It takes precedence over `label` for screen readers. The select trigger now
+  also exposes `role="combobox"`, `aria-haspopup`, `aria-expanded` and
+  `aria-disabled`.
+- **Text field `prefixIcon` and `readonly`.** `prefixIcon` draws an icon
+  inside the field, before the text (e.g. `'mail'` or `'key-round'`).
+  `readonly` lets the value be selected and copied but not edited.
+- **File upload `display="trigger"` and `open()`.** In trigger mode the
+  component draws only the projected content and the error message. `open()`
+  opens the native picker from your own button (e.g. "Change" next to a large
+  preview, or the last cell of a sortable grid). It also works in box mode.
+
+### Changed
+
+- **Password reveal button of `shk-text-field`.** It is always shown for
+  `type="password"` (before, only once something was typed). It has an
+  accessible name (`ui.textField.showPassword` / `ui.textField.hidePassword`)
+  and `aria-pressed`, and a larger 32 px hit area.
+
 ## [2.2.1] — 2026-12-10
 
 ### Added

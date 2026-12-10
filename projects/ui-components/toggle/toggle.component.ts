@@ -36,7 +36,7 @@ import { CommonModule } from '@angular/common';
             role="switch"
             [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
-            [attr.aria-label]="label() || null"
+            [attr.aria-label]="ariaLabel() || label() || null"
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
             (blur)="onBlur()"
@@ -58,7 +58,7 @@ import { CommonModule } from '@angular/common';
             role="checkbox"
             [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
-            [attr.aria-label]="label() || null"
+            [attr.aria-label]="ariaLabel() || label() || null"
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
             (blur)="onBlur()"
@@ -110,6 +110,11 @@ import { CommonModule } from '@angular/common';
 export class ToggleComponent implements ControlValueAccessor, FormCheckboxControl {
   /** Text displayed next to the control. */
   label = input<string>('');
+  /**
+   * Accessible name when there is no visible label (e.g. a checkbox in a
+   * table row). Takes precedence over `label` for screen readers.
+   */
+  ariaLabel = input<string>('');
   /** Visual style: 'toggle' (switch) or 'checkbox'. Defaults to 'toggle'. */
   mode = input<'toggle' | 'checkbox'>('toggle');
   /**

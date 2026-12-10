@@ -17,6 +17,11 @@
     [class.open]="isOpen()"
     [class.disabled-select]="isDisabled()"
     [class.shk-control-disabled]="isDisabled()"
+    role="combobox"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-disabled]="isDisabled() || null"
+    [attr.aria-label]="ariaLabel() || label() || null"
     [attr.aria-invalid]="shouldShowError() || null"
     [class._shk-border-red]="shouldShowError()"
   >
