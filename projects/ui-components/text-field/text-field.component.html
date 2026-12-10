@@ -1,11 +1,11 @@
 <div class="shk-text-field">
   @if (label()) {
-    <div class="shk-text-field-label">
+    <label class="shk-text-field-label" [for]="inputId()">
       {{ label() }}
       @if (isRequired()) {
         <span class="shk-text-field-required">*</span>
       }
-    </div>
+    </label>
   }
 
   <div class="shk-text-field-control-wrap">
@@ -15,7 +15,8 @@
           @let isDisabledSearch = actualControl().disabled || isDisabled();
           <input
             #input
-            [id]="id()"
+            [id]="inputId()"
+            [attr.aria-label]="ariaLabel() || null"
             type="text"
             [value]="displayValue() || ''"
             [placeholder]="placeholder() || label()"
@@ -49,7 +50,8 @@
           }
           <input
             #input
-            [id]="id()"
+            [id]="inputId()"
+            [attr.aria-label]="ariaLabel() || null"
             [maxlength]="maxLength() || (formatCard() ? 19 : null)"
             [min]="type() === 'number' && preventNegative() ? '0' : null"
             (keypress)="type() === 'number' || numbersOnly() ? numberValidation($event) : null"
@@ -93,7 +95,8 @@
     @if (isTextArea()) {
       <textarea
         #textarea
-        [id]="id()"
+        [id]="inputId()"
+        [attr.aria-label]="ariaLabel() || null"
         [formControl]="$any(actualControl())"
         [placeholder]="placeholder() || label()"
         (input)="onInput($event)"

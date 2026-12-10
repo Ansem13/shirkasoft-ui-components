@@ -10,6 +10,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Text field `ariaLabel`.** Accessible name for fields without a visible
+  label (e.g. a percentage in a table row).
+- **Escape closes the top-most modal.** Like the backdrop click and the
+  cancel button; it does nothing while the accept action is processing.
+
 ### Fixed
 
 - **`shk-price-input` empty value with Signal Forms.** The field can now be
@@ -19,6 +26,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   explicit `0` is still a valid, distinct value.
 - **`shk-price-input` required marker.** Added `aria-required` on the native
   input alongside the visible `*` asterisk.
+- **Text field label linked to its input.** The label was a `<div>`; it is
+  now a `<label for>` pointing at the input (with a generated `id` when none
+  is given). Screen readers announce it and clicking it focuses the field.
 
 ## [2.2.3] — 2026-12-17
 
