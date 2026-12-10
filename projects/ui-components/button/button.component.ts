@@ -45,6 +45,11 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
       [style]="style()"
       [disabled]="disabled() || loading()"
       [attr.aria-label]="ariaLabel() || undefined"
+      [attr.aria-expanded]="ariaExpanded() ?? undefined"
+      [attr.aria-pressed]="ariaPressed() ?? undefined"
+      [attr.aria-haspopup]="ariaHaspopup() || undefined"
+      [attr.aria-controls]="ariaControls() || undefined"
+      [attr.aria-keyshortcuts]="ariaKeyshortcuts() || undefined"
       [attr.title]="title() || undefined"
       (click)="onClick.emit($event)"
     >
@@ -279,6 +284,16 @@ export class ButtonComponent {
   type = input<'button' | 'submit' | 'reset'>('button');
   /** Accessible label when the button is icon-only. */
   ariaLabel = input<string>('');
+  /** `aria-expanded` of the inner button, for toggles that open a menu, drawer or panel. */
+  ariaExpanded = input<boolean | undefined>(undefined);
+  /** `aria-pressed` of the inner button, for on/off toggle buttons. */
+  ariaPressed = input<boolean | undefined>(undefined);
+  /** `aria-haspopup` of the inner button (e.g. `'menu'`, `'dialog'`). */
+  ariaHaspopup = input<'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | 'true' | ''>('');
+  /** `aria-controls`: id of the element the button opens or controls. */
+  ariaControls = input<string>('');
+  /** `aria-keyshortcuts` of the inner button (e.g. `'F1'`). */
+  ariaKeyshortcuts = input<string>('');
   /** Native title tooltip. */
   title = input<string>('');
   /** Inline styles applied to the button. */

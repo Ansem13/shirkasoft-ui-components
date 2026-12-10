@@ -8,6 +8,21 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Table `paginator` input.** With `[paginator]="false"` every filtered row is
+  shown and the pager is hidden: for short read-only tables (e.g. inside a
+  modal). Switching it at runtime re-slices the rows. Ignored with
+  `serverSide`.
+- **Column `align`.** `'left' | 'center' | 'right'` aligns the header and the
+  cells of a column, e.g. `'right'` for amounts.
+- **Button ARIA inputs.** `ariaExpanded`, `ariaPressed`, `ariaHaspopup`,
+  `ariaControls` and `ariaKeyshortcuts` are forwarded to the inner `<button>`,
+  so toggles that open a menu, a drawer or a panel can announce their state
+  (setting them on the `shk-button` host had no effect).
+
 ## [2.2.0] — 2026-12-07
 
 Every built-in text of the components is translatable and falls back to English

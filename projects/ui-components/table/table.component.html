@@ -167,10 +167,16 @@
                 [style.width]="resizedWidth(col) || (col.field === 'actions' ? col.width : null)"
                 [style.min-width]="resizedWidth(col) || (col.field === 'actions' ? col.width : col.minWidth) || null"
                 [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
+                [class.text-center]="col.align === 'center'"
+                [class.text-right]="col.align === 'right'"
                 class="relative px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 uppercase tracking-wider _shk-bg-surface-50 border-b _shk-border focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
               >
                 @if (col.field !== 'actions') {
-                  <div class="flex items-center justify-between gap-2">
+                  <div
+                    class="flex items-center justify-between gap-2"
+                    [class.justify-center]="col.align === 'center'"
+                    [class.justify-end]="col.align === 'right'"
+                  >
                     <span>{{ col.header }}</span>
                     <div class="flex items-center gap-1 shrink-0">
                       @if (col.sortable) {
@@ -501,7 +507,8 @@
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
                     [class]="
                       'px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)] ' +
-                      (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words')
+                      (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words') +
+                      (col.align === 'right' ? ' text-right' : col.align === 'center' ? ' text-center' : '')
                     "
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                   >
@@ -752,6 +759,7 @@
         </div>
       </ng-template>
     </div>
+    @if (paginator() || serverSide()) {
     <div
       class="table-pagination flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border"
     >
@@ -822,5 +830,6 @@
         }
       </div>
     </div>
+    }
   </div>
 </div>

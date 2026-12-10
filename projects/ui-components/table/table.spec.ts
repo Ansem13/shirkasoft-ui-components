@@ -112,3 +112,54 @@ describe('TableComponent rows per page', () => {
     );
   });
 });
+
+describe('TableComponent without paginator', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows every row and hides the paginator', async () => {
+    const fixture = await setup(30);
+    fixture.componentRef.setInput('paginator', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(fixture.componentInstance.displayedData().length).toBe(30);
+    expect(el.querySelector('.table-pagination')).toBeNull();
+  });
+
+  it('slices again when the paginator is switched back on', async () => {
+    const fixture = await setup(30);
+    fixture.componentRef.setInput('paginator', false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    fixture.componentRef.setInput('paginator', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.displayedData().length).toBe(10);
+    expect(fixture.nativeElement.querySelector('.table-pagination')).not.toBeNull();
+  });
+});
+
+describe('TableComponent column alignment', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('right-aligns the header and the cells of a right column', async () => {
+    const fixture = await setup(1);
+    fixture.componentRef.setInput('columns', [
+      { field: 'name', header: 'Name' },
+      { field: 'id', header: 'Price', align: 'right' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    const headers = el.querySelectorAll('thead th');
+    const cells = el.querySelectorAll('tbody td');
+    expect(headers[0].classList.contains('text-right')).toBe(false);
+    expect(headers[1].classList.contains('text-right')).toBe(true);
+    expect(cells[0].classList.contains('text-right')).toBe(false);
+    expect(cells[1].classList.contains('text-right')).toBe(true);
+  });
+});

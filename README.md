@@ -921,6 +921,7 @@ interface Column {
   filterMax?: number;
   filterStep?: number;
   template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
+  align?: 'left' | 'center' | 'right'; // header + cells, default 'left'
   dateFormat?: string;           // template 'date', default 'dd/MM/yyyy'
   currency?: string;             // template 'currency', default 'USD'
   image?: (row: any) => string | undefined; // avatar/flag before the text
@@ -1008,6 +1009,7 @@ interface FilterChangeEvent {
 | `showClearButton`    | `boolean`                            | `false`        |
 | `showPageReport`     | `boolean`                            | `true`         |
 | `showRowsPerPage`    | `boolean`                            | `true`         |
+| `paginator`          | `boolean` (`false`: every row, no pager) | `true`     |
 | `emptyMessage`       | `string`                             | `''`           |
 | `serverSide`         | `boolean`                            | `false`        |
 | `totalRecords`       | `number`                             | `0`            |
@@ -1589,6 +1591,11 @@ type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
 | `loadingText` | `string`           | `''`         |
 | `type`        | `'button' \| 'submit' \| 'reset'` | `'button'` |
 | `ariaLabel`   | `string`           | `''`         |
+| `ariaExpanded` | `boolean \| undefined` | `undefined` |
+| `ariaPressed` | `boolean \| undefined` | `undefined` |
+| `ariaHaspopup` | `'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| 'true' \| ''` | `''` |
+| `ariaControls` | `string`          | `''`         |
+| `ariaKeyshortcuts` | `string`      | `''`         |
 | `title`       | `string`           | `''`         |
 | `style`       | `object`           | `{}`         |
 | `styleClass`  | `string`           | `''`         |

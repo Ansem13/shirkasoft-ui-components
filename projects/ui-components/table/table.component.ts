@@ -147,6 +147,8 @@ export interface Column {
    * - `date` (uses `dateFormat`) · `currency` (uses `currency`)
    */
   template?: 'text' | 'tag' | 'progress' | 'boolean' | 'date' | 'currency';
+  /** Horizontal alignment of the header and the cells (default `'left'`). Use `'right'` for amounts. */
+  align?: 'left' | 'center' | 'right';
   /**
    * Date pattern for `template: 'date'` ('dd/MM/yyyy', 'MMM d, y', 'yyyy-MM-dd HH:mm'…)
    * or an Angular named format ('shortDate', 'mediumDate', 'longDate', 'fullDate',
@@ -858,6 +860,12 @@ export class TableComponent {
   showPageReport = input<boolean>(true);
   /** Shows the rows-per-page selector in the paginator. */
   showRowsPerPage = input<boolean>(true);
+  /**
+   * Paginates the rows. With `false` every (filtered) row is shown and the
+   * paginator is hidden: for short read-only tables, e.g. inside a modal.
+   * Ignored with `serverSide`, where the server decides the page.
+   */
+  paginator = input<boolean>(true);
 
   /** Whether to render the leading checkbox column for multi-row selection. */
   selectable = input<boolean>(false);
@@ -1272,9 +1280,11 @@ export class TableComponent {
     // Re-slice the page when the rows per page change. `rowsPerPage` is an
     // input that can change at any time (and `rowsPerPageLocal` is a
     // `linkedSignal` that follows it); without this the table kept showing the
-    // old slice while the pager already computed more pages.
+    // old slice while the pager already computed more pages. Also re-runs
+    // when `paginator` is switched on or off.
     effect(() => {
       const rows = this.rowsPerPageLocal();
+      this.paginator();
       untracked(() => {
         if (this.serverSide()) return;
         const total = this.filteredData().length;
@@ -1620,6 +1630,10 @@ export class TableComponent {
   private updateDisplayedData() {
     const filtered = this.filteredData();
     const firstIndex = this.first();
+    if (!this.paginator()) {
+      this.displayedData.set(filtered);
+      return;
+    }
     const rows = this.rowsPerPageLocal();
     this.displayedData.set(filtered.slice(firstIndex, firstIndex + rows));
   }
