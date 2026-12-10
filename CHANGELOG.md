@@ -12,6 +12,13 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **`shk-autocomplete`.** Free text field with suggestions loaded by the
+  caller while the user types: debounced `search` from `minChars`
+  characters, `pick` with the chosen value, combobox keyboard and ARIA, and
+  the list rendered in the body so modals do not clip it.
+- **`shk-radio-cards`.** Single choice from a list of cards with several lines
+  each, optional scroll (`maxHeight`) and a projectable card template. For
+  long option lists where `shk-segmented` does not fit.
 - **`ariaLabel` on `shk-toggle` and `shk-select`.** Accessible name for
   controls without a visible label (a checkbox or a select in a table row).
   It takes precedence over `label` for screen readers. The select trigger now

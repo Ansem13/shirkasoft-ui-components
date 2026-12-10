@@ -607,6 +607,8 @@ reactive and template-driven forms.
 | 26  | Segmented     | `shk-segmented`      | — (Signal Forms)     | —                      |
 | 27  | CheckboxGroup | `shk-checkbox-group` | — (Signal Forms)     | —                      |
 | 28  | Menu          | `shk-menu`           | —                    | —                      |
+| 29  | RadioCards    | `shk-radio-cards`    | — (Signal Forms)     | —                      |
+| 30  | Autocomplete  | `shk-autocomplete`   | — (Signal Forms)     | —                      |
 
 All form controls also implement the Signal Forms contracts listed above, on top
 of `ControlValueAccessor` (except `FileUpload`, which exposes `value` and
@@ -880,6 +882,82 @@ as empty. For a single boolean use `shk-toggle mode="checkbox"`.
 
 `CheckboxOption<T>`: `{ label, value, hint?, disabled? }`. Outputs:
 `valueChange`, `touch`.
+
+---
+
+### RadioCards (`shk-radio-cards`)
+
+Single choice from a list of cards, each with several lines. Use it when the
+options are many or long (a contract with its hotels and dates); for 2-5
+short choices use `shk-segmented`. Implements `FormValueControl<T | null>`.
+Arrows move and select (skipping disabled cards), Home/End jump to the ends.
+
+```html
+<shk-radio-cards [options]="contracts()" [formField]="f.contract_id" label="Contract" maxHeight="18rem" />
+
+<!-- Richer card: the template receives the option and whether it is selected -->
+<shk-radio-cards [options]="contracts()" [(value)]="contractId" ariaLabel="Contract">
+  <ng-template let-option let-selected="selected">
+    <strong>{{ option.label }}</strong>
+    <small>{{ option.data.hotels.join(', ') }}</small>
+  </ng-template>
+</shk-radio-cards>
+```
+
+| Input           | Type                     | Default |
+| --------------- | ------------------------ | ------- |
+| `options`       | `RadioCardOption<T>[]`   | `[]`    |
+| `value`         | `model<T \| null>`       | `null`  |
+| `label`         | `string`                 | `''`    |
+| `ariaLabel`     | `string`                 | `''`    |
+| `maxHeight`     | CSS length (scrolls)     | `null`  |
+| `disabled`      | `boolean`                | `false` |
+| `errorMessages` | `Record<string, string>` | `{}`    |
+
+`RadioCardOption<T>`: `{ value, label, description?, disabled?, data? }`.
+Outputs: `valueChange`, `touch`.
+
+---
+
+### Autocomplete (`shk-autocomplete`)
+
+Free text field with suggestions that you load while the user types. The
+value is the typed text. The field emits `search` (debounced, from
+`minChars` characters), you pass the matching `suggestions`, and picking one
+writes its label and emits `pick` with its value. Keyboard and ARIA follow the
+combobox pattern (Down/Up, Enter, Escape, `aria-activedescendant`). The list
+is rendered in the body, so a modal does not clip it. Implements
+`FormValueControl<string>`.
+
+```html
+<shk-autocomplete
+  [formField]="f.customer_name"
+  label="Customer"
+  [suggestions]="customerSuggestions()"
+  [loading]="searching()"
+  (search)="searchCustomers($event)"
+  (pick)="pickCustomer($event)"
+/>
+```
+
+| Input           | Type                          | Default         |
+| --------------- | ----------------------------- | --------------- |
+| `suggestions`   | `AutocompleteSuggestion<T>[]` | `[]`            |
+| `value`         | `model<string>`               | `''`            |
+| `loading`       | `boolean`                     | `false`         |
+| `label`         | `string`                      | `''`            |
+| `ariaLabel`     | `string`                      | `''`            |
+| `placeholder`   | `string`                      | `''`            |
+| `minChars`      | `number`                      | `2`             |
+| `debounce`      | ms                            | `300`           |
+| `noResultsText` | `string` (shows an empty row) | — (list hides)  |
+| `disabled`      | `boolean`                     | `false`         |
+| `errorMessages` | `Record<string, string>`      | `{}`            |
+
+`AutocompleteSuggestion<T>`: `{ label, description?, value, disabled? }`.
+Outputs: `search`, `pick`, `valueChange`, `touch`. Rows can be customized with
+`<ng-template let-suggestion let-active="active">`. Translatable texts:
+`ui.autocomplete.noResults`, `ui.autocomplete.loading`.
 
 ---
 
