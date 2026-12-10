@@ -10,6 +10,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.2] — 2026-12-10
+
 ### Added
 
 - **`shk-autocomplete`.** Free text field with suggestions loaded by the
