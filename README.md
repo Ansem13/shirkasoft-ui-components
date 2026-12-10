@@ -603,6 +603,10 @@ reactive and template-driven forms.
 | 22  | Loading       | `shk-loading-*`      | —                    | —                      |
 | 23  | Tabs          | `shk-tabs`           | —                    | —                      |
 | 24  | Breadcrumb    | `shk-breadcrumb`     | —                    | `BreadcrumbService`    |
+| 25  | DateRangePicker | `shk-date-range-picker` | — (Signal Forms) | —                      |
+| 26  | Segmented     | `shk-segmented`      | — (Signal Forms)     | —                      |
+| 27  | CheckboxGroup | `shk-checkbox-group` | — (Signal Forms)     | —                      |
+| 28  | Menu          | `shk-menu`           | —                    | —                      |
 
 All form controls also implement the Signal Forms contracts listed above, on top
 of `ControlValueAccessor` (except `FileUpload`, which exposes `value` and
@@ -797,6 +801,122 @@ Use `valueFormat` to set the format in which the form control **receives and ret
 - Without `valueFormat`, the ISO formats above are used (backwards compatible).
 - `minValue` / `maxValue` still use ISO (`YYYY-MM-DD`).
 - Values that cannot be parsed are ignored (a `console.warn` is logged) instead of breaking the component.
+
+---
+
+### DateRangePicker (`shk-date-range-picker`)
+
+`<shk-date-picker [range]="true">` with a typed value for Signal Forms and
+plain signals: `{ start, end } | null` (each end in `valueFormat`, ISO by
+default). Implements `FormValueControl<DateRangeValue | null>`. For reactive
+forms keep using `shk-date-picker [range]="true"` with `[control]`.
+
+```html
+<shk-date-range-picker [formField]="f.period" label="Period" />
+<shk-date-range-picker [(value)]="range" label="Period" />
+```
+
+Inputs: `label`, `placeholder`, `id`, `minValue`, `maxValue`, `locale`,
+`dateFormat`, `displayStyle`, `valueFormat`, `weekStart`, `markedDates`,
+`errorMessage`, `errorMessages`, plus the Signal Forms state (`disabled`,
+`errors`, `invalid`, `touched`, `dirty`). Outputs: `valueChange`, `touch`.
+
+---
+
+### Segmented (`shk-segmented`)
+
+Row of mutually exclusive options (a radio group drawn as joined buttons) for
+2-5 short choices such as a mode or a unit. Implements
+`FormValueControl<T | null>`. Arrow keys move and select (skipping disabled
+options); Home/End jump to the ends.
+
+```html
+<shk-segmented [options]="modes" [formField]="f.mode" label="Risk" />
+<shk-segmented [options]="units" [(value)]="unit" ariaLabel="Unit" size="small" />
+```
+
+```typescript
+modes: SegmentedOption<Mode>[] = [
+  { label: 'General', value: 'general' },
+  { label: 'Per range', value: 'per_gama', icon: 'layers' },
+];
+```
+
+| Input           | Type                         | Default    |
+| --------------- | ---------------------------- | ---------- |
+| `options`       | `SegmentedOption<T>[]`       | `[]`       |
+| `value`         | `model<T \| null>`           | `null`     |
+| `label`         | `string`                     | `''`       |
+| `ariaLabel`     | `string` (without `label`)   | `''`       |
+| `size`          | `'small' \| 'medium'`        | `'medium'` |
+| `fullWidth`     | `boolean`                    | `false`    |
+| `disabled`      | `boolean`                    | `false`    |
+| `errorMessages` | `Record<string, string>`     | `{}`       |
+
+`SegmentedOption<T>`: `{ label, value, icon?, disabled? }`. Outputs:
+`valueChange`, `touch`.
+
+---
+
+### CheckboxGroup (`shk-checkbox-group`)
+
+Group of checkboxes whose value is the array of checked values, in the order
+of `options`. Implements `FormValueControl<T[]>`. For "at least one" use
+`minLength(path, 1)`: Signal Forms' `required` does not treat an empty array
+as empty. For a single boolean use `shk-toggle mode="checkbox"`.
+
+```html
+<shk-checkbox-group [options]="days" [formField]="f.days" label="Days" [columns]="2" />
+```
+
+| Input           | Type                     | Default |
+| --------------- | ------------------------ | ------- |
+| `options`       | `CheckboxOption<T>[]`    | `[]`    |
+| `value`         | `model<T[]>`             | `[]`    |
+| `label`         | `string` (legend)        | `''`    |
+| `columns`       | `number`                 | `1`     |
+| `disabled`      | `boolean`                | `false` |
+| `errorMessages` | `Record<string, string>` | `{}`    |
+
+`CheckboxOption<T>`: `{ label, value, hint?, disabled? }`. Outputs:
+`valueChange`, `touch`.
+
+---
+
+### Menu (`shk-menu`)
+
+Dropdown menu: a trigger button whose content is projected, and a list of
+actions. Follows the ARIA menu button pattern (Enter/Space/ArrowDown open on
+the first item, ArrowUp on the last, arrows/Home/End move, Escape closes and
+returns focus, Tab and a click outside close). Free content above the items
+goes in an element with the `shkMenuHeader` attribute.
+
+```html
+<shk-menu [items]="userItems" ariaLabel="User menu" width="16rem">
+  <img [src]="avatar" alt="" />
+</shk-menu>
+```
+
+```typescript
+userItems: MenuItem[] = [
+  { label: user.name, description: user.email, command: () => this.goToProfile() },
+  { label: 'Change password', icon: 'key-round', separator: true, command: () => this.changePassword() },
+  { label: 'Log out', icon: 'log-out', danger: true, command: () => this.logout() },
+];
+```
+
+| Input          | Type                   | Default |
+| -------------- | ---------------------- | ------- |
+| `items`        | `MenuItem[]`           | `[]`    |
+| `open`         | `model<boolean>`       | `false` |
+| `align`        | `'start' \| 'end'`     | `'end'` |
+| `width`        | `string \| null`       | `null`  |
+| `ariaLabel`    | `string`               | `''`    |
+| `triggerClass` | `string`               | `''`    |
+| `disabled`     | `boolean`              | `false` |
+
+`MenuItem`: `{ label, description?, icon?, danger?, disabled?, separator?, command? }`.
+Outputs: `itemClick` (`MenuItem`), `openChange`.
 
 ---
 
@@ -1127,6 +1247,11 @@ Filter i18n keys (built-in English fallbacks when missing): `table.clear`, `tabl
 ### Modal (`shk-modal`)
 
 Dynamic modal that loads components via `ModalService`. Supports forms, fullscreen expansion, and accept/cancel buttons.
+
+Modals stack: opening one from inside another keeps the one below alive (its
+component, form and state); only the top-most is interactive, the ones below
+are `inert`. `ModalService.close()` closes the top-most modal and
+`closeModal(config)` closes a given one.
 
 ```html
 <shk-modal />

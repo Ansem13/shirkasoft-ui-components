@@ -1,6 +1,8 @@
 @if (visible()) {
   <div
     class="shk-dialog-backdrop fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto _shk-scrollbar"
+    [class.shk-dialog-backdrop-nested]="level() > 0"
+    [attr.inert]="top() ? null : ''"
     (click)="closeModal()"
   >
     <div

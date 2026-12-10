@@ -1858,7 +1858,8 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   }
 
   /** Converts the internal value to what the form control receives. */
-  private toOutputValue(value: string): string | DateRangeValue {
+  /** @internal Internal ISO value -> emitted value (also used by `shk-date-range-picker`). */
+  toOutputValue(value: string): string | DateRangeValue {
     if (this.range()) {
       const [start, end] = value.split('|');
       return { start: this.formatOutput(start), end: this.formatOutput(end) };

@@ -87,6 +87,19 @@ export class ModalService {
     }
   }
 
+  /**
+   * Closes one specific modal of the stack (not necessarily the top-most),
+   * invoking its onClose callback. Used by each modal layer so that a modal
+   * below never closes the one opened on top of it.
+   */
+  closeModal(config: ModalConfig) {
+    const stack = this.stackSignal();
+    if (!stack.includes(config)) return;
+    config.onClose?.();
+    this.stackSignal.set(stack.filter((c) => c !== config));
+    this.closeRequestSignal.update((v) => v + 1);
+  }
+
   /** Closes all open modals at once. */
   clear() {
     this.stackSignal.set([]);

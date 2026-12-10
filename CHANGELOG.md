@@ -22,6 +22,31 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   `ariaControls` and `ariaKeyshortcuts` are forwarded to the inner `<button>`,
   so toggles that open a menu, a drawer or a panel can announce their state
   (setting them on the `shk-button` host had no effect).
+- **`shk-date-range-picker`** (`shirkasoft-ui-components/date-picker`): the
+  range picker with a typed `{ start, end } | null` value. Implements
+  `FormValueControl`, so date ranges work with `[formField]` and `[(value)]`
+  instead of needing a loose `FormControl`.
+- **`shk-segmented`** (`shirkasoft-ui-components/segmented`): segmented control
+  / radio group with roving focus and arrow keys. Implements
+  `FormValueControl<T | null>`.
+- **`shk-checkbox-group`** (`shirkasoft-ui-components/checkbox-group`): list of
+  checkboxes whose value is the array of checked values, in option order.
+  Implements `FormValueControl<T[]>`.
+- **`shk-menu`** (`shirkasoft-ui-components/menu`): dropdown menu following the
+  ARIA menu button pattern, with projected trigger content, icons, secondary
+  text, danger items, separators and a `shkMenuHeader` slot.
+- **`ModalService.closeModal(config)`** closes a given modal of the stack.
+
+### Changed
+
+- **Modals stack.** `<shk-modal>` renders every open modal, each over the
+  previous one, instead of only the top-most: opening a modal from inside
+  another no longer destroys the one below (its component, form and state).
+  The modals below are `inert` and their backdrop is lighter. Each modal
+  closes its own entry, so a modal below never closes the one on top. The
+  per-modal logic moved to `ModalLayerComponent` (`shk-modal-layer`), which
+  `<shk-modal>` renders; the public API of `<shk-modal>` and `ModalService`
+  is unchanged.
 
 ## [2.2.0] — 2026-12-07
 
