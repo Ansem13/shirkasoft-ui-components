@@ -112,6 +112,7 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class ModalLayerComponent {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideX);
@@ -259,6 +260,17 @@ export class ModalLayerComponent {
     const form = instance ? this.getForm(instance) : null;
     if (!form) return undefined;
     return this.isSignalField(form) ? form.value() : form.getRawValue?.();
+  }
+
+  /**
+   * Escape closes the top-most modal only, like the backdrop click and the
+   * cancel button. While the accept action runs it does nothing, so a save
+   * in flight is not dropped half way.
+   */
+  onEscape(event: Event) {
+    if (!this.top() || !this.visible() || this.isProcessing() || event.defaultPrevented) return;
+    event.preventDefault();
+    this.closeModal();
   }
 
   /** Closes the modal, calling the dynamic component's `handleCancel` if any. */

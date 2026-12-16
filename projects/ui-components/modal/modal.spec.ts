@@ -121,6 +121,20 @@ describe('ModalComponent stack', () => {
     expect(service.modalStack().map((c) => c.title)).toEqual(['Parent']);
   });
 
+  it('Escape closes the top-most modal only', async () => {
+    service.open({ title: 'Parent', component: ContentComponent });
+    service.open({ title: 'Child', component: ContentComponent });
+    await flush(fixture);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await flush(fixture);
+    expect(service.modalStack().map((c) => c.title)).toEqual(['Parent']);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await flush(fixture);
+    expect(service.modalStack()).toEqual([]);
+  });
+
   it('closeModal closes a given modal even when it is not on top', async () => {
     service.open({ title: 'A', component: ContentComponent });
     service.open({ title: 'B', component: ContentComponent });
