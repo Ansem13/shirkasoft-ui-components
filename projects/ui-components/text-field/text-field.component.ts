@@ -15,6 +15,8 @@ import {
   output,
   ChangeDetectorRef,
   untracked,
+  afterNextRender,
+  Injector,
 } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -104,6 +106,13 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   isTextArea = input<boolean>(false);
   /** Height classes applied when `isTextArea` is true. */
   textAreaHeight = input<string>('h-28');
+  /**
+   * Textarea only: grows with its content, from the `textAreaHeight` size up
+   * to `textAreaMaxHeight`, and can also be resized by hand (vertically).
+   */
+  autoResize = input<boolean>(true);
+  /** Textarea only: maximum height in px reached by `autoResize`; past it, it scrolls. */
+  textAreaMaxHeight = input<number>(320);
   /** Renders the field as a read-only search trigger. */
   searchMode = input<boolean>(false);
   /** Value shown when `searchMode` is enabled. */
@@ -257,8 +266,34 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   /** Callback notified when the field is touched (ControlValueAccessor). */
   private onTouched: () => void = () => {};
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
+
+  /**
+   * Fits the textarea to its content. `reset` goes back to the base height
+   * first (a value written from outside, e.g. loaded or cleared); while typing
+   * it only grows, so a size dragged by hand is kept.
+   */
+  protected fitTextArea(reset = false): void {
+    if (!this.isTextArea() || !this.autoResize()) return;
+    const el = this.textareaElement()?.nativeElement;
+    if (!el) return;
+    if (reset) el.style.height = '';
+    const borders = el.offsetHeight - el.clientHeight;
+    const needed = el.scrollHeight + borders;
+    if (needed > el.offsetHeight) {
+      el.style.height = `${Math.min(needed, this.textAreaMaxHeight())}px`;
+    }
+  }
 
   constructor() {
+    // Textarea: fit to the value written from outside (loaded notes, reset).
+    effect(() => {
+      this.value();
+      const ctrl = this.actualControl();
+      untracked(() => afterNextRender(() => this.fitTextArea(true), { injector: this.injector }));
+      void ctrl;
+    });
+
     // Internal-control mode: mirror the value model and disabled state into it
     // so the native input shows what the form (CVA / Signal Forms) writes.
     effect(() => {
@@ -311,6 +346,11 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
 
       this.controlSubscription = merge(ctrl.statusChanges, ctrl.valueChanges).subscribe(() => {
         this.errorTracker.update((v) => v + 1);
+        // A value set on the control from outside (patchValue/reset) is not an
+        // input event: refit the textarea once the DOM shows it.
+        if (document.activeElement !== this.textareaElement()?.nativeElement) {
+          afterNextRender(() => this.fitTextArea(true), { injector: this.injector });
+        }
         if (ctrl.invalid && ctrl.touched) {
           this.hadError.set(true);
         }
@@ -453,6 +493,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
       this._value.set(newValue);
       this.onChange(newValue);
     }
+    this.fitTextArea();
   }
 
   /** Toggles the visibility of a password field. */
