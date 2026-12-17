@@ -12,6 +12,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { TranslocoService } from '@jsverse/transloco';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
@@ -48,7 +54,7 @@ export interface ExistingFile {
  */
 @Component({
   selector: 'shk-file-upload',
-  imports: [CommonModule, ShkIconDirective],
+  imports: [CommonModule, ReactiveFormsModule, ShkIconDirective],
   templateUrl: './file-upload.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -58,6 +64,37 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   private readonly labels = inject(ShkLabels);
   /** Main label of the uploader. Defaults to the translated label. */
   label = input<string | undefined>(undefined);
+  /** Marca el campo como requerido. */
+  required = input<boolean>(false);
+
+  /** Reactive control (optional). Used to auto-detect `required` validator. */
+  control = input<FormControl<File[] | null> | undefined>(undefined);
+
+  /** Parent form group to resolve the control from `label`. */
+  formGroup = input<FormGroup | undefined>(undefined);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Resolves the reactive control: explicit `control`, or `formGroup.get(label)`, or undefined. */
+  readonly actualControl = computed<FormControl<File[] | null> | undefined>(() => {
+    const ctrl = this.control();
+    if (ctrl) return ctrl;
+    const fg = this.formGroup();
+    const lbl = this.label();
+    if (fg && lbl) {
+      return (fg.get(lbl) as FormControl<File[]> | null) ?? undefined;
+    }
+    return undefined;
+  });
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.actualControl();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /** Accepted MIME types/extensions (e.g. 'image/*', '.pdf'). */
   accept = input<string>('image/*');
   /** Maximum allowed size per file (bytes). */

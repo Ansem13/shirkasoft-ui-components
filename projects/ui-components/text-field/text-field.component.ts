@@ -24,6 +24,7 @@ import {
   FormControl,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge, Subscription } from 'rxjs';
@@ -74,6 +75,19 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   preventNegative = input<boolean>(false);
   /** Label rendered above the field. */
   label = input<string>('');
+  /** Marca el campo como requerido. Se puede pasar a mano o se auto-detecta del validador del control vinculado. */
+  required = input<boolean>(false);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.actualControl();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /** Native input type ('text', 'password', 'number', etc.). */
   type = input<string>('text');
   /** Allows digits only, stripping any other character. */

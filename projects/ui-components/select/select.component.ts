@@ -22,6 +22,7 @@ import {
   FormsModule,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
@@ -164,6 +165,19 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   placeholder = input<string | undefined>(undefined);
   /** Label used to bind the control inside a `formGroup`. */
   label = input<string | undefined>(undefined);
+  /** Marca el campo como requerido. Se puede pasar a mano o se auto-detecta del validador del control vinculado. */
+  required = input<boolean>(false);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.actualControl();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /**
    * Accessible name when there is no visible label (e.g. a select in a table
    * row). Takes precedence over `label` for screen readers.

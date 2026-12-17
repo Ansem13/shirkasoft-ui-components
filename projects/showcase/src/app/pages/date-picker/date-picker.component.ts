@@ -107,8 +107,8 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'datePicker.validation' | transloco" [snippets]="usageValidation">
         <p class="text-xs _shk-text-surface-400 mb-3">{{ 'datePicker.validationDesc' | transloco }}</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <shk-date-picker [label]="'datePicker.required' | transloco" view="date" [control]="requiredDate" [placeholder]="'datePicker.selectDate' | transloco" />
-          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [control]="requiredDateTime" [placeholder]="'datePicker.selectDateTime' | transloco" />
+          <shk-date-picker [label]="'datePicker.required' | transloco" view="date" [control]="requiredDate" [placeholder]="'datePicker.selectDate' | transloco" [required]="true" />
+          <shk-date-picker [label]="'datePicker.dateTime' | transloco" view="date" [showTime]="true" [control]="requiredDateTime" [placeholder]="'datePicker.selectDateTime' | transloco" [required]="true" />
           <shk-date-picker [label]="'datePicker.manualError' | transloco" view="date" [control]="manualErrorDate" [errorMessages]="{ notAvailable: 'datePicker.manualErrorMsg' | transloco }" />
         </div>
         <div class="flex gap-2 mt-4">

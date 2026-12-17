@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ToggleComponent } from '@shirkasoft/ui-components/toggle';
 
 
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.component';
@@ -62,6 +62,13 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
             </div>
           </div>
         </showcase-example>
+
+        <showcase-example [title]="'toggle.required' | transloco" [snippets]="usageRequired">
+          <div class="space-y-4 w-full">
+            <shk-toggle [label]="'toggle.toggleRequired' | transloco" mode="toggle" [control]="requiredToggle" [required]="true" />
+            <shk-toggle [label]="'toggle.checkboxRequired' | transloco" mode="checkbox" [control]="requiredCheckbox" [required]="true" />
+          </div>
+        </showcase-example>
       </div>
     </div>
   `,
@@ -73,6 +80,10 @@ export class TogglePage {
     toggleCtrl: new FormControl(true),
     checkboxCtrl: new FormControl(false),
   });
+
+  /** Controles con validador required para demostrar el asterisco rojo. */
+  requiredToggle = new FormControl(false, Validators.required);
+  requiredCheckbox = new FormControl(false, Validators.required);
 
   lastChange = signal('');
 
@@ -133,6 +144,19 @@ signalForm = form(this.signalModel, (p) => {
   <shk-toggle label="Toggle con form" mode="toggle" [formControl]="$any(form.get('toggleCtrl'))" />
   <shk-toggle label="Checkbox con form" mode="checkbox" [formControl]="$any(form.get('checkboxCtrl'))" />
 </form>`,
+    },
+  ];
+
+  usageRequired: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `requiredToggle = new FormControl(false, Validators.required);
+requiredCheckbox = new FormControl(false, Validators.required);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-toggle label="Toggle requerido" mode="toggle" [control]="requiredToggle" [required]="true" />
+<shk-toggle label="Checkbox requerido" mode="checkbox" [control]="requiredCheckbox" [required]="true" />`,
     },
   ];
 

@@ -25,6 +25,7 @@ import {
   FormGroup,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
@@ -443,6 +444,19 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   markedDates = input<string[]>([]);
   /** Label shown above the input. */
   label = input<string>('');
+  /** Marca el campo como requerido. Se puede pasar a mano o se auto-detecta del validador del control vinculado. */
+  required = input<boolean>(false);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.actualControl();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /** Placeholder of the input. */
   placeholder = input<string>('');
   /** FormGroup used to resolve the control from `controlName` (or `label`). */

@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { FormControl, Validators } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
 import { FileUploadComponent, ExistingFile } from '@shirkasoft/ui-components/file-upload';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -63,6 +64,19 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         />
       </showcase-example>
 
+      <!-- Campo requerido -->
+      <showcase-example [title]="'fileUpload.required' | transloco" [snippets]="usageRequired">
+        <shk-file-upload
+          [label]="'fileUpload.requiredLabel' | transloco"
+          accept="*"
+          [control]="requiredFilesCtrl"
+          [required]="true"
+        />
+        <div class="mt-2 text-sm _shk-text-surface-400">
+          {{ 'fileUpload.value' | transloco }} <code class="_shk-text-primary">{{ requiredFilesCtrl.value?.length || 0 }}</code> archivo(s)
+        </div>
+      </showcase-example>
+
       <!-- NUEVO: Ejemplo 4 - Existing files en modo TILES -->
       <showcase-example [title]="'Archivos existentes (tiles)'" [snippets]="usageExistingTiles">
         <shk-file-upload
@@ -116,6 +130,9 @@ export class FileUploadPage {
   signalForm = form(this.signalModel, (p) => {
     required(p.files);
   });
+
+  /** Control reactivo con validador required para demostrar el asterisco rojo. */
+  requiredFilesCtrl = new FormControl<File[]>([], Validators.required);
 
   usageSignalForms: ShowcaseSnippet[] = [
     {
@@ -279,6 +296,22 @@ signalForm = form(this.signalModel, (p) => {
         (existingFileRemove)="handleExistingRemove($event)"
         (fileSelected)="handleNewFiles($event)"
       />`,
+    },
+  ];
+
+  usageRequired: ShowcaseSnippet[] = [
+    {
+      file: 'app.component.ts',
+      code: `requiredFilesCtrl = new FormControl<File[]>([], Validators.required);`,
+    },
+    {
+      file: 'app.component.html',
+      code: `<shk-file-upload
+  label="Archivos requeridos"
+  accept="*"
+  [control]="requiredFilesCtrl"
+  [required]="true"
+/>`,
     },
   ];
 

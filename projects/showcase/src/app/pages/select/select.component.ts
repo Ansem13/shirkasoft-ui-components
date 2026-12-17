@@ -43,7 +43,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
       <showcase-example [title]="'select.validation' | transloco" [snippets]="usageValidation">
         <p class="text-xs _shk-text-surface-400 mb-3">{{ 'select.validationDesc' | transloco }}</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <shk-select [label]="'select.required' | transloco" [options]="countries()" [control]="requiredCtrl" [placeholder]="'select.chooseCountry' | transloco" />
+          <shk-select [label]="'select.required' | transloco" [options]="countries()" [control]="requiredCtrl" [placeholder]="'select.chooseCountry' | transloco" [required]="true" />
           <shk-select [label]="'select.requiredMultiple' | transloco" [options]="countries()" [multiple]="true" [control]="requiredMultipleCtrl" [placeholder]="'select.chooseSeveral' | transloco" />
           <shk-select [label]="'select.manualError' | transloco" [options]="countries()" [control]="manualErrorCtrl" [errorMessages]="{ notAvailable: 'select.manualErrorMsg' | transloco }" />
         </div>

@@ -1,5 +1,12 @@
 import { Component, ChangeDetectionStrategy, forwardRef, input, model, output, signal, computed } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  ControlValueAccessor,
+  FormControl,
+  FormGroup,
+  NG_VALUE_ACCESSOR,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 import { CommonModule } from '@angular/common';
 
@@ -19,7 +26,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'shk-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule],
+  imports: [CommonModule, ReactiveFormsModule],
   template: `
     <div class="relative">
       <!-- El click va en el label: responde el control y tambien el texto. -->
@@ -77,6 +84,9 @@ import { CommonModule } from '@angular/common';
         @if (label()) {
           <span class="text-sm _shk-text-surface-700 _shk-dark-text-surface-300">
             {{ label() }}
+            @if (isRequired()) {
+              <span class="text-red-500 font-bold ml-1">*</span>
+            }
           </span>
         }
       </label>
@@ -110,6 +120,37 @@ import { CommonModule } from '@angular/common';
 export class ToggleComponent implements ControlValueAccessor, FormCheckboxControl {
   /** Text displayed next to the control. */
   label = input<string>('');
+  /** Marca el campo como requerido. */
+  required = input<boolean>(false);
+
+  /** Reactive control (optional). Used to auto-detect `required` validator. */
+  control = input<FormControl<boolean | null> | undefined>(undefined);
+
+  /** Parent form group to resolve the control from `label`. */
+  formGroup = input<FormGroup | undefined>(undefined);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Resolves the reactive control: explicit `control`, or `formGroup.get(label)`, or undefined. */
+  readonly actualControl = computed<FormControl<boolean | null> | undefined>(() => {
+    const ctrl = this.control();
+    if (ctrl) return ctrl;
+    const fg = this.formGroup();
+    const lbl = this.label();
+    if (fg && lbl) {
+      return (fg.get(lbl) as FormControl<boolean> | null) ?? undefined;
+    }
+    return undefined;
+  });
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.actualControl();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /**
    * Accessible name when there is no visible label (e.g. a checkbox in a
    * table row). Takes precedence over `label` for screen readers.

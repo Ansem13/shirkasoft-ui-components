@@ -575,6 +575,37 @@ The contracts are imported with `import type`, so they add **zero runtime cost**
 to the library. Both components keep their `ControlValueAccessor` support for
 reactive and template-driven forms.
 
+### Required field indicator (`*`) with `required`
+
+All form controls (`shk-text-field`, `shk-select`, `shk-date-picker`,
+`shk-price-input`, `shk-file-upload`, `shk-toggle`) show a red asterisk (`*`)
+next to the label when the field is required. There are two ways to mark a field
+as required:
+
+**1. Explicit input** — works with both reactive forms and Signal Forms:
+
+```html
+<shk-text-field [label]="'Name'" [control]="myControl" [required]="true" />
+<shk-toggle [label]="'Accept terms'" [control]="termsCtrl" [required]="true" />
+```
+
+**2. Auto-detection from the `FormControl` validator** — reactive forms only:
+
+If the bound `FormControl` has `Validators.required`, the asterisk shows
+automatically, no need to pass `[required]="true"`:
+
+```html
+<shk-text-field [label]="'Name'" [control]="nameCtrl" />
+<!-- nameCtrl = new FormControl('', Validators.required) → shows * -->
+```
+
+> ⚠️ **Note:** When using Signal Forms with `[formField]`, Angular does not allow
+> combining `[required]` with `[formField]` on the same element (error NG8022).
+> In that case, define `required` in the Signal Form validator
+> (`required(p.name)`) and the field will still be marked as required at the
+> form level; the asterisk will appear when you also pass `[required]="true"` on
+> a reactive control (`[control]`), not on `[formField]`.
+
 ## Components
 
 | #   | Component     | Selector             | ControlValueAccessor | Associated service     |
@@ -656,6 +687,7 @@ Text input with support for input, textarea, password, search, credit card forma
 | `preventNegative`   | `boolean`                   | `false`          |
 | `displayValue`      | `string`                    | `''`             |
 | `autocomplete`      | `string`                    | `'new-password'` |
+| `required`          | `boolean`                   | `false`          |
 
 > Also exposes `inputElement` and `textareaElement` as `viewChild`.
 
@@ -681,6 +713,7 @@ Switch or checkbox. Implements `ControlValueAccessor` and the Signal Forms
 | `mode`     | `'toggle' \| 'checkbox'` | `'toggle'`  |
 | `checked`  | `model<boolean>`         | `false`     |
 | `disabled` | `boolean`                | `false`     |
+| `required` | `boolean`                | `false`     |
 
 | Output          | Type      |
 | --------------- | --------- |
@@ -739,6 +772,7 @@ interface SelectOption {
 | `emptyMessageKey`      | `string`                    | `'common.no_records'`                    |
 | `validCombinations`    | `string[][]`                | `undefined`                              |
 | `errorMessages`        | `{ [key: string]: string }` | `{}` (built-in `validation.*` keys)      |
+| `required`             | `boolean`                   | `false`                                  |
 
 | Output            | Type     |
 | ----------------- | -------- |
@@ -778,6 +812,7 @@ Date, week, month, or year picker with optional time selection. Implements `Cont
 | `maxValue`      | `string`                      | `''`        |
 | `locale`        | `string`                      | `'es'`      |
 | `valueFormat`   | `string`                      | `''`        |
+| `required`      | `boolean`                   | `false`          |
 
 **Return value** (when `valueFormat` is empty) depends on `view`:
 
@@ -1065,6 +1100,7 @@ interface FileUploadError {
 | `fileUploadText`     | `string`  | `'Select file'`         |
 | `changeFilesText`    | `string`  | `'Change files'`        |
 | `fileRecommendation` | `string`  | `''`                    |
+| `required`           | `boolean` | `false`                 |
 
 | Output         | Type              |
 | -------------- | ----------------- |

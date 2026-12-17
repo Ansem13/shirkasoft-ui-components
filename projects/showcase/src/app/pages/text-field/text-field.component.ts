@@ -41,7 +41,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
 
       <showcase-example [title]="'textField.validation' | transloco" [snippets]="usageValidation">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <shk-text-field [label]="'textField.required' | transloco" [control]="$any(form.get('required'))" />
+          <shk-text-field [label]="'textField.required' | transloco" [control]="$any(form.get('required'))" [required]="true" />
           <shk-text-field [label]="'textField.minLength' | transloco" [control]="$any(form.get('minlength'))" />
           <shk-text-field [label]="'textField.manualError' | transloco" [control]="$any(form.get('manualError'))" [errorMessage]="'textField.manualErrorMsg' | transloco" />
         </div>

@@ -17,6 +17,7 @@ import {
   FormControl,
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
@@ -75,6 +76,17 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   inputId = input<string>('');
   /** Marks the field as required. */
   required = input<boolean>(false);
+
+  /** `true` cuando el campo es requerido, ya sea por el input o por el validador del FormControl vinculado. */
+  readonly isRequired = computed(() => this.required() || this.hasRequiredValidator());
+
+  /** Detecta si el control vinculado tiene el validador `Validators.required`. */
+  private hasRequiredValidator(): boolean {
+    const ctrl = this.control();
+    if (!ctrl || !ctrl.validator) return false;
+    const errors = ctrl.validator(new FormControl(''));
+    return !!errors && 'required' in errors;
+  }
   /** Disables the input. */
   disabled = input<boolean>(false);
   /** Errors bound automatically by the Signal Forms `[formField]` directive. */
