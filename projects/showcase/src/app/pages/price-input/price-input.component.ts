@@ -206,14 +206,14 @@ signalForm = form(this.signalModel, (p) => {
   percentIsPercent = true; // se pasa como two-way, aunque el control no la usa, se usa para el toggle
 
   // Validación
-  requiredVal = 0;
+  requiredVal: number | null = null;
   requiredError = false;
   positiveCtrl = new FormControl<number | null>(0, Validators.min(0.01));
 
   /** Shows the errors of the validation examples. */
   validate() {
     // Without a control the error is driven by the parent with [showError].
-    this.requiredError = !this.requiredVal;
+    this.requiredError = this.requiredVal === null;
     // With a control the red border follows its validity once touched.
     this.positiveCtrl.markAsTouched();
     this.positiveCtrl.updateValueAndValidity();
@@ -279,12 +279,12 @@ signalForm = form(this.signalModel, (p) => {
     },
     {
       file: 'app.component.ts',
-      code: `requiredVal = 0;
+      code: `requiredVal: number | null = null;
 requiredError = false;
 positiveCtrl = new FormControl<number | null>(0, Validators.min(0.01));
 
 validate() {
-  this.requiredError = !this.requiredVal;
+  this.requiredError = this.requiredVal === null;
   this.positiveCtrl.markAsTouched();
   this.positiveCtrl.updateValueAndValidity();
 }`,

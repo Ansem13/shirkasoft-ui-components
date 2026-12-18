@@ -66,7 +66,7 @@
 
 ## Shirkasoft UI Components 2.0
 
-> **Version 2.0 has arrived.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **four color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
+> **Version 2.0 has arrived.** Version 2.0 is built on **Angular 22.3** and drops Tailwind from the library in favor of plain CSS driven by `--shk-*` custom properties. It ships **five color themes**, provider-based configuration and explicit `OnPush` change detection across every component.
 
 Angular 22 UI component library built with **standalone components**, **Angular signals**, **pure CSS + CSS custom properties**, and **light/dark theme** support.
 
@@ -188,12 +188,13 @@ The theme is based on `--shk-*` CSS variables. To customize colors, override the
 
 ### Built-in color themes
 
-The default (emerald) palette lives in `theme.css`. Four extra packs are shipped as
-separate files scoped by a `data-shk-theme` attribute:
+The default (emerald) palette lives in `theme.css`. Five theme packs in total
+are published (`theme.css`, `corporative.css`, `ocean.css`, `sunset.css`,
+`violet.css`), scoped by a `data-shk-theme` attribute:
 
 | Theme         | Import                                                    | Attribute                        |
 | ------------- | --------------------------------------------------------- | -------------------------------- |
-| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
+| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |lt`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
 | `ocean`       | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
 | `violet`      | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
 | `sunset`      | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
@@ -210,6 +211,13 @@ separate files scoped by a `data-shk-theme` attribute:
 ```html
 <html data-shk-theme="ocean">
 ```
+
+### Zero `::ng-deep`
+
+The library ships only CSS custom properties (`--shk-*`) and utility classes
+(`_shk-*`). There is **zero `::ng-deep`** in the library: theme overrides are
+done through CSS variables in `:root` / `.dark` and through the `data-shk-theme`
+attribute, not by piercing component encapsulation.
 
 ### Theme service and providers
 

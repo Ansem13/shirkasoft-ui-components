@@ -220,7 +220,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
 
       ctrl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((v) => {
         if (!this.focused()) {
-          this.displayText.set(this.formatNumber(v ?? 0));
+          this.displayText.set(this.formatDisplay(v ?? null));
         }
       });
       ctrl.statusChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -238,7 +238,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
       const ctrl = this.control();
       const v = ctrl ? (ctrl.value as number | null) : this.value();
       if (!this.focused()) {
-        this.displayText.set(this.formatNumber(v ?? 0));
+        this.displayText.set(this.formatDisplay(v));
       }
     });
   }
@@ -269,17 +269,24 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     this.onTouched();
     this.touch.emit();
 
-    let v = this.parseEditable(this.displayText());
-    if (isNaN(v)) v = 0;
+    const raw = this.displayText().trim();
+    let v: number | null = null;
 
-    const min = this.min() ?? 0;
-    const max = this.max() ?? Infinity;
-    if (isFinite(min) && v < min) v = min;
-    if (isFinite(max) && v > max) v = max;
+    // Campo vacío: se guarda como null y no se aplica min/max ni se convierte a 0.
+    if (raw !== '') {
+      v = this.parseEditable(raw);
+      if (isNaN(v)) v = null;
+      else {
+        const min = this.min() ?? 0;
+        const max = this.max() ?? Infinity;
+        if (isFinite(min) && v < min) v = min;
+        if (isFinite(max) && v > max) v = max;
+        v = this.roundTo(v);
+      }
+    }
 
-    v = this.roundTo(v);
     this.setValue(v);
-    this.displayText.set(this.formatNumber(v));
+    this.displayText.set(this.formatDisplay(v));
     this.control()?.markAsTouched();
     this.statusTick.update((n) => n + 1);
   }
@@ -344,15 +351,20 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     input.setSelectionRange(newPos, newPos);
     this.displayText.set(shown);
 
-    const num = parseFloat(cleaned);
-    this.setValue(isNaN(num) ? 0 : num);
+    // Texto vacío o solo separador: guardar null en lugar de forzar 0.
+    if (cleaned === '' || cleaned === '.' || cleaned === '-') {
+      this.setValue(null);
+    } else {
+      const num = parseFloat(cleaned);
+      this.setValue(isNaN(num) ? null : num);
+    }
   }
 
   /** Writes the value to the effective binding source. */
-  private setValue(v: number): void {
+  private setValue(v: number | null): void {
     const ctrl = this.control();
     if (ctrl) {
-      ctrl.setValue(v, { emitEvent: true });
+      ctrl.setValue(v ?? null, { emitEvent: true });
     } else {
       this.value.set(v);
     }
@@ -365,8 +377,9 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   }
 
   /** Formats a number with the locale's separators and up to `decimals` places. */
-  private formatNumber(v: number): string {
-    if (v == null || isNaN(v)) return '0';
+  /** Formats a number for display; empty/null renders as an empty string. */
+  private formatDisplay(v: number | null): string {
+    if (v == null || isNaN(v)) return '';
     return formatNumber(v, this.numbersLocale(), this.effectiveDecimals());
   }
 
@@ -401,7 +414,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     }
 
     if (!this.focused()) {
-      this.displayText.set(this.formatNumber(next ?? 0));
+      this.displayText.set(this.formatDisplay(next));
     }
   }
 

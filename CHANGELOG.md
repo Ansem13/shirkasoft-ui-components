@@ -10,6 +10,16 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`shk-price-input` empty value with Signal Forms.** The field can now be
+  emptied (`null`) instead of being forced back to `0`. Clearing the input or
+  blurring an empty field leaves the model as `null`, so `required()` detects
+  it correctly and the red border / `aria-invalid` show once touched. An
+  explicit `0` is still a valid, distinct value.
+- **`shk-price-input` required marker.** Added `aria-required` on the native
+  input alongside the visible `*` asterisk.
+
 ## [2.2.3] — 2026-12-17
 
 ### Added
