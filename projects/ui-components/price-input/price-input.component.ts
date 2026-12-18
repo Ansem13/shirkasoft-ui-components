@@ -390,8 +390,18 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   // ── ControlValueAccessor ───────────────────────────────────────────────────
 
   writeValue(value: any): void {
+    const numeric =
+      value === null || value === undefined || value === '' ? null : Number(value);
+    const next = numeric !== null && Number.isFinite(numeric) ? numeric : null;
+
+    // With [formField] / ngModel the value only arrives here: store it in the
+    // model read by the display effect (otherwise the initial 0 is painted back).
+    if (!this.control()) {
+      this.value.set(next);
+    }
+
     if (!this.focused()) {
-      this.displayText.set(this.formatNumber(value ?? 0));
+      this.displayText.set(this.formatNumber(next ?? 0));
     }
   }
 

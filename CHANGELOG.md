@@ -31,6 +31,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - **`shk-select` multiple mode with a reactive `FormControl`.** Selecting or
   deselecting an option now updates the control value, so validation errors
   clear once the selection satisfies the validator.
+- **`shk-price-input` initial value with Signal Forms.** `writeValue` now
+  stores the incoming value in the internal model when no reactive `control`
+  is bound, so a loaded value (e.g. `80`) is displayed instead of being
+  replaced by the initial `0`. This also prevents losing the value on focus or
+  blur.
 
 ## [2.2.2] — 2026-12-10
 
