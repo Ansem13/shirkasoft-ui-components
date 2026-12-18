@@ -10,6 +10,28 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.3] — 2026-12-17
+
+### Added
+
+- **Required field indicator (`*`).** `shk-text-field`, `shk-select`,
+  `shk-date-picker`, `shk-price-input`, `shk-file-upload` and `shk-toggle`
+  show a red asterisk next to the label when the field is required. The
+  `required` input can be set explicitly, detected from a bound `FormControl`
+  with `Validators.required`, or forwarded automatically by the Signal Forms
+  `[formField]` directive when the schema uses `required()` (including
+  conditional `when`). The asterisk color can be overridden with the
+  `--shk-required-color` CSS variable (defaults to `--shk-error-500`).
+- **Reactive `control` / `formGroup` inputs on `shk-file-upload` and
+  `shk-toggle`.** Used to resolve the bound `FormControl` and auto-detect the
+  required validator.
+
+### Fixed
+
+- **`shk-select` multiple mode with a reactive `FormControl`.** Selecting or
+  deselecting an option now updates the control value, so validation errors
+  clear once the selection satisfies the validator.
+
 ## [2.2.2] — 2026-12-10
 
 ### Added
