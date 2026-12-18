@@ -579,17 +579,38 @@ reactive and template-driven forms.
 
 All form controls (`shk-text-field`, `shk-select`, `shk-date-picker`,
 `shk-price-input`, `shk-file-upload`, `shk-toggle`) show a red asterisk (`*`)
-next to the label when the field is required. There are two ways to mark a field
-as required:
+next to the label when the field is required. The asterisk can come from three
+sources:
 
-**1. Explicit input** — works with both reactive forms and Signal Forms:
+**1. Signal Forms (`[formField]`)** — automatic, no binding needed:
+
+```html
+<shk-date-picker [formField]="f.start_date" [label]="'Start date'" />
+```
+
+Angular's `FormField` directive forwards the field's required state to the
+component's `required` input. Declaring `required(p.start_date)` in the form
+schema makes the asterisk appear automatically, including conditional rules:
+
+```typescript
+const f = form(model, (p) => {
+  required(p.start_date);
+  required(p.operation_pct, { when: () => this.isStandard() });
+});
+```
+
+> ⚠️ Do **not** add `[required]="true"` to an element that uses `[formField]`:
+> Angular rejects that binding with error NG8022 because `[formField]` already
+> manages the `required` state.
+
+**2. Explicit input** — for reactive and template-driven forms:
 
 ```html
 <shk-text-field [label]="'Name'" [control]="myControl" [required]="true" />
 <shk-toggle [label]="'Accept terms'" [control]="termsCtrl" [required]="true" />
 ```
 
-**2. Auto-detection from the `FormControl` validator** — reactive forms only:
+**3. Auto-detection from the `FormControl` validator** — reactive forms only:
 
 If the bound `FormControl` has `Validators.required`, the asterisk shows
 automatically, no need to pass `[required]="true"`:
@@ -599,12 +620,19 @@ automatically, no need to pass `[required]="true"`:
 <!-- nameCtrl = new FormControl('', Validators.required) → shows * -->
 ```
 
-> ⚠️ **Note:** When using Signal Forms with `[formField]`, Angular does not allow
-> combining `[required]` with `[formField]` on the same element (error NG8022).
-> In that case, define `required` in the Signal Form validator
-> (`required(p.name)`) and the field will still be marked as required at the
-> form level; the asterisk will appear when you also pass `[required]="true"` on
-> a reactive control (`[control]`), not on `[formField]`.
+> **Note:** The Signal Forms indicator is driven by the `required()` schema
+> rule. A custom validator that returns `{ kind: 'required' }` by hand does not
+> register the `required` metadata, so use `required(p.field)` when the field
+> should show the asterisk.
+
+The asterisk color follows the `--shk-required-color` CSS variable (it defaults
+to the theme's `--shk-error-500`):
+
+```css
+:root {
+  --shk-required-color: #d97706; /* amber asterisk */
+}
+```
 
 ## Components
 

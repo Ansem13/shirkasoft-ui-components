@@ -1000,6 +1000,12 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
     this.onTouched();
     this.selectionChange.emit(newValue);
 
+    // Keep a bound reactive FormControl in sync so its validators re-run.
+    const ctrl = this.actualControl();
+    if (ctrl) {
+      ctrl.setValue(newValue);
+    }
+
     this.markAsTouchedAndUpdate();
   }
 

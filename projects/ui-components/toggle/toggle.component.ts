@@ -85,7 +85,7 @@ import { CommonModule } from '@angular/common';
           <span class="text-sm _shk-text-surface-700 _shk-dark-text-surface-300">
             {{ label() }}
             @if (isRequired()) {
-              <span class="text-red-500 font-bold ml-1">*</span>
+              <span class="_shk-text-required font-bold ml-1">*</span>
             }
           </span>
         }

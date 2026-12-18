@@ -58,6 +58,9 @@
   --shk-error-700: #b91c1c;
   --shk-error-800: #991b1b;
 
+  /* Color of the required-field asterisk (`*`). */
+  --shk-required-color: var(--shk-error-500);
+
   --shk-warning-50: #fffbeb;
   --shk-warning-400: #facc15;
   --shk-warning-600: #ca8a04;
@@ -364,6 +367,9 @@
     color: var(--shk-primary-700);
   }
 
+  ._shk-text-required {
+    color: var(--shk-required-color);
+  }
   ._shk-text-red-500 {
     color: var(--shk-error-500);
   }
