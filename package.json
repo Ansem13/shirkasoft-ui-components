@@ -1,6 +1,7 @@
 {
   "name": "shirkasoft-ui-components",
   "author": "shirkasoft",
+  "license": "MIT",
   "version": "2.2.3",
   "scripts": {
     "ng": "ng",

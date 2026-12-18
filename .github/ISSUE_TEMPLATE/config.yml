@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and showcase
+    url: https://ui-library.shirkasoft.com/
+    about: Browse component demos, API tables and theme documentation.
+  - name: Security vulnerability
+    url: https://github.com/Ansem13/shirkasoft-ui-components/security/advisories/new
+    about: Report security issues privately. Do not open a public issue for vulnerabilities.

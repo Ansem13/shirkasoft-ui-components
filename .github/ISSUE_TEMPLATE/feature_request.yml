@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest a new component, API or improvement for Shirkasoft UI Components.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the library! Please describe the use case behind your request so maintainers can evaluate it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve? Who benefits from it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: Describe the component, input/output, tokens or behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any existing components, workarounds or other approaches you have considered.
+  - type: input
+    id: component
+    attributes:
+      label: Component or area
+      description: Existing component or new component name, if known.
+      placeholder: shk-table
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Examples from other libraries, designs, screenshots or links.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate request.
+          required: true
+        - label: I agree to follow this project's Code of Conduct.
+          required: true
