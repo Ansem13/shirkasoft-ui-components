@@ -3,40 +3,36 @@
        transformed aside, otherwise it becomes its containing block and
        only covers the sidebar, also blocking nav clicks on mobile) -->
   <div
-    class="fixed inset-0 bg-black/50 z-30 lg:hidden"
+    class="shk-sidebar-backdrop"
     (click)="mobileOpen.set(false)"
   ></div>
 }
 
 <aside
-  [class.fixed]="fixed()"
-  [class.relative]="!fixed()"
-  [class.h-screen]="fixed()"
-  [class.h-full]="!fixed()"
-  class="top-0 left-0 flex flex-col shrink-0 sidebar-transition sidebar-mobile-transform z-40 _shk-bg-panel border-r _shk-border"
-  [class.shadow-sm]="hasShadow()"
+  class="shk-sidebar sidebar-transition sidebar-mobile-transform"
+  [class.shk-sidebar-fixed]="fixed()"
+  [class.shk-sidebar-relative]="!fixed()"
+  [class.shk-sidebar-shadow]="hasShadow()"
+  [class.sidebar-mobile-closed]="responsive() && !mobileOpen()"
   [style.width]="width()"
   [style.transform]="responsive() ? (mobileOpen() ? 'translateX(0)' : 'translateX(-100%)') : null"
-  [class.sidebar-mobile-closed]="responsive() && !mobileOpen()"
 >
   <!-- Logo / Brand -->
   @if (logo() || title() || subtitle()) {
-    <div
-      class="flex items-center h-20 px-4 border-b _shk-border shrink-0"
-    >
-      <div class="flex items-center gap-3 overflow-hidden">
+    <div class="shk-sidebar-brand">
+      <div class="shk-sidebar-brand-inner">
         @if (logo()) {
-          <img [src]="logo()" alt="Logo" class="h-16 w-16 shrink-0 object-contain" />
+          <img [src]="logo()" alt="Logo" class="shk-sidebar-logo" />
         }
         @if (!collapsed() && (title() || subtitle())) {
-          <div class="flex flex-col leading-tight whitespace-nowrap">
+          <div class="shk-sidebar-brand-text">
             @if (title()) {
-              <span class="text-lg font-bold _shk-text-surface-800">
+              <span class="shk-sidebar-title">
                 {{ title() }}
               </span>
             }
             @if (subtitle()) {
-              <span class="text-sm _shk-text-surface-500">
+              <span class="shk-sidebar-subtitle">
                 {{ subtitle() }}
               </span>
             }
@@ -51,16 +47,14 @@
     <button
       type="button"
       (click)="onToggle()"
-      class="group absolute -right-3 top-20 z-50 w-6 h-6 rounded-full bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border shadow-md max-lg:hidden flex items-center justify-center _shk-text-surface-600 hover:[background-color:var(--shk-primary-50)] dark:hover:[background-color:var(--shk-surface-200)] hover:[color:var(--shk-primary-600)] dark:hover:[color:var(--shk-primary-400)] transition-colors"
+      class="shk-sidebar-toggle"
     >
       @if (collapsed()) {
-        <svg [shkIcon]="getIcon('chevron-right')" class="w-3 h-3"></svg>
+        <svg [shkIcon]="getIcon('chevron-right')"></svg>
       } @else {
-        <svg [shkIcon]="getIcon('chevron-left')" class="w-3 h-3"></svg>
+        <svg [shkIcon]="getIcon('chevron-left')"></svg>
       }
-      <span
-        class="absolute left-full ml-1 top-1/2 -translate-y-1/2 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg"
-      >
+      <span class="shk-sidebar-toggle-tip">
         {{ collapsed() ? expandText() : collapseText() }}
       </span>
     </button>
@@ -72,11 +66,11 @@
   <ng-content select="[sidebarContent]"></ng-content>
 
   <!-- Navigation -->
-  <nav class="flex-1 sidebar-scroll _shk-scrollbar py-4 px-3">
-    <ul class="space-y-1">
+  <nav class="shk-sidebar-nav">
+    <ul class="shk-sidebar-list">
       @for (item of navItems(); track item.id) {
         @if (item.separator) {
-          <li class="my-2 border-t _shk-border"></li>
+          <li class="shk-sidebar-separator"></li>
         }
 
         @if (item.children?.length) {
@@ -85,13 +79,12 @@
             @if (collapsed()) {
               <shk-tooltip [text]="label(item)" position="right" mode="fixed">
                 <div
-                  class="flex items-center justify-center px-3 py-2.5 rounded-lg transition-all duration-200"
-                  [class._shk-bg-primary]="isGroupActive(item)"
-                  [class._shk-text-white]="isGroupActive(item)"
-                  [class._shk-text-surface-500]="!isGroupActive(item)"
+                  class="shk-sidebar-item shk-sidebar-item--center"
+                  [class.shk-sidebar-item--active]="isGroupActive(item)"
+                  [class.shk-sidebar-item--muted]="!isGroupActive(item)"
                 >
                   @if (item.icon) {
-                    <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                    <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
                   }
                 </div>
               </shk-tooltip>
@@ -99,51 +92,38 @@
               <button
                 type="button"
                 (click)="toggleGroup(item)"
-                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group relative"
-                [class._shk-bg-primary]="isGroupActive(item)"
-                [class._shk-text-white]="isGroupActive(item)"
-                [class.shadow-md]="isGroupActive(item)"
-                [class._shk-text-surface-700]="!isGroupActive(item)"
-                [class.hover:[background-color:var(--shk-surface-100)]]="!isGroupActive(item)"
-                [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isGroupActive(item)"
-                [class.hover:[color:var(--shk-surface-900)]]="!isGroupActive(item)"
-                [class.dark:hover:[color:var(--shk-surface-700)]]="!isGroupActive(item)"
+                class="shk-sidebar-item shk-sidebar-item--interactive"
+                [class.shk-sidebar-item--active]="isGroupActive(item)"
+                [class.shk-sidebar-item--inactive]="!isGroupActive(item)"
               >
                 @if (item.icon) {
-                  <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                  <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
                 }
-                <span class="flex-1 text-left whitespace-nowrap overflow-hidden">{{ label(item) }}</span>
+                <span class="shk-sidebar-item-label">{{ label(item) }}</span>
                 <svg
                   [shkIcon]="getIcon('chevron-down')"
-                  class="w-4 h-4 transition-transform duration-200 shrink-0"
-                  [class.rotate-180]="isGroupExpanded(item)"
+                  class="shk-sidebar-chevron"
+                  [class.shk-sidebar-chevron--open]="isGroupExpanded(item)"
                 ></svg>
               </button>
 
               @if (isGroupExpanded(item)) {
-                <ul class="ml-3 mt-1 space-y-1 border-l-2 _shk-border pl-2">
+                <ul class="shk-sidebar-children">
                   @for (child of item.children; track child.id) {
                     <li>
                       <button
                         type="button"
                         (click)="onItemClick(child)"
-                        class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
-                        [class._shk-bg-primary-soft]="isItemActive(child)"
-                        [class._shk-bg-primary-soft-dark]="isItemActive(child)"
-                        [class._shk-text-primary-700]="isItemActive(child)"
-                        [class.dark:[color:var(--shk-primary-300)]]="isItemActive(child)"
-                        [class._shk-text-surface-600]="!isItemActive(child)"
-                        [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(child)"
-                        [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(child)"
-                        [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(child)"
-                        [class.dark:hover:[color:var(--shk-surface-700)]]="!isItemActive(child)"
+                        class="shk-sidebar-child-item"
+                        [class.shk-sidebar-item--active-soft]="isItemActive(child)"
+                        [class.shk-sidebar-child-item--inactive]="!isItemActive(child)"
                       >
                         @if (child.icon) {
-                          <svg [shkIcon]="getIcon(child.icon)" class="w-4 h-4 shrink-0"></svg>
+                          <svg [shkIcon]="getIcon(child.icon)" class="shk-sidebar-child-icon"></svg>
                         }
-                        <span class="whitespace-nowrap overflow-hidden">{{ label(child) }}</span>
+                        <span class="shk-sidebar-item-label">{{ label(child) }}</span>
                         @if (isItemActive(child)) {
-                          <span class="w-1.5 h-1.5 rounded-full _shk-bg-primary shrink-0 ml-auto"></span>
+                          <span class="shk-sidebar-dot"></span>
                         }
                       </button>
                     </li>
@@ -160,18 +140,12 @@
                 <button
                   type="button"
                   (click)="onItemClick(item)"
-                  class="w-full flex items-center justify-center px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200"
-                  [class._shk-bg-primary]="isItemActive(item)"
-                  [class._shk-text-white]="isItemActive(item)"
-                  [class.shadow-md]="isItemActive(item)"
-                  [class._shk-text-surface-700]="!isItemActive(item)"
-                  [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(item)"
-                  [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(item)"
-                  [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(item)"
-                  [class.dark:hover:[color:var(--shk-surface-700)]]="!isItemActive(item)"
+                  class="shk-sidebar-item shk-sidebar-item--center shk-sidebar-item--interactive"
+                  [class.shk-sidebar-item--active]="isItemActive(item)"
+                  [class.shk-sidebar-item--muted]="!isItemActive(item)"
                 >
                   @if (item.icon) {
-                    <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                    <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
                   }
                 </button>
               </shk-tooltip>
@@ -179,30 +153,24 @@
               <button
                 type="button"
                 (click)="onItemClick(item)"
-                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200"
-                [class._shk-bg-primary]="isItemActive(item)"
-                [class._shk-text-white]="isItemActive(item)"
-                [class.shadow-md]="isItemActive(item)"
-                [class._shk-text-surface-700]="!isItemActive(item)"
-                [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(item)"
-                [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(item)"
-                [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(item)"
-                [class.dark:hover:[color:var(--shk-surface-700)]]="!isItemActive(item)"
+                class="shk-sidebar-item shk-sidebar-item--interactive"
+                [class.shk-sidebar-item--active]="isItemActive(item)"
+                [class.shk-sidebar-item--inactive]="!isItemActive(item)"
               >
                 @if (item.icon) {
-                  <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                  <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
                 }
-                <span class="flex-1 text-left whitespace-nowrap overflow-hidden">{{ label(item) }}</span>
+                <span class="shk-sidebar-item-label">{{ label(item) }}</span>
                 @if (item.badge !== undefined) {
                   <span
-                    class="text-xs font-bold px-2 py-0.5 rounded-full _shk-bg-primary _shk-text-white shrink-0"
-                    [class.hidden]="collapsed()"
+                    class="shk-sidebar-badge"
+                    [class.shk-sidebar-hidden]="collapsed()"
                   >
                     {{ item.badge }}
                   </span>
                 }
                 @if (isItemActive(item)) {
-                  <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+                  <span class="shk-sidebar-dot shk-sidebar-dot--white"></span>
                 }
               </button>
             }
@@ -213,7 +181,7 @@
   </nav>
 
   <!-- Footer -->
-  <div class="shrink-0 p-2 [&:empty]:hidden">
+  <div class="shk-sidebar-footer">
     <ng-content select="[sidebarFooter]"></ng-content>
   </div>
 </aside>

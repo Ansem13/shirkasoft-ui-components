@@ -14,10 +14,15 @@
    `tokens.css` instead to avoid shipping the baseline twice.
    ============================================================ */
 
-/* Layer order: the hand-written `_shk-*` utilities (tokens.css) sort
-   before the generated baseline utilities, so `dark:`/`hover:` variants
-   in the templates can override them. Must come before the imports. */
-@layer shk-tokens, shk-utilities;
+/* Layer order: the hand-written `_shk-*` utilities (tokens.css, layer `shk-tokens`)
+   sort before the generated baseline utilities (layer `shk-utilities`), so `dark:`/`hover:`
+   variants in the templates can override them. `shk-properties` / `shk-theme` hold
+   Tailwind v4 compatibility variables (`--tw-*`) that only matter to Tailwind itself;
+   they remain for backwards compatibility in 2.x and are removed in 3.0.0.
+
+   Must come before the imports.
+ */
+@layer shk-properties, shk-theme, shk-tokens, shk-utilities;
 
 @import './tokens.css';
 @import './baseline.css';

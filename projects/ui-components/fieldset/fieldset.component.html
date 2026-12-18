@@ -1,11 +1,10 @@
 <div
-  class="rounded-xl bg-white dark:[background-color:var(--shk-surface-50)] border _shk-border overflow-hidden"
-  [class.shadow-sm]="hasShadow()"
+  class="shk-fieldset"
+  [class.shk-fieldset-shadow]="hasShadow()"
 >
   <div
-    class="flex items-center gap-2 px-4 py-3"
-    [class.border-b]="!collapsed()"
-    [class._shk-border]="!collapsed()"
+    class="shk-fieldset-header"
+    [class.shk-fieldset-header-open]="!collapsed()"
   >
     <button
       type="button"
@@ -13,7 +12,7 @@
       [disabled]="!toggleable()"
       [attr.aria-expanded]="!collapsed()"
       [attr.aria-controls]="contentId"
-      class="flex items-center gap-2 flex-1 min-w-0 text-left group disabled:cursor-default"
+      class="shk-fieldset-trigger"
     >
       @if (customTemplates()['legend']) {
         <ng-container
@@ -21,14 +20,14 @@
         ></ng-container>
       } @else {
         @if (icon()) {
-          <svg [shkIcon]="getIcon(icon())" class="w-4 h-4 _shk-text-primary shrink-0"></svg>
+          <svg [shkIcon]="getIcon(icon())" class="shk-fieldset-icon"></svg>
         }
-        <span class="font-semibold text-sm _shk-text-surface-800 truncate">
+        <span class="shk-fieldset-legend">
           {{ legend() }}
         </span>
         @if (badge() !== undefined && badge() !== null && badge() !== '') {
           <span
-            [class]="badgeClass() || 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold _shk-bg-primary-soft _shk-text-primary-700 dark:[background-color:var(--shk-primary-900)] dark:[color:var(--shk-primary-300)] shrink-0'"
+            [class]="badgeClass() || 'shk-fieldset-badge'"
           >
             {{ badge() }}
           </span>
@@ -37,10 +36,10 @@
     </button>
 
     @if (headerActions().length > 0) {
-      <div class="flex items-center gap-0.5 shrink-0">
+      <div class="shk-fieldset-actions">
         @for (action of headerActions(); track $index) {
           @if (isHeaderActionVisible(action)) {
-            <div class="relative group">
+            <div class="shk-fieldset-action-wrap">
               <button
                 type="button"
                 (click)="action.onClick()"
@@ -48,9 +47,9 @@
                 [disabled]="isHeaderActionDisabled(action)"
                 [attr.aria-label]="action.label"
               >
-                <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                <svg [shkIcon]="getIcon(action.icon)" class="shk-fieldset-action-icon"></svg>
               </button>
-              <span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 text-xs _shk-bg-tooltip _shk-text-tooltip rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition pointer-events-none z-[9999] shadow-lg">
+              <span class="shk-fieldset-tooltip">
                 {{ action.label }}
               </span>
             </div>
@@ -64,16 +63,16 @@
         type="button"
         (click)="onToggle()"
         [attr.aria-label]="collapsed() ? expandText() : collapseText()"
-        class="shk-fieldset-toggle shrink-0"
+        class="shk-fieldset-toggle"
         [disabled]="!toggleable()"
       >
-        <svg [shkIcon]="getIcon(collapsed() ? collapsedIcon() : expandedIcon())" class="w-4 h-4 transition-transform"></svg>
+        <svg [shkIcon]="getIcon(collapsed() ? collapsedIcon() : expandedIcon())" class="shk-fieldset-toggle-icon"></svg>
       </button>
     }
   </div>
 
   @if (!collapsed()) {
-    <div [id]="contentId" class="shk-fieldset-content px-4 py-3.5">
+    <div [id]="contentId" class="shk-fieldset-content">
       <ng-content></ng-content>
     </div>
   }

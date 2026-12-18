@@ -1,113 +1,39 @@
 /**
  * Builds `projects/ui-components/src/baseline.css`.
  *
- * The library templates still describe layout with utility class names. To make
- * the published package work without Tailwind, the exact utilities used by
- * those templates are compiled once at development time and committed as plain
- * CSS. The library itself has no Tailwind dependency and consumers never run
- * Tailwind.
+ * DEPRECATED from v2.3.0.
  *
- * Run it after changing a template:
- *   pnpm build:baseline
+ * The baseline is now frozen: no Tailwind 4 regeneration happens here.
+ * The file stays committed only for backwards compatibility with consumers
+ * that import `theme.css`. It will be removed entirely in v3.0.0,
+ * together with this script.
+ *
+ * Components no longer depend on global utilities: their layout lives
+ * in their own component styles (`styles:` / `styleUrls`).
+ *
+ * Run `pnpm build:baseline` has no effect.
  */
-import { rm, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import postcss from 'postcss';
-import tailwindcss from '@tailwindcss/postcss';
 
 const root = path.resolve(import.meta.dirname, '..');
-const inputFile = path.join(root, '.baseline.input.css');
 const outputFile = path.join(root, 'projects/ui-components/src/baseline.css');
-const libraryDir = path.join(root, 'projects/ui-components');
 
-const input = `/* Generated input — see scripts/build-library-baseline.mjs */
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(shk-utilities);
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Keep the primary scale bound to the library tokens. */
-@theme inline {
-  --color-primary-50: var(--shk-primary-50);
-  --color-primary-100: var(--shk-primary-100);
-  --color-primary-200: var(--shk-primary-200);
-  --color-primary-300: var(--shk-primary-300);
-  --color-primary-400: var(--shk-primary-400);
-  --color-primary-500: var(--shk-primary-500);
-  --color-primary-600: var(--shk-primary-600);
-  --color-primary-700: var(--shk-primary-700);
-  --color-primary-800: var(--shk-primary-800);
-  --color-primary-900: var(--shk-primary-900);
-  --color-primary-950: var(--shk-primary-950);
+const css = fsRead(outputFile);
+if (!css.includes('DEPRECATED')) {
+  console.error('[deprecated] build-library-baseline.mjs no longer regenerates baseline.css.');
+  console.error('[deprecated] baseline.css is frozen since v2.3.0 and will be removed in v3.0.0.');
+  console.error('[deprecated] Components use their own component styles instead of global utilities.');
+} else {
+  console.log('[deprecated] build-library-baseline.mjs is a no-op since v2.3.0.');
+  console.log('[deprecated] baseline.css is frozen and will be removed in v3.0.0.');
 }
+process.exit(0);
 
-@source '${libraryDir.replaceAll('\\', '/')}/**/*.{html,ts}';
-`;
-
-await writeFile(inputFile, input, 'utf8');
-
-try {
-  const result = await postcss([tailwindcss()]).process(input, {
-    from: outputFile,
-    map: false,
-  });
-
-  // Keep only the theme variables that the generated utilities actually use,
-  // so importing the baseline never overrides unrelated consumer palettes.
-  const ast = postcss.parse(result.css);
-  const used = new Set();
-  const themeDecls = [];
-
-  ast.walkDecls((decl) => {
-    const inTheme = decl.parent?.parent?.type === 'atrule' && decl.parent.parent.params === 'theme';
-    if (inTheme) {
-      themeDecls.push(decl);
-      return;
-    }
-    for (const match of decl.value.matchAll(/var\((--[\w-]+)/g)) used.add(match[1]);
-  });
-
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const decl of themeDecls) {
-      if (!used.has(decl.prop)) continue;
-      for (const match of decl.value.matchAll(/var\((--[\w-]+)/g)) {
-        if (!used.has(match[1])) {
-          used.add(match[1]);
-          changed = true;
-        }
-      }
-    }
+function fsRead(file) {
+  try {
+    return require('node:fs').readFileSync(file, 'utf8');
+  } catch {
+    return '';
   }
-
-  for (const decl of themeDecls) {
-    if (!used.has(decl.prop)) decl.remove();
-  }
-
-  ast.walkAtRules('layer', (layer) => {
-    if (layer.params !== 'theme') return;
-    layer.walkRules((rule) => {
-      if (rule.nodes.length === 0) rule.remove();
-    });
-  });
-
-  const css = ast.toString();
-
-  const header = `/* ============================================================
-   Shirkasoft UI Components — CSS baseline (generated)
-   ------------------------------------------------------------
-   Plain CSS snapshot of the utilities used by the library
-   templates. Consumers do not need Tailwind.
-
-   Source:   scripts/build-library-baseline.mjs
-   Regenerate with: pnpm build:baseline
-   Do not edit by hand.
-   ============================================================ */
-
-`;
-
-  await writeFile(outputFile, header + css, 'utf8');
-  console.log(`baseline.css written: ${((header.length + css.length) / 1024).toFixed(1)} kB`);
-} finally {
-  await rm(inputFile, { force: true });
 }

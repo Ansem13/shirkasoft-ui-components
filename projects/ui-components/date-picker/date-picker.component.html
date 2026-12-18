@@ -1,15 +1,15 @@
-<div class="relative mb-4">
+<div class="shk-date-picker">
   @if (label()) {
-    <div class="text-sm font-medium _shk-text-surface-700 mb-1">
+    <div class="shk-date-picker-label">
       {{ label() }}
       @if (isRequired()) {
-        <span class="_shk-text-required font-bold ml-1">*</span>
+        <span class="shk-date-picker-required">*</span>
       }
     </div>
   }
 
-  <div class="relative">
-    <div #anchor class="relative">
+  <div class="shk-date-picker-control">
+    <div #anchor class="shk-date-picker-anchor">
       <input
         [id]="id()"
         type="text"
@@ -38,16 +38,16 @@
         tabindex="-1"
         [disabled]="isDisabled()"
         (click)="toggle()"
-        class="absolute right-2 top-1/2 -translate-y-1/2 p-1 _shk-text-surface-400 hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
+        class="shk-date-picker-toggle"
         [attr.aria-label]="texts().open"
       >
         @if (timeOnly()) {
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9"></circle>
             <path d="M12 7v5l3 2"></path>
           </svg>
         } @else {
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="18" rx="2"></rect>
             <path d="M16 2v4M8 2v4M3 10h18"></path>
           </svg>
@@ -57,49 +57,49 @@
 
     @if (isOpen()) {
       <div #overlay shkPortal class="shk-date-picker-overlay">
-        <div class="fixed inset-0 z-40" (click)="close()"></div>
+        <div class="shk-date-picker-backdrop" (click)="close()"></div>
 
         <div
           #panel
           role="dialog"
-          class="dp-panel fixed z-50 p-4"
+          class="dp-panel shk-date-picker-panel"
           [style.top.px]="panelPosition()?.top ?? 0"
           [style.left.px]="panelPosition()?.left ?? 0"
           [style.visibility]="panelPosition() ? 'visible' : 'hidden'"
           (click)="$event.stopPropagation()"
           (keydown)="onPanelKeydown($event)"
         >
-          <div class="flex items-stretch">
+          <div class="shk-dp-row">
           @if (!timeOnly()) {
             <!-- ================= DAYS ================= -->
             @if (currentView() === 'date') {
-              <div class="flex gap-6" (wheel)="onWheel($event)">
+              <div class="shk-dp-months" (wheel)="onWheel($event)">
                 @for (m of visibleMonths(); track m.year * 12 + m.month; let first = $first; let last = $last) {
-                  <div class="w-64" [class.dp-month-divider]="!first">
+                  <div class="shk-dp-month" [class.dp-month-divider]="!first">
                     <!-- Header: ‹  Mes Año  › -->
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="shk-dp-header">
                       @if (first) {
                         <button type="button" class="dp-nav" (click)="prev()" [disabled]="!canGoPrev()" [attr.aria-label]="texts().prevMonth">
-                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
                         </button>
                       } @else {
-                        <span class="w-8"></span>
+                        <span class="shk-dp-spacer"></span>
                       }
                       <button type="button" class="dp-title" (click)="zoomOut()">
                         {{ monthLongNames()[m.month] }} {{ m.year }}
                       </button>
                       @if (last) {
                         <button type="button" class="dp-nav" (click)="next()" [disabled]="!canGoNext()" [attr.aria-label]="texts().nextMonth">
-                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
                         </button>
                       } @else {
-                        <span class="w-8"></span>
+                        <span class="shk-dp-spacer"></span>
                       }
                     </div>
 
                     <!-- Typed date + Today (single mode) -->
                     @if (!range()) {
-                      <div class="flex items-center gap-2 mb-3">
+                      <div class="shk-dp-mini-row">
                         <input
                           type="text"
                           autocomplete="off"
@@ -115,14 +115,14 @@
                     }
 
                     <!-- Weekday names -->
-                    <div class="grid grid-cols-7">
+                    <div class="shk-dp-weekday-grid">
                       @for (name of dayNames(); track $index) {
                         <div class="dp-weekday">{{ name }}</div>
                       }
                     </div>
 
                     <!-- Day grid (6 weeks, neighbouring months included) -->
-                    <div class="grid grid-cols-7" (mouseleave)="onDayHover(null)">
+                    <div class="shk-dp-days-grid" (mouseleave)="onDayHover(null)">
                       @for (cell of m.cells; track cell.iso) {
                         <div
                           class="dp-cell"
@@ -158,27 +158,27 @@
 
             <!-- ================= WEEKS ================= -->
             @if (currentView() === 'week') {
-              <div class="w-64" (wheel)="onWheel($event)">
-                <div class="flex items-center justify-between mb-3">
+              <div class="shk-dp-month" (wheel)="onWheel($event)">
+                <div class="shk-dp-header">
                   <button type="button" class="dp-nav" (click)="prev()" [disabled]="!canGoPrev()" [attr.aria-label]="texts().prevMonth">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
                   </button>
                   <button type="button" class="dp-title" (click)="zoomOut()">{{ headerTitle() }}</button>
                   <button type="button" class="dp-nav" (click)="next()" [disabled]="!canGoNext()" [attr.aria-label]="texts().nextMonth">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
                   </button>
                 </div>
-                <div class="space-y-1">
+                <div class="shk-dp-week-list">
                   @for (week of monthWeeks(); track week.index) {
                     <button
                       type="button"
                       (click)="selectWeek(week.start)"
-                      class="dp-chip w-full flex items-center justify-between px-3"
+                      class="dp-chip shk-dp-week-chip"
                       [class.is-selected]="isSelectedWeek(week.start)"
                       [class.is-current]="isCurrentWeek(week.start)"
                     >
-                      <span class="font-medium">{{ weekLabel(week.index) }}</span>
-                      <span class="text-xs opacity-80">{{ week.range }}</span>
+                      <span class="shk-dp-week-label">{{ weekLabel(week.index) }}</span>
+                      <span class="shk-dp-week-range">{{ week.range }}</span>
                     </button>
                   }
                 </div>
@@ -187,17 +187,17 @@
 
             <!-- ================= MONTHS ================= -->
             @if (currentView() === 'month') {
-              <div class="w-64" (wheel)="onWheel($event)">
-                <div class="flex items-center justify-between mb-3">
+              <div class="shk-dp-month" (wheel)="onWheel($event)">
+                <div class="shk-dp-header">
                   <button type="button" class="dp-nav" (click)="prev()" [disabled]="!canGoPrev()" [attr.aria-label]="texts().prevYear">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
                   </button>
                   <button type="button" class="dp-title" (click)="zoomOut()">{{ headerTitle() }}</button>
                   <button type="button" class="dp-nav" (click)="next()" [disabled]="!canGoNext()" [attr.aria-label]="texts().nextYear">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
                   </button>
                 </div>
-                <div class="grid grid-cols-3 gap-1">
+                <div class="shk-dp-chips-grid">
                   @for (name of monthNames(); track $index) {
                     <button
                       type="button"
@@ -215,17 +215,17 @@
 
             <!-- ================= YEARS ================= -->
             @if (currentView() === 'year') {
-              <div class="w-64" (wheel)="onWheel($event)">
-                <div class="flex items-center justify-between mb-3">
+              <div class="shk-dp-month" (wheel)="onWheel($event)">
+                <div class="shk-dp-header">
                   <button type="button" class="dp-nav" (click)="prev()" [disabled]="!canGoPrev()" [attr.aria-label]="texts().prevYears">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"></path></svg>
                   </button>
                   <span class="dp-title">{{ headerTitle() }}</span>
                   <button type="button" class="dp-nav" (click)="next()" [disabled]="!canGoNext()" [attr.aria-label]="texts().nextYears">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"></path></svg>
                   </button>
                 </div>
-                <div class="grid grid-cols-3 gap-1">
+                <div class="shk-dp-chips-grid">
                   @for (year of decadeYears(); track year) {
                     <button
                       type="button"
@@ -245,15 +245,17 @@
           <!-- ================= TIME (columns) ================= -->
           @if (showTimeColumns()) {
             <div
-              class="flex flex-col"
-              [ngClass]="timeOnly() ? 'w-64' : 'w-40 ml-6 dp-month-divider'"
+              class="shk-dp-time"
+              [class.shk-dp-time-only]="timeOnly()"
+              [class.shk-dp-time-side]="!timeOnly()"
+              [class.dp-month-divider]="!timeOnly()"
             >
               <!-- Typed time + Now -->
-              <div class="flex items-center gap-2 mb-3">
+              <div class="shk-dp-mini-row">
                 <input
                   type="text"
                   autocomplete="off"
-                  class="dp-mini-input text-center font-semibold tabular-nums"
+                  class="dp-mini-input shk-dp-mini-input-center"
                   [class.input-error]="timeTextError()"
                   [placeholder]="effectiveHourFormat() === '12' ? 'hh:mm AM' : 'HH:mm'"
                   [value]="timeText()"
@@ -264,20 +266,24 @@
               </div>
 
               <!-- Column titles -->
-              <div class="flex">
-                <div class="dp-weekday flex-1">{{ texts().hour }}</div>
-                <div class="dp-weekday flex-1">{{ texts().minute }}</div>
+              <div class="shk-dp-time-titles">
+                <div class="dp-weekday shk-dp-time-title">{{ texts().hour }}</div>
+                <div class="dp-weekday shk-dp-time-title">{{ texts().minute }}</div>
                 @if (showSeconds()) {
-                  <div class="dp-weekday flex-1">{{ texts().second }}</div>
+                  <div class="dp-weekday shk-dp-time-title">{{ texts().second }}</div>
                 }
                 @if (effectiveHourFormat() === '12') {
-                  <div class="dp-weekday flex-1"></div>
+                  <div class="dp-weekday shk-dp-time-title"></div>
                 }
               </div>
 
               <!-- Scrollable columns -->
-              <div class="relative" [ngClass]="timeOnly() ? 'h-56' : 'flex-1 min-h-[12rem]'">
-                <div class="absolute inset-0 flex">
+              <div
+                class="shk-dp-time-body"
+                [class.shk-dp-time-body-only]="timeOnly()"
+                [class.shk-dp-time-body-side]="!timeOnly()"
+              >
+                <div class="shk-dp-time-cols">
                   <div class="dp-time-col" role="listbox" [attr.aria-label]="texts().hour">
                     @for (h of hourOptions(); track h.value) {
                       <button
@@ -337,26 +343,26 @@
 
           <!-- ================= FOOTER ================= -->
           @if (showFooter()) {
-            <div class="mt-4 pt-4 border-t dp-divider">
+            <div class="shk-dp-footer">
               @if (range()) {
-                <div class="flex items-center gap-3">
+                <div class="shk-dp-footer-range">
                   <button type="button" class="dp-btn" (click)="goToday()">{{ texts().today }}</button>
-                  <div class="flex-1"></div>
+                  <div class="shk-dp-spacer-grow"></div>
                   <input
                     type="text"
                     autocomplete="off"
-                    class="dp-mini-input !w-32"
+                    class="dp-mini-input shk-dp-mini-input-sm"
                     [class.input-error]="panelTextError() === 'start'"
                     [placeholder]="inputFormat()"
                     [value]="rangeStartText()"
                     (keydown.enter)="commitPanelText('start', $event)"
                     (blur)="commitPanelText('start', $event)"
                   />
-                  <span class="_shk-text-surface-400">–</span>
+                  <span class="shk-dp-dash">–</span>
                   <input
                     type="text"
                     autocomplete="off"
-                    class="dp-mini-input !w-32"
+                    class="dp-mini-input shk-dp-mini-input-sm"
                     [class.input-error]="panelTextError() === 'end'"
                     [placeholder]="inputFormat()"
                     [value]="rangeEndText()"
@@ -369,7 +375,7 @@
                   </button>
                 </div>
               } @else {
-                <div class="grid grid-cols-2 gap-3 w-64 ml-auto">
+                <div class="shk-dp-footer-grid">
                   <button type="button" class="dp-btn" (click)="close()">{{ texts().cancel }}</button>
                   <button type="button" class="dp-btn dp-btn-primary" [disabled]="!canApply()" (click)="apply()">
                     {{ texts().apply }}
@@ -384,8 +390,8 @@
   </div>
 
   @if (shouldShowError()) {
-    <div [id]="id() + '-error'" class="mt-1 text-xs text-red-500 max-h-20 overflow-y-auto _shk-scrollbar">
-      <ul class="list-disc pl-4 space-y-1">
+    <div [id]="id() + '-error'" class="shk-date-picker-errors">
+      <ul class="shk-date-picker-error-list">
         @for (error of getErrorMessages(); track error) {
           <li>{{ error }}</li>
         }

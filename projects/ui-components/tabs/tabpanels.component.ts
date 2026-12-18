@@ -15,5 +15,12 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
       <ng-content></ng-content>
     </div>
   `,
+  styles: [
+    `
+      .shk-tabpanels {
+        display: block;
+      }
+    `,
+  ],
 })
 export class TabpanelsComponent {}

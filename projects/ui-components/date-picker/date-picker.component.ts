@@ -103,6 +103,218 @@ export interface CalendarMonth {
   ],
   styles: [
     `
+      /* ---------- Layout / wrapper ---------- */
+      .shk-date-picker {
+        position: relative;
+        margin-bottom: 1rem;
+      }
+      .shk-date-picker-label {
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--shk-surface-700);
+      }
+      .shk-date-picker-required {
+        margin-left: 0.25rem;
+        font-weight: 700;
+        color: var(--shk-required-color);
+      }
+      .shk-date-picker-control {
+        position: relative;
+      }
+      .shk-date-picker-anchor {
+        position: relative;
+      }
+      .shk-date-picker-toggle {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0.25rem;
+        color: var(--shk-surface-400);
+        transition: color 0.15s ease;
+      }
+      .shk-date-picker-toggle:hover {
+        color: var(--shk-surface-600);
+      }
+      .shk-date-picker-toggle:disabled {
+        cursor: not-allowed;
+      }
+      .shk-date-picker-toggle svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-date-picker-overlay {
+        display: block;
+      }
+      .shk-date-picker-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+      }
+      .shk-date-picker-panel {
+        position: fixed;
+        z-index: 50;
+        padding: 1rem;
+      }
+      .shk-dp-row {
+        display: flex;
+        align-items: stretch;
+      }
+      .shk-dp-months {
+        display: flex;
+        gap: 1.5rem;
+      }
+      .shk-dp-month {
+        width: 16rem;
+      }
+      .shk-dp-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+      }
+      .dp-nav svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-dp-spacer {
+        width: 2rem;
+      }
+      .shk-dp-mini-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .shk-dp-weekday-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .shk-dp-days-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .shk-dp-week-list > * + * {
+        margin-top: 0.25rem;
+      }
+      .shk-dp-week-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      .shk-dp-week-label {
+        font-weight: 500;
+      }
+      .shk-dp-week-range {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        opacity: 0.8;
+      }
+      .shk-dp-chips-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.25rem;
+      }
+      .shk-dp-time {
+        display: flex;
+        flex-direction: column;
+      }
+      .shk-dp-time-only {
+        width: 16rem;
+      }
+      .shk-dp-time-side {
+        width: 10rem;
+        margin-left: 1.5rem;
+      }
+      .shk-dp-mini-input-center {
+        text-align: center;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .shk-dp-time-titles {
+        display: flex;
+      }
+      .shk-dp-time-title {
+        flex: 1;
+      }
+      .shk-dp-time-body {
+        position: relative;
+      }
+      .shk-dp-time-body-only {
+        height: 14rem;
+      }
+      .shk-dp-time-body-side {
+        flex: 1;
+        min-height: 12rem;
+      }
+      .shk-dp-time-cols {
+        position: absolute;
+        inset: 0;
+        display: flex;
+      }
+      .shk-dp-footer {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--shk-surface-200);
+      }
+      .shk-dp-footer-range {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .shk-dp-spacer-grow {
+        flex: 1;
+      }
+      .shk-dp-mini-input-sm {
+        width: 8rem !important;
+      }
+      .shk-dp-dash {
+        color: var(--shk-surface-400);
+      }
+      .shk-dp-footer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        width: 16rem;
+        margin-left: auto;
+      }
+      .shk-date-picker-errors {
+        margin-top: 0.25rem;
+        max-height: 5rem;
+        overflow-y: auto;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-error-500);
+        scrollbar-width: thin;
+        scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+      }
+      .shk-date-picker-errors::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .shk-date-picker-errors::-webkit-scrollbar-thumb {
+        background: var(--shk-scrollbar-thumb);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      .shk-date-picker-error-list {
+        margin: 0;
+        padding-left: 1rem;
+        list-style: disc;
+      }
+      .shk-date-picker-error-list > li + li {
+        margin-top: 0.25rem;
+      }
+      :host-context(.dark) .shk-date-picker-toggle:hover {
+        color: var(--shk-surface-300);
+      }
+
       /* ---------- Panel ---------- */
       .dp-panel {
         background-color: #fff;

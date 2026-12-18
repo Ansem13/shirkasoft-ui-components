@@ -4,6 +4,7 @@
   "license": "MIT",
   "version": "2.2.3",
   "scripts": {
+    "prebuild": "node scripts/check-component-classes.mjs",
     "ng": "ng",
     "build": "ng build ui-components",
     "watch": "ng build ui-components --watch --configuration development",

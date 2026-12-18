@@ -24,8 +24,17 @@ import { Chart, registerables } from 'chart.js';
 @Component({
   selector: 'shk-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .shk-chart {
+        position: relative;
+        height: 100%;
+        width: 100%;
+      }
+    `,
+  ],
   template: `
-    <div class="relative h-full w-full">
+    <div class="shk-chart">
       <canvas #canvas></canvas>
     </div>
   `,

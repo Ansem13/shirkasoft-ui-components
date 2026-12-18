@@ -36,6 +36,109 @@ let fieldsetCounter = 0;
       :host {
         display: block;
       }
+      .shk-fieldset {
+        border-radius: 0.75rem;
+        background-color: #fff;
+        border: 1px solid var(--shk-surface-200);
+        overflow: hidden;
+      }
+      .shk-fieldset-shadow {
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      }
+      :host-context(.dark) .shk-fieldset {
+        background-color: var(--shk-surface-50);
+      }
+      .shk-fieldset-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+      }
+      .shk-fieldset-header-open {
+        border-bottom: 1px solid var(--shk-surface-200);
+      }
+      .shk-fieldset-trigger {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+      }
+      .shk-fieldset-trigger:disabled {
+        cursor: default;
+      }
+      .shk-fieldset-icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        color: var(--shk-primary-600);
+      }
+      .shk-fieldset-legend {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--shk-surface-800);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .shk-fieldset-badge {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        padding: 0.125rem 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        background-color: var(--shk-primary-50);
+        color: var(--shk-primary-700);
+      }
+      :host-context(.dark) .shk-fieldset-badge {
+        background-color: var(--shk-primary-900);
+        color: var(--shk-primary-300);
+      }
+      .shk-fieldset-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+        flex-shrink: 0;
+      }
+      .shk-fieldset-action-wrap {
+        position: relative;
+      }
+      .shk-fieldset-action-icon {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+      .shk-fieldset-tooltip {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        margin-bottom: 0.25rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+        background-color: var(--shk-tooltip-bg);
+        color: var(--shk-tooltip-text);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        pointer-events: none;
+        z-index: 9999;
+        box-shadow:
+          0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
+      }
+      .shk-fieldset-action-wrap:hover .shk-fieldset-tooltip {
+        opacity: 1;
+      }
+      .shk-fieldset-toggle-icon {
+        width: 1rem;
+        height: 1rem;
+        transition: transform 0.15s ease;
+      }
       .shk-fieldset-toggle {
         display: inline-flex;
         align-items: center;
@@ -80,6 +183,7 @@ let fieldsetCounter = 0;
         height: 0.875rem !important;
       }
       .shk-fieldset-content {
+        padding: 0.875rem 1rem;
         animation: shk-fieldset-fade 0.25s ease-out;
       }
       @keyframes shk-fieldset-fade {

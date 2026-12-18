@@ -36,6 +36,40 @@ export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
+      .shk-notification-stack {
+        position: fixed;
+        top: 1rem;
+        z-index: 9999;
+      }
+      .shk-notification-stack--right {
+        right: 1rem;
+      }
+      .shk-notification-stack--left {
+        left: 1rem;
+      }
+      .shk-notification-stack--center {
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .shk-notification-stack > .shk-toast {
+        margin-bottom: 1rem;
+      }
+      .shk-notification-stack > .shk-toast:not(:last-child) {
+        margin-bottom: 2rem;
+      }
+      @media (min-width: 640px) {
+        .shk-notification-stack {
+          top: 1.5rem;
+        }
+        .shk-notification-stack > .shk-toast:not(:last-child) {
+          margin-bottom: 2.5rem;
+        }
+      }
+      @media (min-width: 1024px) {
+        .shk-notification-stack {
+          top: 2rem;
+        }
+      }
       .shk-toast {
         --shk-toast-accent: var(--shk-info-600);
         display: flex;
@@ -177,14 +211,13 @@ export class NotificationComponent {
 
   /** CSS classes positioning the stack according to `position`. */
   positionClass = computed(() => {
-    const base = 'fixed top-4 z-[9999] space-y-4 sm:space-y-6 sm:top-6 lg:top-8';
     switch (this.position()) {
       case 'right-top':
-        return `${base} right-4`;
+        return 'shk-notification-stack shk-notification-stack--right';
       case 'left-top':
-        return `${base} left-4`;
+        return 'shk-notification-stack shk-notification-stack--left';
       default:
-        return `${base} left-1/2 -translate-x-1/2`;
+        return 'shk-notification-stack shk-notification-stack--center';
     }
   });
 }

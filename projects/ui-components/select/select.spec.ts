@@ -81,8 +81,8 @@ describe('SelectComponent', () => {
     host.ctrl.markAsTouched();
     host.ctrl.updateValueAndValidity();
     fixture.detectChanges();
-    expect(el.querySelector('._shk-text-required')).toBeTruthy();
-    expect(el.querySelector('.text-red-500')).toBeTruthy();
+    expect(el.querySelector('.shk-select-required')).toBeTruthy();
+    expect(el.querySelector('.shk-select-errors')).toBeTruthy();
 
     trigger.click();
     fixture.detectChanges();
@@ -92,11 +92,11 @@ describe('SelectComponent', () => {
 
     expect(host.ctrl.value).toEqual(['mx']);
     expect(host.ctrl.valid).toBe(true);
-    expect(el.querySelector('.text-red-500')).toBeFalsy();
+    expect(el.querySelector('.shk-select-errors')).toBeFalsy();
   });
 
   it('shows the asterisk for a Signal Forms required() field without a template binding', async () => {
     const { el } = await render(SignalHost);
-    expect(el.querySelector('._shk-text-required')?.textContent).toBe('*');
+    expect(el.querySelector('.shk-select-required')?.textContent).toBe('*');
   });
 });

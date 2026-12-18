@@ -1,17 +1,19 @@
 /* ============================================================
-   Shirkasoft UI Components — CSS baseline (generated)
+   Shirkasoft UI Components — CSS baseline (frozen — DEPRECATED)
    ------------------------------------------------------------
    Plain CSS snapshot of the utilities used by the library
-   templates. Consumers do not need Tailwind.
+   templates at v2.3.0. Consumers do not need Tailwind.
 
-   Source:   scripts/build-library-baseline.mjs
-   Regenerate with: pnpm build:baseline
+   Source:   scripts/build-library-baseline.mjs (obsolete from 3.0.0)
+   Deprecated: will be removed in 3.0.0 together with the
+   @layer shk-utilities utilities. Components no longer depend
+   on global utilities; their layout lives in their own styles.
    Do not edit by hand.
    ============================================================ */
 
 /*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer properties;
-@layer theme {
+@layer shk-properties;
+@layer shk-theme {
   :root, :host {
     --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -2395,7 +2397,7 @@
     transform: rotate(360deg);
   }
 }
-@layer properties {
+@layer shk-properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
       --tw-translate-x: 0;

@@ -1,42 +1,40 @@
 @if (visible()) {
   <div
-    class="shk-dialog-backdrop fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[9999] p-4"
+    class="shk-dialog-backdrop"
     (click)="onCancel()"
   >
     <div
-      class="shk-dialog-panel bg-white dark:[background-color:var(--shk-surface-100)] rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden"
+      class="shk-dialog-panel"
       (click)="$event.stopPropagation()"
     >
-      <div class="p-6">
-        <div class="flex items-start gap-4 mb-4">
+      <div class="shk-confirm-body">
+        <div class="shk-confirm-head">
           <div
-            class="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-            [ngClass]="{
-              'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400': type() === 'danger',
-              'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400': type() === 'info',
-              'bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400': type() === 'warning',
-            }"
+            class="shk-confirm-icon"
+            [class.shk-confirm-icon-danger]="type() === 'danger'"
+            [class.shk-confirm-icon-info]="type() === 'info'"
+            [class.shk-confirm-icon-warning]="type() === 'warning'"
           >
             @if (type() === 'info') {
-              <svg [shkIcon]="getIcon('info')" class="w-6 h-6"></svg>
+              <svg [shkIcon]="getIcon('info')" class="shk-confirm-icon-svg"></svg>
             } @else {
-              <svg [shkIcon]="getIcon('triangle-alert')" class="w-6 h-6"></svg>
+              <svg [shkIcon]="getIcon('triangle-alert')" class="shk-confirm-icon-svg"></svg>
             }
           </div>
           <div>
-            <h3 class="text-lg font-bold _shk-text-surface-800">{{ titleText() }}</h3>
-            <p class="_shk-text-surface-500 text-sm leading-relaxed mb-6">{{ messageText() }}</p>
+            <h3 class="shk-confirm-title">{{ titleText() }}</h3>
+            <p class="shk-confirm-message">{{ messageText() }}</p>
           </div>
         </div>
-        <div class="flex gap-3">
+        <div class="shk-confirm-actions">
           @if (showCancel()) {
             <button
               type="button"
               (click)="onCancel()"
               [disabled]="loading()"
-              class="flex-1 px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center justify-center gap-2"
+              class="shk-confirm-btn shk-confirm-btn-cancel"
             >
-              <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('x')" class="shk-confirm-btn-icon"></svg>
               {{ cancelText() }}
             </button>
           }
@@ -44,21 +42,15 @@
             type="button"
             (click)="onConfirm()"
             [disabled]="loading()"
-            class="flex-1 px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md transition-all flex items-center justify-center gap-2"
-            [class.bg-red-600]="type() === 'danger'"
-            [class.hover:bg-red-700]="type() === 'danger'"
-            [class.shadow-red-500/20]="type() === 'danger'"
-            [class.bg-primary-600]="type() === 'info'"
-            [class.hover:bg-primary-700]="type() === 'info'"
-            [class.shadow-primary-500/20]="type() === 'info'"
-            [class.bg-amber-600]="type() === 'warning'"
-            [class.hover:bg-amber-700]="type() === 'warning'"
-            [class.shadow-amber-500/20]="type() === 'warning'"
+            class="shk-confirm-btn shk-confirm-btn-confirm"
+            [class.shk-confirm-btn-danger]="type() === 'danger'"
+            [class.shk-confirm-btn-info]="type() === 'info'"
+            [class.shk-confirm-btn-warning]="type() === 'warning'"
           >
             @if (loading()) {
-              <svg [shkIcon]="getIcon('loader')" class="w-4 h-4 animate-spin"></svg>
+              <svg [shkIcon]="getIcon('loader')" class="shk-confirm-btn-icon shk-confirm-spin"></svg>
             } @else if (type() === 'danger') {
-              <svg [shkIcon]="getIcon('trash-2')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('trash-2')" class="shk-confirm-btn-icon"></svg>
             }
             {{ loading() ? loadingLabel() : confirmText() }}
           </button>

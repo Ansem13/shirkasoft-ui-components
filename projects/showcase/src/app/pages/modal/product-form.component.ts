@@ -27,7 +27,6 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
       <shk-text-field
         [label]="'modalPage.description' | transloco"
         [isTextArea]="true"
-        textAreaHeight="h-24"
         [control]="form.controls.description"
         [placeholder]="'modalPage.enterProductDescription' | transloco"
       />

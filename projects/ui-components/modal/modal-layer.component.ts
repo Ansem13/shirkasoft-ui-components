@@ -76,7 +76,29 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
       /* Own enter animation (the animate-in/zoom-in utilities used before
          need a Tailwind plugin that isn't part of the library). */
       .shk-dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        overflow-y: auto;
+        background-color: rgb(0 0 0 / 0.4);
+        backdrop-filter: blur(4px);
         animation: shk-dialog-fade 0.15s ease-out;
+        scrollbar-width: thin;
+        scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+      }
+      .shk-dialog-backdrop::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .shk-dialog-backdrop::-webkit-scrollbar-thumb {
+        background: var(--shk-scrollbar-thumb);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
       }
       /* A modal over another one: lighter backdrop, without blurring twice. */
       .shk-dialog-backdrop.shk-dialog-backdrop-nested {
@@ -84,16 +106,140 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
         backdrop-filter: none;
       }
       .shk-dialog-panel {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background-color: #fff;
         border: 1px solid var(--shk-surface-200);
         box-shadow:
           0 24px 48px -12px rgba(0, 0, 0, 0.25),
           0 8px 16px -8px rgba(0, 0, 0, 0.1);
         animation: shk-dialog-in 0.2s cubic-bezier(0.21, 1.02, 0.73, 1);
       }
+      .shk-dialog-panel-expanded {
+        width: 95vw;
+        height: 90vh;
+      }
       :host-context(.dark) .shk-dialog-panel {
+        background-color: var(--shk-surface-100);
         box-shadow:
           0 24px 48px -12px rgba(0, 0, 0, 0.7),
           0 8px 16px -8px rgba(0, 0, 0, 0.5);
+      }
+      .shk-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        padding: 1rem 1.5rem 0.5rem;
+      }
+      .shk-modal-title {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+        font-weight: 600;
+        color: var(--shk-surface-800);
+      }
+      .shk-modal-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .shk-modal-icon-btn {
+        padding: 0.375rem;
+        border-radius: 0.5rem;
+        color: var(--shk-surface-500);
+        transition: background-color 0.15s ease;
+      }
+      .shk-modal-icon-btn:hover {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-modal-icon-btn:hover {
+        background-color: var(--shk-surface-200);
+      }
+      .shk-modal-icon {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-modal-body {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 70vh;
+        padding: 1rem 1.5rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+      }
+      .shk-modal-body::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .shk-modal-body::-webkit-scrollbar-thumb {
+        background: var(--shk-scrollbar-thumb);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      .shk-modal-sep {
+        flex-shrink: 0;
+        border: 0;
+        border-top: 1px solid var(--shk-surface-200);
+      }
+      .shk-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        flex-shrink: 0;
+        padding: 1rem 1.5rem;
+      }
+      .shk-modal-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+        border-radius: 0.5rem;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .shk-modal-btn-icon {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-modal-btn:disabled {
+        opacity: 0.5;
+      }
+      .shk-modal-btn-cancel {
+        color: var(--shk-surface-600);
+        background-color: var(--shk-surface-100);
+      }
+      .shk-modal-btn-cancel:hover:not(:disabled) {
+        background-color: var(--shk-surface-200);
+      }
+      :host-context(.dark) .shk-modal-btn-cancel:hover:not(:disabled) {
+        background-color: var(--shk-surface-300);
+      }
+      .shk-modal-btn-accept {
+        color: #fff;
+        background-color: var(--shk-emerald-600);
+        box-shadow:
+          0 4px 6px -1px rgb(0 0 0 / 0.1),
+          0 2px 4px -2px rgb(0 0 0 / 0.1);
+      }
+      .shk-modal-btn-accept:hover:not(:disabled) {
+        background-color: var(--shk-emerald-700);
+      }
+      .shk-modal-spin {
+        animation: shk-modal-spin 1s linear infinite;
+      }
+      @keyframes shk-modal-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       @keyframes shk-dialog-fade {
         from {
@@ -105,9 +251,6 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
           opacity: 0;
           transform: translateY(8px) scale(0.97);
         }
-      }
-      .shk-modal-header {
-        padding-top: 1.25rem;
       }
     `,
   ],

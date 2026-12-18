@@ -66,6 +66,82 @@ export interface SelectOption {
   ],
   templateUrl: './select.component.html',
   styles: [`
+    .shk-select {
+      position: relative;
+      width: 100%;
+      font-family: var(--shk-font-sans);
+      outline: none;
+    }
+    .shk-select-label {
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      color: var(--shk-surface-700);
+    }
+    .shk-select-required {
+      margin-left: 0.25rem;
+      font-weight: 700;
+      color: var(--shk-required-color);
+    }
+    .shk-select-trigger {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--shk-surface-700);
+      background-color: var(--shk-surface-50);
+      border: 1px solid var(--shk-surface-200);
+      border-radius: 0.5rem;
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .shk-select-trigger-error {
+      border-color: var(--shk-error-500);
+    }
+    .shk-select-trigger-disabled {
+      cursor: not-allowed;
+    }
+    .shk-select-value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .shk-select-placeholder {
+      color: var(--shk-surface-400);
+    }
+    .shk-select-value-text {
+      color: var(--shk-surface-800);
+    }
+    .shk-select-search-input {
+      width: 100%;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--shk-surface-700);
+    }
+    .shk-select-chevron {
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+    .shk-select-chevron-open {
+      transform: rotate(180deg);
+    }
+    .shk-select-chevron-icon {
+      width: 1rem;
+      height: 1rem;
+      color: var(--shk-surface-400);
+    }
     .shk-select-panel {
       padding: 0.25rem;
       border-radius: 0.625rem;
@@ -73,6 +149,26 @@ export interface SelectOption {
         0 10px 24px -6px rgba(0, 0, 0, 0.12),
         0 4px 8px -4px rgba(0, 0, 0, 0.06);
       animation: shk-select-in 0.12s ease-out;
+    }
+    .shk-select-dropdown {
+      position: fixed;
+      z-index: 9999;
+      max-height: 240px;
+      overflow-y: auto;
+      background-color: var(--shk-surface-50);
+      border: 1px solid var(--shk-surface-200);
+      scrollbar-width: thin;
+      scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+    }
+    .shk-select-dropdown::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .shk-select-dropdown::-webkit-scrollbar-thumb {
+      background: var(--shk-scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
     }
     @keyframes shk-select-in {
       from {
@@ -86,7 +182,15 @@ export interface SelectOption {
       }
     }
     .shk-select-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
       border-radius: 0.375rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--shk-surface-700);
+      cursor: pointer;
       transition: background-color 0.1s ease;
     }
     .shk-select-option:hover:not(.shk-select-option-disabled) {
@@ -96,8 +200,106 @@ export interface SelectOption {
     .dark .shk-select-option:hover:not(.shk-select-option-disabled) {
       background-color: var(--shk-surface-200);
     }
+    .shk-select-create-label {
+      font-weight: 600;
+      color: var(--shk-primary-600);
+    }
+    .shk-select-create-term {
+      margin-left: 0.25rem;
+      color: var(--shk-surface-700);
+    }
+    .shk-select-option-null {
+      color: var(--shk-surface-400);
+    }
+    .shk-select-checkbox {
+      flex-shrink: 0;
+      accent-color: var(--shk-primary-600);
+    }
     .shk-select-option-label {
+      flex: 1;
+      min-width: 0;
       overflow-wrap: anywhere;
+    }
+    .shk-select-status {
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+    }
+    .shk-select-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--shk-surface-500);
+    }
+    .shk-select-empty {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      font-style: italic;
+      color: var(--shk-surface-400);
+    }
+    .shk-select-pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border-top: 1px solid var(--shk-surface-200);
+    }
+    .shk-select-page-btn {
+      padding: 0.25rem 0.5rem;
+      background: transparent;
+      border: 0;
+      border-radius: 0.25rem;
+      color: var(--shk-surface-600);
+      cursor: pointer;
+    }
+    .shk-select-page-btn:hover:not(:disabled) {
+      background-color: var(--shk-surface-100);
+    }
+    :host-context(.dark) .shk-select-page-btn:hover:not(:disabled) {
+      background-color: var(--shk-surface-200);
+    }
+    .shk-select-page-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .shk-select-page-btn svg {
+      width: 1rem;
+      height: 1rem;
+    }
+    .shk-select-page-info {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--shk-surface-600);
+    }
+    .shk-select-errors {
+      margin-top: 0.25rem;
+      max-height: 5rem;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: var(--shk-error-500);
+      scrollbar-width: thin;
+      scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+    }
+    .shk-select-errors::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .shk-select-errors::-webkit-scrollbar-thumb {
+      background: var(--shk-scrollbar-thumb);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    .shk-select-error-list {
+      margin: 0;
+      padding-left: 1rem;
+      list-style: disc;
+    }
+    .shk-select-error-list > li + li {
+      margin-top: 0.25rem;
     }
     .spinner {
       width: 1rem;
@@ -113,6 +315,7 @@ export interface SelectOption {
     }
     .shk-select-option-disabled {
       cursor: not-allowed;
+      opacity: 0.5;
     }
     .shk-select-option-selected {
       color: var(--shk-primary-700);
@@ -123,6 +326,9 @@ export interface SelectOption {
       color: var(--shk-primary-400);
     }
     .shk-select-check {
+      width: 1rem;
+      height: 1rem;
+      flex-shrink: 0;
       color: var(--shk-primary-600);
     }
     :host-context(.dark) .shk-select-check,
@@ -139,7 +345,8 @@ export interface SelectOption {
       background-color: color-mix(in srgb, var(--shk-primary-900) 40%, transparent);
       color: var(--shk-primary-300);
     }
-  `],
+  `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {

@@ -116,7 +116,7 @@ let pickerCounter = 0;
 
         @if (open()) {
           <div
-            class="shk-tp-panel _shk-bg-panel-raised"
+            class="shk-tp-panel shk-tp-panel--raised"
             role="dialog"
             [id]="panelId"
             [attr.aria-label]="triggerText()"
@@ -211,7 +211,14 @@ let pickerCounter = 0;
         position: static; width: 100%; max-width: none; padding: 0;
         border: 0; border-radius: 0; box-shadow: none; background: transparent;
       }
+      .shk-tp-panel--raised {
+        background-color: #fff;
+      }
+      :host-context(.dark) .shk-tp-panel--raised {
+        background-color: var(--shk-surface-100);
+      }
       .shk-tp-title { display: block; margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--shk-surface-600); }
+      .shk-tp-section { display: block; min-width: 0; }
       .shk-tp-swatches { display: grid; grid-template-columns: repeat(8, 1.375rem); gap: 0.5rem; }
       .shk-tp-swatch {
         width: 1.375rem; height: 1.375rem; padding: 0; border: 0; border-radius: 9999px; cursor: pointer;

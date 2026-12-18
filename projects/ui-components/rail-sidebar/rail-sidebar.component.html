@@ -4,13 +4,13 @@
     <button
       #hamburger
       type="button"
-      class="rail-hamburger _shk-bg-panel-raised border _shk-border _shk-text-surface-700"
+      class="rail-hamburger"
       [attr.aria-label]="openMenuText()"
       aria-expanded="false"
       [attr.aria-controls]="uid"
       (click)="openMobile()"
     >
-      <svg [shkIcon]="getIcon('menu')" class="w-5 h-5"></svg>
+      <svg [shkIcon]="getIcon('menu')" class="shk-rail-icon-md"></svg>
     </button>
   }
   <div class="rail-backdrop" [class.is-open]="mobileOpen()" (click)="closeMobile()"></div>
@@ -18,7 +18,7 @@
 
 <aside
   [id]="uid"
-  class="h-full flex overflow-hidden shrink-0 _shk-bg-panel border-r _shk-border"
+  class="shk-rail-aside"
   [class.rail-drawer]="isMobile()"
   [class.is-open]="isMobile() && mobileOpen()"
   [attr.role]="isMobile() ? 'dialog' : null"
@@ -29,105 +29,105 @@
 >
   <!-- Rail: vertical icon column -->
   <div
-    class="h-full flex flex-col items-center shrink-0 px-[0.3rem] py-2 gap-1 border-r _shk-border"
+    class="shk-rail-column"
     [style.width]="railWidth()"
   >
     <!-- Workspace / logo -->
-    <div class="flex items-center justify-center w-full">
+    <div class="shk-rail-workspace-wrap">
       <button
         type="button"
         (click)="onWorkspace()"
         [class.is-collapsed]="!expanded()"
-        class="rail-workspace w-[3.2rem] h-[3.2rem] rounded-xl _shk-bg-surface-100 border-none grid place-items-center p-0 relative transition-all"
+        class="rail-workspace shk-rail-workspace"
         [title]="homeText()"
       >
         @if (logo()) {
-          <img [src]="logo()" alt="Logo" class="rail-app-icon w-8 h-8 object-contain" />
+          <img [src]="logo()" alt="Logo" class="rail-app-icon shk-rail-logo" />
         } @else {
-          <svg [shkIcon]="getIcon('menu')" class="rail-app-icon w-6 h-6 _shk-text-surface-700"></svg>
+          <svg [shkIcon]="getIcon('menu')" class="rail-app-icon shk-rail-icon-lg"></svg>
         }
         @if (!expanded()) {
-          <svg [shkIcon]="getIcon('panel-right')" class="rail-toggle-icon w-5 h-5 _shk-text-surface-700"></svg>
+          <svg [shkIcon]="getIcon('panel-right')" class="rail-toggle-icon shk-rail-icon-md"></svg>
         }
       </button>
     </div>
 
     <!-- Section actions -->
-    <div class="rail-actions flex-1 flex flex-col items-center gap-1 pt-1">
+    <div class="rail-actions shk-rail-actions">
       @for (section of sections(); track section.key) {
         <shk-tooltip [text]="label(section.label)" position="right" mode="fixed">
           <button
             type="button"
             (click)="onSectionClick(section)"
-            class="rail-icon w-[3.4rem] h-[3.4rem] rounded-[0.85rem] grid place-items-center transition-all cursor-pointer"
+            class="rail-icon shk-rail-btn"
             [class.is-active]="isSectionActive(section)"
             [attr.aria-label]="label(section.label)"
           >
-            <svg [shkIcon]="getIcon(section.icon)" class="w-5 h-5"></svg>
+            <svg [shkIcon]="getIcon(section.icon)" class="shk-rail-icon-md"></svg>
           </button>
         </shk-tooltip>
       }
     </div>
 
     <!-- Bottom: language + logout -->
-    <div class="rail-bottom mt-auto flex flex-col items-center gap-1">
+    <div class="rail-bottom shk-rail-bottom">
       <button
         type="button"
         (click)="onToggleLang()"
-        class="rail-icon w-[3.4rem] h-[3.4rem] rounded-[0.85rem] grid place-items-center transition-all cursor-pointer"
+        class="rail-icon shk-rail-btn"
         [title]="activeLang()"
       >
-        <div class="flex flex-col items-center gap-[0.15rem]">
-          <svg [shkIcon]="getIcon('languages')" class="w-5 h-5"></svg>
-          <span class="rail-lang-code text-[0.5rem] font-bold tracking-[0.05em] leading-none">{{ activeLang() | uppercase }}</span>
+        <div class="shk-rail-lang">
+          <svg [shkIcon]="getIcon('languages')" class="shk-rail-icon-md"></svg>
+          <span class="rail-lang-code shk-rail-lang-code">{{ activeLang() | uppercase }}</span>
         </div>
       </button>
 
       <button
         type="button"
         (click)="onLogout()"
-        class="rail-icon rail-logout w-[3.4rem] h-[3.4rem] rounded-[0.85rem] grid place-items-center transition-all cursor-pointer"
+        class="rail-icon rail-logout shk-rail-btn"
         [title]="logoutText()"
       >
-        <svg [shkIcon]="getIcon('log-out')" class="w-5 h-5"></svg>
+        <svg [shkIcon]="getIcon('log-out')" class="shk-rail-icon-md"></svg>
       </button>
     </div>
   </div>
 
   <!-- Nav: section panel (hidden when collapsed) -->
   @if (expanded()) {
-    <div class="flex-1 min-w-0 flex flex-col _shk-bg-panel">
+    <div class="shk-rail-panel">
       <!-- Brand header -->
-      <div class="flex items-center justify-between gap-2 px-3 py-4 border-b _shk-border">
-        <span class="nav-app text-base font-bold whitespace-nowrap overflow-hidden text-ellipsis _shk-text-surface-800">
+      <div class="shk-rail-panel-header">
+        <span class="nav-app shk-rail-app-name">
           {{ appName() }}
         </span>
         <button
           #closeBtn
           type="button"
           (click)="onToggleSidebar()"
-          class="nav-toggle w-[1.8rem] h-[1.8rem] rounded-lg border-none bg-transparent grid place-items-center cursor-pointer shrink-0 transition-colors _shk-text-surface-700 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+          class="nav-toggle shk-rail-toggle"
           [title]="isMobile() ? closeMenuText() : collapseText()"
           [attr.aria-label]="isMobile() ? closeMenuText() : collapseText()"
         >
-          <svg [shkIcon]="isMobile() ? closeIcon : getIcon('panel-right')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="isMobile() ? closeIcon : getIcon('panel-right')" class="shk-rail-icon-sm"></svg>
         </button>
       </div>
 
       <!-- Menu -->
-      <nav class="flex-1 overflow-y-auto _shk-scrollbar px-2 py-3">
+      <nav class="shk-rail-nav">
         @if (activeSection()) {
-          <div class="px-2 pb-3">
-            <span class="nav-section-label text-xs font-bold tracking-[0.08em] uppercase _shk-text-surface-400 block whitespace-nowrap overflow-hidden text-ellipsis">
+          <div class="shk-rail-section-wrap">
+            <span class="nav-section-label shk-rail-section-label">
               {{ label(activeSection()!.label) }}
             </span>
           </div>
         }
 
-        <ul class="space-y-1">
+        <ul class="shk-rail-list">
           @for (item of navItems(); track item.id) {
             @if (item.separator) {
-              <li class="my-2 border-t _shk-border"></li>
+              <li class="shk-rail-separator"></li>
             }
 
             @if (item.children?.length) {
@@ -136,49 +136,38 @@
                 <button
                   type="button"
                   (click)="toggleGroup(item)"
-                  class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200"
-                  [class._shk-bg-primary]="isGroupActive(item)"
-                  [class._shk-text-white]="isGroupActive(item)"
-                  [class.shadow-md]="isGroupActive(item)"
-                  [class._shk-text-surface-700]="!isGroupActive(item)"
-                  [class.hover:[background-color:var(--shk-surface-100)]]="!isGroupActive(item)"
-                  [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isGroupActive(item)"
+                  class="shk-rail-item"
+                  [class.shk-rail-item--active]="isGroupActive(item)"
+                  [class.shk-rail-item--inactive]="!isGroupActive(item)"
                 >
                   @if (item.icon) {
-                    <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                    <svg [shkIcon]="getIcon(item.icon)" class="shk-rail-icon-md shk-rail-item-icon"></svg>
                   }
-                  <span class="flex-1 text-left whitespace-nowrap overflow-hidden">{{ label(item.label) }}</span>
+                  <span class="shk-rail-item-label">{{ label(item.label) }}</span>
                   <svg
                     [shkIcon]="getIcon('chevron-down')"
-                    class="w-4 h-4 transition-transform duration-200 shrink-0"
-                    [class.rotate-180]="isGroupExpanded(item)"
+                    class="shk-rail-icon-sm shk-rail-chevron"
+                    [class.shk-rail-chevron--open]="isGroupExpanded(item)"
                   ></svg>
                 </button>
 
                 @if (isGroupExpanded(item)) {
-                  <ul class="ml-3 mt-1 space-y-1 border-l-2 _shk-border pl-2">
+                  <ul class="shk-rail-children">
                     @for (child of item.children; track child.id) {
                       <li>
                         <button
                           type="button"
                           (click)="onItemClick(child)"
-                          class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200"
-                          [class._shk-bg-primary-soft]="isItemActive(child)"
-                          [class._shk-bg-primary-soft-dark]="isItemActive(child)"
-                          [class._shk-text-primary-700]="isItemActive(child)"
-                          [class.dark:[color:var(--shk-primary-300)]]="isItemActive(child)"
-                          [class._shk-text-surface-600]="!isItemActive(child)"
-                          [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(child)"
-                          [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(child)"
-                          [class.hover:[color:var(--shk-surface-900)]]="!isItemActive(child)"
-                          [class.dark:hover:[color:var(--shk-surface-700)]]="!isItemActive(child)"
+                          class="shk-rail-child-item"
+                          [class.shk-rail-item--active-soft]="isItemActive(child)"
+                          [class.shk-rail-child-item--inactive]="!isItemActive(child)"
                         >
                           @if (child.icon) {
-                            <svg [shkIcon]="getIcon(child.icon)" class="w-4 h-4 shrink-0"></svg>
+                            <svg [shkIcon]="getIcon(child.icon)" class="shk-rail-child-icon"></svg>
                           }
-                          <span class="whitespace-nowrap overflow-hidden">{{ label(child.label) }}</span>
+                          <span class="shk-rail-child-label">{{ label(child.label) }}</span>
                           @if (isItemActive(child)) {
-                            <span class="w-1.5 h-1.5 rounded-full _shk-bg-primary shrink-0 ml-auto"></span>
+                            <span class="shk-rail-dot"></span>
                           }
                         </button>
                       </li>
@@ -192,20 +181,16 @@
                 <button
                   type="button"
                   (click)="onItemClick(item)"
-                  class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200"
-                  [class._shk-bg-primary]="isItemActive(item)"
-                  [class._shk-text-white]="isItemActive(item)"
-                  [class.shadow-md]="isItemActive(item)"
-                  [class._shk-text-surface-700]="!isItemActive(item)"
-                  [class.hover:[background-color:var(--shk-surface-100)]]="!isItemActive(item)"
-                  [class.dark:hover:[background-color:var(--shk-surface-200)]]="!isItemActive(item)"
+                  class="shk-rail-item"
+                  [class.shk-rail-item--active]="isItemActive(item)"
+                  [class.shk-rail-item--inactive]="!isItemActive(item)"
                 >
                   @if (item.icon) {
-                    <svg [shkIcon]="getIcon(item.icon)" class="w-5 h-5 shrink-0"></svg>
+                    <svg [shkIcon]="getIcon(item.icon)" class="shk-rail-icon-md shk-rail-item-icon"></svg>
                   }
-                  <span class="flex-1 text-left whitespace-nowrap overflow-hidden">{{ label(item.label) }}</span>
+                  <span class="shk-rail-item-label">{{ label(item.label) }}</span>
                   @if (item.badge !== undefined) {
-                    <span class="text-xs font-bold px-2 py-0.5 rounded-full _shk-bg-primary _shk-text-white shrink-0">
+                    <span class="shk-rail-badge">
                       {{ item.badge }}
                     </span>
                   }

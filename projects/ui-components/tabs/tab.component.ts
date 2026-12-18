@@ -59,7 +59,8 @@ import { TabsService } from './tabs.service';
         color: var(--shk-primary-400);
         border-bottom-color: var(--shk-primary-400);
       }
-      .shk-tab:disabled {
+      .shk-tab:disabled,
+      .shk-tab-disabled {
         opacity: 0.5;
         cursor: not-allowed;
       }

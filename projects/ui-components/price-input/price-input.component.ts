@@ -55,6 +55,98 @@ import {
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './price-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .shk-price-input-label {
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--shk-surface-700);
+      }
+      .shk-price-input-required {
+        margin-left: 0.25rem;
+        font-weight: 700;
+        color: var(--shk-required-color);
+      }
+      .shk-price-input-row {
+        display: flex;
+      }
+      .shk-price-input-field {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-700);
+        background-color: var(--shk-surface-50);
+        border: 1px solid var(--shk-surface-200);
+        border-radius: 0.5rem 0 0 0.5rem;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background-color 0.15s ease;
+      }
+      .shk-price-input-field::placeholder {
+        color: var(--shk-surface-400);
+      }
+      .shk-price-input-field:focus {
+        outline: none;
+        background-color: var(--shk-surface-50);
+      }
+      .shk-price-input-field:disabled {
+        background-color: var(--shk-surface-50);
+        cursor: not-allowed;
+      }
+      .shk-price-input-field-error {
+        border-color: var(--shk-error-500);
+      }
+      .shk-price-input-toggle {
+        flex-shrink: 0;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--shk-surface-500);
+        background-color: #fff;
+        border: 1px solid var(--shk-surface-200);
+        border-radius: 0 0.5rem 0.5rem 0;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      .shk-price-input-toggle-active {
+        color: var(--shk-primary-700);
+        background-color: var(--shk-primary-50);
+        border-color: var(--shk-primary-200);
+      }
+      .shk-price-input-toggle-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .shk-price-input-error {
+        margin-top: 0.25rem;
+        font-size: 0.75rem;
+        color: var(--shk-error-500);
+      }
+      :host-context(.dark) .shk-price-input-field:focus {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-price-input-field:disabled {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-price-input-toggle-active {
+        background-color: var(--shk-primary-900);
+        border-color: var(--shk-primary-700);
+        color: var(--shk-primary-300);
+      }
+      :host-context(.dark) .shk-price-input-toggle:not(.shk-price-input-toggle-active) {
+        background-color: var(--shk-surface-100);
+        border-color: var(--shk-surface-200);
+        color: var(--shk-surface-400);
+      }
+    `,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

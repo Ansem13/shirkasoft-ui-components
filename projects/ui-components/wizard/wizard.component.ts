@@ -58,6 +58,195 @@ let wizardCounter = 0;
       :host {
         display: block;
       }
+      .shk-wizard {
+        min-height: 100%;
+        background-color: transparent;
+      }
+      .shk-wizard-header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background-color: #fff;
+        border-bottom: 1px solid var(--shk-surface-200);
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      }
+      :host-context(.dark) .shk-wizard-header {
+        background-color: var(--shk-surface-50);
+      }
+      .shk-wizard-container {
+        width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+      @media (min-width: 640px) {
+        .shk-wizard-container {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+        }
+      }
+      @media (min-width: 1024px) {
+        .shk-wizard-container {
+          padding-left: 2rem;
+          padding-right: 2rem;
+        }
+      }
+      .shk-wizard-container-header {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+      .shk-wizard-container-content {
+        padding-top: 1.5rem;
+        padding-bottom: 7rem;
+      }
+      .shk-wizard-container-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+      }
+      .shk-wizard-head-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .shk-wizard-title-wrap {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+      }
+      .shk-wizard-head-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.5rem;
+        background-color: var(--shk-primary-50);
+        color: var(--shk-primary-600);
+      }
+      :host-context(.dark) .shk-wizard-head-icon {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
+      }
+      .shk-wizard-head-icon svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-wizard-heading {
+        min-width: 0;
+      }
+      .shk-wizard-title {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+        font-weight: 700;
+        color: var(--shk-surface-800);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .shk-wizard-subtitle {
+        margin-top: 0.125rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-surface-500);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .shk-wizard-stepper {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        max-width: 48rem;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .shk-wizard-step {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+      }
+      .shk-wizard-dot-active {
+        background-color: var(--shk-primary-600);
+        color: #fff;
+      }
+      .shk-wizard-dot-pending {
+        background-color: var(--shk-surface-200);
+        color: var(--shk-surface-500);
+      }
+      .shk-wizard-dot-clickable {
+        cursor: pointer;
+      }
+      .shk-wizard-stepper-dot:not(.shk-wizard-dot-clickable) {
+        cursor: default;
+      }
+      .shk-wizard-step-label {
+        display: none;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 600;
+        color: var(--shk-surface-500);
+        white-space: nowrap;
+        transition: color 0.15s ease;
+      }
+      @media (min-width: 640px) {
+        .shk-wizard-step-label {
+          display: inline;
+        }
+      }
+      .shk-wizard-step-label-active {
+        color: var(--shk-surface-800);
+      }
+      .shk-wizard-connector {
+        flex: 1;
+        height: 0.125rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: 9999px;
+        background-color: var(--shk-surface-200);
+      }
+      .shk-wizard-connector-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        background-color: var(--shk-primary-600);
+        transition: all 0.3s ease;
+      }
+      .shk-wizard-connector-fill-full {
+        width: 100%;
+      }
+      .shk-wizard-empty {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-400);
+      }
+      .shk-wizard-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        margin-top: 2rem;
+        background-color: #fff;
+        border-top: 1px solid var(--shk-surface-200);
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+      }
+      :host-context(.dark) .shk-wizard-footer {
+        background-color: var(--shk-surface-50);
+      }
+      .shk-wizard-step-counter {
+        margin-right: auto;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-500);
+      }
       .shk-wizard-icon-btn {
         display: inline-flex;
         align-items: center;

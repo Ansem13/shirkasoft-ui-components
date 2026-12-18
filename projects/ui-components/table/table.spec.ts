@@ -138,7 +138,7 @@ describe('TableComponent without paginator', () => {
     await fixture.whenStable();
 
     expect(fixture.componentInstance.displayedData().length).toBe(10);
-    expect(fixture.nativeElement.querySelector('.table-pagination')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.shk-table-pagination')).not.toBeNull();
   });
 });
 
@@ -157,10 +157,10 @@ describe('TableComponent column alignment', () => {
     const el: HTMLElement = fixture.nativeElement;
     const headers = el.querySelectorAll('thead th');
     const cells = el.querySelectorAll('tbody td');
-    expect(headers[0].classList.contains('text-right')).toBe(false);
-    expect(headers[1].classList.contains('text-right')).toBe(true);
-    expect(cells[0].classList.contains('text-right')).toBe(false);
-    expect(cells[1].classList.contains('text-right')).toBe(true);
+    expect(headers[0].getAttribute('class')).not.toContain('shk-table-text-right');
+    expect(headers[1].getAttribute('class')).toContain('shk-table-text-right');
+    expect(cells[0].getAttribute('class')).not.toContain('shk-table-text-right');
+    expect(cells[1].getAttribute('class')).toContain('shk-table-text-right');
   });
 });
 

@@ -56,6 +56,190 @@ import {
   imports: [CommonModule, ReactiveFormsModule, ShkIconDirective],
   templateUrl: './text-field.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .shk-text-field {
+        position: relative;
+        margin-bottom: 1rem;
+      }
+      .shk-text-field-label {
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--shk-surface-700);
+      }
+      .shk-text-field-required {
+        margin-left: 0.25rem;
+        font-weight: 700;
+        color: var(--shk-required-color);
+      }
+      .shk-text-field-control-wrap {
+        position: relative;
+      }
+      .shk-text-field-row {
+        display: flex;
+      }
+      .shk-text-field-input {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-700);
+        background-color: var(--shk-surface-50);
+        border: 1px solid var(--shk-surface-200);
+        border-radius: 0.5rem;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background-color 0.15s ease;
+      }
+      .shk-text-field-input::placeholder {
+        color: var(--shk-surface-400);
+      }
+      .shk-text-field-input:focus {
+        outline: none;
+        background-color: var(--shk-surface-50);
+      }
+      .shk-text-field-input:disabled {
+        background-color: var(--shk-surface-50);
+        color: var(--shk-surface-400);
+        cursor: not-allowed;
+      }
+      .shk-text-field-input-error {
+        border-color: var(--shk-error-500);
+      }
+      .shk-text-field-input-valid {
+        border-color: #22c55e;
+      }
+      .shk-text-field-input-prefix {
+        padding-left: 2.25rem;
+      }
+      .shk-text-field-input-password {
+        padding-right: 2.5rem;
+      }
+      .shk-text-field-textarea {
+        height: 7rem;
+        resize: vertical;
+      }
+      .shk-text-field-search-input {
+        border-radius: 0.5rem 0 0 0.5rem;
+        cursor: pointer;
+      }
+      .shk-text-field-search-disabled {
+        background-color: var(--shk-surface-50);
+        color: var(--shk-surface-400);
+        cursor: not-allowed;
+      }
+      .shk-text-field-search-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        color: #fff;
+        background-color: var(--shk-primary-600);
+        border: 1px solid var(--shk-primary-600);
+        border-radius: 0 0.5rem 0.5rem 0;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .shk-text-field-search-btn:hover:not(:disabled) {
+        background-color: var(--shk-primary-700);
+      }
+      .shk-text-field-search-btn:disabled {
+        cursor: not-allowed;
+        background-color: var(--shk-surface-300);
+        border-color: var(--shk-surface-300);
+      }
+      .shk-text-field-search-icon {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-text-field-prefix-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--shk-surface-400);
+      }
+      .shk-text-field-prefix-icon svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-text-field-password-toggle {
+        position: absolute;
+        right: 0.375rem;
+        top: 50%;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.375rem;
+        color: var(--shk-surface-400);
+      }
+      .shk-text-field-password-toggle:hover {
+        color: var(--shk-surface-600);
+      }
+      .shk-text-field-password-toggle:focus {
+        outline: none;
+      }
+      .shk-text-field-password-toggle:focus-visible {
+        box-shadow: 0 0 0 2px var(--shk-primary-500);
+      }
+      .shk-text-field-password-toggle svg {
+        width: 1rem;
+        height: 1rem;
+      }
+      .shk-text-field-errors {
+        margin-top: 0.25rem;
+        max-height: 5rem;
+        overflow-y: auto;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-error-500);
+        scrollbar-width: thin;
+        scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+      }
+      .shk-text-field-errors::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      .shk-text-field-errors::-webkit-scrollbar-thumb {
+        background: var(--shk-scrollbar-thumb);
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      .shk-text-field-error-list {
+        margin: 0;
+        padding-left: 1rem;
+        list-style: disc;
+      }
+      .shk-text-field-error-list > li + li {
+        margin-top: 0.25rem;
+      }
+      :host-context(.dark) .shk-text-field-input:focus {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-text-field-input:disabled {
+        background-color: var(--shk-surface-100);
+        color: var(--shk-surface-400);
+      }
+      :host-context(.dark) .shk-text-field-search-input.shk-text-field-search-disabled {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-text-field-search-btn:disabled {
+        background-color: var(--shk-surface-200);
+        border-color: var(--shk-surface-200);
+      }
+    `,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -118,8 +302,8 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
   errorMessage = input<string>('');
   /** Renders a textarea instead of an input. */
   isTextArea = input<boolean>(false);
-  /** Height classes applied when `isTextArea` is true. */
-  textAreaHeight = input<string>('h-28');
+  /** Extra classes applied when `isTextArea` is true (the base height is 7rem). */
+  textAreaHeight = input<string>('');
   /**
    * Textarea only: grows with its content, from the `textAreaHeight` size up
    * to `textAreaMaxHeight`, and can also be resized by hand (vertically).

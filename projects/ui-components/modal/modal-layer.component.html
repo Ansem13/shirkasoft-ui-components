@@ -1,70 +1,68 @@
 @if (visible()) {
   <div
-    class="shk-dialog-backdrop fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 p-4 pt-4 overflow-y-auto _shk-scrollbar"
+    class="shk-dialog-backdrop"
     [class.shk-dialog-backdrop-nested]="level() > 0"
     [attr.inert]="top() ? null : ''"
     (click)="closeModal()"
   >
     <div
-      class="shk-dialog-panel bg-white dark:[background-color:var(--shk-surface-100)] rounded-xl shadow-2xl overflow-hidden flex flex-col"
-      [class.w-[95vw]]="isExpanded()"
-      [class.h-[90vh]]="isExpanded()"
-      [class.w-full]="!isExpanded()"
+      class="shk-dialog-panel"
+      [class.shk-dialog-panel-expanded]="isExpanded()"
       [style.max-width]="isExpanded() ? undefined : computedModalWidth()"
       (click)="$event.stopPropagation()"
     >
-      <div class="shk-modal-header flex items-center justify-between px-6 pt-4 pb-2 shrink-0">
-        <span class="font-semibold text-lg _shk-text-surface-800">{{ title() }}</span>
-        <div class="flex items-center gap-2">
+      <div class="shk-modal-header">
+        <span class="shk-modal-title">{{ title() }}</span>
+        <div class="shk-modal-header-actions">
           @if (showExpandButton()) {
             <button
               type="button"
               (click)="toggleExpand()"
-              class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
+              class="shk-modal-icon-btn"
             >
               @if (isExpanded()) {
-                <svg [shkIcon]="getIcon('minimize-2')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('minimize-2')" class="shk-modal-icon"></svg>
               } @else {
-                <svg [shkIcon]="getIcon('maximize-2')" class="w-4 h-4"></svg>
+                <svg [shkIcon]="getIcon('maximize-2')" class="shk-modal-icon"></svg>
               }
             </button>
           }
           <button
             type="button"
             (click)="closeModal()"
-            class="p-1.5 rounded-lg hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] _shk-text-surface-500 transition-colors"
+            class="shk-modal-icon-btn"
           >
-            <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('x')" class="shk-modal-icon"></svg>
           </button>
         </div>
       </div>
 
-      <div class="overflow-y-auto px-6 py-4 flex-1 max-h-[70vh] _shk-scrollbar">
+      <div class="shk-modal-body">
         <ng-container #dynamicContent></ng-container>
       </div>
 
       @if (modalButtonsVisible()) {
-        <hr class="border-t _shk-border shrink-0" />
-        <div class="flex justify-end gap-3 px-6 py-4 shrink-0">
+        <hr class="shk-modal-sep" />
+        <div class="shk-modal-footer">
           <button
             type="button"
             (click)="closeModal()"
             [disabled]="loading()"
-            class="px-4 py-2 text-sm font-semibold _shk-text-surface-600 _shk-bg-surface-100 hover:[background-color:var(--shk-surface-200)] dark:hover:[background-color:var(--shk-surface-300)] rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+            class="shk-modal-btn shk-modal-btn-cancel"
           >
-            <svg [shkIcon]="getIcon('x')" class="w-4 h-4"></svg>
+            <svg [shkIcon]="getIcon('x')" class="shk-modal-btn-icon"></svg>
             {{ cancelLabel() }}
           </button>
           <button
             type="button"
             (click)="onAccept()"
             [disabled]="loading()"
-            class="px-4 py-2 text-sm font-semibold _shk-text-white _shk-bg-emerald hover:[background-color:var(--shk-emerald-700)] rounded-lg shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+            class="shk-modal-btn shk-modal-btn-accept"
           >
             @if (loading()) {
-              <svg [shkIcon]="getIcon('loader-circle')" class="w-4 h-4 animate-spin"></svg>
+              <svg [shkIcon]="getIcon('loader-circle')" class="shk-modal-btn-icon shk-modal-spin"></svg>
             } @else {
-              <svg [shkIcon]="getIcon('check')" class="w-4 h-4"></svg>
+              <svg [shkIcon]="getIcon('check')" class="shk-modal-btn-icon"></svg>
             }
             {{ acceptLabel() }}
           </button>

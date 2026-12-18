@@ -57,6 +57,291 @@ export interface ExistingFile {
   imports: [CommonModule, ReactiveFormsModule, ShkIconDirective],
   templateUrl: './file-upload.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .shk-file-upload {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .shk-file-upload-input {
+        display: none;
+      }
+      .shk-file-upload-label {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--shk-surface-700);
+      }
+      .shk-file-upload-required {
+        margin-left: 0.25rem;
+        font-weight: 700;
+        color: var(--shk-required-color);
+      }
+      .shk-file-upload-dropzone {
+        position: relative;
+        border: 2px dashed var(--shk-surface-200);
+        border-radius: 0.5rem;
+        padding: 1rem;
+        transition: border-color 0.15s ease;
+      }
+      .shk-file-upload-dropzone:hover {
+        border-color: var(--shk-primary-400);
+      }
+      .shk-file-upload-dropzone[aria-invalid='true'],
+      .shk-file-upload-dropzone[aria-invalid='true']:hover {
+        border-color: var(--shk-error-500);
+      }
+      .shk-file-upload-dropzone-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+      }
+      .shk-file-upload-icon {
+        width: 2rem;
+        height: 2rem;
+        color: var(--shk-surface-300);
+      }
+      .shk-file-upload-select {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-700);
+      }
+      .shk-file-upload-recommendation {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-max {
+        padding: 0.5rem 0;
+        text-align: center;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+      .shk-file-upload-item {
+        position: relative;
+      }
+      .shk-file-upload-preview {
+        width: 5rem;
+        height: 5rem;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        border: 1px solid var(--shk-surface-200);
+      }
+      .shk-file-upload-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        width: 5rem;
+        height: 5rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--shk-surface-200);
+        background-color: var(--shk-surface-50);
+      }
+      .shk-file-upload-tile-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-tile-name {
+        max-width: 70px;
+        padding: 0 0.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 10px;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-remove {
+        position: absolute;
+        top: -0.375rem;
+        right: -0.375rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 9999px;
+        background-color: var(--shk-error-500);
+        color: #fff;
+        font-size: 0.75rem;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        box-shadow:
+          0 1px 3px 0 rgb(0 0 0 / 0.1),
+          0 1px 2px -1px rgb(0 0 0 / 0.1);
+      }
+      .shk-file-upload-item:hover .shk-file-upload-remove,
+      .shk-file-upload-existing-tile:hover .shk-file-upload-remove {
+        opacity: 1;
+      }
+      .shk-file-upload-remove svg {
+        width: 0.75rem;
+        height: 0.75rem;
+      }
+      .shk-file-upload-change {
+        align-self: flex-start;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-primary-600);
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .shk-file-upload-change:hover {
+        color: var(--shk-primary-700);
+      }
+      .shk-file-upload-existing-tile {
+        position: relative;
+        width: 80px;
+      }
+      .shk-file-upload-existing-box {
+        position: relative;
+        width: 5rem;
+        height: 5rem;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        border: 1px solid var(--shk-surface-200);
+        cursor: pointer;
+      }
+      .shk-file-upload-existing-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .shk-file-upload-existing-fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        width: 100%;
+        height: 100%;
+        background-color: var(--shk-surface-50);
+      }
+      .shk-file-upload-existing-badge {
+        padding: 0.125rem 0.375rem;
+        border-radius: 0.25rem;
+        font-size: 9px;
+        line-height: 1;
+        font-weight: 600;
+      }
+      .shk-file-badge-pdf {
+        background-color: #fee2e2;
+        color: #dc2626;
+      }
+      .shk-file-badge-doc {
+        background-color: #dbeafe;
+        color: #2563eb;
+      }
+      .shk-file-badge-xls {
+        background-color: #dcfce7;
+        color: #16a34a;
+      }
+      .shk-file-badge-file {
+        background-color: #f1f5f9;
+        color: #64748b;
+      }
+      .shk-file-upload-existing-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background-color: rgb(0 0 0 / 0.4);
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+      .shk-file-upload-existing-box:hover .shk-file-upload-existing-overlay {
+        opacity: 1;
+      }
+      .shk-file-upload-existing-download {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: #fff;
+      }
+      .shk-file-upload-existing-name {
+        display: block;
+        max-width: 80px;
+        margin-top: 0.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 10px;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.375rem 0.25rem 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-700);
+        background-color: var(--shk-surface-50);
+        border: 1px solid var(--shk-surface-200);
+        border-radius: 9999px;
+      }
+      .shk-file-upload-chip-icon {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        color: var(--shk-surface-400);
+      }
+      .shk-file-upload-chip-name {
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .shk-file-upload-chip-btn {
+        padding: 0.25rem;
+        border-radius: 9999px;
+        color: var(--shk-surface-500);
+      }
+      .shk-file-upload-chip-btn:hover {
+        background-color: var(--shk-surface-200);
+        color: var(--shk-primary-600);
+      }
+      .shk-file-upload-chip-remove:hover {
+        background-color: var(--shk-error-50);
+        color: var(--shk-error-600);
+      }
+      .shk-file-upload-chip-btn svg {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+      .shk-file-upload-error {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--shk-error-500);
+      }
+      :host-context(.dark) .shk-file-upload-dropzone:hover {
+        border-color: var(--shk-primary-500);
+      }
+      :host-context(.dark) .shk-file-upload-change {
+        color: var(--shk-primary-400);
+      }
+      :host-context(.dark) .shk-file-upload-change:hover {
+        color: var(--shk-primary-300);
+      }
+    `,
+  ],
 })
 export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
@@ -424,15 +709,15 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     const ext = this.getExtension(file.name);
     switch (ext) {
       case 'pdf':
-        return { label: 'PDF', color: 'bg-red-100 text-red-600', icon: 'file-text' };
+        return { label: 'PDF', color: 'shk-file-badge-pdf', icon: 'file-text' };
       case 'doc':
       case 'docx':
-        return { label: 'DOC', color: 'bg-blue-100 text-blue-600', icon: 'file-text' };
+        return { label: 'DOC', color: 'shk-file-badge-doc', icon: 'file-text' };
       case 'xls':
       case 'xlsx':
-        return { label: 'XLS', color: 'bg-green-100 text-green-600', icon: 'file-spreadsheet' };
+        return { label: 'XLS', color: 'shk-file-badge-xls', icon: 'file-spreadsheet' };
       default:
-        return { label: ext.toUpperCase() || 'FILE', color: 'bg-slate-100 text-slate-500', icon: 'file' };
+        return { label: ext.toUpperCase() || 'FILE', color: 'shk-file-badge-file', icon: 'file' };
     }
   }
 

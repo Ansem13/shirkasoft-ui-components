@@ -1,7 +1,7 @@
 <div [class]="positionClass()">
   @for (notification of sortedNotifications(); track notification.id) {
     <div
-      class="shk-toast mb-4"
+      class="shk-toast"
       [ngClass]="'shk-toast-' + notification.type"
       role="alert"
     >

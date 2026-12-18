@@ -84,6 +84,9 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
       :host {
         display: block;
       }
+      .shk-breadcrumb {
+        display: block;
+      }
       .shk-breadcrumb-list {
         display: flex;
         align-items: center;

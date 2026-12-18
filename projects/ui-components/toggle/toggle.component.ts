@@ -28,18 +28,16 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="relative">
+    <div class="shk-toggle">
       <!-- El click va en el label: responde el control y tambien el texto. -->
       <label
-        class="inline-flex items-center gap-3 cursor-pointer select-none"
+        class="shk-toggle-label"
         (click)="toggle()"
-        [class.opacity-50]="isDisabled()"
-        [class.cursor-not-allowed]="isDisabled()"
         [class.shk-toggle-disabled]="isDisabled()"
       >
         @if (mode() === 'toggle') {
           <div
-            class="shk-toggle-control relative flex-shrink-0 rounded-full"
+            class="shk-toggle-control"
             role="switch"
             [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
@@ -48,20 +46,12 @@ import { CommonModule } from '@angular/common';
             (keydown)="onKeydown($event)"
             (blur)="onBlur()"
           >
-            <div
-              class="w-10 h-6 rounded-full transition-colors duration-200"
-              [class._shk-bg-primary]="checked()"
-              [class._shk-bg-surface-300]="!checked()"
-              [class._shk-dark-bg-surface-600]="!checked()"
-            ></div>
-            <div
-              class="shk-toggle-thumb absolute top-0.5 left-0.5 w-5 h-5 _shk-bg-white rounded-full shadow transition-transform duration-200"
-              [class.translate-x-4]="checked()"
-            ></div>
+            <div class="shk-toggle-track"></div>
+            <div class="shk-toggle-thumb"></div>
           </div>
         } @else {
           <div
-            class="shk-toggle-control shk-toggle-box flex-shrink-0 w-4 h-4 rounded border-2 transition-colors duration-200 flex items-center justify-center"
+            class="shk-toggle-control shk-toggle-box"
             role="checkbox"
             [attr.aria-checked]="checked()"
             [attr.aria-disabled]="isDisabled() || null"
@@ -69,23 +59,19 @@ import { CommonModule } from '@angular/common';
             [attr.tabindex]="isDisabled() ? -1 : 0"
             (keydown)="onKeydown($event)"
             (blur)="onBlur()"
-            [class._shk-bg-primary]="checked()"
-            [class._shk-border-primary]="checked()"
-            [class._shk-border-surface-300]="!checked()"
-            [class._shk-dark-border-surface-600]="!checked()"
           >
             @if (checked()) {
-              <svg class="w-3 h-3 text-white" viewBox="0 0 12 12" fill="none">
+              <svg class="shk-toggle-check" viewBox="0 0 12 12" fill="none">
                 <path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             }
           </div>
         }
         @if (label()) {
-          <span class="text-sm _shk-text-surface-700 _shk-dark-text-surface-300">
+          <span class="shk-toggle-label-text">
             {{ label() }}
             @if (isRequired()) {
-              <span class="_shk-text-required font-bold ml-1">*</span>
+              <span class="shk-toggle-required">*</span>
             }
           </span>
         }
@@ -94,18 +80,98 @@ import { CommonModule } from '@angular/common';
   `,
   styles: [
     `
+      .shk-toggle {
+        position: relative;
+      }
+      .shk-toggle-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        user-select: none;
+      }
+      .shk-toggle-label.shk-toggle-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
       .shk-toggle-control {
+        position: relative;
+        flex-shrink: 0;
+        border-radius: 9999px;
         outline: none;
         transition: box-shadow 0.15s ease;
       }
       .shk-toggle-control:focus-visible {
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-primary-500) 30%, transparent);
       }
+      .shk-toggle-track {
+        width: 2.5rem;
+        height: 1.5rem;
+        border-radius: 9999px;
+        background-color: var(--shk-surface-300);
+        transition: background-color 0.2s ease;
+      }
+      .shk-toggle-control[aria-checked='true'] .shk-toggle-track {
+        background-color: var(--shk-primary-600);
+      }
+      :host-context(.dark) .shk-toggle-control[aria-checked='false'] .shk-toggle-track {
+        background-color: var(--shk-surface-600);
+      }
+      .shk-toggle-thumb {
+        position: absolute;
+        top: 0.125rem;
+        left: 0.125rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 9999px;
+        background-color: #fff;
+        box-shadow:
+          0 1px 3px 0 rgb(0 0 0 / 0.1),
+          0 1px 2px -1px rgb(0 0 0 / 0.1);
+        transition: transform 0.2s ease;
+      }
+      .shk-toggle-control[aria-checked='true'] .shk-toggle-thumb {
+        transform: translateX(1rem);
+      }
       .shk-toggle-box {
+        width: 1rem;
+        height: 1rem;
         border-radius: 0.3rem;
+        border: 2px solid var(--shk-surface-300);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .shk-toggle-box[aria-checked='true'] {
+        background-color: var(--shk-primary-600);
+        border-color: var(--shk-primary-600);
+      }
+      :host-context(.dark) .shk-toggle-box[aria-checked='false'] {
+        border-color: var(--shk-surface-600);
       }
       label:not(.shk-toggle-disabled):hover .shk-toggle-box[aria-checked='false'] {
         border-color: var(--shk-primary-400);
+      }
+      .shk-toggle-check {
+        width: 0.75rem;
+        height: 0.75rem;
+        color: #fff;
+      }
+      .shk-toggle-label-text {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--shk-surface-700);
+      }
+      :host-context(.dark) .shk-toggle-label-text {
+        color: var(--shk-surface-300);
+      }
+      .shk-toggle-required {
+        color: var(--shk-required-color);
+        font-weight: 700;
+        margin-left: 0.25rem;
       }
     `,
   ],

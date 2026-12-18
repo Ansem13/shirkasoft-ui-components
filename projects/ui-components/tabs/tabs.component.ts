@@ -17,6 +17,13 @@ import { TabsService } from './tabs.service';
       <ng-content></ng-content>
     </div>
   `,
+  styles: [
+    `
+      .shk-tabs {
+        display: block;
+      }
+    `,
+  ],
 })
 export class TabsComponent {
   /** Currently active tab value. Two-way bindable with [(value)]. */

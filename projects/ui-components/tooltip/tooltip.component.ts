@@ -25,8 +25,33 @@ const TOOLTIP_Z_INDEX = '2147483647';
 @Component({
   selector: 'shk-tooltip',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [
+    `
+      .shk-tooltip-trigger {
+        display: inline-flex;
+      }
+      .shk-tooltip-dynamic {
+        position: fixed;
+        z-index: 2147483647;
+        background-color: var(--shk-tooltip-bg, #27272a);
+        color: var(--shk-tooltip-text, #fff);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.4;
+        white-space: pre-line;
+        max-width: min(80vw, 22rem);
+        box-shadow:
+          0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+    `,
+  ],
   template: `
-    <div class="shk-tooltip-trigger inline-flex">
+    <div class="shk-tooltip-trigger">
       <ng-content></ng-content>
     </div>
   `,

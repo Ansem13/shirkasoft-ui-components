@@ -1,4 +1,4 @@
-<div class="space-y-2 min-[1440px]:space-y-3 mt-2 min-[1440px]:mt-3 animate-fade-in pb-8">
+<div class="shk-table-root">
   @if (
     showSearch() ||
     (showClearButton() && hasFilterableColumns()) ||
@@ -6,17 +6,17 @@
     headerActions().length > 0 ||
     (selectable() && bulkActions().length > 0 && selection().length > 0)
   ) {
-    <div class="card p-2 min-[1440px]:p-2.5 flex flex-row items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-[1440px]:gap-3 flex-1 min-w-0">
+    <div class="shk-table-toolbar">
+      <div class="shk-table-toolbar-left">
         @if (showSearch()) {
-          <div class="relative w-full md:w-52 min-[1440px]:w-56">
-            <label [for]="uid + '-search'" class="sr-only">{{
+          <div class="shk-table-search">
+            <label [for]="uid + '-search'" class="shk-table-sr-only">{{
               searchPlaceholder() || ('common.search_placeholder' | transloco)
             }}</label>
-            <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
+            <div class="shk-table-search-icon-wrap">
               <svg
                 [shkIcon]="getIcon('search')"
-                class="w-3.5 h-3.5 _shk-text-surface-400"
+                class="shk-table-icon-sm shk-table-icon-muted"
               ></svg>
             </div>
             <input
@@ -25,7 +25,7 @@
               [value]="searchQuery()"
               (input)="onSearchInput($any($event.target).value)"
               [placeholder]="searchPlaceholder() || ('common.search_placeholder' | transloco)"
-              class="block w-full pl-8 pr-3 py-1.5 text-xs border _shk-border rounded-md leading-5 _shk-bg-surface-50 placeholder:[color:var(--shk-surface-400)] dark:placeholder:[color:var(--shk-surface-500)] _shk-text-surface-700 focus:outline-none focus:bg-white dark:focus:[background-color:var(--shk-surface-100)] focus:[border-color:var(--shk-primary-500)] focus:ring-1 focus:[--tw-ring-color:var(--shk-primary-500)]"
+              class="shk-table-search-input"
             />
           </div>
         }
@@ -35,16 +35,16 @@
               type="button"
               (click)="clearAll()"
               [disabled]="!hasActiveFilters()"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border _shk-border _shk-text-surface-600 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              class="shk-table-clear-btn"
             >
-              <svg [shkIcon]="icons.clear" class="w-3.5 h-3.5"></svg>
+              <svg [shkIcon]="icons.clear" class="shk-table-icon-sm"></svg>
               {{ tr('table.clear', 'Clear') }}
             </button>
           </shk-tooltip>
         }
         @if (filters().length > 0) {
           <div
-            class="flex _shk-bg-surface-100 p-0.5 rounded-md ml-auto"
+            class="shk-table-filters"
             role="group"
           >
             @for (f of filters(); track f.value) {
@@ -52,12 +52,8 @@
                 type="button"
                 (click)="onFilterClick(f.value)"
                 [attr.aria-pressed]="f.value === activeFilter()"
-                class="px-2.5 min-[1440px]:px-3 py-1 text-xs font-medium rounded _shk-text-surface-700 transition-all"
-                [class]="
-                  f.value === activeFilter()
-                    ? 'bg-white shadow-sm dark:[background-color:var(--shk-surface-700)]'
-                    : ''
-                "
+                class="shk-table-filter-btn"
+                [class.shk-table-filter-btn--active]="f.value === activeFilter()"
               >
                 {{ f.label }}
               </button>
@@ -67,12 +63,12 @@
       </div>
       @if (selectable() && selection().length > 0 && bulkActions().length > 0) {
         <div
-          class="flex items-center gap-1.5 shrink-0"
+          class="shk-table-bulk"
           role="toolbar"
           [attr.aria-label]="'table.selected' | transloco: { count: selection().length }"
         >
           <span
-            class="text-xs font-medium _shk-text-surface-600 whitespace-nowrap"
+            class="shk-table-bulk-count"
             aria-live="polite"
             >{{ 'table.selected' | transloco: { count: selection().length } }}</span
           >
@@ -80,23 +76,20 @@
             type="button"
             (click)="clearSelection()"
             [attr.aria-label]="'table.clearSelection' | transloco"
-            class="table-action-btn rounded-md _shk-text-surface-500 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
+            class="table-action-btn shk-table-icon-action"
           >
-            <svg [shkIcon]="getIcon('x')" class="w-3.5 h-3.5"></svg>
+            <svg [shkIcon]="getIcon('x')" class="shk-table-icon-sm"></svg>
           </button>
           @for (action of visibleBulkActions(); track $index) {
             <button
               type="button"
-              [class]="
-                'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed ' +
-                (action.class || '')
-              "
+              [class]="'shk-table-btn-primary ' + (action.class || '')"
               [disabled]="isBulkActionDisabled(action)"
               [attr.aria-label]="action.label"
               (click)="runBulkAction(action)"
             >
               @if (action.icon) {
-                <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                <svg [shkIcon]="getIcon(action.icon)" class="shk-table-icon-sm"></svg>
               }
               {{ action.label }}
             </button>
@@ -104,21 +97,18 @@
         </div>
       }
       @if (headerActions().length > 0) {
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="shk-table-header-actions">
           @for (action of headerActions(); track $index) {
             @if (isHeaderActionVisible(action)) {
               <button
                 type="button"
-                [class]="
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed ' +
-                  (action.class || '')
-                "
+                [class]="'shk-table-btn-primary ' + (action.class || '')"
                 [disabled]="isHeaderActionDisabled(action)"
                 [attr.aria-label]="action.label"
                 (click)="action.onClick()"
               >
                 @if (action.icon) {
-                  <svg [shkIcon]="getIcon(action.icon)" class="w-3.5 h-3.5"></svg>
+                  <svg [shkIcon]="getIcon(action.icon)" class="shk-table-icon-sm"></svg>
                 }
                 {{ action.label }}
               </button>
@@ -128,8 +118,8 @@
       }
     </div>
   }
-  <div class="card p-0 overflow-hidden table-card" [class.shadow-lg]="hasShadow()">
-    <div class="table-scroll-wrapper _shk-scrollbar">
+  <div class="shk-table-card table-card" [class.shk-table-card--shadow]="hasShadow()">
+    <div class="table-scroll-wrapper">
       <table
         class="shk-data-table"
         [class.shk-gridlines]="showGridlines()"
@@ -141,7 +131,7 @@
               <th
                 scope="col"
                 data-shk-select
-                class="w-10 px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-center _shk-bg-surface-50 border-b _shk-border"
+                class="shk-table-th shk-table-th--select"
               >
                 <input
                   type="checkbox"
@@ -167,29 +157,29 @@
                 [style.width]="resizedWidth(col) || (col.field === 'actions' ? col.width : null)"
                 [style.min-width]="resizedWidth(col) || (col.field === 'actions' ? col.width : col.minWidth) || null"
                 [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
-                [class.text-center]="col.align === 'center'"
-                [class.text-right]="col.align === 'right'"
-                class="relative px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-left text-[10px] min-[1440px]:text-xs font-bold _shk-text-surface-500 uppercase tracking-wider _shk-bg-surface-50 border-b _shk-border focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
+                [class.shk-table-text-center]="col.align === 'center'"
+                [class.shk-table-text-right]="col.align === 'right'"
+                class="shk-table-th"
               >
                 @if (col.field !== 'actions') {
                   <div
-                    class="flex items-center justify-between gap-2"
-                    [class.justify-center]="col.align === 'center'"
-                    [class.justify-end]="col.align === 'right'"
+                    class="shk-table-th-inner"
+                    [class.shk-table-th-inner--center]="col.align === 'center'"
+                    [class.shk-table-th-inner--right]="col.align === 'right'"
                   >
                     <span>{{ col.header }}</span>
-                    <div class="flex items-center gap-1 shrink-0">
+                    <div class="shk-table-th-actions">
                       @if (col.sortable) {
                         <shk-tooltip [text]="'table.tooltips.sort' | transloco">
                           @if (sortField() === col.field) {
                             <svg
                               [shkIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
-                              class="w-3.5 h-3.5 _shk-text-primary"
+                              class="shk-table-icon-sm shk-table-icon-primary"
                             ></svg>
                           } @else {
                             <svg
                               [shkIcon]="getIcon('arrow-up-down')"
-                              class="w-3.5 h-3.5 _shk-text-surface-400"
+                              class="shk-table-icon-sm shk-table-icon-muted"
                             ></svg>
                           }
                         </shk-tooltip>
@@ -202,12 +192,12 @@
                             [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
                             [attr.aria-expanded]="openFilterField() === col.field"
                             aria-haspopup="dialog"
-                            class="_shk-text-surface-400 hover:[color:var(--shk-surface-600)] dark:hover:[color:var(--shk-surface-300)] transition-colors"
+                            class="shk-table-icon-btn"
                           >
                             <svg
                               [shkIcon]="getIcon('filter')"
-                              class="w-3.5 h-3.5"
-                              [class._shk-text-primary]="hasFilterValue(col.field) || openFilterField() === col.field"
+                              class="shk-table-icon-sm"
+                              [class.shk-table-icon-primary]="hasFilterValue(col.field) || openFilterField() === col.field"
                             ></svg>
                           </button>
                         </shk-tooltip>
@@ -220,7 +210,7 @@
                   @if (col.filter && openFilterField() === col.field && filterDraft(); as draft) {
                     <div
                       shkPortal
-                      class="shk-filter-overlay fixed z-[9999] w-[240px] overflow-y-auto normal-case tracking-normal font-normal text-xs _shk-text-surface-700 bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-lg shadow-lg"
+                      class="shk-filter-overlay"
                       role="dialog"
                       [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
                       [style.top.px]="filterPopupPosition().top"
@@ -231,12 +221,12 @@
                       (keydown.escape)="closeFilters()"
                     >
                       @if (col.filterMenuTitle) {
-                        <div class="px-2 pt-2 font-semibold _shk-text-surface-800">
+                        <div class="shk-filter-title">
                           {{ col.filterMenuTitle }}
                         </div>
                       }
                       @if (showOperatorFor(col)) {
-                        <div class="p-2 border-b _shk-border">
+                        <div class="shk-filter-section">
                           <select
                             class="shk-filter-select"
                             [attr.aria-label]="filterLabel('matchAll') + ' / ' + filterLabel('matchAny')"
@@ -265,12 +255,12 @@
                         }
                         @case ('boolean') {
                           @let boolValue = draft.rules[0].value;
-                          <div class="p-2">
+                          <div class="shk-filter-pad">
                             <button
                               type="button"
                               role="checkbox"
                               [id]="uid + '-filter-' + safeId(col.field) + '-0'"
-                              class="inline-flex items-center gap-2 rounded-md focus:outline-none focus-visible:ring-1 focus-visible:[--tw-ring-color:var(--shk-primary-500)]"
+                              class="shk-filter-boolean-btn"
                               [attr.aria-checked]="
                                 boolValue === true ? 'true' : boolValue === false ? 'false' : 'mixed'
                               "
@@ -299,7 +289,7 @@
                         @case ('range') {
                           @let rv = rangeValue(col);
                           @let bounds = rangeBounds(col);
-                          <div class="p-2">
+                          <div class="shk-filter-pad">
                             <div class="shk-range">
                               <div class="shk-range-track"></div>
                               <div
@@ -330,7 +320,7 @@
                                 (change)="onRangeInput(col, 1, $any($event.target).value, true)"
                               />
                             </div>
-                            <div class="flex items-center justify-between px-0.5 _shk-text-surface-500">
+                            <div class="shk-filter-range-labels">
                               <span>{{ rv[0] }}</span>
                               <span>{{ rv[1] }}</span>
                             </div>
@@ -340,9 +330,8 @@
                           <!-- text / numeric / date: one block per rule -->
                           @for (rule of draft.rules; track $index; let i = $index) {
                             <div
-                              class="flex flex-col gap-1.5 p-2"
-                              [class.border-b]="i < draft.rules.length - 1"
-                              [class._shk-border]="i < draft.rules.length - 1"
+                              class="shk-filter-rule"
+                              [class.shk-filter-rule--bordered]="i < draft.rules.length - 1"
                             >
                               @if (showMatchModesFor(col)) {
                                 <select
@@ -371,23 +360,23 @@
                               @if (draft.rules.length > 1) {
                                 <button
                                   type="button"
-                                  class="inline-flex items-center justify-center gap-1 py-1 rounded-md [color:var(--shk-error-600)] hover:[background-color:var(--shk-error-50)] transition-colors"
+                                  class="shk-filter-remove-btn"
                                   (click)="removeRule(i)"
                                 >
-                                  <svg [shkIcon]="icons.trash" class="w-3.5 h-3.5"></svg>
+                                  <svg [shkIcon]="icons.trash" class="shk-table-icon-sm"></svg>
                                   {{ filterLabel('removeRule') }}
                                 </button>
                               }
                             </div>
                           }
                           @if (canAddRule(col)) {
-                            <div class="px-2 pb-1">
+                            <div class="shk-filter-add-wrap">
                               <button
                                 type="button"
-                                class="w-full inline-flex items-center justify-center gap-1 py-1 rounded-md _shk-text-primary hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+                                class="shk-filter-add-btn"
                                 (click)="addRule(col)"
                               >
-                                <svg [shkIcon]="getIcon('plus')" class="w-3.5 h-3.5"></svg>
+                                <svg [shkIcon]="getIcon('plus')" class="shk-table-icon-sm"></svg>
                                 {{ filterLabel('addRule') }}
                               </button>
                             </div>
@@ -395,17 +384,17 @@
                         }
                       }
 
-                      <div class="flex items-center justify-between gap-2 p-2 border-t _shk-border">
+                      <div class="shk-filter-footer">
                         <button
                           type="button"
-                          class="px-3 py-1.5 font-medium rounded-md border _shk-border _shk-text-surface-600 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"
+                          class="shk-filter-btn"
                           (click)="clearFilter(col.field)"
                         >
                           {{ filterLabel('clear') }}
                         </button>
                         <button
                           type="button"
-                          class="px-3 py-1.5 font-medium rounded-md _shk-bg-primary text-white hover:[background-color:var(--shk-primary-700)] transition-colors"
+                          class="shk-filter-apply-btn"
                           (click)="applyFilter(col)"
                         >
                           {{ filterLabel('apply') }}
@@ -414,7 +403,7 @@
                     </div>
                   }
                 } @else {
-                  <div class="flex items-center justify-center">
+                  <div class="shk-table-th-center">
                     <span>{{ col.header }}</span>
                   </div>
                 }
@@ -438,37 +427,37 @@
           </tr>
         </thead>
         @if (loading()) {
-          <tbody class="border-b _shk-border">
+          <tbody class="shk-table-tbody-border">
             <tr>
-              <td [attr.colspan]="totalColspan()" class="text-center py-12">
+              <td [attr.colspan]="totalColspan()" class="shk-table-empty-td">
                 <div
-                  class="flex items-center justify-center"
+                  class="shk-table-empty-flex"
                   role="status"
                   [attr.aria-label]="'common.loading' | transloco"
                 >
                   <svg
                     [shkIcon]="getIcon('loader')"
-                    class="w-6 h-6 animate-spin _shk-text-primary"
+                    class="shk-table-icon-lg shk-table-icon-primary shk-table-spin"
                   ></svg>
                 </div>
               </td>
             </tr>
           </tbody>
         } @else if (effectiveDisplayedData().length === 0) {
-          <tbody class="border-b _shk-border">
+          <tbody class="shk-table-tbody-border">
             <tr>
-              <td [attr.colspan]="totalColspan()" class="text-center py-12">
-                <div class="flex flex-col items-center">
+              <td [attr.colspan]="totalColspan()" class="shk-table-empty-td">
+                <div class="shk-table-empty-flex-col">
                   <div
-                    class="w-16 h-16 _shk-bg-surface-100 rounded-full flex items-center justify-center mb-4"
+                    class="shk-table-empty-icon-wrap"
                   >
                     <svg
                       [shkIcon]="getIcon('inbox')"
-                      class="w-8 h-8 _shk-text-surface-400"
+                      class="shk-table-icon-lg shk-table-icon-muted"
                     ></svg>
                   </div>
                   <p
-                    class="text-lg font-semibold _shk-text-surface-600"
+                    class="shk-table-empty-title">
                   >
                     {{ emptyMessage() || ('common.no_records' | transloco) }}
                   </p>
@@ -486,17 +475,17 @@
                 [class.shk-row-low]="rowSeverityValue === 'low'"
                 [class.shk-row-moderate]="rowSeverityValue === 'moderate'"
                 [class.shk-row-critical]="rowSeverityValue === 'critical'"
-                [class.cursor-pointer]="(selectable() && selectOnRowClick() && canSelectRow(rowData)) || rowClickable()"
+                [class.shk-table-cursor]="(selectable() && selectOnRowClick() && canSelectRow(rowData)) || rowClickable()"
                 [class.shk-row-clickable]="rowClickable()"
                 [class.shk-row-active]="isRowActive(rowData)"
                 [attr.aria-current]="isRowActive(rowData) ? 'true' : null"
                 [attr.tabindex]="rowClickable() ? 0 : null"
                 (click)="onRowClick($event, rowData)"
                 (keydown)="onRowKeydown($event, rowData)"
-                class="shk-data-row transition-colors duration-200 border-b _shk-border"
+                class="shk-data-row"
               >
                 @if (selectable()) {
-                  <td data-shk-select class="w-10 px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-center">
+                  <td data-shk-select class="shk-table-td-select">
                     <input
                       type="checkbox"
                       class="shk-table-checkbox"
@@ -511,9 +500,9 @@
                   <td
                     [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
                     [class]="
-                      'px-2 min-[1440px]:px-3 py-2 min-[1440px]:py-2.5 text-xs font-medium _shk-text-surface-700 dark:[color:var(--shk-surface-700)] ' +
-                      (col.field === 'actions' ? 'whitespace-nowrap' : 'whitespace-normal break-words') +
-                      (col.align === 'right' ? ' text-right' : col.align === 'center' ? ' text-center' : '')
+                      'shk-table-td ' +
+                      (col.field === 'actions' ? 'shk-table-td-actions' : 'shk-table-td-content') +
+                      (col.align === 'right' ? ' shk-table-td-right' : col.align === 'center' ? ' shk-table-td-center' : '')
                     "
                     [style.--shk-col-width]="col.field !== 'actions' ? getColumnWidth(col) : null"
                   >
@@ -544,14 +533,14 @@
                           @if (resolveField(rowData, col.field)) {
                             <svg
                               [shkIcon]="icons.yes"
-                              class="w-4 h-4 [color:var(--shk-success-600)]"
+                              class="shk-table-icon-sm shk-table-icon-success"
                               role="img"
                               [attr.aria-label]="filterLabel('yes')"
                             ></svg>
                           } @else {
                             <svg
                               [shkIcon]="icons.no"
-                              class="w-4 h-4 [color:var(--shk-error-500)]"
+                              class="shk-table-icon-sm shk-table-icon-error"
                               role="img"
                               [attr.aria-label]="filterLabel('no')"
                             ></svg>
@@ -565,13 +554,13 @@
                         }
                         @default {
                           @if (col.image) {
-                            <div class="flex items-center gap-2">
+                            <div class="shk-table-cell-flex">
                               @if (col.image(rowData); as src) {
                                 <img
                                   [src]="src"
                                   alt=""
                                   [width]="col.imageWidth || 24"
-                                  class="shrink-0 rounded-sm"
+                                  class="shk-table-img"
                                 />
                               }
                               <span>
@@ -588,10 +577,10 @@
                         }
                       }
                     } @else {
-                      <div class="flex items-center justify-start gap-px">
+                      <div class="shk-table-actions-cell">
                         @for (action of getVisibleRowActions(rowData); track $index) {
                           @if (isRowActionVisible(action, rowData)) {
-                            <div class="relative group">
+                            <div class="shk-table-row-action-wrap">
                               <shk-tooltip
                                 [text]="getRowActionLabel(action, rowData)"
                                 position="top"
@@ -600,7 +589,7 @@
                                   type="button"
                                   (click)="action.onClick(rowData)"
                                   [class]="
-                                    'table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md ' +
+                                    'shk-table-row-action-btn ' +
                                     getRowActionClass(action, rowData)
                                   "
                                   [disabled]="isRowActionDisabled(action, rowData) || false"
@@ -608,7 +597,7 @@
                                 >
                                   <svg
                                     [shkIcon]="getIcon(getRowActionIconName(action, rowData))"
-                                    class="w-4 h-4"
+                                    class="shk-table-icon-sm"
                                   ></svg>
                                 </button>
                               </shk-tooltip>
@@ -616,7 +605,7 @@
                           }
                         }
                         @if (getHiddenRowActions(rowData).length > 0) {
-                          <div class="relative">
+                          <div class="shk-table-dropdown-wrap">
                             <shk-tooltip
                               [text]="'common.more_options' | transloco"
                               position="top"
@@ -624,20 +613,20 @@
                               <button
                                 type="button"
                                 (click)="$event.stopPropagation(); toggleActionsDropdown(rowData, $event)"
-                                class="table-action-btn hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] rounded-md"
+                                class="shk-table-row-action-btn"
                                 [attr.aria-label]="'common.more_options' | transloco"
                                 [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
                               >
                                 <svg
                                   [shkIcon]="getIcon('ellipsis-vertical')"
-                                  class="w-4 h-4"
+                                  class="shk-table-icon-md"
                                 ></svg>
                               </button>
                             </shk-tooltip>
                             @if (isActionsDropdownOpen(rowData)) {
                               <div
                                 shkPortal
-                                class="fixed z-[9999] min-w-[160px] bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border rounded-md shadow-lg py-1"
+                                class="shk-table-dropdown">
                                 [style.top]="dropdownPosition().top + 'px'"
                                 [style.left]="dropdownPosition().left + 'px'"
                               >
@@ -647,13 +636,13 @@
                                     (click)="action.onClick(rowData); toggleActionsDropdown(rowData)"
                                     [disabled]="isRowActionDisabled(action, rowData) || false"
                                     [class]="
-                                      'w-full flex items-center gap-2 px-3 py-2 text-xs text-left _shk-text-surface-700 dark:[color:var(--shk-surface-700)] hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors ' +
+                                      'shk-table-row-action ' +
                                       getRowActionClass(action, rowData)
                                     "
                                   >
                                     <svg
                                       [shkIcon]="getIcon(getRowActionIconName(action, rowData))"
-                                      class="w-3.5 h-3.5 shrink-0"
+                                      class="shk-table-icon-sm shk-table-shrink"
                                     ></svg>
                                     <span>{{ getRowActionLabel(action, rowData) }}</span>
                                   </button>
@@ -663,7 +652,7 @@
                           </div>
                         }
                         @if (rowSeverityValue) {
-                          <div class="relative group">
+                          <div class="shk-table-row-action-wrap">
                             <shk-tooltip [text]="rowValidationTitle(rowData) || ''" position="top">
                               <span
                                 class="shk-row-validation-btn"
@@ -708,28 +697,28 @@
 
       <!-- Option list of the select / multiselect filters -->
       <ng-template #optionList let-col let-draft="draft" let-multiple="multiple">
-        <div class="p-2 space-y-1.5">
+        <div class="shk-table-option-list-wrap">
           @let selectedLabel = multiple ? selectedOptionsLabel(col) : selectedSingleLabel(col);
           <button
             type="button"
-            class="shk-filter-select flex items-center justify-between gap-2 text-left"
+            class="shk-table-filter-select"
             style="background-image: none"
             [id]="uid + '-filter-' + safeId(col.field) + '-0'"
             [attr.aria-expanded]="multiselectOpen()"
             (click)="multiselectOpen.set(!multiselectOpen())"
           >
-            <span class="truncate" [class._shk-text-surface-400]="!selectedLabel">
+            <span class="shk-table-selected-label" [class.shk-table-selected-label--muted]="!selectedLabel">
               {{ selectedLabel || tr('table.filterAll', 'All') }}
             </span>
             <svg
               [shkIcon]="getIcon('chevron-down')"
-              class="w-3.5 h-3.5 shrink-0 _shk-text-surface-400 transition-transform"
-              [class.rotate-180]="multiselectOpen()"
+              class="shk-table-icon-sm shk-table-icon-muted shk-table-shrink shk-table-transition"
+              [class.shk-table-rotate]="multiselectOpen()"
             ></svg>
           </button>
           @if (multiselectOpen()) {
             <div
-              class="max-h-52 overflow-y-auto p-0.5 border _shk-border rounded-md _shk-scrollbar"
+              class="shk-table-option-list">
               role="listbox"
               [attr.aria-multiselectable]="multiple"
             >
@@ -740,9 +729,9 @@
                 <button
                   type="button"
                   role="option"
-                  class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left transition-colors hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)]"
-                  [class._shk-bg-primary-soft]="isSelected"
-                  [class._shk-text-primary-700]="isSelected"
+                  class="shk-table-option-btn"
+                  [class.shk-table-option-selected]="isSelected"
+                  [class.shk-table-option-selected-text]="isSelected"
                   [attr.aria-selected]="isSelected"
                   (click)="multiple ? toggleOption(col, opt.value) : selectOption(col, opt.value)"
                 >
@@ -754,9 +743,9 @@
                     </span>
                   }
                   @if (opt.image) {
-                    <img [src]="opt.image" alt="" width="22" class="shrink-0 rounded-sm" />
+                    <img [src]="opt.image" alt="" width="22" class="shk-table-img" />
                   }
-                  <span class="truncate">{{ opt.label }}</span>
+                  <span class="shk-table-truncate">{{ opt.label }}</span>
                 </button>
               }
             </div>
@@ -766,15 +755,15 @@
     </div>
     @if (paginator() || serverSide()) {
     <div
-      class="table-pagination flex items-center justify-between gap-4 px-2 min-[1440px]:px-3 py-2 border-t _shk-border"
+      class="shk-table-pagination"
     >
-      <div class="text-xs _shk-text-surface-600">
+      <div class="shk-table-pagination-text">
         @if (showPageReport()) {
           {{ pageReport() }}
         }
       </div>
       <div
-        class="flex items-center gap-0.5"
+        class="shk-table-pagination-btns"
         role="navigation"
       >
         <button
@@ -782,21 +771,21 @@
           (click)="goToFirst()"
           [disabled]="isFirstPage()"
           [attr.aria-label]="tr('table.firstPage', 'First page')"
-          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-table-page-btn"
         >
-          <svg [shkIcon]="getIcon('chevrons-left')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevrons-left')" class="shk-table-icon-sm"></svg>
         </button>
         <button
           type="button"
           (click)="prev()"
           [disabled]="isFirstPage()"
           [attr.aria-label]="tr('table.prevPage', 'Previous page')"
-          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-table-page-btn"
         >
-          <svg [shkIcon]="getIcon('chevron-left')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevron-left')" class="shk-table-icon-sm"></svg>
         </button>
         <span
-          class="px-2 text-xs font-medium _shk-text-surface-700"
+          class="shk-table-pagination-page"
           >{{ currentPage() }} / {{ totalPages() }}</span
         >
         <button
@@ -804,29 +793,29 @@
           (click)="next()"
           [disabled]="isLastPage()"
           [attr.aria-label]="tr('table.nextPage', 'Next page')"
-          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-table-page-btn"
         >
-          <svg [shkIcon]="getIcon('chevron-right')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevron-right')" class="shk-table-icon-sm"></svg>
         </button>
         <button
           type="button"
           (click)="goToLast()"
           [disabled]="isLastPage()"
           [attr.aria-label]="tr('table.lastPage', 'Last page')"
-          class="shk-page-btn p-1 _shk-text-surface-500 hover:[color:var(--shk-surface-700)] dark:hover:[color:var(--shk-surface-200)] disabled:opacity-30 disabled:cursor-not-allowed rounded transition-colors"
+          class="shk-table-page-btn"
         >
-          <svg [shkIcon]="getIcon('chevrons-right')" class="w-4 h-4"></svg>
+          <svg [shkIcon]="getIcon('chevrons-right')" class="shk-table-icon-sm"></svg>
         </button>
       </div>
       <div
-        class="flex items-center gap-1.5 text-xs _shk-text-surface-600"
+        class="shk-table-rows-wrap"
       >
         @if (showRowsPerPage()) {
           <label [for]="uid + '-rows-per-page'">{{ 'table.rows' | transloco }}</label>
           <select
             [id]="uid + '-rows-per-page'"
             (change)="onRowsPerPageChange($any($event.target).value)"
-            class="border _shk-border rounded px-2 py-1 text-xs bg-white dark:[background-color:var(--shk-surface-100)] _shk-text-surface-700 focus:outline-none focus:[border-color:var(--shk-primary-500)]"
+            class="shk-table-rows-select"
           >
             @for (opt of rowsPerPageOptions(); track opt) {
               <option [value]="opt" [selected]="opt === rowsPerPageLocal()">{{ opt }}</option>

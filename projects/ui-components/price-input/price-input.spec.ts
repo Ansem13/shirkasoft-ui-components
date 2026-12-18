@@ -97,7 +97,7 @@ describe('PriceInputComponent', () => {
 
     expect(cmp.value()).toBeNull();
     expect(input.value).toBe('');
-    expect(el.querySelector('._shk-text-required')?.textContent).toBe('*');
+    expect(el.querySelector('.shk-price-input-required')?.textContent).toBe('*');
     expect(input.getAttribute('aria-required')).toBe('true');
 
     // Touch the field: it becomes invalid and must show the red border / aria-invalid.
@@ -105,7 +105,7 @@ describe('PriceInputComponent', () => {
     fixture.detectChanges();
 
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(el.querySelector('.border-red-500')).toBeTruthy();
+    expect(el.querySelector('.shk-price-input-field-error')).toBeTruthy();
     expect(host.model().price).toBeNull();
   });
 
