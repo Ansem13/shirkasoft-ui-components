@@ -1,0 +1,96 @@
+/* Showcase-only color utilities (`_shk-*`).
+ *
+ * They used to live in the library's tokens.css and were removed from it in
+ * 2.3.0 (components now carry their own CSS). The showcase pages still use
+ * them, so they are kept here as app code. They follow the `--shk-*` theme
+ * and dark mode. Layer `showcase-utilities` sorts before Tailwind's
+ * `utilities`, so `dark:`/`hover:` variants in the templates win over them.
+ */
+@layer showcase-utilities {
+  ._shk-bg-panel-raised {
+    background-color: #fff;
+  }
+  .dark ._shk-bg-panel-raised {
+    background-color: var(--shk-surface-100);
+  }
+  /* 700 and readable greys/greens: WCAG AA contrast (4.5:1) for text. */
+  ._shk-bg-primary {
+    background-color: var(--shk-primary-solid, var(--shk-primary-700));
+  }
+  ._shk-bg-primary-soft {
+    background-color: var(--shk-primary-50);
+  }
+  ._shk-bg-primary-border {
+    background-color: var(--shk-primary-200);
+  }
+  .dark ._shk-bg-primary-soft {
+    background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
+  }
+  ._shk-bg-surface-50 {
+    background-color: var(--shk-surface-50);
+  }
+  ._shk-bg-surface-100 {
+    background-color: var(--shk-surface-100);
+  }
+  ._shk-bg-surface-200 {
+    background-color: var(--shk-surface-200);
+  }
+  ._shk-text-white {
+    color: #fff;
+  }
+  ._shk-text-surface-400 {
+    color: color-mix(in srgb, var(--shk-surface-500) 75%, var(--shk-surface-600));
+  }
+  ._shk-text-surface-500 {
+    color: color-mix(in srgb, var(--shk-surface-500) 55%, var(--shk-surface-600));
+  }
+  ._shk-text-surface-600 {
+    color: var(--shk-surface-600);
+  }
+  ._shk-text-surface-700 {
+    color: var(--shk-surface-700);
+  }
+  ._shk-text-surface-800 {
+    color: var(--shk-surface-800);
+  }
+  ._shk-text-surface-900 {
+    color: var(--shk-surface-900);
+  }
+  ._shk-text-primary {
+    color: var(--shk-primary-700);
+  }
+  .dark ._shk-text-primary {
+    color: var(--shk-primary-400);
+  }
+  ._shk-text-primary-700 {
+    color: var(--shk-primary-700);
+  }
+  ._shk-border {
+    border-color: var(--shk-surface-200);
+  }
+  ._shk-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--shk-scrollbar-thumb) transparent;
+  }
+  ._shk-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ._shk-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ._shk-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--shk-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ._shk-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--shk-scrollbar-thumb-hover);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ._shk-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}

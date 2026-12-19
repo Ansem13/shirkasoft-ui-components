@@ -10,7 +10,6 @@
     "watch": "ng build ui-components --watch --configuration development",
     "build:showcase": "ng build showcase",
     "deploy:showcase": "bash scripts/deploy-showcase.sh",
-    "build:baseline": "node scripts/build-library-baseline.mjs",
     "build:icons": "node scripts/generate-icons.mjs",
     "build:showcase:stats": "ng build showcase --configuration production --stats-json",
     "measure": "node scripts/measure-bundle.mjs",

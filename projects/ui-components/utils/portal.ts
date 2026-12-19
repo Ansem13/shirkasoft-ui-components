@@ -18,8 +18,8 @@ import { Directive, DestroyRef, ElementRef, afterNextRender, inject } from '@ang
  * The element keeps being managed by Angular (bindings and listeners keep
  * working, and Angular removes it with `node.remove()` when it is hidden).
  * If the anchor lives inside a `.dark` container, the class is copied onto the
- * element so the dark theme (CSS variables, Tailwind `dark:` variants and
- * component `.dark .x` rules) still applies once it is outside the host.
+ * element so the dark theme (CSS variables and component `.dark .x`
+ * rules) still applies once it is outside the host.
  *
  * Returns a function that removes the element from the DOM; call it when the
  * owner component is destroyed so the element does not stay orphaned in `body`.

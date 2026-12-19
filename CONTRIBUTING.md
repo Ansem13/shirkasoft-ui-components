@@ -31,7 +31,7 @@ pnpm install --frozen-lockfile
 | ----------------------------- | -------------------------------------------------------------------- |
 | `projects/ui-components/`     | Library source, one folder per component or secondary entry point.   |
 | `projects/ui-components/config/` | Configuration registry, formatting helpers and label service.   |
-| `projects/ui-components/src/` | Design tokens (`tokens.css`), generated baseline and theme packs.    |
+| `projects/ui-components/src/` | Design tokens (`tokens.css`, `theme.css`) and theme packs.          |
 | `projects/showcase/`          | Demo app and documentation site.                                     |
 | `scripts/`                    | Build, measurement, deployment and release helpers.                  |
 | `PERFORMANCE.md`              | Bundle-size methodology and results.                                 |
@@ -50,9 +50,6 @@ pnpm build:showcase
 
 # Run the library test suite once
 pnpm exec ng test ui-components --watch=false
-
-# Regenerate the plain-CSS baseline after changing component templates
-pnpm build:baseline
 
 # Regenerate icon data after adding or updating Lucide icons
 pnpm build:icons
@@ -73,17 +70,17 @@ pnpm build
 pnpm build:showcase
 ```
 
-If you changed template classes, run `pnpm build:baseline` and include the
-regenerated file. If you changed documentation or code formatting, apply
+If you changed template classes, run `node scripts/check-component-classes.mjs`
+to make sure every class is defined in the component's own styles. If you changed documentation or code formatting, apply
 Prettier with `pnpm exec prettier --write <files>` following `.prettierrc`.
 
 ## Coding guidelines
 
 - **Standalone components** with `ChangeDetectionStrategy.OnPush` and Angular
   signal APIs (`input`, `output`, `model`, `computed`, `effect`).
-- **Styles**: use the existing `--shk-*` CSS custom properties and the
-  hand-written `_shk-*` utility classes. The library does not depend on
-  Tailwind at runtime; regenerate `baseline.css` when templates change.
+- **Styles**: plain CSS only, no Tailwind or utility classes. Put layout in the
+  component's own styles (`styles:` / `styleUrl`) and use the `--shk-*` CSS
+  custom properties for colors, so themes and dark mode keep working.
 - **Forms compatibility**: components must keep working with reactive forms
   (`[control]`, `formControlName`), Signal Forms (`[formField]`) and plain
   signal/two-way bindings where supported. Do not add `[required]` bindings next

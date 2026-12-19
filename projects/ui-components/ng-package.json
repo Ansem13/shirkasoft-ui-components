@@ -4,7 +4,6 @@
   "assets": [
     "src/tokens.css",
     "src/theme.css",
-    "src/baseline.css",
     "src/themes/*.css"
   ],
   "lib": {

@@ -88,20 +88,19 @@ al entrar en la página de Chart.
 
 El JS crece en crudo respecto al corte anterior (756,196 → 797,339) por los
 datos de los 108 iconos, pero **gzip baja** (126,899 → 119,532, −5.8 %): el SVG
-comprime mucho mejor que 108 componentes con sus plantillas. El CSS sigue
-incluyendo el baseline generado (68.5 kB, 9.6 kB gzip) para que el consumidor no
-necesite Tailwind.
+comprime mucho mejor que 108 componentes con sus plantillas. En ese corte el CSS
+aún incluía `baseline.css` (68.5 kB, 9.6 kB gzip); se eliminó en 2.3.0.
 
 ### Entradas CSS publicadas
 
 | Entrada        | Contenido                                                |      Raw |   Gzip |
 | -------------- | -------------------------------------------------------- | -------: | -----: |
-| `tokens.css`   | variables `--shk-*`, dark mode y utilidades `_shk-*`      | 16,264 B | 3,372 B |
-| `baseline.css` | snapshot de utilidades Tailwind usado por las plantillas  | 68,550 B | 9,609 B |
-| `theme.css`    | `@import` de `tokens.css` + `baseline.css`                |    825 B |   381 B |
+| `tokens.css`   | variables `--shk-*`, dark mode, `shk-control` y utilidades `shk-*` | — | — |
+| `theme.css`    | `@import` de `tokens.css`                                 | — | — |
 
-Quien ya compila esas utilidades (por ejemplo una app Tailwind 4 que escanea la
-librería) puede importar `tokens.css` y ahorrarse el baseline.
+Desde 2.3.0 ya no se publica `baseline.css` (68,550 B, 9,609 B gzip): cada
+componente lleva su propio CSS encapsulado. Los tamaños de esta tabla se
+actualizan en la próxima medición.
 
 ## Signal Forms: coste
 

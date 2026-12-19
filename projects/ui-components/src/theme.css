@@ -1,28 +1,16 @@
 /* ============================================================
-   Shirkasoft UI Components — Theme (tokens + CSS baseline)
+   Shirkasoft UI Components — Theme
    ============================================================
    Import in your global styles.css:
      @import 'shirkasoft-ui-components/theme.css';
 
-   This entry is self-contained: tokens.css provides the custom
-   properties and hand-written utilities, baseline.css provides
-   the plain-CSS snapshot of the Tailwind utilities used by the
-   component templates. Consumers do not need Tailwind.
+   Plain CSS, no Tailwind. It imports tokens.css: the `--shk-*`
+   custom properties, dark mode, the `shk-control` form-control
+   base and the small closed list of `shk-*` utilities. Each
+   component carries its own layout CSS.
 
-   If your app already generates those utilities (e.g. a
-   Tailwind 4 app that scans the library templates), import
-   `tokens.css` instead to avoid shipping the baseline twice.
+   `theme.css` and `tokens.css` are equivalent; `theme.css` is
+   kept as the documented entry point.
    ============================================================ */
 
-/* Layer order: the hand-written `_shk-*` utilities (tokens.css, layer `shk-tokens`)
-   sort before the generated baseline utilities (layer `shk-utilities`), so `dark:`/`hover:`
-   variants in the templates can override them. `shk-properties` / `shk-theme` hold
-   Tailwind v4 compatibility variables (`--tw-*`) that only matter to Tailwind itself;
-   they remain for backwards compatibility in 2.x and are removed in 3.0.0.
-
-   Must come before the imports.
- */
-@layer shk-properties, shk-theme, shk-tokens, shk-utilities;
-
 @import './tokens.css';
-@import './baseline.css';

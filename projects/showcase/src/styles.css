@@ -2,20 +2,17 @@
  *
  * Tailwind 4 is used ONLY by the showcase (demo site). The published library
  * (projects/ui-components) is pure CSS + --shk-* custom properties and never
- * ships Tailwind.
- *
- * The showcase imports `tokens.css` (custom properties + hand-written
- * utilities) instead of `theme.css`, because Tailwind already generates the
- * library utility classes from the templates listed in the `@source` rules
- * below. Importing `theme.css` here would ship `baseline.css` a second time.
+ * uses or ships Tailwind.
  */
-/* Layer order: the library's `_shk-*` utilities (layer `shk-tokens`, from
- * tokens.css) sort before Tailwind's utilities so `dark:`/`hover:` variants
- * in the templates win over them. Must precede the imports. */
-@layer theme, base, components, shk-tokens, utilities;
+
+/* Layer order: the showcase `_shk-*` utilities sort before Tailwind's
+ * utilities so `dark:`/`hover:` variants in the templates win over them.
+ * Must precede the imports. */
+@layer theme, base, components, showcase-utilities, utilities;
 
 @import 'tailwindcss' source(none);
 @import '../../ui-components/src/tokens.css';
+@import './showcase-utilities.css';
 @import '../../ui-components/src/themes/ocean.css';
 @import '../../ui-components/src/themes/violet.css';
 @import '../../ui-components/src/themes/sunset.css';
@@ -39,7 +36,83 @@
   --color-primary-950: var(--shk-primary-950);
 }
 
-/* Explicit sources: the showcase and the library templates. One Tailwind pass
- * emits each utility once, so the library baseline is not duplicated. */
+/* Only the showcase's own files: the library uses no utility classes. */
 @source './app/**/*.{html,ts}';
-@source '../../ui-components/**/*.{html,ts}';
+
+/* Donation popover in the sidebar footer (layout). */
+.showcase-donate-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.showcase-donate-link:hover {
+  color: var(--shk-primary-700);
+}
+.showcase-donate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  text-align: center;
+}
+.showcase-donate-text,
+.showcase-donate-warning {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--shk-surface-600);
+}
+.showcase-donate-warning {
+  font-size: 0.75rem;
+}
+.showcase-donate-qr {
+  width: 10rem;
+  height: 10rem;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.showcase-donate-network {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--shk-primary-700);
+}
+.dark .showcase-donate-network {
+  color: var(--shk-primary-400);
+}
+.showcase-donate-address {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--shk-surface-100);
+  font-size: 0.6875rem;
+  word-break: break-all;
+  user-select: all;
+  color: var(--shk-surface-800);
+}
+.showcase-donate-copy {
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--shk-primary-solid, var(--shk-primary-700));
+  color: #fff;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.showcase-donate-copy:hover {
+  background: var(--shk-primary-solid-hover, var(--shk-primary-800));
+}
+.showcase-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
