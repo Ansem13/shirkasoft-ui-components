@@ -4,7 +4,9 @@
     "search_placeholder": "Buscar...",
     "no_records": "No se encontraron registros",
     "loading": "Cargando...",
-    "more_options": "Más opciones"
+    "more_options": "Más opciones",
+    "close": "Cerrar",
+    "remove": "Quitar {{label}}"
   },
   "validation": {
     "required": "Este campo es requerido",
@@ -138,13 +140,52 @@
       "tag": "Tag",
       "knob": "Knob",
       "loading": "Loading",
-      "breadcrumb": "Breadcrumb"
+      "breadcrumb": "Breadcrumb",
+      "autocomplete": "Autocomplete",
+      "segmented": "Segmented",
+      "checkboxGroup": "Checkbox Group",
+      "radioCards": "Radio Cards",
+      "menu": "Menú",
+      "dateRangePicker": "Date Range Picker",
+      "avatar": "Avatar",
+      "badge": "Badge",
+      "card": "Card",
+      "alert": "Alert",
+      "statCard": "Stat Card",
+      "drawer": "Drawer",
+      "popover": "Popover",
+      "accordion": "Accordion",
+      "tree": "Tree",
+      "phoneInput": "Phone Input",
+      "otpInput": "OTP Input",
+      "tagsInput": "Tags Input",
+      "commandPalette": "Command Palette"
     },
     "themePicker": {
       "open": "Personalizar tema",
       "primary": "Primario",
       "surface": "Superficie",
       "presets": "Temas"
+    },
+    "settings": "Ajustes",
+    "groups": {
+      "gettingStarted": "Primeros pasos",
+      "forms": "Formularios",
+      "buttons": "Botones y acciones",
+      "data": "Datos",
+      "layout": "Estructura",
+      "overlays": "Diálogos y capas",
+      "feedback": "Mensajes y estado"
+    },
+    "search": "Buscar...",
+    "donate": {
+      "link": "Donar",
+      "title": "Apoya el proyecto",
+      "text": "Si la librería te ahorra trabajo, puedes apoyar su desarrollo con una donación en USDT.",
+      "qr": "Código QR de la dirección para donaciones",
+      "copy": "Copiar dirección",
+      "copied": "Dirección copiada",
+      "warning": "Envía solo USDT por la red Ethereum (ERC-20). Otra red u otro token pueden perderse."
     }
   },
   "shared": {
@@ -203,6 +244,10 @@
       "lightweight": {
         "title": "Ligero y modular",
         "desc": "Angular signals y tree-shaking. Solo importas lo que usas, el resto queda fuera del bundle."
+      },
+      "accessible": {
+        "title": "Accesible",
+        "desc": "Pensada para WCAG 2.2 AA: teclado completo, foco gestionado en diálogos, ARIA y contraste revisados con axe en modo claro y oscuro."
       }
     },
     "componentsTitle": "Componentes",
@@ -231,7 +276,26 @@
       "tag": "Etiquetas con severidades y iconos",
       "knob": "Dial circular con soporte de formularios",
       "loading": "Spinner, barra, overlay y puntos animados",
-      "breadcrumb": "Indicador de ruta jerárquica con enlaces"
+      "breadcrumb": "Indicador de ruta jerárquica con enlaces",
+      "autocomplete": "Texto libre con sugerencias que se cargan al escribir",
+      "segmented": "Elige una opción en una barra compacta",
+      "checkboxGroup": "Selección múltiple con columnas y ayudas",
+      "radioCards": "Selección única en forma de tarjetas",
+      "menu": "Desplegable de acciones con teclado",
+      "dateRangePicker": "Fecha de inicio y fin en un solo campo",
+      "avatar": "Fotos e iniciales de personas, solas o en grupo",
+      "badge": "Contadores y puntos sobre iconos y avatares",
+      "card": "Contenedor con cabecera, imagen, cuerpo y pie",
+      "alert": "Avisos, errores y confirmaciones fijos en la página",
+      "statCard": "Cifras con variación y minigráfico para dashboards",
+      "drawer": "Panel lateral para ver o editar sin salir de la lista",
+      "popover": "Panel flotante con contenido junto a un botón",
+      "accordion": "Secciones plegables, una o varias abiertas",
+      "tree": "Jerarquías con casillas, filtro y versión select",
+      "phoneInput": "Teléfono con país, guardado en E.164",
+      "otpInput": "Códigos de un solo uso en casillas",
+      "tagsInput": "Listas de textos cortos como chips",
+      "commandPalette": "Busca páginas y acciones con Ctrl+K"
     }
   },
   "textField": {
@@ -1093,5 +1157,280 @@
       "cancel": "Cancelar",
       "accept": "Aceptar"
     }
+  },
+  "autocompletePage": {
+    "desc": "Campo de texto libre con sugerencias que la app carga mientras el usuario escribe (por ejemplo, del servidor).",
+    "remote": "Sugerencias cargadas al buscar",
+    "city": "Ciudad",
+    "typeCity": "Escribe al menos 2 letras…",
+    "text": "Texto:",
+    "picked": "Elegida:",
+    "signalForms": "Con Signal Forms",
+    "signalHint": "Obligatorio · enlazado con [formField]"
+  },
+  "segmentedPage": {
+    "desc": "Elección única entre pocas opciones en una barra compacta, con soporte de teclado.",
+    "basic": "Básico",
+    "icons": "Con iconos, tamaños y ancho completo",
+    "signalForms": "Con Signal Forms",
+    "period": "Periodo",
+    "view": "Vista",
+    "value": "Valor:",
+    "lock": "Bloquear el campo",
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes",
+    "year": "Año",
+    "table": "Tabla",
+    "chart": "Gráfico",
+    "calendar": "Calendario"
+  },
+  "checkboxGroupPage": {
+    "desc": "Selección múltiple como grupo de casillas, en una o varias columnas.",
+    "basic": "Básico",
+    "columns": "En columnas y deshabilitado",
+    "signalForms": "Con Signal Forms",
+    "channels": "Canales de notificación",
+    "days": "Días laborables",
+    "disabled": "Deshabilitado",
+    "value": "Valor:",
+    "email": "Correo",
+    "emailHint": "Resumen semanal",
+    "push": "Push",
+    "atLeastOne": "Elige al menos un canal",
+    "signalHint": "Al menos uno · enlazado con [formField]",
+    "day": {
+      "mon": "Lun",
+      "tue": "Mar",
+      "wed": "Mié",
+      "thu": "Jue",
+      "fri": "Vie",
+      "sat": "Sáb",
+      "sun": "Dom"
+    }
+  },
+  "radioCardsPage": {
+    "desc": "Elección única mostrada como tarjetas con título y descripción.",
+    "basic": "Básico",
+    "scroll": "Con altura máxima",
+    "signalForms": "Con Signal Forms",
+    "plan": "Plan",
+    "shipping": "Envío",
+    "value": "Valor:",
+    "free": "Gratis",
+    "freeDesc": "Hasta 3 proyectos",
+    "pro": "Pro",
+    "proDesc": "Proyectos e informes ilimitados",
+    "team": "Equipo",
+    "teamDesc": "Espacio compartido y roles",
+    "enterprise": "Empresa",
+    "enterpriseDesc": "Contacta con ventas",
+    "standard": "Estándar",
+    "standardDesc": "De 3 a 5 días laborables · gratis",
+    "express": "Exprés",
+    "expressDesc": "Siguiente día laborable · 9,90 $",
+    "pickup": "Recoger en tienda",
+    "pickupDesc": "Listo en 2 horas · gratis",
+    "signalHint": "Obligatorio · enlazado con [formField]"
+  },
+  "menuPage": {
+    "desc": "Menú desplegable de acciones según el patrón ARIA de botón de menú: flechas, Inicio/Fin, Enter y Escape.",
+    "actions": "Acciones de fila",
+    "header": "Con cabecera",
+    "moreActions": "Más acciones",
+    "lastAction": "Última acción:",
+    "edit": "Editar",
+    "duplicate": "Duplicar",
+    "share": "Compartir",
+    "shareDesc": "Copiar un enlace público",
+    "export": "Exportar",
+    "delete": "Eliminar",
+    "profile": "Perfil",
+    "logout": "Cerrar sesión"
+  },
+  "dateRangePage": {
+    "desc": "Fecha de inicio y fin en un solo campo: dos meses lado a lado, vista previa al pasar el ratón y Aplicar.",
+    "basic": "Básico",
+    "limits": "Con límites y días marcados",
+    "signalForms": "Con Signal Forms",
+    "stay": "Estancia",
+    "next60": "Próximos 60 días",
+    "period": "Periodo",
+    "value": "Valor:",
+    "limitsHint": "Solo desde hoy hasta 60 días después; los días marcados se resaltan.",
+    "signalHint": "Obligatorio · enlazado con [formField]"
+  },
+  "avatarPage": {
+    "desc": "Imagen de una persona: foto, iniciales del nombre o un icono. Si la imagen falla, se muestran las iniciales.",
+    "basic": "Imagen, iniciales e icono",
+    "sizes": "Tamaños",
+    "group": "Grupo con \"+N\"",
+    "guest": "Invitado",
+    "team": "Equipo"
+  },
+  "badgePage": {
+    "desc": "Contador o punto en la esquina de un elemento. El lector de pantalla lee su etiqueta, no solo el número.",
+    "counter": "Sobre iconos y avatares",
+    "inline": "En línea y colores",
+    "unread": "mensajes sin leer",
+    "messages": "Mensajes",
+    "notifications": "Notificaciones",
+    "online": "En línea",
+    "inbox": "Bandeja"
+  },
+  "cardPage": {
+    "desc": "Contenedor con imagen, cabecera con acciones, cuerpo y pie opcionales. Las zonas vacías se ocultan.",
+    "basic": "Cabecera, acciones y pie",
+    "variants": "Variantes",
+    "media": "Imagen e interactiva",
+    "invoice": "Factura #204",
+    "due": "Vence en 5 días",
+    "body": "3 artículos · 1.280,00 €. Se avisó al cliente por correo.",
+    "view": "Ver",
+    "pay": "Pagar",
+    "short": "Contenido breve.",
+    "place": "Oficina de Lisboa",
+    "placeDesc": "Abierta de lunes a viernes, de 9:00 a 18:00."
+  },
+  "alertPage": {
+    "desc": "Mensaje fijo en la página. Errores y avisos se anuncian al momento (role=\"alert\"); el resto, sin interrumpir (role=\"status\").",
+    "severities": "Tipos",
+    "rich": "Título, acciones y cerrar",
+    "variants": "Variantes",
+    "info": "Se está generando tu informe.",
+    "success": "Los cambios se guardaron.",
+    "warning": "Tu tarjeta caduca el mes que viene.",
+    "error": "No pudimos guardar los cambios.",
+    "trialTitle": "Tu prueba termina pronto",
+    "trialText": "Mejora tu plan antes del día 30 para conservar tus datos.",
+    "upgrade": "Mejorar plan",
+    "show": "Volver a mostrar",
+    "outlined": "Variante con borde, con menos énfasis.",
+    "saved": "Guardado",
+    "accent": "Variante con barra lateral."
+  },
+  "statCardPage": {
+    "desc": "Cifra para dashboards con valor formateado, variación respecto al periodo anterior y minigráfico. Los números siguen la configuración (idioma, moneda).",
+    "dashboard": "Fila de un dashboard",
+    "revenue": "Ingresos",
+    "orders": "Pedidos",
+    "customers": "Clientes",
+    "response": "Respuesta media (h)",
+    "vsLastMonth": "vs mes anterior",
+    "lowerBetter": "menos es mejor",
+    "reload": "Simular carga"
+  },
+  "drawerPage": {
+    "desc": "Panel que entra desde un borde para ver o editar algo sin salir de la página. Se cierra con Escape, el fondo o la X, y el foco vuelve al botón.",
+    "edit": "Editar una fila de una lista",
+    "editBtn": "Editar",
+    "positions": "Posiciones y no modal",
+    "nonModal": "No modal",
+    "editTitle": "Editar cliente",
+    "name": "Nombre",
+    "email": "Correo",
+    "status": "Estado",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "simpleText": "Contenido del panel.",
+    "nonModalText": "La página de detrás sigue usable y Tab puede salir del panel."
+  },
+  "popoverPage": {
+    "desc": "Panel flotante anclado a un botón, para más contenido que un tooltip. Se coloca encima si no cabe y se cierra con Escape o con un clic fuera.",
+    "info": "Detalles",
+    "form": "Formulario pequeño",
+    "customer": "Cliente",
+    "customerSince": "Cliente desde 2021",
+    "share": "Compartir",
+    "email": "Correo",
+    "cancel": "Cancelar",
+    "send": "Enviar"
+  },
+  "accordionPage": {
+    "desc": "Secciones plegables con el patrón de acordeón de WAI-ARIA: las flechas mueven entre cabeceras.",
+    "faq": "Preguntas frecuentes",
+    "multiple": "Permitir varias abiertas",
+    "q1": "¿Cómo se me cobra?",
+    "a1": "Cada mes, el día en que te diste de alta. Puedes cambiar el medio de pago cuando quieras.",
+    "q2": "¿Cuándo llega mi pedido?",
+    "a2": "Entre 2 y 5 días laborables, según tu zona.",
+    "q3": "¿Puedo devolver un producto?",
+    "a3": "Sí, en un plazo de 30 días y en su embalaje original.",
+    "q4": "Próximamente (desactivado)",
+    "single": "Bloque plegable suelto",
+    "details": "Más detalles",
+    "detailsText": "Un elemento suelto funciona solo con [(open)]."
+  },
+  "treePage": {
+    "desc": "Jerarquías como un plan de cuentas o departamentos: expandir y plegar, casillas con estado parcial, filtro, carga perezosa y teclado completo. Tree select lo mete en un campo de formulario.",
+    "checkbox": "Casillas, filtro y carga perezosa",
+    "select": "Tree select",
+    "filter": "Filtrar cuentas...",
+    "accounts": "Plan de cuentas",
+    "department": "Departamento",
+    "areas": "Áreas"
+  },
+  "phonePage": {
+    "desc": "Teléfono con selector de país. El valor es E.164 (+34600111222), listo para guardar; los países salen en el idioma de la página.",
+    "basic": "Básico",
+    "signalForms": "Signal Forms y países limitados",
+    "mobile": "Móvil",
+    "work": "Teléfono del trabajo",
+    "required": "Escribe un teléfono",
+    "invalid": "El número no es válido"
+  },
+  "otpPage": {
+    "desc": "Códigos en casillas: al escribir avanza, Retroceso vuelve atrás y al pegar se rellenan todas. El móvil ofrece el código recibido por SMS.",
+    "basic": "Numérico con separador",
+    "alnum": "Alfanumérico y oculto",
+    "code": "Código de verificación",
+    "hint": "Prueba a pegar 123456",
+    "backup": "Código de respaldo"
+  },
+  "tagsPage": {
+    "desc": "Textos cortos como chips: Enter o coma añaden, Retroceso quita el último y al pegar una lista se añaden todos.",
+    "suggestions": "Con sugerencias",
+    "emails": "Correos con validación y límite",
+    "labels": "Etiquetas",
+    "hint": "Escribe \"b\" para ver sugerencias",
+    "recipients": "Destinatarios",
+    "emailPlaceholder": "nombre@ejemplo.com"
+  },
+  "commandPalettePage": {
+    "desc": "Lista con buscador de páginas y acciones. Este showcase tiene una en su estructura: cada página es un comando.",
+    "try": "Pruébala",
+    "hotkey": "Atajo:",
+    "open": "Abrir la paleta",
+    "register": "Comandos de una página",
+    "registerText": "Esta página registra \"Create demo record\" mientras está abierta. Búscalo en la paleta.",
+    "created": "Registros creados:"
+  },
+  "avatar": {
+    "more": "{{count}} más"
+  },
+  "statCard": {
+    "increase": "Aumento de {{value}}",
+    "decrease": "Descenso de {{value}}",
+    "noChange": "Sin cambios",
+    "trend": "Tendencia de {{first}} a {{last}}"
+  },
+  "treeSelect": {
+    "placeholder": "Selecciona...",
+    "search": "Buscar"
+  },
+  "phone": {
+    "country": "País",
+    "invalid": "Número de teléfono no válido"
+  },
+  "otp": {
+    "digit": "Carácter {{index}} de {{total}}"
+  },
+  "tags": {
+    "add": "Añade una etiqueta"
+  },
+  "commandPalette": {
+    "placeholder": "Escribe un comando o busca...",
+    "empty": "Sin resultados",
+    "label": "Paleta de comandos"
   }
 }

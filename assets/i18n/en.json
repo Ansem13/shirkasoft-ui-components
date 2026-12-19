@@ -4,7 +4,9 @@
     "search_placeholder": "Search...",
     "no_records": "No records found",
     "loading": "Loading...",
-    "more_options": "More options"
+    "more_options": "More options",
+    "close": "Close",
+    "remove": "Remove {{label}}"
   },
   "validation": {
     "required": "This field is required",
@@ -138,13 +140,52 @@
       "tag": "Tag",
       "knob": "Knob",
       "loading": "Loading",
-      "breadcrumb": "Breadcrumb"
+      "breadcrumb": "Breadcrumb",
+      "autocomplete": "Autocomplete",
+      "segmented": "Segmented",
+      "checkboxGroup": "Checkbox Group",
+      "radioCards": "Radio Cards",
+      "menu": "Menu",
+      "dateRangePicker": "Date Range Picker",
+      "avatar": "Avatar",
+      "badge": "Badge",
+      "card": "Card",
+      "alert": "Alert",
+      "statCard": "Stat Card",
+      "drawer": "Drawer",
+      "popover": "Popover",
+      "accordion": "Accordion",
+      "tree": "Tree",
+      "phoneInput": "Phone Input",
+      "otpInput": "OTP Input",
+      "tagsInput": "Tags Input",
+      "commandPalette": "Command Palette"
     },
     "themePicker": {
       "open": "Customize theme",
       "primary": "Primary",
       "surface": "Surface",
       "presets": "Presets"
+    },
+    "settings": "Settings",
+    "groups": {
+      "gettingStarted": "Getting started",
+      "forms": "Forms",
+      "buttons": "Buttons and actions",
+      "data": "Data display",
+      "layout": "Layout",
+      "overlays": "Overlays",
+      "feedback": "Feedback"
+    },
+    "search": "Search...",
+    "donate": {
+      "link": "Donate",
+      "title": "Support the project",
+      "text": "If the library saves you work, you can support its development with a USDT donation.",
+      "qr": "QR code of the donation address",
+      "copy": "Copy address",
+      "copied": "Address copied",
+      "warning": "Send only USDT on the Ethereum network (ERC-20). Another network or token may be lost."
     }
   },
   "shared": {
@@ -203,6 +244,10 @@
       "lightweight": {
         "title": "Lightweight & modular",
         "desc": "Angular signals and tree-shaking. Only import what you use; everything else stays out of the bundle."
+      },
+      "accessible": {
+        "title": "Accessible",
+        "desc": "Built for WCAG 2.2 AA: full keyboard support, managed focus in dialogs, ARIA and contrast checked with axe in light and dark mode."
       }
     },
     "componentsTitle": "Components",
@@ -231,7 +276,26 @@
       "tag": "Tags with severities and icons",
       "knob": "Circular dial with form support",
       "loading": "Spinner, bar, overlay and animated dots",
-      "breadcrumb": "Hierarchical route indicator with links"
+      "breadcrumb": "Hierarchical route indicator with links",
+      "autocomplete": "Free text with suggestions loaded as you type",
+      "segmented": "Pick one option from a compact bar",
+      "checkboxGroup": "Multiple choice with columns and hints",
+      "radioCards": "Single choice shown as cards",
+      "menu": "Dropdown of actions with keyboard support",
+      "dateRangePicker": "Start and end dates in one field",
+      "avatar": "Pictures and initials of people, alone or in groups",
+      "badge": "Counters and dots on icons and avatars",
+      "card": "Container with header, media, body and footer",
+      "alert": "Fixed notices, errors and confirmations in the page",
+      "statCard": "Figures with change and sparkline for dashboards",
+      "drawer": "Side panel to view or edit without leaving the list",
+      "popover": "Floating panel with rich content next to a button",
+      "accordion": "Collapsible sections, one or several open",
+      "tree": "Hierarchies with checkboxes, filter and a select version",
+      "phoneInput": "Phone number with country, stored in E.164",
+      "otpInput": "One-time codes in separate boxes",
+      "tagsInput": "Lists of short texts typed as chips",
+      "commandPalette": "Search pages and actions with Ctrl+K"
     }
   },
   "textField": {
@@ -1093,5 +1157,280 @@
       "cancel": "Cancel",
       "accept": "Accept"
     }
+  },
+  "autocompletePage": {
+    "desc": "Free text field with suggestions the app loads while the user types (e.g. from the server).",
+    "remote": "Suggestions loaded on search",
+    "city": "City",
+    "typeCity": "Type at least 2 letters…",
+    "text": "Text:",
+    "picked": "Picked:",
+    "signalForms": "With Signal Forms",
+    "signalHint": "Required · bound with [formField]"
+  },
+  "segmentedPage": {
+    "desc": "Single choice among a few options in a compact bar, with keyboard support.",
+    "basic": "Basic",
+    "icons": "With icons, sizes and full width",
+    "signalForms": "With Signal Forms",
+    "period": "Period",
+    "view": "View",
+    "value": "Value:",
+    "lock": "Lock the field",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "table": "Table",
+    "chart": "Chart",
+    "calendar": "Calendar"
+  },
+  "checkboxGroupPage": {
+    "desc": "Multiple choice as a group of checkboxes, in one or several columns.",
+    "basic": "Basic",
+    "columns": "In columns and disabled",
+    "signalForms": "With Signal Forms",
+    "channels": "Notification channels",
+    "days": "Working days",
+    "disabled": "Disabled",
+    "value": "Value:",
+    "email": "Email",
+    "emailHint": "Weekly summary",
+    "push": "Push",
+    "atLeastOne": "Choose at least one channel",
+    "signalHint": "At least one · bound with [formField]",
+    "day": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "radioCardsPage": {
+    "desc": "Single choice shown as cards with a title and a description.",
+    "basic": "Basic",
+    "scroll": "With maximum height",
+    "signalForms": "With Signal Forms",
+    "plan": "Plan",
+    "shipping": "Shipping",
+    "value": "Value:",
+    "free": "Free",
+    "freeDesc": "Up to 3 projects",
+    "pro": "Pro",
+    "proDesc": "Unlimited projects and reports",
+    "team": "Team",
+    "teamDesc": "Shared workspace and roles",
+    "enterprise": "Enterprise",
+    "enterpriseDesc": "Contact sales",
+    "standard": "Standard",
+    "standardDesc": "3 to 5 working days · free",
+    "express": "Express",
+    "expressDesc": "Next working day · $9.90",
+    "pickup": "Pick up in store",
+    "pickupDesc": "Ready in 2 hours · free",
+    "signalHint": "Required · bound with [formField]"
+  },
+  "menuPage": {
+    "desc": "Dropdown menu of actions following the ARIA menu button pattern: arrows, Home/End, Enter and Escape.",
+    "actions": "Row actions",
+    "header": "With header",
+    "moreActions": "More actions",
+    "lastAction": "Last action:",
+    "edit": "Edit",
+    "duplicate": "Duplicate",
+    "share": "Share",
+    "shareDesc": "Copy a public link",
+    "export": "Export",
+    "delete": "Delete",
+    "profile": "Profile",
+    "logout": "Log out"
+  },
+  "dateRangePage": {
+    "desc": "Start and end dates in one field: two months side by side, preview on hover and Apply.",
+    "basic": "Basic",
+    "limits": "With limits and marked days",
+    "signalForms": "With Signal Forms",
+    "stay": "Stay",
+    "next60": "Next 60 days",
+    "period": "Period",
+    "value": "Value:",
+    "limitsHint": "Only from today to 60 days ahead; marked days are highlighted.",
+    "signalHint": "Required · bound with [formField]"
+  },
+  "avatarPage": {
+    "desc": "Picture of a person: image, initials from the name or an icon. A broken image falls back to the initials.",
+    "basic": "Image, initials and icon",
+    "sizes": "Sizes",
+    "group": "Group with \"+N\"",
+    "guest": "Guest",
+    "team": "Team"
+  },
+  "badgePage": {
+    "desc": "Counter or dot on the corner of an element. Screen readers hear its label, not the number alone.",
+    "counter": "On icons and avatars",
+    "inline": "Inline and colors",
+    "unread": "unread messages",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "online": "Online",
+    "inbox": "Inbox"
+  },
+  "cardPage": {
+    "desc": "Container with optional media, header with actions, body and footer. Empty slots are hidden.",
+    "basic": "Header, actions and footer",
+    "variants": "Variants",
+    "media": "Media and interactive",
+    "invoice": "Invoice #204",
+    "due": "Due in 5 days",
+    "body": "3 items · $1,280.00. The customer was notified by email.",
+    "view": "View",
+    "pay": "Pay",
+    "short": "Short content.",
+    "place": "Lisbon office",
+    "placeDesc": "Open Monday to Friday, 9:00 to 18:00."
+  },
+  "alertPage": {
+    "desc": "Fixed message in the page. Errors and warnings are announced at once (role=\"alert\"), the rest politely (role=\"status\").",
+    "severities": "Severities",
+    "rich": "Title, actions and close",
+    "variants": "Variants",
+    "info": "Your report is being generated.",
+    "success": "The changes were saved.",
+    "warning": "Your card expires next month.",
+    "error": "We could not save the changes.",
+    "trialTitle": "Your trial ends soon",
+    "trialText": "Upgrade before the 30th to keep your data.",
+    "upgrade": "Upgrade",
+    "show": "Show it again",
+    "outlined": "Outlined variant, for less emphasis.",
+    "saved": "Saved",
+    "accent": "Accent variant with a side bar."
+  },
+  "statCardPage": {
+    "desc": "Figure for dashboards with formatted value, change against the previous period and a sparkline. Numbers follow the number settings (locale, currency).",
+    "dashboard": "Dashboard row",
+    "revenue": "Revenue",
+    "orders": "Orders",
+    "customers": "Customers",
+    "response": "Avg. response (h)",
+    "vsLastMonth": "vs last month",
+    "lowerBetter": "lower is better",
+    "reload": "Simulate loading"
+  },
+  "drawerPage": {
+    "desc": "Panel that slides from an edge to view or edit something without leaving the page. Escape, the backdrop or the close button close it, and the focus returns to the button.",
+    "edit": "Edit a row of a list",
+    "editBtn": "Edit",
+    "positions": "Positions and non-modal",
+    "nonModal": "Non-modal",
+    "editTitle": "Edit customer",
+    "name": "Name",
+    "email": "Email",
+    "status": "Status",
+    "cancel": "Cancel",
+    "save": "Save",
+    "simpleText": "Content of the drawer.",
+    "nonModalText": "The page behind stays usable and Tab can leave the panel."
+  },
+  "popoverPage": {
+    "desc": "Floating panel anchored to a trigger, for richer content than a tooltip. It flips above when there is no room and closes with Escape or a click outside.",
+    "info": "Details",
+    "form": "Small form",
+    "customer": "Customer",
+    "customerSince": "Customer since 2021",
+    "share": "Share",
+    "email": "Email",
+    "cancel": "Cancel",
+    "send": "Send"
+  },
+  "accordionPage": {
+    "desc": "Collapsible sections with the WAI-ARIA accordion pattern: Arrow keys move between headers.",
+    "faq": "Frequently asked questions",
+    "multiple": "Allow several open",
+    "q1": "How am I billed?",
+    "a1": "Monthly, on the day you signed up. You can change the payment method at any time.",
+    "q2": "When will my order arrive?",
+    "a2": "Between 2 and 5 working days, depending on your region.",
+    "q3": "Can I return a product?",
+    "a3": "Yes, within 30 days, in its original packaging.",
+    "q4": "Coming soon (disabled)",
+    "single": "Single collapsible block",
+    "details": "More details",
+    "detailsText": "A single item works on its own with [(open)]."
+  },
+  "treePage": {
+    "desc": "Hierarchies such as a chart of accounts or departments: expand and collapse, checkboxes with partial state, filter, lazy loading and full keyboard support. Tree select puts it inside a form field.",
+    "checkbox": "Checkboxes, filter and lazy loading",
+    "select": "Tree select",
+    "filter": "Filter accounts...",
+    "accounts": "Chart of accounts",
+    "department": "Department",
+    "areas": "Areas"
+  },
+  "phonePage": {
+    "desc": "Phone number with a country selector. The value is E.164 (+34600111222), ready to store; country names follow the page language.",
+    "basic": "Basic",
+    "signalForms": "Signal Forms and limited countries",
+    "mobile": "Mobile",
+    "work": "Work phone",
+    "required": "Enter a phone number",
+    "invalid": "The number is not valid"
+  },
+  "otpPage": {
+    "desc": "Codes in separate boxes: typing moves forward, Backspace goes back and pasting fills them all. Phones offer the code received by SMS.",
+    "basic": "Numeric with separator",
+    "alnum": "Alphanumeric and masked",
+    "code": "Verification code",
+    "hint": "Try pasting 123456",
+    "backup": "Backup code"
+  },
+  "tagsPage": {
+    "desc": "Short texts typed as chips: Enter or comma add, Backspace removes the last, pasting a list adds them all.",
+    "suggestions": "With suggestions",
+    "emails": "Emails with validation and limit",
+    "labels": "Labels",
+    "hint": "Type \"b\" to see suggestions",
+    "recipients": "Recipients",
+    "emailPlaceholder": "name@example.com"
+  },
+  "commandPalettePage": {
+    "desc": "Searchable list of pages and actions. This showcase has one in its shell: every page is a command.",
+    "try": "Try it",
+    "hotkey": "Shortcut:",
+    "open": "Open the palette",
+    "register": "Commands of a page",
+    "registerText": "This page registers \"Create demo record\" while it is open. Search for it in the palette.",
+    "created": "Records created:"
+  },
+  "avatar": {
+    "more": "{{count}} more"
+  },
+  "statCard": {
+    "increase": "Increase of {{value}}",
+    "decrease": "Decrease of {{value}}",
+    "noChange": "No change",
+    "trend": "Trend from {{first}} to {{last}}"
+  },
+  "treeSelect": {
+    "placeholder": "Select...",
+    "search": "Search"
+  },
+  "phone": {
+    "country": "Country",
+    "invalid": "Invalid phone number"
+  },
+  "otp": {
+    "digit": "Character {{index}} of {{total}}"
+  },
+  "tags": {
+    "add": "Add a tag"
+  },
+  "commandPalette": {
+    "placeholder": "Type a command or search...",
+    "empty": "No results",
+    "label": "Command palette"
   }
 }
