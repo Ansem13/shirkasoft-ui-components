@@ -122,9 +122,44 @@ export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
         width: 1.125rem;
         height: 1.125rem;
       }
-      .shk-toast-message {
+      .shk-toast-body {
         flex: 1;
         min-width: 0;
+      }
+      .shk-toast-progress {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .shk-toast-progress-track {
+        flex: 1;
+        height: 0.375rem;
+        border-radius: 9999px;
+        overflow: hidden;
+        background-color: color-mix(in srgb, var(--shk-toast-accent) 16%, transparent);
+      }
+      .shk-toast-progress-bar {
+        height: 100%;
+        border-radius: inherit;
+        background-color: var(--shk-toast-accent);
+        transition: width 0.2s ease;
+      }
+      .shk-toast-progress-value {
+        flex-shrink: 0;
+        min-width: 2.5rem;
+        text-align: right;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--shk-surface-500);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .shk-toast-progress-bar {
+          transition: none;
+        }
+      }
+      .shk-toast-message {
         font-size: 0.875rem;
         line-height: 1.25rem;
         font-weight: 500;
@@ -139,7 +174,7 @@ export type NotificationPosition = 'center-top' | 'right-top' | 'left-top';
         height: 1.75rem;
         border-radius: 0.375rem;
         background: transparent;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
         transition:
           background-color 0.15s ease,
           color 0.15s ease;

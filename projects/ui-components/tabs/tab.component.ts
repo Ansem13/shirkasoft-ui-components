@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { TabsService } from './tabs.service';
 
 /**
@@ -19,7 +19,10 @@ import { TabsService } from './tabs.service';
       [class.shk-tab-active]="active()"
       [class.shk-tab-disabled]="disabled()"
       role="tab"
+      [id]="tabsSvc.tabId(value())"
       [attr.aria-selected]="active()"
+      [attr.aria-controls]="active() ? tabsSvc.panelId(value()) : null"
+      [attr.tabindex]="focusable() ? 0 : -1"
       [disabled]="disabled()"
       (click)="select()"
     >
@@ -51,7 +54,7 @@ import { TabsService } from './tabs.service';
         color: var(--shk-surface-800);
       }
       .shk-tab-active {
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         border-bottom-color: var(--shk-primary-600);
         font-weight: 600;
       }
@@ -79,6 +82,13 @@ export class TabComponent {
   protected tabsSvc = inject(TabsService);
   /** Whether this tab is the active one. */
   protected active = computed(() => this.tabsSvc.active() === this.value());
+  /** Only one tab is in the Tab order; arrows move between the others. */
+  protected focusable = computed(() => this.tabsSvc.focusableValue() === this.value());
+
+  constructor() {
+    const unregister = this.tabsSvc.register({ value: this.value, disabled: this.disabled });
+    inject(DestroyRef).onDestroy(unregister);
+  }
 
   /** Activates this tab through the shared service. */
   select(): void {

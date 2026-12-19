@@ -19,10 +19,9 @@ import {
   LucideX,
 } from 'shirkasoft-ui-components/icons';
 import { Subscription } from 'rxjs';
-import { TranslocoService } from '@jsverse/transloco';
 import { ModalService, ModalConfig } from './modal.service';
 import { NotificationService } from 'shirkasoft-ui-components/notification';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { ShkFocusTrapDirective, getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
 
 /**
@@ -62,6 +61,9 @@ interface SignalFieldStateLike {
 /** A form the modal knows how to validate. */
 type ModalForm = FormControlLike | SignalFieldStateLike;
 
+/** Counter for unique title ids across modal layers. */
+let nextModalLayerId = 0;
+
 /**
  * One modal of the stack: renders its dynamically loaded component, tracks
  * its form validity and submit outputs, and closes its own entry of the
@@ -69,12 +71,11 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
  */
 @Component({
   selector: 'shk-modal-layer',
-  imports: [CommonModule, ShkIconDirective],
+  imports: [CommonModule, ShkIconDirective, ShkFocusTrapDirective],
   templateUrl: './modal-layer.component.html',
   styles: [
     `
-      /* Own enter animation (the animate-in/zoom-in utilities used before
-         need a Tailwind plugin that isn't part of the library). */
+      /* Own enter animation, in plain CSS. */
       .shk-dialog-backdrop {
         position: fixed;
         inset: 0;
@@ -104,6 +105,10 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
       .shk-dialog-backdrop.shk-dialog-backdrop-nested {
         background-color: rgba(0, 0, 0, 0.2);
         backdrop-filter: none;
+      }
+      /* Focused by the focus trap only when it has nothing focusable yet. */
+      .shk-dialog-panel:focus {
+        outline: none;
       }
       .shk-dialog-panel {
         display: flex;
@@ -136,6 +141,7 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
         padding: 1rem 1.5rem 0.5rem;
       }
       .shk-modal-title {
+        margin: 0;
         font-size: 1.125rem;
         line-height: 1.75rem;
         font-weight: 600;
@@ -255,15 +261,16 @@ type ModalForm = FormControlLike | SignalFieldStateLike;
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'onEscape($event)' },
+  host: { '(window:keydown.escape)': 'onEscape($event)' },
 })
 export class ModalLayerComponent {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideX);
+  /** id of the title, so the dialog is announced with it. */
+  protected readonly titleId = `shk-modal-title-${++nextModalLayerId}`;
 
   private notificationSrv = inject(NotificationService);
   private destroyRef = inject(DestroyRef);
   private modalSrv = inject(ModalService);
-  private transloco = inject(TranslocoService);
   private labels = inject(ShkLabels);
   private cdr = inject(ChangeDetectorRef);
 
@@ -310,6 +317,10 @@ export class ModalLayerComponent {
   cancelLabel = computed(
     () => this.currentConfig()?.cancelLabel || this.labels.get('ui.modal.cancel', 'Cancel'),
   );
+  /** Accessible names of the header buttons. */
+  protected readonly closeLabel = computed(() => this.labels.get('ui.modal.close', 'Close'));
+  /** Fixed name: the expanded state is told by `aria-pressed`, not by the label. */
+  protected readonly expandLabel = computed(() => this.labels.get('ui.modal.expand', 'Full screen'));
   /** Resolved accept button label (config → `modal.accept` → English). */
   acceptLabel = computed(
     () => this.currentConfig()?.acceptLabel || this.labels.get('ui.modal.accept', 'Accept'),
@@ -409,6 +420,10 @@ export class ModalLayerComponent {
    * Escape closes the top-most modal only, like the backdrop click and the
    * cancel button. While the accept action runs it does nothing, so a save
    * in flight is not dropped half way.
+   *
+   * It listens on `window`, which gets the event after `document`: a select,
+   * date picker or table filter open inside the modal closes itself first and
+   * calls `preventDefault()`, and then the modal stays open.
    */
   onEscape(event: Event) {
     if (!this.top() || !this.visible() || this.isProcessing() || event.defaultPrevented) return;
@@ -466,7 +481,7 @@ export class ModalLayerComponent {
         : this.hasRealErrors(form);
       if (invalid) {
         this.notificationSrv.addNotification(
-          this.transloco.translate('modal.formInvalid'),
+          this.labels.t('modal.formInvalid'),
           'warning',
         );
         return;

@@ -36,7 +36,7 @@ export interface ShkPickerColor {
 }
 
 /**
- * Default primary colors (Tailwind 600 shades). Red and rose are left out on
+ * Default primary colors (the 600 shade of each palette). Red and rose are left out on
  * purpose: red is reserved for danger states.
  */
 export const DEFAULT_PRIMARY_COLORS: readonly ShkPickerColor[] = [
@@ -87,7 +87,7 @@ let pickerCounter = 0;
     class: 'shk-theme-picker',
     '[class.is-inline]': 'inline()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
-    '(document:keydown.escape)': 'onEscape()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
   template: `
     @if (available) {
@@ -193,7 +193,7 @@ let pickerCounter = 0;
       .shk-tp-trigger {
         display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
         border: 0; border-radius: 9999px; cursor: pointer; color: #fff;
-        background-color: var(--shk-primary-600); transition: filter 0.15s ease;
+        background-color: var(--shk-primary-solid, var(--shk-primary-700)); transition: filter 0.15s ease;
       }
       .shk-tp-trigger:hover { filter: brightness(1.1); }
       .shk-tp-trigger:focus-visible { outline: 2px solid var(--shk-primary-600); outline-offset: 2px; }
@@ -362,8 +362,9 @@ export class ThemePickerComponent {
     }
   }
 
-  protected onEscape(): void {
-    if (!this.open()) return;
+  protected onEscape(event: Event): void {
+    if (!this.open() || event.defaultPrevented) return;
+    event.preventDefault();
     this.open.set(false);
     this.trigger()?.nativeElement.focus();
   }

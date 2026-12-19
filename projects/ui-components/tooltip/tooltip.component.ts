@@ -6,10 +6,18 @@ import {
   inject,
   HostListener,
   OnDestroy,
+  afterRenderEffect,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
 const TOOLTIP_Z_INDEX = '2147483647';
+
+/** Counter for unique description ids across tooltips. */
+let nextTooltipId = 0;
+
+/** Elements of the projected content that can carry the description. */
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable]';
 
 /**
  * Shirkasoft UI Components.
@@ -29,6 +37,18 @@ const TOOLTIP_Z_INDEX = '2147483647';
     `
       .shk-tooltip-trigger {
         display: inline-flex;
+      }
+      /* Text read by screen readers through aria-describedby; not visible. */
+      .shk-tooltip-description {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
       .shk-tooltip-dynamic {
         position: fixed;
@@ -54,6 +74,9 @@ const TOOLTIP_Z_INDEX = '2147483647';
     <div class="shk-tooltip-trigger">
       <ng-content></ng-content>
     </div>
+    @if (text()) {
+      <span class="shk-tooltip-description" [id]="descriptionId">{{ text() }}</span>
+    }
   `,
 })
 export class TooltipComponent implements OnDestroy {
@@ -73,6 +96,28 @@ export class TooltipComponent implements OnDestroy {
   private tooltipEl: HTMLElement | null = null;
   /** Unsubscribe callbacks for the scroll/resize listeners. */
   private cleanup: (() => void) | null = null;
+
+  /** id of the hidden description the trigger points to. */
+  protected readonly descriptionId = `shk-tooltip-desc-${++nextTooltipId}`;
+  /** Element that currently carries `aria-describedby`. */
+  private described: HTMLElement | null = null;
+
+  constructor() {
+    // The bubble lives in <body> and only while hovered, so screen readers
+    // get the text from a hidden description linked to the trigger.
+    afterRenderEffect(() => this.linkDescription(!!this.text()));
+  }
+
+  /**
+   * Escape hides a visible tooltip (WCAG 1.4.13) without closing a modal
+   * around it. Listened only while the tooltip is shown, so a table with
+   * many tooltips does not add one document listener per cell.
+   */
+  private readonly onEscape = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || !this.tooltipEl || event.defaultPrevented) return;
+    event.preventDefault();
+    this.hide();
+  };
 
   /** Shows the tooltip over the host trigger on mouseenter. */
   @HostListener('mouseenter')
@@ -114,6 +159,9 @@ export class TooltipComponent implements OnDestroy {
 
     const el = this.document.createElement('span');
     el.className = 'shk-tooltip-dynamic';
+    // Visual copy only: the trigger is already described by the hidden text.
+    el.setAttribute('role', 'tooltip');
+    el.setAttribute('aria-hidden', 'true');
     el.textContent = this.text();
     Object.assign(el.style, {
       position: 'fixed',
@@ -155,9 +203,11 @@ export class TooltipComponent implements OnDestroy {
     const onScrollOrResize = () => place();
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
+    this.document.addEventListener('keydown', this.onEscape);
     this.cleanup = () => {
       window.removeEventListener('scroll', onScrollOrResize, true);
       window.removeEventListener('resize', onScrollOrResize);
+      this.document.removeEventListener('keydown', this.onEscape);
     };
   }
 
@@ -200,6 +250,9 @@ export class TooltipComponent implements OnDestroy {
   /** Fades the tooltip out and removes it from the DOM. */
   private hide(): void {
     if (!this.tooltipEl) return;
+    // Scroll/resize/Escape listeners only matter while it is visible.
+    this.cleanup?.();
+    this.cleanup = null;
     const el = this.tooltipEl;
     el.style.opacity = '0';
     this.tooltipEl = null;
@@ -216,8 +269,35 @@ export class TooltipComponent implements OnDestroy {
     this.tooltipEl = null;
   }
 
+  /**
+   * Points the first focusable element of the content (or the first element)
+   * at the hidden description. Skipped when its accessible name is already the
+   * same text, so it is not read twice.
+   */
+  private linkDescription(hasText: boolean): void {
+    const trigger = this.host.nativeElement.querySelector('.shk-tooltip-trigger') as HTMLElement | null;
+    const target =
+      trigger?.querySelector<HTMLElement>(FOCUSABLE) ??
+      (trigger?.firstElementChild as HTMLElement | null) ??
+      null;
+    if (this.described && this.described !== target) this.setDescribed(this.described, false);
+    this.described = target;
+    if (!target) return;
+    const name = (target.getAttribute('aria-label') ?? target.textContent ?? '').trim();
+    this.setDescribed(target, hasText && name !== this.text().trim());
+  }
+
+  private setDescribed(el: HTMLElement, on: boolean): void {
+    const ids = (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+    const rest = ids.filter((id) => id !== this.descriptionId);
+    const next = on ? [...rest, this.descriptionId] : rest;
+    if (next.length) el.setAttribute('aria-describedby', next.join(' '));
+    else el.removeAttribute('aria-describedby');
+  }
+
   /** Cleans up the tooltip on component destroy. */
   ngOnDestroy(): void {
+    if (this.described) this.setDescribed(this.described, false);
     this.removeTooltip();
   }
 }

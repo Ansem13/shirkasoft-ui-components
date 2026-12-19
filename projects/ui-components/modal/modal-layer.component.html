@@ -7,18 +7,24 @@
   >
     <div
       class="shk-dialog-panel"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      shkFocusTrap
       [class.shk-dialog-panel-expanded]="isExpanded()"
       [style.max-width]="isExpanded() ? undefined : computedModalWidth()"
       (click)="$event.stopPropagation()"
     >
       <div class="shk-modal-header">
-        <span class="shk-modal-title">{{ title() }}</span>
+        <h2 class="shk-modal-title" [id]="titleId">{{ title() }}</h2>
         <div class="shk-modal-header-actions">
           @if (showExpandButton()) {
             <button
               type="button"
               (click)="toggleExpand()"
               class="shk-modal-icon-btn"
+              [attr.aria-label]="expandLabel()"
+              [attr.aria-pressed]="isExpanded()"
             >
               @if (isExpanded()) {
                 <svg [shkIcon]="getIcon('minimize-2')" class="shk-modal-icon"></svg>
@@ -31,13 +37,14 @@
             type="button"
             (click)="closeModal()"
             class="shk-modal-icon-btn"
+            [attr.aria-label]="closeLabel()"
           >
             <svg [shkIcon]="getIcon('x')" class="shk-modal-icon"></svg>
           </button>
         </div>
       </div>
 
-      <div class="shk-modal-body">
+      <div class="shk-modal-body" data-shk-dialog-content>
         <ng-container #dynamicContent></ng-container>
       </div>
 

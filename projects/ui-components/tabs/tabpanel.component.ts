@@ -1,4 +1,16 @@
-import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  ChangeDetectionStrategy,
+  ElementRef,
+  afterEveryRender,
+} from '@angular/core';
+
+/** Elements that already give the panel a Tab stop. */
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable]';
 import { TabsService } from './tabs.service';
 
 /**
@@ -13,7 +25,12 @@ import { TabsService } from './tabs.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (active()) {
-      <div class="shk-tabpanel" role="tabpanel">
+      <div
+        class="shk-tabpanel"
+        role="tabpanel"
+        [id]="tabsSvc.panelId(value())"
+        [attr.aria-labelledby]="tabsSvc.tabId(value())"
+      >
         <ng-content></ng-content>
       </div>
     }
@@ -41,4 +58,19 @@ export class TabPanelComponent {
   protected tabsSvc = inject(TabsService);
   /** Whether this panel is the active one. */
   protected active = computed(() => this.tabsSvc.active() === this.value());
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    // WAI-ARIA tabs: the panel is a Tab stop only when nothing inside is
+    // focusable, so keyboard users can still reach its text.
+    afterEveryRender({
+      write: () => {
+        const panel = host.nativeElement.querySelector<HTMLElement>('.shk-tabpanel');
+        if (!panel) return;
+        const needsStop = !panel.querySelector(FOCUSABLE);
+        if (needsStop) panel.setAttribute('tabindex', '0');
+        else panel.removeAttribute('tabindex');
+      },
+    });
+  }
 }

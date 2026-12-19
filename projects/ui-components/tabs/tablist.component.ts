@@ -17,6 +17,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
       [class]="styleClass()"
       role="tablist"
       aria-orientation="horizontal"
+      (keydown)="onKeydown($event)"
     >
       <ng-content></ng-content>
     </div>
@@ -49,6 +50,42 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
   ],
 })
 export class TablistComponent {
+  /**
+   * Arrow keys move between the tabs (wrapping around), Home/End go to the
+   * first/last one; disabled tabs are skipped. The tab that gets the focus is
+   * also activated, like a click.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const list = event.currentTarget as HTMLElement;
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]')).filter(
+      (tab) => !tab.disabled && tab.closest('[role="tablist"]') === list,
+    );
+    const current = tabs.indexOf(event.target as HTMLButtonElement);
+    if (current < 0 || tabs.length === 0) return;
+
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (current + 1) % tabs.length;
+        break;
+      case 'ArrowLeft':
+        next = (current - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  }
+
   /** Allows the header to scroll horizontally when it overflows. */
   scrollable = input<boolean>(false);
   /** Extra CSS classes. */

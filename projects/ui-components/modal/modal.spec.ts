@@ -37,6 +37,13 @@ class ContentComponent {
   }
 }
 
+/** Content with a field, to check where the focus goes. */
+@Component({
+  selector: 'test-modal-form',
+  template: `<input class="field" aria-label="Field" />`,
+})
+class FieldContentComponent {}
+
 async function flush(fixture: ComponentFixture<unknown>): Promise<void> {
   // The layer creates its content in a setTimeout and closes after 100 ms.
   await new Promise((resolve) => setTimeout(resolve, 150));
@@ -126,13 +133,71 @@ describe('ModalComponent stack', () => {
     service.open({ title: 'Child', component: ContentComponent });
     await flush(fixture);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await flush(fixture);
     expect(service.modalStack().map((c) => c.title)).toEqual(['Parent']);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await flush(fixture);
     expect(service.modalStack()).toEqual([]);
+  });
+
+  it('Escape handled inside the modal (open select, date picker…) keeps it open', async () => {
+    service.open({ title: 'Parent', component: ContentComponent });
+    await flush(fixture);
+
+    // A component inside the modal closes its own popup on `document` and
+    // marks the event as handled; the modal listens later, on `window`.
+    const inner = (e: Event) => e.preventDefault();
+    document.addEventListener('keydown', inner);
+    try {
+      layers()[0]
+        .querySelector('.content')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await flush(fixture);
+    } finally {
+      document.removeEventListener('keydown', inner);
+    }
+    expect(service.modalStack().map((c) => c.title)).toEqual(['Parent']);
+  });
+
+  it('is announced as a dialog named by its title', async () => {
+    service.open({ title: 'Edit user', component: ContentComponent });
+    await flush(fixture);
+
+    const dialog = layers()[0].querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    const title = document.getElementById(dialog.getAttribute('aria-labelledby')!);
+    expect(title?.textContent?.trim()).toBe('Edit user');
+  });
+
+  it('moves the focus into the content, keeps Tab inside and gives it back on close', async () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    try {
+      service.open({ title: 'Form', component: FieldContentComponent });
+      await flush(fixture);
+
+      const dialog = layers()[0].querySelector<HTMLElement>('[role="dialog"]')!;
+      const field = dialog.querySelector<HTMLInputElement>('input.field')!;
+      expect(document.activeElement).toBe(field);
+
+      // Tab from the last button (Accept) wraps to the first focusable one.
+      const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button'));
+      const last = buttons[buttons.length - 1];
+      last.focus();
+      last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement).not.toBe(last);
+
+      service.close();
+      await flush(fixture);
+      await Promise.resolve();
+      expect(document.activeElement).toBe(opener);
+    } finally {
+      opener.remove();
+    }
   });
 
   it('closeModal closes a given modal even when it is not on top', async () => {

@@ -1,8 +1,11 @@
 import { Component, ChangeDetectionStrategy, computed, inject, input, output, signal, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ShkIconDirective, LucideTriangleAlert } from 'shirkasoft-ui-components/icons';
-import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
+import { ShkFocusTrapDirective, getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
+
+/** Counter for unique title/message ids across confirm dialogs. */
+let nextConfirmId = 0;
 
 /**
  * Shirkasoft UI Components.
@@ -16,12 +19,11 @@ import { ShkLabels } from 'shirkasoft-ui-components/config';
  */
 @Component({
   selector: 'shk-confirm-dialog',
-  imports: [CommonModule, ShkIconDirective],
+  imports: [CommonModule, ShkIconDirective, ShkFocusTrapDirective],
   templateUrl: './confirm-dialog.component.html',
   styles: [
     `
-      /* Own enter animation (the animate-in/zoom-in utilities used before
-         need a Tailwind plugin that isn't part of the library). */
+      /* Own enter animation, in plain CSS. */
       .shk-dialog-backdrop {
         position: fixed;
         inset: 0;
@@ -33,6 +35,10 @@ import { ShkLabels } from 'shirkasoft-ui-components/config';
         background-color: rgb(0 0 0 / 0.4);
         backdrop-filter: blur(4px);
         animation: shk-dialog-fade 0.15s ease-out;
+      }
+      /* Focused by the focus trap only when it has nothing focusable yet. */
+      .shk-dialog-panel:focus {
+        outline: none;
       }
       .shk-dialog-panel {
         width: 100%;
@@ -198,6 +204,10 @@ export class ConfirmDialogComponent implements OnDestroy {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideTriangleAlert);
 
   private readonly labels = inject(ShkLabels);
+  /** ids of the title and message, so the dialog is announced with them. */
+  private readonly uid = ++nextConfirmId;
+  protected readonly titleId = `shk-confirm-title-${this.uid}`;
+  protected readonly messageId = `shk-confirm-message-${this.uid}`;
 
   /** Title shown in the dialog header. Defaults to the translated label. */
   title = input<string | undefined>(undefined);

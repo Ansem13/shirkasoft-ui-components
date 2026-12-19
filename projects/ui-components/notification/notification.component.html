@@ -8,8 +8,26 @@
       <div class="shk-toast-icon">
         <svg [shkIcon]="getIcon(getNotificationIcon(notification.type))"></svg>
       </div>
-      <div class="shk-toast-message">
-        {{ notification.message }}
+      <div class="shk-toast-body">
+        <div class="shk-toast-message">
+          {{ notification.message }}
+        </div>
+        @if (notification.showProgress) {
+          @let percent = roundProgress(notification.progress);
+          <div class="shk-toast-progress">
+            <div
+              class="shk-toast-progress-track"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="percent"
+              [attr.aria-label]="notification.message"
+            >
+              <div class="shk-toast-progress-bar" [style.width.%]="percent"></div>
+            </div>
+            <span class="shk-toast-progress-value" aria-hidden="true">{{ percent }}%</span>
+          </div>
+        }
       </div>
       <button
         type="button"

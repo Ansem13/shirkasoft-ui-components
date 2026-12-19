@@ -5,11 +5,17 @@
   >
     <div
       class="shk-dialog-panel"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="messageId"
+      shkFocusTrap
       (click)="$event.stopPropagation()"
     >
       <div class="shk-confirm-body">
         <div class="shk-confirm-head">
           <div
+            aria-hidden="true"
             class="shk-confirm-icon"
             [class.shk-confirm-icon-danger]="type() === 'danger'"
             [class.shk-confirm-icon-info]="type() === 'info'"
@@ -22,8 +28,8 @@
             }
           </div>
           <div>
-            <h3 class="shk-confirm-title">{{ titleText() }}</h3>
-            <p class="shk-confirm-message">{{ messageText() }}</p>
+            <h3 class="shk-confirm-title" [id]="titleId">{{ titleText() }}</h3>
+            <p class="shk-confirm-message" [id]="messageId">{{ messageText() }}</p>
           </div>
         </div>
         <div class="shk-confirm-actions">
