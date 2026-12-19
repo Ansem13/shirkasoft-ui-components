@@ -127,7 +127,7 @@ let nextId = 0;
         padding: 0.75rem;
         border: 1px solid var(--shk-surface-200);
         border-radius: 0.5rem;
-        background-color: var(--shk-surface-0, #ffffff);
+        background-color: #ffffff;
         color: inherit;
         font: inherit;
         text-align: left;
@@ -151,6 +151,15 @@ let nextId = 0;
       .shk-radio-card-active {
         border-color: var(--shk-primary-500);
         background-color: color-mix(in srgb, var(--shk-primary-500) 8%, transparent);
+      }
+      :host-context(.dark) .shk-radio-card {
+        background-color: var(--shk-surface-50);
+      }
+      :host-context(.dark) .shk-radio-card-active {
+        background-color: color-mix(in srgb, var(--shk-primary-500) 14%, var(--shk-surface-50));
+      }
+      :host-context(.dark) .shk-radio-card-active .shk-radio-card-dot {
+        border-color: var(--shk-primary-400);
       }
       .shk-radio-card-dot {
         flex-shrink: 0;
@@ -179,7 +188,7 @@ let nextId = 0;
       }
       .shk-radio-card-description {
         font-size: 0.75rem;
-        color: var(--shk-surface-500);
+        color: var(--shk-surface-600);
         overflow-wrap: anywhere;
       }
       .shk-radio-cards-error {

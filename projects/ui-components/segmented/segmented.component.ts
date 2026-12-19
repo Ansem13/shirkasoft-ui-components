@@ -157,9 +157,12 @@ let nextId = 0;
         font-weight: 600;
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
       }
+      /* Dark: the surface scale is inverted (700 is light), so the raised
+         pill uses 200 over the 100 track. */
       :host-context(.dark) .shk-segmented-active {
-        background-color: var(--shk-surface-700);
+        background-color: var(--shk-surface-200);
         color: var(--shk-primary-300);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       }
       .shk-segmented-icon {
         width: 1rem;

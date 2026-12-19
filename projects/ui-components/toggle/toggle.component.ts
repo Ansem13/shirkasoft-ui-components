@@ -115,7 +115,7 @@ import { CommonModule } from '@angular/common';
         background-color: var(--shk-primary-600);
       }
       :host-context(.dark) .shk-toggle-control[aria-checked='false'] .shk-toggle-track {
-        background-color: var(--shk-surface-600);
+        background-color: var(--shk-surface-300);
       }
       .shk-toggle-thumb {
         position: absolute;
@@ -164,9 +164,6 @@ import { CommonModule } from '@angular/common';
         font-size: 0.875rem;
         line-height: 1.25rem;
         color: var(--shk-surface-700);
-      }
-      :host-context(.dark) .shk-toggle-label-text {
-        color: var(--shk-surface-300);
       }
       .shk-toggle-required {
         color: var(--shk-required-color);
