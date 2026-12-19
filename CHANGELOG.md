@@ -8,6 +8,29 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.1] — 2026-12-19
+
+### Added
+
+- **File upload `dragAndDrop` toggle.** New `dragAndDrop` input (default
+  `true`) enables file drops in `display="box"` and over the projected content
+  of `display="trigger"`; dropping highlights the target, non-file drags are
+  ignored and `dragAndDrop="false"` leaves only the picker. New
+  `fileUpload.maxReached` label key for the maximum-files notice. The showcase
+  adds a `display="trigger"` demo and translates the remaining file upload
+  texts and alerts.
+
+### Fixed
+
+- **Table toolbar alignment.** The left toolbar slot is only rendered when
+  there are search, clear-button or filter controls; without search, header
+  actions are no longer pushed to the right by an empty flex slot.
+- **Showcase polish.** Command palette examples use consistent vertical
+  spacing, expanded example usage no longer clips menus, the mobile sidebar
+  stays below drawers, the table example title is translated, and the pending
+  English/Spanish texts for file upload, table, toggle, select and inputs are
+  translated.
+
 ## [2.3.0] — 2026-12-18
 
 Every showcase page was audited with axe-core in light and dark mode (1,610
@@ -66,13 +89,6 @@ resulting accessibility work is listed across the sections below.
   when `id` is empty), the field is a `combobox` with `aria-controls`, ↓ /
   Alt+↓ open the calendar with the focus on a day, days are read as full dates
   and closing returns the focus to the field.
-- **File upload `dragAndDrop` toggle.** New `dragAndDrop` input (default
-  `true`) enables file drops in `display="box"` and over the projected content
-  of `display="trigger"`; dropping highlights the target, non-file drags are
-  ignored and `dragAndDrop="false"` leaves only the picker. New
-  `fileUpload.maxReached` label key for the maximum-files notice. The showcase
-  adds a `display="trigger"` demo and translates the remaining file upload
-  texts and alerts.
 - **Breadcrumb `ariaLabel` input** (`breadcrumb.label`); wizard step dots
   announce "1. Step" and `aria-current="step"`; the timeline add button keeps
   its visible text as its name; sidebar separators are hidden from the list.

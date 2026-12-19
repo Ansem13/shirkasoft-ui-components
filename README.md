@@ -92,6 +92,22 @@ Please [open an issue](https://github.com/Ansem13/shirkasoft-ui-components/issue
 > See the [Accessibility](#accessibility) section for keyboard support and the
 > [CHANGELOG](./CHANGELOG.md#230--2026-12-18) for every change.
 
+### What's new in 2.3.1
+
+- **File upload drag & drop toggle**: new `dragAndDrop` input (default
+  `true`) accepts drops in `display="box"` and over the projected content of
+  `display="trigger"`, highlights the target while dragging, ignores non-file
+  drags and can be disabled with `[dragAndDrop]="false"`. New
+  `fileUpload.maxReached` label key for the maximum-files notice. See
+  [FileUpload](#fileupload-shk-file-upload).
+- **Table toolbar**: the left slot is only reserved when there is search,
+  clear-button or filter content, so header actions align left when search is
+  hidden.
+- **Showcase**: added a `display="trigger"` file upload example and translated
+  the remaining English/Spanish page texts; fixed command palette spacing,
+  expanded example menu clipping, mobile sidebar stacking and table example
+  title.
+
 ### What's new in 2.3
 
 - **New components**: Avatar and avatar group, Badge, Card, Alert, Stat card,
