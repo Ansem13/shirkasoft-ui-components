@@ -4,14 +4,10 @@
    Framework-agnostic part of the theme: CSS custom properties,
    dark-mode overrides, the `shk-control` form-control base and a
    closed, minimal list of `shk-*` utility classes for consumers'
-   own apps. It does NOT include the generated Tailwind baseline.
+   own apps. Plain CSS, no Tailwind: every component carries its
+   own local layout CSS.
 
-   The `_shk-*` utilities that used to live here have been removed
-   (v2.3.0): every component now carries its own local layout
-   CSS. `baseline.css` is frozen and deprecated (removed in 3.0.0).
-
-   Use this entry when your application does NOT import `theme.css`.
-   Otherwise import `theme.css` (it already includes tokens.css).
+   `theme.css` only imports this file; use either of them.
 
    Import in your global styles.css:
      @import 'shirkasoft-ui-components/tokens.css';
@@ -32,6 +28,9 @@
   --shk-primary-800: #065f46;
   --shk-primary-900: #064e3b;
   --shk-primary-950: #022c22;
+  /* Fill behind white text (buttons, active items, badges): 4.5:1 contrast. */
+  --shk-primary-solid: var(--shk-primary-700);
+  --shk-primary-solid-hover: var(--shk-primary-800);
 
   --shk-surface-50: #fafafa;
   --shk-surface-100: #f4f4f5;
@@ -47,6 +46,7 @@
   --shk-success-50: #f0fdf4;
   --shk-success-400: #4ade80;
   --shk-success-600: #16a34a;
+  --shk-success-700: #15803d;
   --shk-success-800: #166534;
 
   --shk-error-50: #fef2f2;
@@ -62,11 +62,13 @@
   --shk-warning-50: #fffbeb;
   --shk-warning-400: #facc15;
   --shk-warning-600: #ca8a04;
+  --shk-warning-700: #a16207;
   --shk-warning-800: #854d0e;
 
   --shk-info-50: #eff6ff;
   --shk-info-400: #60a5fa;
   --shk-info-600: #2563eb;
+  --shk-info-700: #1d4ed8;
   --shk-info-800: #1e40af;
 
   --shk-amber-50: #fffbeb;
@@ -117,10 +119,13 @@
   --shk-primary-800: #065f46;
   --shk-primary-900: #064e3b;
   --shk-primary-950: #022c22;
+  --shk-primary-solid: var(--shk-primary-800);
+  --shk-primary-solid-hover: var(--shk-primary-900);
 
   --shk-success-50: #052e16;
   --shk-success-400: #22c55e;
   --shk-success-600: #22c55e;
+  --shk-success-700: #15803d;
   --shk-success-800: #bbf7d0;
 
   --shk-error-50: #450a0a;
@@ -133,11 +138,13 @@
   --shk-warning-50: #422006;
   --shk-warning-400: #facc15;
   --shk-warning-600: #facc15;
+  --shk-warning-700: #a16207;
   --shk-warning-800: #fde68a;
 
   --shk-info-50: #172554;
   --shk-info-400: #60a5fa;
   --shk-info-600: #60a5fa;
+  --shk-info-700: #1d4ed8;
   --shk-info-800: #bfdbfe;
 
   --shk-amber-50: #451a03;
@@ -244,7 +251,7 @@ textarea.shk-control.shk-control-valid:focus {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--shk-success-600) 22%, transparent);
 }
 /* Invalid field (validation error): red border in every state and theme.
-   Specificity (0,2,1) beats Tailwind `dark:[border-color:…]` utilities. */
+   Specificity (0,2,1) beats the dark-mode border rules of the components. */
 input.shk-control[aria-invalid='true'],
 textarea.shk-control[aria-invalid='true'],
 div.shk-control[aria-invalid='true'],

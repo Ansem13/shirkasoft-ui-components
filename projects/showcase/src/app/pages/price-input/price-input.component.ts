@@ -19,9 +19,9 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           Price Input
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'priceInput.desc' | transloco }}</p>
       </div>
 
@@ -80,7 +80,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           </div>
           <button
             (click)="priceControl.setValue(123.45)"
-            class="px-2 py-1 text-xs bg-primary-600 text-white rounded"
+            class="px-2 py-1 text-xs _shk-bg-primary text-white rounded"
           >
             Set 123.45
           </button>

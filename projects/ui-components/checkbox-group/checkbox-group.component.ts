@@ -143,7 +143,7 @@ let nextId = 0;
         height: 0.75rem;
       }
       .shk-cbg-input:checked + .shk-cbg-box {
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         border-color: var(--shk-primary-600);
         color: #ffffff;
       }

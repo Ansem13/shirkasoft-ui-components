@@ -62,12 +62,12 @@ const SEVERITY_CLASS: Record<TagSeverity, string> = {
       }
       .shk-tag-success {
         background-color: var(--shk-success-50);
-        color: var(--shk-success-600);
+        color: var(--shk-success-700);
         border: 1px solid color-mix(in srgb, var(--shk-success-600) 15%, #fff);
       }
       .shk-tag-warning {
         background-color: var(--shk-warning-50);
-        color: var(--shk-warning-600);
+        color: var(--shk-warning-700);
         border: 1px solid color-mix(in srgb, var(--shk-warning-600) 25%, #fff);
       }
       .shk-tag-info {
@@ -77,7 +77,7 @@ const SEVERITY_CLASS: Record<TagSeverity, string> = {
       }
       .shk-tag-danger {
         background-color: var(--shk-error-50);
-        color: var(--shk-error-600);
+        color: var(--shk-error-700);
         border: 1px solid color-mix(in srgb, var(--shk-error-600) 20%, #fff);
       }
       .shk-tag-contrast {

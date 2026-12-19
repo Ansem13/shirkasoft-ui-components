@@ -217,9 +217,11 @@ export class RailSidebarComponent {
     if (this.isBrowser) this.viewportWidth.set(window.innerWidth);
   }
 
-  @HostListener('document:keydown.escape')
-  protected onEscape(): void {
-    if (this.isMobile() && this.mobileOpen()) this.closeMobile();
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onEscape(event: Event): void {
+    if (!this.isMobile() || !this.mobileOpen() || event.defaultPrevented) return;
+    event.preventDefault();
+    this.closeMobile();
   }
 
   /** Opens the mobile drawer and moves the focus into it. */

@@ -13,13 +13,13 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">Notification</h2>
+        <h1 class="text-xl font-bold _shk-text-surface-800">Notification</h1>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'notificationPage.desc' | transloco }}</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <showcase-example [title]="'notificationPage.types' | transloco" [snippets]="usageTypes" layout="inline">
-          <button (click)="notify('success')" class="px-4 py-2 text-sm font-semibold text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
+          <button (click)="notify('success')" class="px-4 py-2 text-sm font-semibold text-white bg-green-700 rounded-lg hover:bg-green-800 transition-colors">
             Success
           </button>
           <button (click)="notify('error')" class="px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
@@ -28,7 +28,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <button (click)="notify('info')" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
             Info
           </button>
-          <button (click)="notify('warning')" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors">
+          <button (click)="notify('warning')" class="px-4 py-2 text-sm font-semibold text-white bg-amber-700 rounded-lg hover:bg-amber-800 transition-colors">
             Warning
           </button>
         </showcase-example>

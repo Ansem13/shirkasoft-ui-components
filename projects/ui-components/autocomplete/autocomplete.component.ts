@@ -156,7 +156,7 @@ let nextId = 0;
           box-shadow 0.15s ease;
       }
       .shk-ac-input::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-ac-input:focus {
         outline: none;

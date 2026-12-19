@@ -73,6 +73,8 @@ export const PRIMARY_VARS: readonly string[] = [
   '--shk-emerald-400',
   '--shk-emerald-600',
   '--shk-emerald-700',
+  '--shk-primary-solid',
+  '--shk-primary-solid-hover',
 ];
 
 /** Primary color of the default theme (matches `tokens.css`). */
@@ -97,6 +99,9 @@ export function primaryScale(color: string): Record<string, string> {
   vars['--shk-emerald-400'] = vars['--shk-primary-400'];
   vars['--shk-emerald-600'] = vars['--shk-primary-600'];
   vars['--shk-emerald-700'] = vars['--shk-primary-700'];
+  // Fill behind white text: 700 keeps 4.5:1 (WCAG AA) where 600 often does not.
+  vars['--shk-primary-solid'] = 'var(--shk-primary-700)';
+  vars['--shk-primary-solid-hover'] = 'var(--shk-primary-800)';
   return vars;
 }
 
@@ -115,6 +120,9 @@ export function primaryScaleDark(color: string): Record<string, string> {
   vars['--shk-emerald-400'] = vars['--shk-primary-400'];
   vars['--shk-emerald-600'] = vars['--shk-primary-600'];
   vars['--shk-emerald-700'] = vars['--shk-primary-700'];
+  // Dark: 700 is a light text tone here, so solid fills use 800/900.
+  vars['--shk-primary-solid'] = 'var(--shk-primary-800)';
+  vars['--shk-primary-solid-hover'] = 'var(--shk-primary-900)';
   return vars;
 }
 
@@ -138,7 +146,7 @@ export function normalizeCustomTheme(name: string, theme: string | ShkCustomThem
   return normalized;
 }
 
-/** Neutral palettes for `theme.surface` (Tailwind scales, 50 … 900). */
+/** Neutral palettes for `theme.surface` (scales 50 … 900). */
 export const SURFACE_PALETTES: Readonly<Record<string, { label: string; scale: readonly string[] }>> = {
   slate: {
     label: 'Slate',

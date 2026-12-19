@@ -13,7 +13,8 @@
           <button
             type="button"
             (click)="addItem.emit()"
-            [attr.aria-label]="addTooltipText()"
+            [attr.aria-label]="addText() ? null : addTooltipText()"
+            [attr.title]="addText() && addTooltipText() !== addText() ? addTooltipText() : null"
             class="shk-timeline-action-btn"
           >
             <svg [shkIcon]="getIcon(addItemIcon())" class="shk-timeline-icon-sm"></svg>

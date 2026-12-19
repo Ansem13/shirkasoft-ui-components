@@ -13,7 +13,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">Confirm Dialog</h2>
+        <h1 class="text-xl font-bold _shk-text-surface-800">Confirm Dialog</h1>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'confirmDialog.desc' | transloco }}</p>
       </div>
 
@@ -25,7 +25,7 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
           <button (click)="confirm('info')" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
             {{ 'confirmDialog.info' | transloco }}
           </button>
-          <button (click)="confirm('warning')" class="px-4 py-2 text-sm font-semibold text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors">
+          <button (click)="confirm('warning')" class="px-4 py-2 text-sm font-semibold text-white bg-amber-700 rounded-lg hover:bg-amber-800 transition-colors">
             {{ 'confirmDialog.warning' | transloco }}
           </button>
         </div>

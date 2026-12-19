@@ -15,9 +15,9 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           Knob
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">
           {{ 'knob.desc' | transloco }}
         </p>

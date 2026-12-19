@@ -34,7 +34,7 @@ const FIELD =
     <div class="w-full space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold _shk-text-surface-800">{{ 'config.title' | transloco }}</h2>
+          <h1 class="text-xl font-bold _shk-text-surface-800">{{ 'config.title' | transloco }}</h1>
           <p class="text-sm _shk-text-surface-400 mt-1">{{ 'config.desc' | transloco }}</p>
         </div>
         <shk-button

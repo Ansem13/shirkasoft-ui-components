@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { BreadcrumbItem, BreadcrumbService } from './breadcrumb.service';
 
 export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
@@ -29,7 +30,7 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="shk-breadcrumb" aria-label="Breadcrumb">
+    <nav class="shk-breadcrumb" [attr.aria-label]="navLabel()">
       <ol class="shk-breadcrumb-list">
         @for (item of resolvedItems(); track $index; let last = $last) {
           <li class="shk-breadcrumb-item">
@@ -111,7 +112,7 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
         cursor: pointer;
       }
       .shk-breadcrumb-link:hover {
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .shk-breadcrumb-current {
         color: var(--shk-primary-700);
@@ -132,6 +133,12 @@ export type BreadcrumbSeparator = 'chevron' | 'slash' | 'arrow';
         width: 0.875rem;
         height: 0.875rem;
       }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-breadcrumb-link:hover,
+      .dark .shk-breadcrumb-link:hover {
+        color: var(--shk-primary-400);
+      }
     `,
   ],
 })
@@ -144,6 +151,10 @@ export class BreadcrumbComponent implements OnInit, OnDestroy {
   separator = input<BreadcrumbSeparator>('chevron');
   /** When true, subscribes to the BreadcrumbService to resolve items. */
   useService = input<boolean>(true);
+  /** Accessible name of the `<nav>` (`breadcrumb.label`, English "Breadcrumb"); set it when a page has more than one. */
+  ariaLabel = input<string>('');
+  private readonly labels = inject(ShkLabels);
+  protected readonly navLabel = computed(() => this.ariaLabel() || this.labels.t('breadcrumb.label'));
 
   /** Items received from the BreadcrumbService. */
   protected serviceItems = signal<BreadcrumbItem[]>([]);

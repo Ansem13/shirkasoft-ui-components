@@ -12,9 +12,9 @@ export type ShowcaseExampleLayout = 'stacked' | 'grid-2' | 'inline';
     <section
       class="rounded-xl bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border shadow-sm overflow-hidden"
     >
-      <h3 class="px-6 pt-6 text-lg font-semibold _shk-text-surface-800">
+      <h2 class="px-6 pt-6 text-lg font-semibold _shk-text-surface-800">
         {{ title() }}
-      </h3>
+      </h2>
       <div [class]="bodyClass()">
         <ng-content></ng-content>
       </div>

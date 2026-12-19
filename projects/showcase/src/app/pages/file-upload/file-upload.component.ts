@@ -13,9 +13,9 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           File Upload
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'fileUpload.desc' | transloco }}</p>
       </div>
 
@@ -162,7 +162,7 @@ signalForm = form(this.signalModel, (p) => {
     {
       id: 2,
       name: 'factura_marzo.jpg',
-      url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400', // imagen de ejemplo
+      url: 'demo/receipt.svg', // imagen de ejemplo
       mimeType: 'image/jpeg',
       size: 512000, // 512 KB
     },

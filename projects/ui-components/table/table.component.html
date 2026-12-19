@@ -11,7 +11,7 @@
         @if (showSearch()) {
           <div class="shk-table-search">
             <label [for]="uid + '-search'" class="shk-table-sr-only">{{
-              searchPlaceholder() || ('common.search_placeholder' | transloco)
+              searchPlaceholder() || tr('common.search_placeholder')
             }}</label>
             <div class="shk-table-search-icon-wrap">
               <svg
@@ -24,13 +24,13 @@
               type="text"
               [value]="searchQuery()"
               (input)="onSearchInput($any($event.target).value)"
-              [placeholder]="searchPlaceholder() || ('common.search_placeholder' | transloco)"
+              [placeholder]="searchPlaceholder() || tr('common.search_placeholder')"
               class="shk-table-search-input"
             />
           </div>
         }
         @if (showClearButton() && (hasFilterableColumns() || showSearch())) {
-          <shk-tooltip [text]="tr('table.clearFilters', 'Clear search, filters and sorting')">
+          <shk-tooltip [text]="tr('table.clearFilters')">
             <button
               type="button"
               (click)="clearAll()"
@@ -38,7 +38,7 @@
               class="shk-table-clear-btn"
             >
               <svg [shkIcon]="icons.clear" class="shk-table-icon-sm"></svg>
-              {{ tr('table.clear', 'Clear') }}
+              {{ tr('table.clear') }}
             </button>
           </shk-tooltip>
         }
@@ -65,17 +65,17 @@
         <div
           class="shk-table-bulk"
           role="toolbar"
-          [attr.aria-label]="'table.selected' | transloco: { count: selection().length }"
+          [attr.aria-label]="tr('table.selected', { count: selection().length })"
         >
           <span
             class="shk-table-bulk-count"
             aria-live="polite"
-            >{{ 'table.selected' | transloco: { count: selection().length } }}</span
+            >{{ tr('table.selected', { count: selection().length }) }}</span
           >
           <button
             type="button"
             (click)="clearSelection()"
-            [attr.aria-label]="'table.clearSelection' | transloco"
+            [attr.aria-label]="tr('table.clearSelection')"
             class="table-action-btn shk-table-icon-action"
           >
             <svg [shkIcon]="getIcon('x')" class="shk-table-icon-sm"></svg>
@@ -121,6 +121,7 @@
   <div class="shk-table-card table-card" [class.shk-table-card--shadow]="hasShadow()">
     <div class="table-scroll-wrapper">
       <table
+        [attr.aria-label]="ariaLabel() || null"
         class="shk-data-table"
         [class.shk-gridlines]="showGridlines()"
         [class.shk-row-hover]="rowHover()"
@@ -140,7 +141,7 @@
                   [indeterminate]="somePageSelected()"
                   [disabled]="loading() || selectablePageRows().length === 0"
                   (change)="toggleSelectAllPage()"
-                  [attr.aria-label]="'table.selectAll' | transloco"
+                  [attr.aria-label]="tr('table.selectAll')"
                 />
               </th>
             }
@@ -148,10 +149,7 @@
               <th
                 scope="col"
                 (click)="onHeaderClick(col)"
-                (keydown)="onHeaderKeydown($event, col)"
-                [tabindex]="col.field !== 'actions' && col.sortable ? 0 : -1"
-                [attr.role]="col.field !== 'actions' && col.sortable ? 'button' : null"
-                [attr.aria-sort]="getAriaSort(col)"
+                [attr.aria-sort]="col.field !== 'actions' && col.sortable ? getAriaSort(col) : null"
                 [attr.data-shk-actions]="col.field === 'actions' ? '' : null"
                 [style.cursor]="col.field !== 'actions' && col.sortable ? 'pointer' : 'default'"
                 [style.width]="resizedWidth(col) || (col.field === 'actions' ? col.width : null)"
@@ -167,29 +165,36 @@
                     [class.shk-table-th-inner--center]="col.align === 'center'"
                     [class.shk-table-th-inner--right]="col.align === 'right'"
                   >
-                    <span>{{ col.header }}</span>
-                    <div class="shk-table-th-actions">
-                      @if (col.sortable) {
-                        <shk-tooltip [text]="'table.tooltips.sort' | transloco">
+                    @if (col.sortable) {
+                      <!-- The sort control is a real button; the header cell keeps aria-sort. -->
+                      <button type="button" class="shk-table-sort-btn">
+                        <span>{{ col.header }}</span>
+                        <shk-tooltip [text]="tr('table.tooltips.sort')">
                           @if (sortField() === col.field) {
                             <svg
                               [shkIcon]="getIcon(sortOrder() === 1 ? 'arrow-up' : 'arrow-down')"
                               class="shk-table-icon-sm shk-table-icon-primary"
+                              aria-hidden="true"
                             ></svg>
                           } @else {
                             <svg
                               [shkIcon]="getIcon('arrow-up-down')"
                               class="shk-table-icon-sm shk-table-icon-muted"
+                              aria-hidden="true"
                             ></svg>
                           }
                         </shk-tooltip>
-                      }
+                      </button>
+                    } @else {
+                      <span>{{ col.header }}</span>
+                    }
+                    <div class="shk-table-th-actions">
                       @if (col.filter) {
-                        <shk-tooltip [text]="'table.tooltips.filter' | transloco">
+                        <shk-tooltip [text]="tr('table.tooltips.filter')">
                           <button
                             type="button"
                             (click)="$event.stopPropagation(); toggleFilter(col, $event)"
-                            [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
+                            [attr.aria-label]="tr('table.tooltips.filter') + ': ' + col.header"
                             [attr.aria-expanded]="openFilterField() === col.field"
                             aria-haspopup="dialog"
                             class="shk-table-icon-btn"
@@ -212,13 +217,13 @@
                       shkPortal
                       class="shk-filter-overlay"
                       role="dialog"
-                      [attr.aria-label]="('table.tooltips.filter' | transloco) + ': ' + col.header"
+                      [attr.aria-label]="tr('table.tooltips.filter') + ': ' + col.header"
                       [style.top.px]="filterPopupPosition().top"
                       [style.left.px]="filterPopupPosition().left"
                       [style.max-height.px]="filterPopupPosition().maxHeight"
                       (click)="$event.stopPropagation()"
                       (keydown)="$event.stopPropagation()"
-                      (keydown.escape)="closeFilters()"
+                      (keydown.escape)="$event.preventDefault(); closeFilters()"
                     >
                       @if (col.filterMenuTitle) {
                         <div class="shk-filter-title">
@@ -352,7 +357,7 @@
                                 [attr.step]="filterKind(col) === 'numeric' ? 'any' : null"
                                 class="shk-filter-input"
                                 [value]="rule.value ?? ''"
-                                [placeholder]="col.filterPlaceholder || ('common.search_placeholder' | transloco)"
+                                [placeholder]="col.filterPlaceholder || tr('common.search_placeholder')"
                                 [attr.aria-label]="col.header"
                                 (input)="onRuleInput(col, i, $any($event.target).value)"
                                 (keydown.enter)="applyFilter(col)"
@@ -414,8 +419,8 @@
                     role="separator"
                     aria-orientation="vertical"
                     tabindex="0"
-                    [attr.aria-label]="tr('table.resizeColumn', 'Resize column') + ': ' + col.header"
-                    [attr.aria-valuenow]="resizedWidthPx(col)"
+                    [attr.aria-label]="tr('table.resizeColumn') + ': ' + col.header"
+                    [attr.aria-valuemin]="MIN_COLUMN_WIDTH"
                     (pointerdown)="startResize($event, col)"
                     (click)="$event.stopPropagation()"
                     (dblclick)="$event.stopPropagation(); resetColumnWidth(col)"
@@ -433,7 +438,7 @@
                 <div
                   class="shk-table-empty-flex"
                   role="status"
-                  [attr.aria-label]="'common.loading' | transloco"
+                  [attr.aria-label]="tr('common.loading')"
                 >
                   <svg
                     [shkIcon]="getIcon('loader')"
@@ -459,7 +464,7 @@
                   <p
                     class="shk-table-empty-title">
                   >
-                    {{ emptyMessage() || ('common.no_records' | transloco) }}
+                    {{ emptyMessage() || tr('common.no_records') }}
                   </p>
                 </div>
               </td>
@@ -492,7 +497,7 @@
                       [checked]="isRowSelected(rowData)"
                       [disabled]="!canSelectRow(rowData)"
                       (change)="toggleRowSelection(rowData)"
-                      [attr.aria-label]="'table.selectRow' | transloco: { index: first() + $index + 1 }"
+                      [attr.aria-label]="tr('table.selectRow', { index: first() + $index + 1 })"
                     />
                   </td>
                 }
@@ -607,14 +612,14 @@
                         @if (getHiddenRowActions(rowData).length > 0) {
                           <div class="shk-table-dropdown-wrap">
                             <shk-tooltip
-                              [text]="'common.more_options' | transloco"
+                              [text]="tr('common.more_options')"
                               position="top"
                             >
                               <button
                                 type="button"
                                 (click)="$event.stopPropagation(); toggleActionsDropdown(rowData, $event)"
                                 class="shk-table-row-action-btn"
-                                [attr.aria-label]="'common.more_options' | transloco"
+                                [attr.aria-label]="tr('common.more_options')"
                                 [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
                               >
                                 <svg
@@ -708,7 +713,7 @@
             (click)="multiselectOpen.set(!multiselectOpen())"
           >
             <span class="shk-table-selected-label" [class.shk-table-selected-label--muted]="!selectedLabel">
-              {{ selectedLabel || tr('table.filterAll', 'All') }}
+              {{ selectedLabel || tr('table.filterAll') }}
             </span>
             <svg
               [shkIcon]="getIcon('chevron-down')"
@@ -765,12 +770,13 @@
       <div
         class="shk-table-pagination-btns"
         role="navigation"
+        [attr.aria-label]="ariaLabel() ? tr('table.pagination') + ': ' + ariaLabel() : tr('table.pagination')"
       >
         <button
           type="button"
           (click)="goToFirst()"
           [disabled]="isFirstPage()"
-          [attr.aria-label]="tr('table.firstPage', 'First page')"
+          [attr.aria-label]="tr('table.firstPage')"
           class="shk-table-page-btn"
         >
           <svg [shkIcon]="getIcon('chevrons-left')" class="shk-table-icon-sm"></svg>
@@ -779,7 +785,7 @@
           type="button"
           (click)="prev()"
           [disabled]="isFirstPage()"
-          [attr.aria-label]="tr('table.prevPage', 'Previous page')"
+          [attr.aria-label]="tr('table.prevPage')"
           class="shk-table-page-btn"
         >
           <svg [shkIcon]="getIcon('chevron-left')" class="shk-table-icon-sm"></svg>
@@ -792,7 +798,7 @@
           type="button"
           (click)="next()"
           [disabled]="isLastPage()"
-          [attr.aria-label]="tr('table.nextPage', 'Next page')"
+          [attr.aria-label]="tr('table.nextPage')"
           class="shk-table-page-btn"
         >
           <svg [shkIcon]="getIcon('chevron-right')" class="shk-table-icon-sm"></svg>
@@ -801,7 +807,7 @@
           type="button"
           (click)="goToLast()"
           [disabled]="isLastPage()"
-          [attr.aria-label]="tr('table.lastPage', 'Last page')"
+          [attr.aria-label]="tr('table.lastPage')"
           class="shk-table-page-btn"
         >
           <svg [shkIcon]="getIcon('chevrons-right')" class="shk-table-icon-sm"></svg>
@@ -811,7 +817,7 @@
         class="shk-table-rows-wrap"
       >
         @if (showRowsPerPage()) {
-          <label [for]="uid + '-rows-per-page'">{{ 'table.rows' | transloco }}</label>
+          <label [for]="uid + '-rows-per-page'">{{ tr('table.rows') }}</label>
           <select
             [id]="uid + '-rows-per-page'"
             (change)="onRowsPerPageChange($any($event.target).value)"

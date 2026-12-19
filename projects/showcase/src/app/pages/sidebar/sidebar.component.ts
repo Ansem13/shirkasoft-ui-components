@@ -36,9 +36,9 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           Sidebar
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">
           {{ 'sidebar.desc' | transloco }}
         </p>

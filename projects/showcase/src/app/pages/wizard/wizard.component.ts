@@ -37,9 +37,9 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           Wizard
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">
           {{ 'wizard.desc' | transloco }}
         </p>
@@ -73,11 +73,11 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 >
                   <svg [shkIcon]="LucideInfo" class="w-4 h-4"></svg>
                 </span>
-                <h3
+                <h2
                   class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.generalInfo' | transloco }}
-                </h3>
+                </h2>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <shk-text-field
@@ -107,11 +107,11 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 >
                   <svg [shkIcon]="LucideBuilding" class="w-4 h-4"></svg>
                 </span>
-                <h3
+                <h2
                   class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.supplier' | transloco }}
-                </h3>
+                </h2>
               </div>
               <shk-select
                 [options]="supplierOptions"
@@ -135,11 +135,11 @@ import { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage.comp
                 >
                   <svg [shkIcon]="LucideClipboardCheck" class="w-4 h-4"></svg>
                 </span>
-                <h3
+                <h2
                   class="text-lg font-semibold _shk-text-surface-700"
                 >
                   {{ 'wizard.review' | transloco }}
-                </h3>
+                </h2>
               </div>
               <div
                 class="text-sm _shk-text-surface-600 space-y-1.5"

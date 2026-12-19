@@ -16,10 +16,10 @@ import {
   afterEveryRender,
   afterNextRender,
   Injector,
+  ElementRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, Subject } from 'rxjs';
 import {
   ShkIconDirective,
@@ -38,6 +38,7 @@ import { getIcon as getIconFromCentral, isIconResolver, PortalDirective } from '
 import {
   ShkConfigService,
   ShkIntlStyle,
+  ShkLabels,
   formatCurrency,
   formatDate,
   formatDateStyle,
@@ -258,33 +259,6 @@ const MATCH_MODES: Partial<Record<FilterKind, FilterMatchMode[]>> = {
 };
 
 /** Fallback labels used when the `table.filter.*` translations are missing. */
-const FILTER_LABELS: Record<string, string> = {
-  startsWith: 'Starts with',
-  contains: 'Contains',
-  notContains: 'Does not contain',
-  endsWith: 'Ends with',
-  equals: 'Equals',
-  notEquals: 'Not equal to',
-  lt: 'Less than',
-  lte: 'Less than or equal to',
-  gt: 'Greater than',
-  gte: 'Greater than or equal to',
-  dateIs: 'Date is',
-  dateIsNot: 'Date is not',
-  dateBefore: 'Date is before',
-  dateAfter: 'Date is after',
-  matchAll: 'Match all',
-  matchAny: 'Match any',
-  addRule: 'Add rule',
-  removeRule: 'Remove rule',
-  apply: 'Apply',
-  clear: 'Clear',
-  any: 'Any',
-  selectedCount: '{{count}} selected',
-  yes: 'Yes',
-  no: 'No',
-};
-
 /**
  * Shirkasoft UI Components.
  * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
@@ -320,7 +294,6 @@ let nextTableId = 0;
   imports: [
     PortalDirective,
     CommonModule,
-    TranslocoModule,
     ShkIconDirective,
     TagComponent,
     TooltipComponent,
@@ -626,7 +599,7 @@ let nextTableId = 0;
         color-scheme: dark;
       }
       .shk-filter-input::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       select.shk-filter-select {
         appearance: none;
@@ -737,7 +710,7 @@ let nextTableId = 0;
         background-color: var(--shk-primary-500);
       }
 
-      /* ===== Local layout utilities (replaces baseline utilities) ===== */
+      /* ===== Local layout utilities ===== */
       .shk-table-root {
         display: flex;
         flex-direction: column;
@@ -830,10 +803,10 @@ let nextTableId = 0;
         flex-shrink: 0;
       }
       .shk-table-icon-muted {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-table-icon-primary {
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .shk-table-icon-success {
         color: var(--shk-success-600);
@@ -856,7 +829,7 @@ let nextTableId = 0;
         color: var(--shk-surface-700);
       }
       .shk-table-search-input::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-table-search-input:focus {
         outline: none;
@@ -920,8 +893,9 @@ let nextTableId = 0;
           0 1px 3px 0 rgb(0 0 0 / 0.1),
           0 1px 2px -1px rgb(0 0 0 / 0.1);
       }
+      /* Dark: 700 is a light gray in the inverted scale; 200 is the raised tone. */
       :host-context(.dark) .shk-table-filter-btn--active {
-        background-color: var(--shk-surface-700);
+        background-color: var(--shk-surface-200);
       }
       .shk-table-bulk {
         display: flex;
@@ -954,7 +928,7 @@ let nextTableId = 0;
         line-height: 1rem;
         font-weight: 500;
         border-radius: 0.375rem;
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         color: #fff;
         border: 0;
         cursor: pointer;
@@ -965,7 +939,7 @@ let nextTableId = 0;
           opacity 0.15s ease;
       }
       .shk-table-btn-primary:hover:not(:disabled) {
-        background-color: var(--shk-primary-700);
+        background-color: var(--shk-primary-solid-hover, var(--shk-primary-800));
       }
       .shk-table-btn-primary:disabled {
         opacity: 0.5;
@@ -977,11 +951,11 @@ let nextTableId = 0;
       }
       .shk-table-card--shadow {
         box-shadow:
-          0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-          0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+          0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
       }
       .shk-table-tbody-border {
-        border-bottom-style: var(--tw-border-style);
+        border-bottom-style: solid;
         border-bottom-width: 1px;
       }
       .shk-table-th {
@@ -994,7 +968,7 @@ let nextTableId = 0;
         font-weight: 700;
         color: var(--shk-surface-500);
         text-transform: uppercase;
-        letter-spacing: var(--tracking-wider);
+        letter-spacing: 0.05em;
         background-color: var(--shk-surface-50);
         border-bottom: 1px solid var(--shk-surface-200);
       }
@@ -1031,9 +1005,48 @@ let nextTableId = 0;
         flex-shrink: 0;
       }
       .shk-table-icon-btn {
-        color: var(--shk-surface-400);
+        /* 24px target (WCAG 2.5.8) around the 14px icon. */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        margin: -0.3125rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0.25rem;
+        background: transparent;
+        color: var(--shk-surface-500);
         cursor: pointer;
         transition: color 0.15s ease;
+      }
+      .shk-table-sort-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+      .shk-table-th-inner--right .shk-table-sort-btn,
+      .shk-table-th-inner--center .shk-table-sort-btn {
+        flex: 0 1 auto;
+      }
+      .shk-table-sort-btn:focus-visible,
+      .shk-table-icon-btn:focus-visible,
+      .shk-col-resizer:focus-visible {
+        outline: 2px solid var(--shk-primary-500);
+        outline-offset: 2px;
+        border-radius: 0.25rem;
       }
       .shk-table-th-center {
         display: flex;
@@ -1162,8 +1175,8 @@ let nextTableId = 0;
         border: 1px solid var(--shk-surface-200);
         border-radius: 0.375rem;
         box-shadow:
-          0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-          0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+          0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
         padding: 0.25rem;
       }
       :host-context(.dark) .shk-table-dropdown {
@@ -1236,9 +1249,6 @@ let nextTableId = 0;
       .shk-table-page-btn:hover:not(:disabled) {
         color: var(--shk-surface-700);
       }
-      :host-context(.dark) .shk-table-page-btn:hover:not(:disabled) {
-        color: var(--shk-surface-200);
-      }
       .shk-table-page-btn:disabled {
         opacity: 0.3;
         cursor: not-allowed;
@@ -1286,7 +1296,7 @@ let nextTableId = 0;
         white-space: nowrap;
       }
       .shk-table-selected-label--muted {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-table-option-list {
         max-height: 13rem;
@@ -1347,7 +1357,12 @@ let nextTableId = 0;
         rotate: 180deg;
       }
       .shk-table-spin {
-        animation: var(--animate-spin);
+        animation: shk-table-spin 1s linear infinite;
+      }
+      @keyframes shk-table-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       .shk-table-empty-td {
         text-align: center;
@@ -1381,6 +1396,12 @@ let nextTableId = 0;
         font-weight: 600;
         color: var(--shk-surface-600);
       }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-table-icon-primary,
+      .dark .shk-table-icon-primary {
+        color: var(--shk-primary-400);
+      }
     `,
   ],
 })
@@ -1389,11 +1410,13 @@ export class TableComponent {
   protected readonly uid = `shk-table-${nextTableId++}`;
 
   private cdr = inject(ChangeDetectorRef);
-  private transloco = inject(TranslocoService);
+  /** Labels: Transloco when the app provides it, English fallbacks otherwise. */
+  private readonly labels = inject(ShkLabels);
   /** Library-wide options: default date pattern, locale and currency of the cells. */
   private readonly config = inject(ShkConfigService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Maps icon names to SVG data, falling back to a plus icon. */
   protected getIcon = (name: any) => getIconFromCentral(name, LucidePlus);
@@ -1422,18 +1445,8 @@ export class TableComponent {
     return this.resizedWidth(col) || col.width || this.DEFAULT_COLUMN_WIDTH;
   }
 
-  /** Signal with the translated "Actions" header label. */
-  private actionsHeaderLabel = toSignal(this.transloco.selectTranslate('common.actions'), {
-    initialValue: 'Acciones',
-  });
-
-  /** Signal reacting to language changes so imperative translations are recomputed. */
-  private currentLang = toSignal(this.transloco.langChanges$, {
-    initialValue: this.transloco.getActiveLang(),
-  });
-
-  /** Reactive signal of loaded translations so pageReport is not stuck with raw keys. */
-  private translations = toSignal(this.transloco.selectTranslation());
+  /** Translated "Actions" header label. */
+  private actionsHeaderLabel = computed(() => this.tr('common.actions'));
 
   /** Full dataset. In server-side mode only the current page rows. */
   data = input<any[]>([]);
@@ -1445,6 +1458,8 @@ export class TableComponent {
   rowsPerPageOptions = input<number[]>([10, 25, 50]);
   /** Whether the table is in loading state (shows the overlay/skeleton). */
   loading = input<boolean>(false);
+  /** Accessible name of the table; also names its pagination, so two tables on a page stay distinct. */
+  ariaLabel = input<string>('');
   /** Whether to render the row actions column. */
   showActionRow = input<boolean>(true);
   /** Custom cell/header templates keyed by column field. */
@@ -1744,7 +1759,7 @@ export class TableComponent {
   /** Message of a rule: translated when `message` is a registered key, literal otherwise. */
   private resolveViolationMessage(rule: RowValidation, value: any, row: any): string | undefined {
     if (!rule.message) return undefined;
-    return this.tr(rule.message, rule.message, rule.messageParams?.(value, row));
+    return this.tr(rule.message, rule.messageParams?.(value, row));
   }
 
   /** Violations of a row (empty when it has no issues). */
@@ -1794,14 +1809,7 @@ export class TableComponent {
     const title = this.rowValidationTitle(row);
     if (title) return title;
     const severity = this.rowSeverity(row);
-    const fallbacks: Record<RowSeverity, string> = {
-      low: 'Row with observations',
-      moderate: 'Row with warnings',
-      critical: 'Row with errors',
-    };
-    return severity
-      ? this.tr(`table.severity.${severity}`, fallbacks[severity])
-      : '';
+    return severity ? this.tr(`table.severity.${severity}`) : '';
   }
 
   /** Total records: server-provided in server mode, locally computed otherwise. */
@@ -1817,23 +1825,13 @@ export class TableComponent {
   });
 
   /**
-   * Reactive "X to Y of Z" report. Depends on loaded translations and the
-   * active language so it always reflects the translated template.
+   * Reactive "X to Y of Z" report; follows the active language.
    */
   pageReport = computed(() => {
-    this.translations(); // forces recomputation when translations finish loading
-    this.currentLang(); // forces recomputation when the language changes
     const total = this.effectiveTotalRecords();
-    if (total === 0) {
-      return this.transloco.translate('table.pageReport', {
-        from: 0,
-        to: 0,
-        total: 0,
-      });
-    }
-    const from = this.first() + 1;
-    const to = Math.min(this.first() + this.rowsPerPageLocal(), total);
-    return this.transloco.translate('table.pageReport', { from, to, total });
+    const from = total === 0 ? 0 : this.first() + 1;
+    const to = total === 0 ? 0 : Math.min(this.first() + this.rowsPerPageLocal(), total);
+    return this.tr('table.pageReport', { from, to, total });
   });
 
   constructor() {
@@ -1845,6 +1843,13 @@ export class TableComponent {
     afterEveryRender(() => {
       if (this.filterAnchor && !this.filterAnchor.isConnected) {
         this.closeFilters();
+      }
+      // A focusable separator needs aria-valuenow: the width each column has now.
+      if (this.isResizable()) {
+        for (const handle of this.host.nativeElement.querySelectorAll<HTMLElement>('.shk-col-resizer')) {
+          const th = handle.closest('th');
+          if (th) handle.setAttribute('aria-valuenow', String(Math.round(th.getBoundingClientRect().width)));
+        }
       }
     });
 
@@ -1968,26 +1973,23 @@ export class TableComponent {
   // ---------------------------------------------------------------------------
 
   /**
-   * Translates a key, falling back to a built-in (Spanish) label when the app
-   * doesn't provide it. Reads the translation signals so template calls are
-   * re-evaluated when the language or the loaded translations change.
+   * Translates a key through `ShkLabels`: `withLabels()` or Transloco when the
+   * app provides them, the built-in English text otherwise (an unknown key,
+   * such as a literal rule message, shows as is). Reads the language signal,
+   * so template calls re-run when the language changes.
    */
-  protected tr(key: string, fallback: string, params?: Record<string, unknown>): string {
-    this.translations();
-    this.currentLang();
-    const value = this.transloco.translate(key, params);
-    if (value && value !== key) return value;
-    return fallback.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => String(params?.[name] ?? ''));
+  protected tr(key: string, params?: Record<string, unknown>): string {
+    return this.labels.t(key, params);
   }
 
   /** Translated label of a filter menu text (`table.filter.<name>`). */
   protected filterLabel(name: string, params?: Record<string, unknown>): string {
-    return this.tr(`table.filter.${name}`, FILTER_LABELS[name] ?? name, params);
+    return this.tr(`table.filter.${name}`, params);
   }
 
   /** Translated label of a match mode (`table.filter.matchModes.<mode>`). */
   protected matchModeLabel(mode: FilterMatchMode): string {
-    return this.tr(`table.filter.matchModes.${mode}`, FILTER_LABELS[mode] ?? mode);
+    return this.tr(`table.filter.matchModes.${mode}`);
   }
 
   // ---------------------------------------------------------------------------
@@ -2412,7 +2414,7 @@ export class TableComponent {
   // ---------------------------------------------------------------------------
 
   /** Minimum width (px) a column can be resized to. */
-  private readonly MIN_COLUMN_WIDTH = 60;
+  protected readonly MIN_COLUMN_WIDTH = 60;
   /** Actions column auto width: button (2rem) + 1px gap, cell padding, header room. */
   private readonly ACTION_BUTTON_WIDTH = 33;
   private readonly ACTIONS_CELL_PADDING = 24;
@@ -3079,16 +3081,6 @@ export class TableComponent {
     return row?.id ?? row?._id ?? index;
   }
 
-  /** Keyboard support (Enter/Space) for sorting a column header. */
-  onHeaderKeydown(event: KeyboardEvent, col: Column) {
-    if (col.field === 'actions' || !col.sortable) return;
-    // Ignore keys typed inside the header buttons.
-    if (event.target !== event.currentTarget) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.toggleSort(col.field);
-    }
-  }
 
   /** Accessible aria-sort value for a given column header. */
   getAriaSort(col: Column): 'ascending' | 'descending' | 'none' {
@@ -3172,9 +3164,11 @@ export class TableComponent {
     this.closeFilters();
   }
 
-  /** Closes the column filter menu with Escape. */
-  @HostListener('document:keydown.escape')
-  onEscape() {
+  /** Closes the column filter menu with Escape; a modal around the table stays open. */
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event?: Event) {
+    if (this.openFilterField() === null || event?.defaultPrevented) return;
+    event?.preventDefault();
     this.closeFilters();
   }
 }

@@ -128,7 +128,7 @@ let wizardCounter = 0;
         height: 2.25rem;
         border-radius: 0.5rem;
         background-color: var(--shk-primary-50);
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       :host-context(.dark) .shk-wizard-head-icon {
         background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
@@ -174,7 +174,7 @@ let wizardCounter = 0;
         flex-shrink: 0;
       }
       .shk-wizard-dot-active {
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         color: #fff;
       }
       .shk-wizard-dot-pending {
@@ -227,7 +227,7 @@ let wizardCounter = 0;
       .shk-wizard-empty {
         font-size: 0.875rem;
         line-height: 1.25rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-wizard-footer {
         position: sticky;
@@ -320,12 +320,12 @@ let wizardCounter = 0;
         font-size: 0.875rem;
         font-weight: 500;
         color: #fff;
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--shk-primary-600) 55%, transparent);
         transition: background-color 0.15s ease-in-out, opacity 0.15s ease-in-out;
       }
       .shk-wizard-btn-primary:hover:not(:disabled) {
-        background-color: var(--shk-primary-700);
+        background-color: var(--shk-primary-solid-hover, var(--shk-primary-800));
       }
       .shk-wizard-btn-primary:disabled {
         opacity: 0.5;
@@ -356,6 +356,12 @@ let wizardCounter = 0;
           opacity: 1;
           transform: translateY(0);
         }
+      }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-wizard-head-icon,
+      .dark .shk-wizard-head-icon {
+        color: var(--shk-primary-400);
       }
     `,
   ],

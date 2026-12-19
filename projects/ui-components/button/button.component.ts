@@ -113,10 +113,11 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
       }
 
       .shk-button-primary {
-        --shk-btn-bg: var(--shk-primary-600);
+        /* 700: white text needs 4.5:1 (600 gives 3.8:1 on the default green). */
+        --shk-btn-bg: var(--shk-primary-solid, var(--shk-primary-700));
         --shk-btn-color: #ffffff;
-        --shk-btn-border: var(--shk-primary-600);
-        --shk-btn-accent: var(--shk-primary-600);
+        --shk-btn-border: var(--shk-primary-solid, var(--shk-primary-700));
+        --shk-btn-accent: var(--shk-primary-700);
       }
       .shk-button-secondary {
         --shk-btn-bg: var(--shk-surface-100);
@@ -125,22 +126,22 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
         --shk-btn-accent: var(--shk-surface-600);
       }
       .shk-button-success {
-        --shk-btn-bg: var(--shk-success-600);
+        --shk-btn-bg: var(--shk-success-700);
         --shk-btn-color: #ffffff;
-        --shk-btn-border: var(--shk-success-600);
-        --shk-btn-accent: var(--shk-success-600);
+        --shk-btn-border: var(--shk-success-700);
+        --shk-btn-accent: var(--shk-success-700);
       }
       .shk-button-info {
-        --shk-btn-bg: var(--shk-info-600);
+        --shk-btn-bg: var(--shk-info-700);
         --shk-btn-color: #ffffff;
-        --shk-btn-border: var(--shk-info-600);
-        --shk-btn-accent: var(--shk-info-600);
+        --shk-btn-border: var(--shk-info-700);
+        --shk-btn-accent: var(--shk-info-700);
       }
       .shk-button-warning {
-        --shk-btn-bg: var(--shk-warning-600);
+        --shk-btn-bg: var(--shk-warning-700);
         --shk-btn-color: #ffffff;
-        --shk-btn-border: var(--shk-warning-600);
-        --shk-btn-accent: var(--shk-warning-600);
+        --shk-btn-border: var(--shk-warning-700);
+        --shk-btn-accent: var(--shk-warning-700);
       }
       .shk-button-danger {
         --shk-btn-bg: var(--shk-error-600);
@@ -149,10 +150,10 @@ export type ButtonIconPosition = 'left' | 'right' | 'top' | 'bottom';
         --shk-btn-accent: var(--shk-error-600);
       }
       .shk-button-help {
-        --shk-btn-bg: var(--shk-primary-500);
+        --shk-btn-bg: var(--shk-primary-solid-hover, var(--shk-primary-800));
         --shk-btn-color: #ffffff;
-        --shk-btn-border: var(--shk-primary-500);
-        --shk-btn-accent: var(--shk-primary-500);
+        --shk-btn-border: var(--shk-primary-solid-hover, var(--shk-primary-800));
+        --shk-btn-accent: var(--shk-primary-800);
       }
       .shk-button-contrast {
         --shk-btn-bg: var(--shk-surface-900);

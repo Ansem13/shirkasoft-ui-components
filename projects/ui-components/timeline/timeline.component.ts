@@ -165,7 +165,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         align-items: center;
         justify-content: center;
         border-radius: 0.5rem;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out,
           opacity 0.15s ease-in-out;
       }
@@ -210,7 +210,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         padding: 0.375rem 0.75rem;
         border: 0;
         border-radius: 0.375rem;
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         color: #fff;
         font-size: 0.75rem;
         line-height: 1rem;
@@ -222,7 +222,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
           border-color 0.15s ease;
       }
       .shk-timeline-action-btn:hover:not(:disabled) {
-        background-color: var(--shk-primary-700);
+        background-color: var(--shk-primary-solid-hover, var(--shk-primary-800));
       }
       .shk-timeline-action-btn:disabled {
         opacity: 0.5;
@@ -453,7 +453,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         gap: 0.5rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-timeline-empty-italic {
         font-style: italic;
@@ -480,7 +480,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         font-size: 0.75rem;
         line-height: 1rem;
         font-weight: 500;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         cursor: pointer;
         transition:
           color 0.15s ease,
@@ -605,7 +605,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         padding: 0.125rem 0.375rem;
         border-radius: 0.25rem;
         background-color: var(--shk-amber-50);
-        color: var(--shk-amber-600);
+        color: var(--shk-amber-700);
       }
       :host-context(.dark) .shk-timeline-optional {
         color: var(--shk-amber-400);
@@ -622,7 +622,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
       .shk-timeline-sub-subtitle {
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -696,7 +696,7 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         margin-top: 0.25rem;
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-timeline-info-description {
         line-height: 1.625;
@@ -718,13 +718,13 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
         justify-content: center;
       }
       .shk-timeline-empty-icon {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-timeline-empty-text {
         margin: 0;
         font-size: 0.875rem;
         line-height: 1.25rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       @keyframes shk-timeline-fade-in {
         from {
@@ -735,6 +735,14 @@ export const DEFAULT_SUPPLIER_TYPE_ICONS: Record<string, any> = {
           opacity: 1;
           transform: translateY(0);
         }
+      }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .timeline-icon-btn,
+      .dark .timeline-icon-btn,
+      :host-context(.dark) .shk-timeline-add-sub,
+      .dark .shk-timeline-add-sub {
+        color: var(--shk-primary-400);
       }
     `,
   ],

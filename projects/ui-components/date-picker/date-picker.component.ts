@@ -29,7 +29,6 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
-import { TranslocoService } from '@jsverse/transloco';
 import {
   errorMessagesFromMap,
   PortalDirective,
@@ -38,6 +37,7 @@ import {
 import {
   ShkConfigService,
   ShkDateDisplayStyle,
+  ShkLabels,
   formatDate,
   formatDateStyle,
   resolveDateFormat,
@@ -79,6 +79,8 @@ export interface CalendarMonth {
  * Belongs to Shirkasoft.
  */
 
+let nextDatePickerId = 0;
+
 /**
  * Date/time picker implemented as a ControlValueAccessor.
  *
@@ -109,6 +111,7 @@ export interface CalendarMonth {
         margin-bottom: 1rem;
       }
       .shk-date-picker-label {
+        display: block;
         margin-bottom: 0.25rem;
         font-size: 0.875rem;
         line-height: 1.25rem;
@@ -132,7 +135,7 @@ export interface CalendarMonth {
         top: 50%;
         transform: translateY(-50%);
         padding: 0.25rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
         transition: color 0.15s ease;
       }
       .shk-date-picker-toggle:hover {
@@ -274,7 +277,7 @@ export interface CalendarMonth {
         width: 8rem !important;
       }
       .shk-dp-dash {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-dp-footer-grid {
         display: grid;
@@ -310,9 +313,6 @@ export interface CalendarMonth {
       }
       .shk-date-picker-error-list > li + li {
         margin-top: 0.25rem;
-      }
-      :host-context(.dark) .shk-date-picker-toggle:hover {
-        color: var(--shk-surface-300);
       }
 
       /* ---------- Panel ---------- */
@@ -423,11 +423,11 @@ export interface CalendarMonth {
         background-color: var(--shk-surface-200);
       }
       .dp-day.is-outside {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .dp-day.is-today {
         font-weight: 700;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         background-color: color-mix(in srgb, var(--shk-primary-500) 10%, transparent);
       }
       .dp-day.is-selected {
@@ -470,7 +470,7 @@ export interface CalendarMonth {
       }
       .dp-chip.is-current {
         font-weight: 700;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .dp-chip.is-selected {
         background-color: var(--shk-primary-500);
@@ -569,7 +569,7 @@ export interface CalendarMonth {
       }
       .dp-time-item.is-current {
         font-weight: 700;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .dp-time-item.is-selected {
         background-color: var(--shk-primary-500);
@@ -596,7 +596,7 @@ export interface CalendarMonth {
         background-color: var(--shk-surface-100);
       }
       .date-input-field::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .date-input-field:focus {
         border-color: var(--shk-primary-500);
@@ -632,6 +632,16 @@ export interface CalendarMonth {
       .dark .date-input-field.input-valid:focus {
         box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
       }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .dp-day.is-today,
+      .dark .dp-day.is-today,
+      :host-context(.dark) .dp-chip.is-current,
+      .dark .dp-chip.is-current,
+      :host-context(.dark) .dp-time-item.is-current,
+      .dark .dp-time-item.is-current {
+        color: var(--shk-primary-400);
+      }
     `,
   ],
 })
@@ -640,9 +650,12 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
-  private transloco = inject(TranslocoService);
+  private readonly labels = inject(ShkLabels);
   /** HTML id for the input (for label/for pairing). */
   id = input<string>('');
+  private readonly uid = ++nextDatePickerId;
+  /** Id of the input: `id`, or a generated one so the label and errors can point to it. */
+  protected readonly inputId = computed(() => this.id() || `shk-date-picker-${this.uid}`);
   /** Granularity of the picker ('date' | 'week' | 'month' | 'year'). */
   view = input<DatePickerView>('date');
   /**
@@ -857,7 +870,7 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
 
     const customErrors = this.errorMessages();
     const translate = (key: string, params?: Record<string, any>) =>
-      this.transloco.translate(key, params);
+      this.labels.t(key, params);
 
     if (this.usesSignalForms()) {
       return errorMessagesFromMap(signalErrorsToMap(this.errors()), customErrors, translate);
@@ -1160,8 +1173,11 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     if (this.isOpen()) this.positionPanel();
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  /** Closes the calendar; marks the event as handled so a modal around it stays open. */
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event?: Event): void {
+    if (!this.isOpen() || event?.defaultPrevented) return;
+    event?.preventDefault();
     this.close();
   }
 
@@ -1211,9 +1227,49 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
   /** Emitted on close/blur so Signal Forms can mark the field as touched. */
   touch = output<void>();
 
+  /**
+   * Arrow Down (or Alt+Arrow Down) on the field: opens the calendar and moves
+   * the focus to the selected day (else today, else the first day), so the
+   * calendar is usable without a mouse. Mouse opening keeps the focus in the
+   * field for typing.
+   */
+  openFromKeyboard(event: Event): void {
+    if (this.isDisabled()) return;
+    event.preventDefault();
+    if (!this.isOpen()) this.toggle();
+    // Two renders: the panel stays hidden until it has been positioned.
+    afterNextRender(() => afterNextRender(() => this.focusCalendarDay(), { injector: this.injector }), {
+      injector: this.injector,
+    });
+  }
+
+  private focusCalendarDay(): void {
+    const panel = this.panel()?.nativeElement as HTMLElement | undefined;
+    const target =
+      panel?.querySelector<HTMLElement>('.dp-day.is-selected:not(:disabled)') ??
+      panel?.querySelector<HTMLElement>('.dp-day.is-today:not(:disabled)') ??
+      panel?.querySelector<HTMLElement>('.dp-day:not(:disabled), button:not(:disabled)');
+    target?.focus();
+  }
+
+  /** Full date read by screen readers on a day button (the button only shows the number). */
+  dayLabel(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number);
+    return this.fullDateFormat().format(new Date(y, m - 1, d));
+  }
+  private readonly fullDateFormat = computed(
+    () => new Intl.DateTimeFormat(this.effectiveLocale(), { dateStyle: 'full' }),
+  );
+
   /** Closes the dropdown (discarding unapplied changes) and marks as touched. */
   close(): void {
     if (!this.isOpen()) return;
+    // The focus was in the calendar (keyboard use): give it back to the field
+    // instead of losing it with the panel.
+    const panel = this.panel()?.nativeElement as HTMLElement | undefined;
+    if (panel?.contains(document.activeElement)) {
+      (this.anchor()?.nativeElement as HTMLElement | undefined)?.querySelector('input')?.focus();
+    }
     this.touch.emit();
     this.cancelOutsideNav();
     this.isOpen.set(false);
@@ -1763,7 +1819,9 @@ export class DatePickerComponent implements ControlValueAccessor, FormValueContr
     }
   }
 
-  cancelTyping(): void {
+  cancelTyping(event?: Event): void {
+    // Escape that only discards the typed text must not close a modal around.
+    if (event && this.isTyping()) event.preventDefault();
     this.isTyping.set(false);
     this.typedValue.set('');
     this.typingValid.set(null);

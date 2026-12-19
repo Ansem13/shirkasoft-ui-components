@@ -72,12 +72,13 @@ interface User {
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">Table</h2>
+        <h1 class="text-xl font-bold _shk-text-surface-800">Table</h1>
         <p class="text-sm _shk-text-surface-400 mt-1">{{ 'tablePage.desc' | transloco }}</p>
       </div>
 
       <showcase-example [title]="'tablePage.filtering' | transloco" [snippets]="usageFiltering">
         <shk-table
+          ariaLabel="Customers"
           [hasShadow]="false"
           [data]="customers"
           [columns]="customerCols()"
@@ -110,6 +111,7 @@ interface User {
             </span>
           </div>
           <shk-table
+            ariaLabel="Issues"
             #issuesTable
             [hasShadow]="false"
             [data]="issueUsers()"
@@ -125,6 +127,7 @@ interface User {
 
       <showcase-example [title]="'tablePage.users' | transloco" [snippets]="usageUsers">
         <shk-table
+          ariaLabel="Users"
           [hasShadow]="false"
           [data]="users"
           [columns]="cols()"
@@ -139,6 +142,7 @@ interface User {
 
       <showcase-example [title]="'tablePage.selection' | transloco" [snippets]="usageSelection">
         <shk-table
+          ariaLabel="Selectable users"
           [hasShadow]="false"
           [data]="selectableUsers()"
           [columns]="cols()"
@@ -154,6 +158,7 @@ interface User {
 
       <showcase-example [title]="'tablePage.products' | transloco" [snippets]="usageProducts">
         <shk-table
+          ariaLabel="Products"
           [hasShadow]="false"
           [data]="products()"
           [columns]="productCols()"

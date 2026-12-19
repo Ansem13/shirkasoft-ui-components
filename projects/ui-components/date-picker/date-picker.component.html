@@ -1,18 +1,20 @@
 <div class="shk-date-picker">
   @if (label()) {
-    <div class="shk-date-picker-label">
+    <label class="shk-date-picker-label" [for]="inputId()">
       {{ label() }}
       @if (isRequired()) {
-        <span class="shk-date-picker-required">*</span>
+        <span class="shk-date-picker-required" aria-hidden="true">*</span>
       }
-    </div>
+    </label>
   }
 
   <div class="shk-date-picker-control">
     <div #anchor class="shk-date-picker-anchor">
       <input
-        [id]="id()"
+        [id]="inputId()"
         type="text"
+        role="combobox"
+        [attr.aria-required]="isRequired() || null"
         autocomplete="off"
         [disabled]="isDisabled()"
         [placeholder]="inputPlaceholder()"
@@ -21,7 +23,9 @@
         (focus)="onInputFocus()"
         (blur)="onInputBlur()"
         (keydown.enter)="$any($event.target).blur()"
-        (keydown.escape)="cancelTyping()"
+        (keydown.escape)="cancelTyping($event)"
+        (keydown.arrowdown)="openFromKeyboard($event)"
+        (keydown.alt.arrowdown)="openFromKeyboard($event)"
         (click)="toggle()"
         class="date-input-field"
         [ngClass]="{
@@ -29,9 +33,10 @@
           'input-valid': wasFixedError() || typingValid() === true,
         }"
         [attr.aria-invalid]="shouldShowError() || typingValid() === false || null"
-        [attr.aria-describedby]="shouldShowError() ? id() + '-error' : null"
+        [attr.aria-describedby]="shouldShowError() ? inputId() + '-error' : null"
         aria-haspopup="dialog"
         [attr.aria-expanded]="isOpen()"
+        [attr.aria-controls]="isOpen() ? inputId() + '-panel' : null"
       />
       <button
         type="button"
@@ -62,6 +67,8 @@
         <div
           #panel
           role="dialog"
+          [id]="inputId() + '-panel'"
+          [attr.aria-label]="label() || inputPlaceholder()"
           class="dp-panel shk-date-picker-panel"
           [style.top.px]="panelPosition()?.top ?? 0"
           [style.left.px]="panelPosition()?.left ?? 0"
@@ -139,6 +146,7 @@
                             [disabled]="isDisabledDate(cell.iso)"
                             [attr.aria-pressed]="(cell.inMonth || !range()) && isSelectedDate(cell.iso)"
                             [attr.aria-current]="isTodayDate(cell.iso) ? 'date' : null"
+                            [attr.aria-label]="dayLabel(cell.iso)"
                             (click)="selectDay(cell)"
                             (dblclick)="quickApply(cell)"
                             (mouseenter)="onDayHover(cell)"
@@ -390,7 +398,7 @@
   </div>
 
   @if (shouldShowError()) {
-    <div [id]="id() + '-error'" class="shk-date-picker-errors">
+    <div [id]="inputId() + '-error'" class="shk-date-picker-errors">
       <ul class="shk-date-picker-error-list">
         @for (error of getErrorMessages(); track error) {
           <li>{{ error }}</li>

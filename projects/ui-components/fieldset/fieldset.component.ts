@@ -72,7 +72,7 @@ let fieldsetCounter = 0;
         width: 1rem;
         height: 1rem;
         flex-shrink: 0;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .shk-fieldset-legend {
         font-size: 0.875rem;
@@ -146,7 +146,7 @@ let fieldsetCounter = 0;
         width: 2rem;
         height: 2rem;
         border-radius: 0.5rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
         transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
       }
       .shk-fieldset-toggle:hover:not(:disabled) {
@@ -166,7 +166,7 @@ let fieldsetCounter = 0;
         justify-content: center;
         padding: 0.375rem;
         border-radius: 0.5rem;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out,
           opacity 0.15s ease-in-out;
       }
@@ -195,6 +195,14 @@ let fieldsetCounter = 0;
           opacity: 1;
           transform: translateY(0);
         }
+      }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-fieldset-icon,
+      .dark .shk-fieldset-icon,
+      :host-context(.dark) .fieldset-action-btn,
+      .dark .fieldset-action-btn {
+        color: var(--shk-primary-400);
       }
     `,
   ],

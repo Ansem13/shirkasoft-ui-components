@@ -23,9 +23,9 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
   template: `
     <div class="w-full space-y-6">
       <div>
-        <h2 class="text-xl font-bold _shk-text-surface-800">
+        <h1 class="text-xl font-bold _shk-text-surface-800">
           Breadcrumb
-        </h2>
+        </h1>
         <p class="text-sm _shk-text-surface-400 mt-1">
           {{ 'breadcrumb.desc' | transloco }}
         </p>
@@ -37,28 +37,28 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
         </showcase-example>
 
         <showcase-example [title]="'breadcrumb.static' | transloco" [snippets]="snippetsStatic" layout="inline">
-          <shk-breadcrumb [items]="staticItems()" [useService]="false" />
+          <shk-breadcrumb ariaLabel="Breadcrumb 2" [items]="staticItems()" [useService]="false" />
         </showcase-example>
 
         <showcase-example [title]="'breadcrumb.separators' | transloco" [snippets]="snippetsSeparators">
           <div class="space-y-3">
             <div class="flex items-center gap-3">
               <span class="text-xs _shk-text-surface-400 w-16 shrink-0">chevron</span>
-              <shk-breadcrumb [items]="basicItems()" separator="chevron" />
+              <shk-breadcrumb ariaLabel="Breadcrumb 3" [items]="basicItems()" separator="chevron" />
             </div>
             <div class="flex items-center gap-3">
               <span class="text-xs _shk-text-surface-400 w-16 shrink-0">slash</span>
-              <shk-breadcrumb [items]="basicItems()" separator="slash" />
+              <shk-breadcrumb ariaLabel="Breadcrumb 4" [items]="basicItems()" separator="slash" />
             </div>
             <div class="flex items-center gap-3">
               <span class="text-xs _shk-text-surface-400 w-16 shrink-0">arrow</span>
-              <shk-breadcrumb [items]="basicItems()" separator="arrow" />
+              <shk-breadcrumb ariaLabel="Breadcrumb 5" [items]="basicItems()" separator="arrow" />
             </div>
           </div>
         </showcase-example>
 
         <showcase-example [title]="'breadcrumb.longRoutes' | transloco" [snippets]="snippetsLong" layout="inline">
-          <shk-breadcrumb [items]="longItems()" />
+          <shk-breadcrumb ariaLabel="Breadcrumb 6" [items]="longItems()" />
         </showcase-example>
 
         <showcase-example
@@ -66,7 +66,7 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
           [snippets]="snippetsService"
         >
           <div class="space-y-3 w-full">
-            <shk-breadcrumb />
+            <shk-breadcrumb ariaLabel="Breadcrumb 7" />
             <div class="flex flex-wrap gap-2">
               <shk-button
                 [label]="'breadcrumb.home' | transloco"
