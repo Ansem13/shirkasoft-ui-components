@@ -8,9 +8,8 @@
  *   - strings de listas de clases escritas a mano en TypeScript
  *
  * Y verifica que cada una esté definida en el CSS publicado:
- *   - projects/ui-components/src/tokens.css        (_shk-* utilidades)
- *   - projects/ui-components/src/theme.css         (importa tokens + baseline)
- *   - projects/ui-components/src/baseline.css      (utilidades globales, deprecated 2.3.0)
+ *   - projects/ui-components/src/tokens.css        (variables y utilidades shk-*)
+ *   - projects/ui-components/src/theme.css         (importa tokens)
  *   - projects/ui-components/src/themes/*.css      (paletas por tema)
  *   - styles encapsulados de cada componente (styles: / styleUrls)
  *
@@ -28,7 +27,6 @@ const cssDir = path.join(libRoot, 'src');
 const publicCssFiles = [
   'tokens.css',
   'theme.css',
-  'baseline.css',
   ...fs.readdirSync(path.join(cssDir, 'themes')).filter(f => f.endsWith('.css')).map(f => `themes/${f}`),
 ];
 
@@ -97,6 +95,8 @@ for (const file of componentFiles) {
   const raw = fs.readFileSync(file, 'utf8');
   const s = stripComments(raw, isTs);
   let css = extractStylesCss(s);
+  // Shared style constants (`const FIELD_STYLES = \`…\``) used in styles: [].
+  for (const m of s.matchAll(/const\s+[A-Z0-9_]*STYLES\s*=\s*`([\s\S]*?)`/g)) css += '\n' + m[1];
   if (!css.trim() && file.endsWith('.css')) css = s;
   if (!css.trim()) continue;
   for (const m of css.matchAll(/([^{]+)\s*\{/g)) {
@@ -170,7 +170,7 @@ for (const file of componentFiles) {
 
 // Strings de listas de clases escritas a mano en TS.
 // Solo se cuentan como clases usadas los tokens que realmente existen en CSS
-// (público, dentro de componentes o baseline), para no tragar texto de UI.
+// (público o dentro de componentes), para no tragar texto de UI.
 const falsePos = new Set(['resize']);
 for (const file of componentFiles.filter(f => f.endsWith('.ts'))) {
   const s = stripComments(fs.readFileSync(file, 'utf8'), true);

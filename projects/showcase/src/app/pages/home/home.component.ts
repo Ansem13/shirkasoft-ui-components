@@ -33,10 +33,19 @@ import {
   LucideType,
   LucideUpload,
   LucidePalette,
+  LucideShieldCheck,
   LucideCpu,
   LucideCopy,
   LucideRocket,
   LucideSparkles,
+  LucideSearch,
+  LucideClipboardCheck,
+  LucideCircleCheck,
+  LucideEllipsisVertical,
+  LucideCalendarDays,
+  LucideUsers,
+  LucideTriangleAlert,
+  LucidePanelRight,
 } from '@shirkasoft/ui-components/icons';
 import pkg from '../../../../../../package.json';
 import { CURRENT_VERSION } from '../../shared/versions';
@@ -229,7 +238,7 @@ interface Feature {
       </section>
 
       <!-- Features -->
-      <section class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 my-12">
+      <section class="relative grid grid-cols-1 sm:grid-cols-3 gap-4 my-12">
         @for (feature of features; track feature.title) {
           <div class="p-5 rounded-2xl border _shk-border hover:shadow-lg hover:-translate-y-0.5 transition-all">
             <div class="w-10 h-10 rounded-xl _shk-bg-primary-soft flex items-center justify-center mb-3 _shk-text-primary">
@@ -347,6 +356,25 @@ export class HomePage {
     { path: '/knob', label: 'layout.nav.knob', desc: 'home.cards.knob', icon: LucideGauge },
     { path: '/loading', label: 'layout.nav.loading', desc: 'home.cards.loading', icon: LucideLoader2 },
     { path: '/breadcrumb', label: 'layout.nav.breadcrumb', desc: 'home.cards.breadcrumb', icon: LucideGitBranch },
+    { path: '/autocomplete', label: 'layout.nav.autocomplete', desc: 'home.cards.autocomplete', icon: LucideSearch },
+    { path: '/segmented', label: 'layout.nav.segmented', desc: 'home.cards.segmented', icon: LucideSliders },
+    { path: '/checkbox-group', label: 'layout.nav.checkboxGroup', desc: 'home.cards.checkboxGroup', icon: LucideClipboardCheck },
+    { path: '/radio-cards', label: 'layout.nav.radioCards', desc: 'home.cards.radioCards', icon: LucideCircleCheck },
+    { path: '/menu', label: 'layout.nav.menu', desc: 'home.cards.menu', icon: LucideEllipsisVertical },
+    { path: '/date-range-picker', label: 'layout.nav.dateRangePicker', desc: 'home.cards.dateRangePicker', icon: LucideCalendarDays },
+    { path: '/avatar', label: 'layout.nav.avatar', desc: 'home.cards.avatar', icon: LucideUsers },
+    { path: '/badge', label: 'layout.nav.badge', desc: 'home.cards.badge', icon: LucideBell },
+    { path: '/card', label: 'layout.nav.card', desc: 'home.cards.card', icon: LucideSquareStack },
+    { path: '/alert', label: 'layout.nav.alert', desc: 'home.cards.alert', icon: LucideTriangleAlert },
+    { path: '/stat-card', label: 'layout.nav.statCard', desc: 'home.cards.statCard', icon: LucideChartColumn },
+    { path: '/drawer', label: 'layout.nav.drawer', desc: 'home.cards.drawer', icon: LucidePanelRight },
+    { path: '/popover', label: 'layout.nav.popover', desc: 'home.cards.popover', icon: LucideMessageSquare },
+    { path: '/accordion', label: 'layout.nav.accordion', desc: 'home.cards.accordion', icon: LucideLayers },
+    { path: '/tree', label: 'layout.nav.tree', desc: 'home.cards.tree', icon: LucideGitBranch },
+    { path: '/phone-input', label: 'layout.nav.phoneInput', desc: 'home.cards.phoneInput', icon: LucideType },
+    { path: '/otp-input', label: 'layout.nav.otpInput', desc: 'home.cards.otpInput', icon: LucideClipboardCheck },
+    { path: '/tags-input', label: 'layout.nav.tagsInput', desc: 'home.cards.tagsInput', icon: LucideTag },
+    { path: '/command-palette', label: 'layout.nav.commandPalette', desc: 'home.cards.commandPalette', icon: LucideSearch },
   ];
 
   features: Feature[] = [
@@ -359,6 +387,11 @@ export class HomePage {
       icon: LucideCpu,
       title: 'home.features.lightweight.title',
       desc: 'home.features.lightweight.desc',
+    },
+    {
+      icon: LucideShieldCheck,
+      title: 'home.features.accessible.title',
+      desc: 'home.features.accessible.desc',
     },
   ];
 
