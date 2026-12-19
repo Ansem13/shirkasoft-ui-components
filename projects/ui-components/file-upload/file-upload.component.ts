@@ -18,7 +18,6 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { TranslocoService } from '@jsverse/transloco';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideUpload } from 'shirkasoft-ui-components/icons';
 import {
@@ -112,14 +111,14 @@ export interface ExistingFile {
       .shk-file-upload-recommendation {
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-max {
         padding: 0.5rem 0;
         text-align: center;
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-list {
         display: flex;
@@ -151,7 +150,7 @@ export interface ExistingFile {
       .shk-file-upload-tile-icon {
         width: 1.5rem;
         height: 1.5rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-tile-name {
         max-width: 70px;
@@ -161,7 +160,7 @@ export interface ExistingFile {
         white-space: nowrap;
         text-align: center;
         font-size: 10px;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-remove {
         position: absolute;
@@ -197,7 +196,7 @@ export interface ExistingFile {
         border: 0;
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
         text-decoration: underline;
         cursor: pointer;
       }
@@ -283,7 +282,7 @@ export interface ExistingFile {
         white-space: nowrap;
         text-align: center;
         font-size: 10px;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-chip {
         display: flex;
@@ -301,7 +300,7 @@ export interface ExistingFile {
         width: 1rem;
         height: 1rem;
         flex-shrink: 0;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-file-upload-chip-name {
         max-width: 200px;
@@ -316,7 +315,7 @@ export interface ExistingFile {
       }
       .shk-file-upload-chip-btn:hover {
         background-color: var(--shk-surface-200);
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       .shk-file-upload-chip-remove:hover {
         background-color: var(--shk-error-50);
@@ -340,12 +339,17 @@ export interface ExistingFile {
       :host-context(.dark) .shk-file-upload-change:hover {
         color: var(--shk-primary-300);
       }
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-file-upload-chip-btn:hover,
+      .dark .shk-file-upload-chip-btn:hover {
+        color: var(--shk-primary-400);
+      }
     `,
   ],
 })
 export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> {
   protected getIcon = (name: any) => getIconFromCentral(name, LucideUpload);
-  private transloco = inject(TranslocoService);
   private readonly labels = inject(ShkLabels);
   /** Main label of the uploader. Defaults to the translated label. */
   label = input<string | undefined>(undefined);
@@ -468,7 +472,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (!this.invalid() || (!this.touched() && !this.dirty())) return '';
 
     const translate = (key: string, params?: Record<string, any>) =>
-      this.transloco.translate(key, params);
+      this.labels.t(key, params);
 
     return (
       errorMessagesFromMap(signalErrorsToMap(this.errors()), {}, translate)[0] ?? ''
@@ -568,7 +572,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
       const currentCount = this.selectedFiles().length;
       const allowed = max - currentCount;
       if (validFiles.length > allowed) {
-        const errorMsg = this.transloco.translate('fileUpload.maxFiles', undefined, `Máximo ${max} archivos permitidos`);
+        const errorMsg = this.labels.t('fileUpload.maxFiles', { max });
         this.errorMessage.set(errorMsg);
         return;
       }
@@ -608,7 +612,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
       if (!valid) {
         return {
           type: 'type',
-          message: this.transloco.translate('fileUpload.invalidType', { accept: acceptStr }, `Tipo de archivo no válido. Formatos aceptados: ${acceptStr}`),
+          message: this.labels.t('fileUpload.invalidType', { accept: acceptStr }),
           file,
         };
       }
@@ -617,7 +621,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (this.maxFileSize() > 0 && file.size > this.maxFileSize()) {
       return {
         type: 'size',
-        message: this.transloco.translate('fileUpload.fileTooLarge', { size: this.formatFileSize(this.maxFileSize()) }, `El archivo excede el tamaño máximo de ${this.formatFileSize(this.maxFileSize())}`),
+        message: this.labels.t('fileUpload.fileTooLarge', { size: this.formatFileSize(this.maxFileSize()) }),
         file,
       };
     }
@@ -630,7 +634,7 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     if (this.maxFileSize() > 0 && file.size > this.maxFileSize() * 0.9) {
       return {
         type: 'size',
-        message: this.transloco.translate('fileUpload.sizeWarning', { size: this.formatFileSize(this.maxFileSize()) }, `El archivo está cerca del límite de tamaño (${this.formatFileSize(this.maxFileSize())})`),
+        message: this.labels.t('fileUpload.sizeWarning', { size: this.formatFileSize(this.maxFileSize()) }),
         file,
       };
     }

@@ -26,7 +26,6 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
 import { ShkIconDirective, LucideChevronDown } from 'shirkasoft-ui-components/icons';
 import {
@@ -61,7 +60,6 @@ export interface SelectOption {
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    TranslocoModule,
     ShkIconDirective,
   ],
   templateUrl: './select.component.html',
@@ -115,7 +113,7 @@ export interface SelectOption {
       white-space: nowrap;
     }
     .shk-select-placeholder {
-      color: var(--shk-surface-400);
+      color: var(--shk-surface-500);
     }
     .shk-select-value-text {
       color: var(--shk-surface-800);
@@ -140,7 +138,7 @@ export interface SelectOption {
     .shk-select-chevron-icon {
       width: 1rem;
       height: 1rem;
-      color: var(--shk-surface-400);
+      color: var(--shk-surface-500);
     }
     .shk-select-panel {
       padding: 0.25rem;
@@ -202,14 +200,14 @@ export interface SelectOption {
     }
     .shk-select-create-label {
       font-weight: 600;
-      color: var(--shk-primary-600);
+      color: var(--shk-primary-700);
     }
     .shk-select-create-term {
       margin-left: 0.25rem;
       color: var(--shk-surface-700);
     }
     .shk-select-option-null {
-      color: var(--shk-surface-400);
+      color: var(--shk-surface-500);
     }
     .shk-select-checkbox {
       flex-shrink: 0;
@@ -237,7 +235,7 @@ export interface SelectOption {
       font-size: 0.875rem;
       line-height: 1.25rem;
       font-style: italic;
-      color: var(--shk-surface-400);
+      color: var(--shk-surface-500);
     }
     .shk-select-pagination {
       display: flex;
@@ -329,7 +327,7 @@ export interface SelectOption {
       width: 1rem;
       height: 1rem;
       flex-shrink: 0;
-      color: var(--shk-primary-600);
+      color: var(--shk-primary-700);
     }
     :host-context(.dark) .shk-select-check,
     .dark .shk-select-check {
@@ -345,7 +343,13 @@ export interface SelectOption {
       background-color: color-mix(in srgb, var(--shk-primary-900) 40%, transparent);
       color: var(--shk-primary-300);
     }
-  `,
+
+      /* Dark: light primary text (the 700 used in light mode is too dark here). */
+      :host-context(.dark) .shk-select-create-label,
+      .dark .shk-select-create-label {
+        color: var(--shk-primary-400);
+      }
+    `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
@@ -422,6 +426,8 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
   preserveSearchOnLoad = input<boolean>(false);
   /** Translation key of the "no records" empty message. */
   emptyMessageKey = input<string>('common.no_records');
+  /** Translated empty message (`emptyMessageKey` may also be literal text). */
+  protected readonly emptyMessageText = computed(() => this.labels.t(this.emptyMessageKey()));
   /** Opens the dropdown above the trigger instead of below. */
   dropdownUpward = input<boolean>(false);
   /** Shows the "no selection" option in single-select mode. */
@@ -564,7 +570,7 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
 
     const customErrors = this.errorMessages();
     const translate = (key: string, params?: Record<string, any>) =>
-      this.transloco.translate(key, params);
+      this.labels.t(key, params);
 
     if (this.usesSignalForms()) {
       return errorMessagesFromMap(signalErrorsToMap(this.errors()), customErrors, translate);
@@ -723,7 +729,6 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
     this.dropdownPosition.set({ top, left: rect.left, width: rect.width });
   }
 
-  private transloco = inject(TranslocoService);
   /** ControlValueAccessor onChange callback. */
   private onChange = (_: any) => {};
   /** ControlValueAccessor onTouched callback. */
@@ -824,12 +829,6 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
       this.subscribed.set(true);
     });
 
-    // Forces error recomputation when the active translation changes.
-    this.transloco.langChanges$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.errorTracker.update((v) => v + 1);
-      });
 
     // One-way sync from the reactive control to the internal value signal.
     effect(() => {
@@ -900,6 +899,8 @@ export class SelectComponent implements ControlValueAccessor, FormValueControl<a
         break;
       case 'Escape':
         if (this.isOpen()) {
+          // Consumed: a modal around the select must not close too.
+          event.preventDefault();
           this.isOpen.set(false);
           this.searchTerm.set('');
           this.focusedIndex.set(-1);

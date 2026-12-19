@@ -21,9 +21,9 @@ import {
 } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { type FormValueControl, type ValidationError } from '@angular/forms/signals';
-import { TranslocoService } from '@jsverse/transloco';
 import {
   ShkConfigService,
+  ShkLabels,
   currencyDecimals,
   currencySymbol,
   formatNumber,
@@ -87,7 +87,7 @@ import {
           background-color 0.15s ease;
       }
       .shk-price-input-field::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-price-input-field:focus {
         outline: none;
@@ -143,7 +143,7 @@ import {
       :host-context(.dark) .shk-price-input-toggle:not(.shk-price-input-toggle-active) {
         background-color: var(--shk-surface-100);
         border-color: var(--shk-surface-200);
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
     `,
   ],
@@ -217,7 +217,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
   touch = output<void>();
 
   private destroyRef = inject(DestroyRef);
-  private transloco = inject(TranslocoService);
+  private readonly labels = inject(ShkLabels);
   /** Library-wide options: currency, decimals and number separators. */
   private readonly config = inject(ShkConfigService);
 
@@ -283,7 +283,7 @@ export class PriceInputComponent implements ControlValueAccessor, FormValueContr
     if (custom) return custom;
 
     const translate = (key: string, params?: Record<string, any>) =>
-      this.transloco.translate(key, params);
+      this.labels.t(key, params);
 
     if (this.usesSignalForms()) {
       return errorMessagesFromMap(signalErrorsToMap(this.errors()), {}, translate)[0] ?? '';

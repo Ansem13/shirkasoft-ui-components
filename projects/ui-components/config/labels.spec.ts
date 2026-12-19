@@ -97,6 +97,16 @@ describe('ShkLabels', () => {
     expect(label()).toBe('Paquete océano');
   });
 
+  it('t() uses the built-in English text and never resolves inherited keys', () => {
+    const { labels } = setup();
+
+    expect(labels.t('table.pageReport', { from: 1, to: 10, total: 12 })).toBe(
+      'Showing 1 to 10 of 12 records',
+    );
+    expect(labels.t('toString')).toBe('toString');
+    expect(labels.t('constructor')).toBe('constructor');
+  });
+
   it('prefers explicit overrides over Transloco and the fallback', () => {
     const { labels, loader } = setup({ 'theme.presets.ocean': 'Override' });
     const label = computed(() => labels.get('theme.presets.ocean', 'Ocean'));

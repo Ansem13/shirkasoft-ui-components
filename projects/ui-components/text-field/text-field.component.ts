@@ -29,7 +29,6 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { merge, Subscription } from 'rxjs';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
-import { TranslocoService } from '@jsverse/transloco';
 import { ShkLabels } from 'shirkasoft-ui-components/config';
 import {
   ShkIconDirective,
@@ -99,7 +98,7 @@ let nextTextFieldId = 0;
           background-color 0.15s ease;
       }
       .shk-text-field-input::placeholder {
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-text-field-input:focus {
         outline: none;
@@ -143,7 +142,7 @@ let nextTextFieldId = 0;
         padding-left: 0.75rem;
         padding-right: 0.75rem;
         color: #fff;
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         border: 1px solid var(--shk-primary-600);
         border-radius: 0 0.5rem 0.5rem 0;
         transition:
@@ -151,7 +150,7 @@ let nextTextFieldId = 0;
           border-color 0.2s ease;
       }
       .shk-text-field-search-btn:hover:not(:disabled) {
-        background-color: var(--shk-primary-700);
+        background-color: var(--shk-primary-solid-hover, var(--shk-primary-800));
       }
       .shk-text-field-search-btn:disabled {
         cursor: not-allowed;
@@ -168,7 +167,7 @@ let nextTextFieldId = 0;
         top: 50%;
         transform: translateY(-50%);
         pointer-events: none;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-text-field-prefix-icon svg {
         width: 1rem;
@@ -184,7 +183,7 @@ let nextTextFieldId = 0;
         width: 2rem;
         height: 2rem;
         border-radius: 0.375rem;
-        color: var(--shk-surface-400);
+        color: var(--shk-surface-500);
       }
       .shk-text-field-password-toggle:hover {
         color: var(--shk-surface-600);
@@ -446,7 +445,7 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
 
     const customErrors = this.errorMessages();
     const translate = (key: string, params?: Record<string, any>) =>
-      this.transloco.translate(key, params);
+      this.labels.t(key, params);
 
     if (this.usesSignalForms()) {
       return errorMessagesFromMap(signalErrorsToMap(this.errors()), customErrors, translate);
@@ -465,7 +464,6 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     return this.type();
   });
 
-  private transloco = inject(TranslocoService);
   /** Callback notified with the new value (ControlValueAccessor). */
   private onChange: (value: any) => void = () => {};
 
@@ -564,11 +562,6 @@ export class TextFieldComponent implements ControlValueAccessor, FormValueContro
     });
     this.destroyRef.onDestroy(() => this.controlSubscription?.unsubscribe());
 
-    this.transloco.langChanges$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.errorTracker.update((v) => v + 1);
-      });
   }
 
   /** Prevents disallowed characters based on the `numbersOnly`/`allowDecimals` config. */

@@ -1,0 +1,100 @@
+/**
+ * Shirkasoft UI Components.
+ * Authors: Roberto Valladares Martin (Ansem13), Julio César García García (Sanjuli14).
+ * Belongs to Shirkasoft.
+ */
+
+/**
+ * English text of every translation key the components use for their own
+ * messages. `ShkLabels.t()` falls back to it when neither `withLabels()` nor
+ * Transloco has a translation, so the components work without Transloco.
+ * `{{name}}` placeholders are filled from the params.
+ */
+export const SHK_DEFAULT_LABELS: Readonly<Record<string, string>> = {
+  'common.actions': 'Actions',
+  'common.search_placeholder': 'Search...',
+  'common.no_records': 'No records found',
+  'common.loading': 'Loading...',
+  'common.more_options': 'More options',
+
+  'validation.required': 'This field is required',
+  'validation.email': 'Invalid email',
+  'validation.minlength': 'Must be at least {{requiredLength}} characters',
+  'validation.maxlength': 'Must be at most {{requiredLength}} characters',
+  'validation.pattern': 'Invalid format',
+  'validation.invalid': 'Invalid value',
+  'validation.min': 'Must be greater than or equal to {{min}}',
+  'validation.max': 'Must be less than or equal to {{max}}',
+  'validation.minDate': 'The date must be after {{minDate}}',
+  'validation.maxDate': 'The date must be before {{maxDate}}',
+
+  'modal.formInvalid': 'Fix form errors before continuing',
+
+  'common.close': 'Close',
+  'breadcrumb.label': 'Breadcrumb',
+  'common.remove': 'Remove {{label}}',
+  'avatar.more': '{{count}} more',
+  'statCard.increase': 'Increase of {{value}}',
+  'statCard.decrease': 'Decrease of {{value}}',
+  'statCard.noChange': 'No change',
+  'statCard.trend': 'Trend from {{first}} to {{last}}',
+  'treeSelect.placeholder': 'Select...',
+  'treeSelect.search': 'Search',
+  'phone.country': 'Country',
+  'phone.invalid': 'Invalid phone number',
+  'otp.digit': 'Character {{index}} of {{total}}',
+  'tags.add': 'Add a tag',
+  'commandPalette.placeholder': 'Type a command or search...',
+  'commandPalette.empty': 'No results',
+  'commandPalette.label': 'Command palette',
+
+  'fileUpload.maxFiles': 'Maximum {{max}} files allowed',
+  'fileUpload.invalidType': 'Invalid file type. Accepted formats: {{accept}}',
+  'fileUpload.fileTooLarge': 'The file exceeds the maximum size of {{size}}',
+  'fileUpload.sizeWarning': 'The file is close to the size limit ({{size}})',
+
+  'table.pageReport': 'Showing {{from}} to {{to}} of {{total}} records',
+  'table.rows': 'Rows per page',
+  'table.filterAll': 'All',
+  'table.selected': '{{count}} selected',
+  'table.selectAll': 'Select all',
+  'table.selectRow': 'Select row {{index}}',
+  'table.clearSelection': 'Clear selection',
+  'table.clearFilters': 'Clear search, filters and sorting',
+  'table.clear': 'Clear',
+  'table.resizeColumn': 'Resize column',
+  'table.pagination': 'Pagination',
+  'table.firstPage': 'First page',
+  'table.prevPage': 'Previous page',
+  'table.nextPage': 'Next page',
+  'table.lastPage': 'Last page',
+  'table.tooltips.sort': 'Sort',
+  'table.tooltips.filter': 'Filter',
+  'table.severity.low': 'Row with observations',
+  'table.severity.moderate': 'Row with warnings',
+  'table.severity.critical': 'Row with errors',
+  'table.filter.matchAll': 'Match all',
+  'table.filter.matchAny': 'Match any',
+  'table.filter.addRule': 'Add rule',
+  'table.filter.removeRule': 'Remove rule',
+  'table.filter.apply': 'Apply',
+  'table.filter.clear': 'Clear',
+  'table.filter.any': 'Any',
+  'table.filter.selectedCount': '{{count}} selected',
+  'table.filter.yes': 'Yes',
+  'table.filter.no': 'No',
+  'table.filter.matchModes.startsWith': 'Starts with',
+  'table.filter.matchModes.contains': 'Contains',
+  'table.filter.matchModes.notContains': 'Does not contain',
+  'table.filter.matchModes.endsWith': 'Ends with',
+  'table.filter.matchModes.equals': 'Equals',
+  'table.filter.matchModes.notEquals': 'Not equal to',
+  'table.filter.matchModes.lt': 'Less than',
+  'table.filter.matchModes.lte': 'Less than or equal to',
+  'table.filter.matchModes.gt': 'Greater than',
+  'table.filter.matchModes.gte': 'Greater than or equal to',
+  'table.filter.matchModes.dateIs': 'Date is',
+  'table.filter.matchModes.dateIsNot': 'Date is not',
+  'table.filter.matchModes.dateBefore': 'Date is before',
+  'table.filter.matchModes.dateAfter': 'Date is after',
+};

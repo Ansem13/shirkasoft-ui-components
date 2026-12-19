@@ -20,6 +20,7 @@ export type {
 export { ShkConfigSync, SHK_CONFIG_STORE, ShkConfigConflictError, configRevision } from './config.sync';
 export type { ShkConfigSnapshot, ShkConfigStore, ShkConfigSyncStatus } from './config.sync';
 export { ShkLabels, SHK_LABEL_OVERRIDES } from './labels';
+export { SHK_DEFAULT_LABELS } from './default-labels';
 export type {
   ShkConfigKey,
   ShkConfigLayer,

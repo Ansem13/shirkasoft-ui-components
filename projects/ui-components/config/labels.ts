@@ -7,6 +7,8 @@ import { Injectable, InjectionToken, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { SHK_DEFAULT_LABELS } from './default-labels';
+
 /**
  * Labels the library shows for its own options and theme packs.
  *
@@ -48,7 +50,8 @@ export class ShkLabels {
     this.revision();
     if (!key) return this.interpolate(fallback, params);
 
-    const override = this.overrides[key];
+    // Own keys only: `toString`, `constructor`… must not resolve to methods.
+    const override = Object.hasOwn(this.overrides, key) ? this.overrides[key] : undefined;
     if (override) return this.interpolate(override, params);
 
     const transloco = this.transloco;
@@ -56,11 +59,25 @@ export class ShkLabels {
 
     try {
       const value = transloco.translate(key, params);
-      // Transloco returns the key (or an empty string) when it is missing.
-      return value && value !== key ? value : this.interpolate(fallback, params);
+      // Transloco returns the key (or an empty string) when it is missing, and
+      // may return an inherited method for keys such as `toString`.
+      return typeof value === 'string' && value && value !== key
+        ? value
+        : this.interpolate(fallback, params);
     } catch {
       return this.interpolate(fallback, params);
     }
+  }
+
+  /**
+   * Translation of one of the library's own keys (see `SHK_DEFAULT_LABELS`),
+   * with its built-in English text as the fallback. An unknown key falls back
+   * to itself, so a literal message passed where a key is expected still shows.
+   */
+  t(key: string, params?: Record<string, unknown>): string {
+    // Own keys only: `toString`, `constructor`… must not resolve to methods.
+    const fallback = Object.hasOwn(SHK_DEFAULT_LABELS, key) ? SHK_DEFAULT_LABELS[key] : key;
+    return this.get(key, fallback, params);
   }
 
   /** Fills `{{name}}` placeholders left in an override or an English fallback. */
