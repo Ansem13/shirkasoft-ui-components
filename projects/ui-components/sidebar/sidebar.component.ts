@@ -10,8 +10,10 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { LucideLayoutDashboard, ShkIconDirective, LucideMenu, LucideHouse, LucideWarehouse } from 'shirkasoft-ui-components/icons';
 import { getIcon as getIconFromCentral } from 'shirkasoft-ui-components/utils';
 import { TooltipComponent } from 'shirkasoft-ui-components/tooltip';
@@ -41,6 +43,8 @@ export interface SidebarGroup {
  * Belongs to Shirkasoft.
  */
 
+let nextSidebarId = 0;
+
 /**
  * Collapsible vertical navigation sidebar with groups, icons, badges,
  * role-based filtering, responsive mobile drawer and tooltips.
@@ -48,7 +52,7 @@ export interface SidebarGroup {
 @Component({
   selector: 'shk-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ShkIconDirective, TooltipComponent],
+  imports: [CommonModule, RouterLink, ShkIconDirective, TooltipComponent],
   templateUrl: './sidebar.component.html',
   styles: [
     `
@@ -123,7 +127,8 @@ export interface SidebarGroup {
       .shk-sidebar-brand {
         display: flex;
         align-items: center;
-        height: 5rem;
+        /* Match your app header with --shk-sidebar-brand-height. */
+        height: var(--shk-sidebar-brand-height, 5rem);
         padding: 0 1rem;
         border-bottom: 1px solid var(--shk-surface-200);
         flex-shrink: 0;
@@ -190,7 +195,7 @@ export interface SidebarGroup {
       }
       .shk-sidebar-toggle:hover {
         background-color: var(--shk-primary-50);
-        color: var(--shk-primary-600);
+        color: var(--shk-primary-700);
       }
       :host-context(.dark) .shk-sidebar-toggle:hover {
         background-color: var(--shk-surface-200);
@@ -256,6 +261,33 @@ export interface SidebarGroup {
         margin: 0.5rem 0;
         border-top: 1px solid var(--shk-surface-200);
       }
+      hr.shk-sidebar-separator {
+        border: 0;
+        border-top: 1px solid var(--shk-surface-200);
+      }
+      .shk-sidebar-group-label {
+        margin: 1.25rem 0 0.375rem;
+        padding: 0 0.75rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--shk-surface-500);
+      }
+      .shk-sidebar-nav > .shk-sidebar-group-label:first-child {
+        margin-top: 0;
+      }
+      a.shk-sidebar-item,
+      a.shk-sidebar-child-item {
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+      .shk-sidebar-item:focus-visible,
+      .shk-sidebar-child-item:focus-visible {
+        outline: 2px solid var(--shk-primary-500);
+        outline-offset: -2px;
+      }
 
       .shk-sidebar-item {
         width: 100%;
@@ -277,7 +309,7 @@ export interface SidebarGroup {
         justify-content: center;
       }
       .shk-sidebar-item--active {
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         color: #fff;
         box-shadow:
           0 4px 6px -1px rgb(0 0 0 / 0.1),
@@ -308,6 +340,34 @@ export interface SidebarGroup {
         text-align: left;
         white-space: nowrap;
         overflow: hidden;
+      }
+      /* Open category: soft tint, so the solid colour stays on the current page. */
+      .shk-sidebar-item--open {
+        background-color: var(--shk-primary-50);
+        color: var(--shk-primary-700);
+      }
+      .shk-sidebar-item--open:hover {
+        background-color: var(--shk-primary-100);
+      }
+      :host-context(.dark) .shk-sidebar-item--open {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
+        color: var(--shk-primary-300);
+      }
+      :host-context(.dark) .shk-sidebar-item--open:hover {
+        background-color: color-mix(in srgb, var(--shk-primary-900) 45%, transparent);
+      }
+      /* Closed category that holds the current page. */
+      .shk-sidebar-item--current-group {
+        color: var(--shk-primary-700);
+      }
+      .shk-sidebar-item--current-group:hover {
+        background-color: var(--shk-surface-100);
+      }
+      :host-context(.dark) .shk-sidebar-item--current-group {
+        color: var(--shk-primary-300);
+      }
+      :host-context(.dark) .shk-sidebar-item--current-group:hover {
+        background-color: var(--shk-surface-200);
       }
       .shk-sidebar-chevron {
         width: 1rem;
@@ -344,13 +404,10 @@ export interface SidebarGroup {
         cursor: pointer;
         transition: all 0.2s ease;
       }
-      .shk-sidebar-child-item.shk-sidebar-item--active-soft {
-        background-color: var(--shk-primary-50);
-        color: var(--shk-primary-700);
-      }
-      :host-context(.dark) .shk-sidebar-child-item.shk-sidebar-item--active-soft {
-        background-color: color-mix(in srgb, var(--shk-primary-900) 30%, transparent);
-        color: var(--shk-primary-300);
+      /* Current page inside a category: same solid colour as a top-level item. */
+      .shk-sidebar-child-item.shk-sidebar-item--active {
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
+        color: #fff;
       }
       .shk-sidebar-child-item--inactive {
         color: var(--shk-surface-600);
@@ -386,7 +443,7 @@ export interface SidebarGroup {
         font-size: 0.75rem;
         line-height: 1rem;
         font-weight: 700;
-        background-color: var(--shk-primary-600);
+        background-color: var(--shk-primary-solid, var(--shk-primary-700));
         color: #fff;
       }
       .shk-sidebar-hidden {
@@ -441,6 +498,16 @@ export class SidebarComponent {
   expandTooltip = input<string | undefined>(undefined);
   /** Tooltip for the collapse action. */
   collapseTooltip = input<string | undefined>(undefined);
+  /**
+   * Renders items with a `route` as real links (`routerLink`, `aria-current`):
+   * open in a new tab, copy the address, the router navigates. Off by default
+   * so apps that navigate in `itemClick` keep working unchanged.
+   */
+  routerLinks = input<boolean>(false);
+  /** Accessible name of the navigation landmark. */
+  ariaLabel = input<string>('');
+  /** Accordion mode: opening a group closes the others (also when the active item moves to another group). */
+  singleExpand = input<boolean>(false);
 
   private readonly labels = inject(ShkLabels);
 
@@ -484,9 +551,10 @@ export class SidebarComponent {
       if (!active) return;
       const parent = this.navItems().find((item) => item.children?.some((c) => c.id === active));
       if (parent) {
+        const single = untracked(this.singleExpand);
         this.expandedGroups.update((set) => {
-          if (set.has(parent.id)) return set;
-          const next = new Set(set);
+          if (set.has(parent.id) && (!single || set.size === 1)) return set;
+          const next = single ? new Set<string>() : new Set(set);
           next.add(parent.id);
           return next;
         });
@@ -509,15 +577,30 @@ export class SidebarComponent {
     this.collapsed() ? this.collapsedWidth() : this.expandedWidth(),
   );
 
-  /** Navigation items after group flattening and role filtering. */
-  protected navItems = computed<SidebarItem[]>(() => {
+  private readonly uid = ++nextSidebarId;
+
+  /** Groups to render (role filter applied, empty ones dropped); `items` alone is one untitled group. */
+  protected visibleGroups = computed<SidebarGroup[]>(() => {
     const role = this.userRole();
-    const base = this.groups().length ? this.groups().flatMap((g) => g.items) : this.items();
-    return base.filter((item) => {
-      if (!item.roles || item.roles.length === 0) return true;
-      return role ? item.roles.includes(role) : false;
-    });
+    const allowed = (item: SidebarItem) =>
+      !item.roles || item.roles.length === 0 || (!!role && item.roles.includes(role));
+    const groups = this.groups().length ? this.groups() : [{ items: this.items() }];
+    return groups
+      .map((g) => ({ ...g, items: g.items.filter(allowed) }))
+      .filter((g) => g.items.length > 0);
   });
+
+  /** Navigation items after group flattening and role filtering. */
+  protected navItems = computed<SidebarItem[]>(() => this.visibleGroups().flatMap((g) => g.items));
+
+  protected groupId(index: number): string {
+    return `shk-sidebar-${this.uid}-group-${index}`;
+  }
+
+  /** Route to render as a link, when `routerLinks` is on and the item is enabled. */
+  protected linkOf(item: SidebarItem): string | null {
+    return this.routerLinks() && item.route && !item.disabled ? item.route : null;
+  }
 
   /** Closes the mobile drawer when the window grows below lg. */
   @HostListener('window:resize', ['$event'])
@@ -550,12 +633,13 @@ export class SidebarComponent {
   /** Toggles the expanded state of a group. */
   protected toggleGroup(item: SidebarItem): void {
     this.expandedGroups.update((set) => {
-      const next = new Set(set);
-      if (next.has(item.id)) {
+      if (set.has(item.id)) {
+        const next = new Set(set);
         next.delete(item.id);
-      } else {
-        next.add(item.id);
+        return next;
       }
+      const next = this.singleExpand() ? new Set<string>() : new Set(set);
+      next.add(item.id);
       return next;
     });
   }

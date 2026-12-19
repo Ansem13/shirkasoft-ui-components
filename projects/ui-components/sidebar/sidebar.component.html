@@ -65,12 +65,22 @@
   <!-- Custom content between header and nav -->
   <ng-content select="[sidebarContent]"></ng-content>
 
-  <!-- Navigation -->
-  <nav class="shk-sidebar-nav">
-    <ul class="shk-sidebar-list">
-      @for (item of navItems(); track item.id) {
+  <!-- Navigation: one list per group, labelled by the group title -->
+  <nav class="shk-sidebar-nav" [attr.aria-label]="ariaLabel() || null">
+    @for (group of visibleGroups(); track $index; let gi = $index) {
+      @if (group.label) {
+        @if (collapsed()) {
+          @if (gi > 0) {
+            <hr class="shk-sidebar-separator shk-sidebar-group-separator" />
+          }
+        } @else {
+          <p class="shk-sidebar-group-label" [id]="groupId(gi)">{{ labelPipe()(group.label) }}</p>
+        }
+      }
+    <ul class="shk-sidebar-list" [attr.aria-labelledby]="group.label && !collapsed() ? groupId(gi) : null">
+      @for (item of group.items; track item.id) {
         @if (item.separator) {
-          <li class="shk-sidebar-separator"></li>
+          <li class="shk-sidebar-separator" aria-hidden="true"></li>
         }
 
         @if (item.children?.length) {
@@ -93,8 +103,10 @@
                 type="button"
                 (click)="toggleGroup(item)"
                 class="shk-sidebar-item shk-sidebar-item--interactive"
-                [class.shk-sidebar-item--active]="isGroupActive(item)"
-                [class.shk-sidebar-item--inactive]="!isGroupActive(item)"
+                [class.shk-sidebar-item--open]="isGroupExpanded(item)"
+                [class.shk-sidebar-item--current-group]="!isGroupExpanded(item) && isGroupActive(item)"
+                [class.shk-sidebar-item--inactive]="!isGroupExpanded(item) && !isGroupActive(item)"
+                [attr.aria-expanded]="isGroupExpanded(item)"
               >
                 @if (item.icon) {
                   <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
@@ -111,21 +123,28 @@
                 <ul class="shk-sidebar-children">
                   @for (child of item.children; track child.id) {
                     <li>
-                      <button
-                        type="button"
-                        (click)="onItemClick(child)"
-                        class="shk-sidebar-child-item"
-                        [class.shk-sidebar-item--active-soft]="isItemActive(child)"
-                        [class.shk-sidebar-child-item--inactive]="!isItemActive(child)"
-                      >
-                        @if (child.icon) {
-                          <svg [shkIcon]="getIcon(child.icon)" class="shk-sidebar-child-icon"></svg>
-                        }
-                        <span class="shk-sidebar-item-label">{{ label(child) }}</span>
-                        @if (isItemActive(child)) {
-                          <span class="shk-sidebar-dot"></span>
-                        }
-                      </button>
+                      @if (linkOf(child); as route) {
+                        <a
+                          [routerLink]="route"
+                          (click)="onItemClick(child)"
+                          class="shk-sidebar-child-item"
+                          [class.shk-sidebar-item--active]="isItemActive(child)"
+                          [class.shk-sidebar-child-item--inactive]="!isItemActive(child)"
+                          [attr.aria-current]="isItemActive(child) ? 'page' : null"
+                        >
+                          <ng-container *ngTemplateOutlet="childInner; context: { $implicit: child }" />
+                        </a>
+                      } @else {
+                        <button
+                          type="button"
+                          (click)="onItemClick(child)"
+                          class="shk-sidebar-child-item"
+                          [class.shk-sidebar-item--active]="isItemActive(child)"
+                          [class.shk-sidebar-child-item--inactive]="!isItemActive(child)"
+                        >
+                          <ng-container *ngTemplateOutlet="childInner; context: { $implicit: child }" />
+                        </button>
+                      }
                     </li>
                   }
                 </ul>
@@ -137,48 +156,90 @@
           <li>
             @if (collapsed()) {
               <shk-tooltip [text]="label(item)" position="right" mode="fixed">
+                @if (linkOf(item); as route) {
+                  <a
+                    [routerLink]="route"
+                    (click)="onItemClick(item)"
+                    class="shk-sidebar-item shk-sidebar-item--center shk-sidebar-item--interactive"
+                    [class.shk-sidebar-item--active]="isItemActive(item)"
+                    [class.shk-sidebar-item--muted]="!isItemActive(item)"
+                    [attr.aria-current]="isItemActive(item) ? 'page' : null"
+                    [attr.aria-label]="label(item)"
+                  >
+                    @if (item.icon) {
+                      <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
+                    }
+                  </a>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="onItemClick(item)"
+                    class="shk-sidebar-item shk-sidebar-item--center shk-sidebar-item--interactive"
+                    [class.shk-sidebar-item--active]="isItemActive(item)"
+                    [class.shk-sidebar-item--muted]="!isItemActive(item)"
+                    [attr.aria-label]="label(item)"
+                  >
+                    @if (item.icon) {
+                      <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
+                    }
+                  </button>
+                }
+              </shk-tooltip>
+            } @else {
+              @if (linkOf(item); as route) {
+                <a
+                  [routerLink]="route"
+                  (click)="onItemClick(item)"
+                  class="shk-sidebar-item shk-sidebar-item--interactive"
+                  [class.shk-sidebar-item--active]="isItemActive(item)"
+                  [class.shk-sidebar-item--inactive]="!isItemActive(item)"
+                  [attr.aria-current]="isItemActive(item) ? 'page' : null"
+                >
+                  <ng-container *ngTemplateOutlet="itemInner; context: { $implicit: item }" />
+                </a>
+              } @else {
                 <button
                   type="button"
                   (click)="onItemClick(item)"
-                  class="shk-sidebar-item shk-sidebar-item--center shk-sidebar-item--interactive"
+                  class="shk-sidebar-item shk-sidebar-item--interactive"
                   [class.shk-sidebar-item--active]="isItemActive(item)"
-                  [class.shk-sidebar-item--muted]="!isItemActive(item)"
+                  [class.shk-sidebar-item--inactive]="!isItemActive(item)"
                 >
-                  @if (item.icon) {
-                    <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
-                  }
+                  <ng-container *ngTemplateOutlet="itemInner; context: { $implicit: item }" />
                 </button>
-              </shk-tooltip>
-            } @else {
-              <button
-                type="button"
-                (click)="onItemClick(item)"
-                class="shk-sidebar-item shk-sidebar-item--interactive"
-                [class.shk-sidebar-item--active]="isItemActive(item)"
-                [class.shk-sidebar-item--inactive]="!isItemActive(item)"
-              >
-                @if (item.icon) {
-                  <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
-                }
-                <span class="shk-sidebar-item-label">{{ label(item) }}</span>
-                @if (item.badge !== undefined) {
-                  <span
-                    class="shk-sidebar-badge"
-                    [class.shk-sidebar-hidden]="collapsed()"
-                  >
-                    {{ item.badge }}
-                  </span>
-                }
-                @if (isItemActive(item)) {
-                  <span class="shk-sidebar-dot shk-sidebar-dot--white"></span>
-                }
-              </button>
+              }
             }
           </li>
         }
       }
     </ul>
+    }
   </nav>
+
+  <ng-template #itemInner let-item>
+    @if (item.icon) {
+      <svg [shkIcon]="getIcon(item.icon)" class="shk-sidebar-icon"></svg>
+    }
+    <span class="shk-sidebar-item-label">{{ label(item) }}</span>
+    @if (item.badge !== undefined) {
+      <span class="shk-sidebar-badge" [class.shk-sidebar-hidden]="collapsed()">
+        {{ item.badge }}
+      </span>
+    }
+    @if (isItemActive(item)) {
+      <span class="shk-sidebar-dot shk-sidebar-dot--white"></span>
+    }
+  </ng-template>
+
+  <ng-template #childInner let-child>
+    @if (child.icon) {
+      <svg [shkIcon]="getIcon(child.icon)" class="shk-sidebar-child-icon"></svg>
+    }
+    <span class="shk-sidebar-item-label">{{ label(child) }}</span>
+    @if (isItemActive(child)) {
+      <span class="shk-sidebar-dot shk-sidebar-dot--white"></span>
+    }
+  </ng-template>
 
   <!-- Footer -->
   <div class="shk-sidebar-footer">
