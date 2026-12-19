@@ -10,7 +10,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [2.3.0] — 2026-12-18
 
-### Added (new components)
+Every showcase page was audited with axe-core in light and dark mode (1,610
+findings before, none after except the WCAG-exempt disabled toggles); the
+resulting accessibility work is listed across the sections below.
+
+### Added
 
 - **Avatar and avatar group** (`shirkasoft-ui-components/avatar`): image,
   initials or icon, broken images fall back to the initials, "+N" counter.
@@ -37,64 +41,41 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   `maxTags` and `validate`.
 - **Command palette** (`/command-palette`): Ctrl+K / ⌘K, groups, keywords,
   routes and actions, `ShkCommandPaletteService.register()`.
-- `ShkValueControl` and `SHK_FIELD_STYLES` in `shirkasoft-ui-components/utils`:
-  shared `ControlValueAccessor` + Signal Forms plumbing of the new controls.
-- `[shkFocusTrap]="false"` keeps the initial focus and its return without
-  trapping Tab (non-modal panels).
-
-### Accessibility (WCAG 2.2 AA audit)
-
-Every showcase page was audited with axe-core in light and dark mode
-(1,610 findings before, none after except the WCAG-exempt disabled toggles):
-
-- New `--shk-primary-solid` / `--shk-primary-solid-hover` tokens (700/800 in
-  light mode, 800/900 in dark, also in generated themes): every fill behind
-  white text uses them (buttons, active sidebar/rail items, badges, wizard,
-  table and timeline buttons, checked checkbox group). Success, warning and
-  info solids use the new `--shk-success-700`, `--shk-warning-700` and
-  `--shk-info-700`. Primary text in light mode moved from 600 to 700, muted
-  text from `surface-400` to `surface-500`, tag text to the 700 shades.
-- Table: sortable headers hold a real `<button>` (the cell keeps
-  `aria-sort`), the filter button has a 24px target, resize handles expose
-  `aria-valuenow`/`aria-valuemin`, new `ariaLabel` input names the table and
-  its pagination.
-- Date picker: the label is a `<label for>` (generated id when `id` is
-  empty), the field is a `combobox` with `aria-controls`, ↓ / Alt+↓ open the
-  calendar with the focus on a day, days are read as full dates and closing
-  returns the focus to the field.
-- Breadcrumb: new `ariaLabel` input (`breadcrumb.label`); wizard step dots
-  announce "1. Step" and `aria-current="step"`; timeline add button keeps its
-  visible text as its name; sidebar separators are hidden from the list.
-- README: new **Accessibility** section with the keyboard support of every
-  component.
-
-### Changed
-
-- Sidebar: `groups` now show their `label` as a section title (one labelled
-  list per group). New `routerLinks` input renders items with a `route` as
-  router links with `aria-current="page"`, new `ariaLabel` names the `<nav>`,
-  and `--shk-sidebar-brand-height` sets the brand height. New `singleExpand`
-  input (accordion: one group open at a time; the showcase menu uses it). An open group is
-  tinted as soon as it is opened (closed, its title turns primary when it holds
-  the current page) and the current child page gets the solid colour, like a
-  top-level item; before, the group only lit up once one of its children was
-  active. The showcase menu
-  is now `shk-sidebar`, grouped by category.
-- The focus trap returns the focus on close only when it was lost (it is on
-  `<body>`): clicking another field outside a dialog keeps that field focused.
-
-### Removed
-
-- **`baseline.css`.** The frozen snapshot of Tailwind utilities (`flex`,
-  `p-4`, `text-sm`…) is no longer published, and `theme.css` now only imports
-  `tokens.css`. No component used it any more: each one carries its own
-  encapsulated CSS. If your own templates relied on those utility classes,
-  generate them in your app (e.g. with Tailwind) or write your own CSS. The
-  `build:baseline` script and the `shk-properties` / `shk-theme` /
-  `shk-utilities` CSS layers are gone too.
-
-### Added
-
+- **`ShkValueControl` and `SHK_FIELD_STYLES`** in
+  `shirkasoft-ui-components/utils`: shared `ControlValueAccessor` + Signal
+  Forms plumbing of the new controls.
+- **Focus and portal utilities** in `shirkasoft-ui-components/utils`:
+  `ShkFocusTrapDirective` (`shkFocusTrap`, also
+  `[shkFocusTrap]="false"` to keep the initial focus and its return without
+  trapping Tab for non-modal panels), `PortalDirective` (`[shkPortal]`) and
+  `portalToBody()`.
+- **Accessible dialogs.** `shk-modal` is a `role="dialog"` and
+  `shk-confirm-dialog` a `role="alertdialog"`, named by their title, with
+  `aria-modal`; the focus moves inside on open, Tab stays inside and the focus
+  returns to the trigger on close. Header buttons of the modal have names.
+- **Keyboard tabs.** Arrow keys (with wrap-around), Home and End move between
+  tabs, skipping disabled ones; only the active tab is in the Tab order, and
+  each tab is linked to its panel (`aria-controls` / `aria-labelledby`).
+- **Tooltip read by screen readers.** The trigger is described by the tooltip
+  text through `aria-describedby`; Escape hides a visible tooltip.
+- **Table accessibility.** Sortable headers hold a real `<button>` (the cell
+  keeps `aria-sort`), the filter button has a 24px target, resize handles
+  expose `aria-valuenow` / `aria-valuemin`, and a new `ariaLabel` input names
+  the table and its pagination.
+- **Date picker accessibility.** The label is a `<label for>` (generated id
+  when `id` is empty), the field is a `combobox` with `aria-controls`, ↓ /
+  Alt+↓ open the calendar with the focus on a day, days are read as full dates
+  and closing returns the focus to the field.
+- **File upload `dragAndDrop` toggle.** New `dragAndDrop` input (default
+  `true`) enables file drops in `display="box"` and over the projected content
+  of `display="trigger"`; dropping highlights the target, non-file drags are
+  ignored and `dragAndDrop="false"` leaves only the picker. New
+  `fileUpload.maxReached` label key for the maximum-files notice. The showcase
+  adds a `display="trigger"` demo and translates the remaining file upload
+  texts and alerts.
+- **Breadcrumb `ariaLabel` input** (`breadcrumb.label`); wizard step dots
+  announce "1. Step" and `aria-current="step"`; the timeline add button keeps
+  its visible text as its name; sidebar separators are hidden from the list.
 - **Text field `ariaLabel`.** Accessible name for fields without a visible
   label (e.g. a percentage in a table row).
 - **Escape closes the top-most modal.** Like the backdrop click and the
@@ -109,22 +90,46 @@ Every showcase page was audited with axe-core in light and dark mode
   through `ShkLabels` (`withLabels()` → Transloco → English). New
   `ShkLabels.t(key, params)` and `SHK_DEFAULT_LABELS` with the English text of
   every key. The package still has to be installed.
-- **Accessible dialogs.** `shk-modal` is a `role="dialog"` and
-  `shk-confirm-dialog` a `role="alertdialog"`, named by their title, with
-  `aria-modal`; the focus moves inside on open, Tab stays inside and the focus
-  returns to the trigger on close. Header buttons of the modal have names.
-  New `ShkFocusTrapDirective` (`shkFocusTrap`) in `shirkasoft-ui-components/utils`.
-- **Keyboard tabs.** Arrow keys (with wrap-around), Home and End move between
-  tabs, skipping disabled ones; only the active tab is in the Tab order, and
-  each tab is linked to its panel (`aria-controls` / `aria-labelledby`).
-- **Tooltip read by screen readers.** The trigger is described by the tooltip
-  text through `aria-describedby`; Escape hides a visible tooltip.
+- **Contrast tokens.** New `--shk-primary-solid` / `--shk-primary-solid-hover`
+  tokens (700/800 in light mode, 800/900 in dark, also in generated themes)
+  and `--shk-success-700`, `--shk-warning-700` and `--shk-info-700`.
 - **Charts follow the theme.** Text, axes, grid, legend, tooltip and series
   without their own colors use the `--shk-*` colors and repaint on theme or dark
   mode changes (opt out with `[themed]="false"`). New helpers
   `cloneChartConfig`, `mergeChartOptions`, `themeChartOptions`, `themeChartData`.
 - **Showcase demos** for autocomplete, segmented, checkbox group, radio cards,
   menu and date range picker.
+- **README:** new **Accessibility** section with the keyboard support of every
+  component.
+
+### Changed
+
+- Sidebar: `groups` now show their `label` as a section title (one labelled
+  list per group). New `routerLinks` input renders items with a `route` as
+  router links with `aria-current="page"`, new `ariaLabel` names the `<nav>`,
+  and `--shk-sidebar-brand-height` sets the brand height. New `singleExpand`
+  input (accordion: one group open at a time; the showcase menu uses it). An open group is
+  tinted as soon as it is opened (closed, its title turns primary when it holds
+  the current page) and the current child page gets the solid colour, like a
+  top-level item; before, the group only lit up once one of its children was
+  active. The showcase menu is now `shk-sidebar`, grouped by category.
+- The focus trap returns the focus on close only when it was lost (it is on
+  `<body>`): clicking another field outside a dialog keeps that field focused.
+- **Contrast pass.** Every fill behind white text now uses the solid tokens
+  (buttons, active sidebar/rail items, badges, wizard, table and timeline
+  buttons, checked checkbox group). Primary text in light mode moved from 600
+  to 700, muted text from `surface-400` to `surface-500`, and tag text uses the
+  700 shades.
+
+### Removed
+
+- **`baseline.css`.** The frozen snapshot of Tailwind utilities (`flex`,
+  `p-4`, `text-sm`…) is no longer published, and `theme.css` now only imports
+  `tokens.css`. No component used it any more: each one carries its own
+  encapsulated CSS. If your own templates relied on those utility classes,
+  generate them in your app (e.g. with Tailwind) or write your own CSS. The
+  `build:baseline` script and the `shk-properties` / `shk-theme` /
+  `shk-utilities` CSS layers are gone too.
 
 ### Fixed
 

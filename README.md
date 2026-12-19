@@ -36,21 +36,24 @@ WCAG exempts (inactive controls, SC 1.4.3).
   visible (`:focus-visible` ring).
 - **Focus management**: modal, drawer and confirm dialog trap the focus, move it
   inside on open and give it back to the trigger on close
-  (`ShkFocusTrapDirective`). <kbd>Escape</kbd> closes only the topmost layer
-  (a select open inside a modal closes first).
+  (`ShkFocusTrapDirective`). For non-modal panels use `[shkFocusTrap]="false"`:
+  it still moves the focus in and returns it on close, but lets Tab leave.
+  <kbd>Escape</kbd> closes only the topmost layer (a select open inside a modal
+  closes first).
 - **Names and states**: fields are bound to their `<label>` (or take
   `ariaLabel`), errors are linked with `aria-describedby` and announced with
   `aria-invalid`; toggles, tabs, trees, menus and listboxes expose
   `aria-checked`, `aria-selected`, `aria-expanded`, `aria-current` and
   `aria-sort` as they change. Decorative icons are `aria-hidden`.
-- **Live regions**: notifications and alerts use `role="status"` /
-  `role="alert"` (errors and warnings interrupt, the rest wait).
+- **Live regions**: `shk-notification` toasts use `role="alert"`; `shk-alert`
+  uses `role="alert"` for errors and warnings and `role="status"` for info and
+  success (override with its `role` input).
 - **Contrast**: text colors meet 4.5:1 in light and dark mode. Fills behind
   white text use `--shk-primary-solid` (700 in light mode, 800 in dark), so a
   custom primary color stays readable; set it yourself if your brand needs a
   different shade.
 - **Built-in texts** (close, remove, pagination, "Select…") come in English and
-  follow your Transloco language or `provideShkLabels`, so screen readers hear
+  follow your Transloco language or `withLabels()`, so screen readers hear
   them in the user's language.
 
 **Keyboard support**
@@ -77,6 +80,53 @@ visual only), give `ariaLabel` to tables, breadcrumbs and sidebars when a page
 has more than one, and keep your own colors at 4.5:1 for text. Found a barrier?
 Please [open an issue](https://github.com/Ansem13/shirkasoft-ui-components/issues).
 
+## Shirkasoft UI Components 2.3
+
+> **Version 2.3 has arrived.** It adds **13 new components** (Avatar, Badge,
+> Card, Alert, Stat card, Drawer, Popover, Accordion, Tree/TreeSelect,
+> PhoneInput, OtpInput, TagsInput and Command palette), shared form-control
+> plumbing (`ShkValueControl`, `SHK_FIELD_STYLES`), focus-trap and portal
+> utilities, and a full **WCAG 2.2 AA** accessibility pass over every showcase
+> page. `baseline.css` is removed: the library is plain CSS only.
+>
+> See the [Accessibility](#accessibility) section for keyboard support and the
+> [CHANGELOG](./CHANGELOG.md#230--2026-12-18) for every change.
+
+### What's new in 2.3
+
+- **New components**: Avatar and avatar group, Badge, Card, Alert, Stat card,
+  Drawer, Popover, Accordion, Tree and TreeSelect, PhoneInput, OtpInput,
+  TagsInput and Command palette. Each one is documented under
+  [Components](#components) and published from its own subpath.
+- **Shared form-control base**: `ShkValueControl<T>` and `SHK_FIELD_STYLES` in
+  `shirkasoft-ui-components/utils`. TreeSelect, PhoneInput, OtpInput and
+  TagsInput implement both `ControlValueAccessor` and Signal Forms'
+  `FormValueControl<T>` through it, and inherit the common form inputs
+  (`label`, `ariaLabel`, `hint`, `required`, `disabled`, `readonly`, `errors`,
+  `invalid`, `touched`, `errorMessages`) plus the `touch` output.
+- **Focus and portal utilities**: `ShkFocusTrapDirective` (`[shkFocusTrap]`,
+  also `[shkFocusTrap]="false"` for non-modal panels), `PortalDirective`
+  (`[shkPortal]`) and `portalToBody()` in `shirkasoft-ui-components/utils`.
+- **Accessibility**: dialogs are named `role="dialog"` / `role="alertdialog"`
+  with `aria-modal` and focus management; Escape closes only the top-most
+  layer; tabs, tooltips, table headers, date picker, breadcrumb, wizard,
+  timeline, sidebar and loading indicators gained accessible names, states and
+  keyboard behavior. See [Accessibility](#accessibility).
+- **Contrast tokens**: `--shk-primary-solid` / `--shk-primary-solid-hover` and
+  `--shk-success-700`, `--shk-warning-700`, `--shk-info-700`; every fill behind
+  white text uses them.
+- **Other additions**: modals stack instead of replacing each other and
+  `ModalService.closeModal(config)` closes a given one; Escape closes the
+  top-most modal; notifications can show a progress bar; charts follow the
+  active theme (`[themed]` opt-out); Sidebar gained section labels via
+  `groups`, `routerLinks`, `ariaLabel`, `singleExpand` and
+  `--shk-sidebar-brand-height`; Button forwards `ariaExpanded`,
+  `ariaPressed`, `ariaHaspopup`, `ariaControls` and `ariaKeyshortcuts`; Text
+  field gained `ariaLabel`.
+- **Removed**: `baseline.css` and its `build:baseline` script / CSS layers. If
+  your templates relied on its Tailwind-like utilities, generate them in your
+  app or write your own CSS.
+
 ## Shirkasoft UI Components 2.2
 
 > **Version 2.2 has arrived.** Every built-in text of the components (confirm
@@ -91,6 +141,8 @@ Please [open an issue](https://github.com/Ansem13/shirkasoft-ui-components/issue
   (`ui.confirmDialog.*`, `ui.fileUpload.*`, `ui.timeline.*`, `ui.wizard.*`,
   `ui.railSidebar.*`, `ui.sidebar.*`, `ui.fieldset.*`, `ui.select.*`,
   `ui.loading.*`, `ui.modal.*`), then `withLabels()` overrides, then English.
+  (Later components such as breadcrumb, autocomplete and timeline also resolve
+  their own keys through the same mechanism.)
 - **Inputs are overrides**: every label input defaults to `undefined`, so the
   component resolves it. Bind it to replace the text or to localize it yourself.
 - **`ShkLabels.get(key, fallback, params?)`** interpolates `{{placeholders}}` in
@@ -98,6 +150,29 @@ Please [open an issue](https://github.com/Ansem13/shirkasoft-ui-components/issue
 - **English fallbacks in the table**: filter modes, row severities, clear,
   pagination and resize labels. The select no longer overrides
   `validation.required` with a hardcoded message.
+
+### What's new in 2.2.1–2.2.3
+
+- **2.2.1 — new controls and table/button options**: `shk-date-range-picker`
+  (`FormValueControl<DateRangeValue | null>`), `shk-segmented`
+  (`FormValueControl<T | null>`), `shk-checkbox-group`
+  (`FormValueControl<T[]>`), `shk-menu`, and
+  `ModalService.closeModal(config)`. Modals now stack, keeping the lower ones
+  alive and `inert`. Table gained `paginator`, `rowClickable`, `activeRow` and
+  column `align`; Button forwards ARIA attributes (`ariaExpanded`,
+  `ariaPressed`, `ariaHaspopup`, `ariaControls`, `ariaKeyshortcuts`).
+- **2.2.2 — autocomplete, radio cards and field improvements**:
+  `shk-autocomplete` and `shk-radio-cards`; `ariaLabel` on Toggle and Select;
+  `prefixIcon` and `readonly` on Text field; `display="trigger"` and `open()`
+  on File upload; the password reveal button is always shown for
+  `type="password"` with an accessible name and `aria-pressed`.
+- **2.2.3 — required indicator and form fixes**: a red `*` appears next to the
+  label of Text field, Select, Date picker, Price input, File upload and Toggle
+  when required (explicit `required`, detected from a `FormControl` with
+  `Validators.required`, or forwarded automatically by `[formField]` from
+  `required()`); `control` / `formGroup` inputs on File upload and Toggle;
+  fixes for Select multiple mode with a reactive `FormControl` and Price input
+  initial value with Signal Forms.
 
 ## Shirkasoft UI Components 2.1
 
@@ -211,6 +286,17 @@ through `getIcon('plus')` from `shirkasoft-ui-components/utils`. To add a new
 icon, import its `LucideX` name anywhere under `projects/` and run
 `pnpm build:icons`: the entry point is generated from the Lucide sources.
 
+`ShkIconDirective` (`svg[shkIcon]`) renders `IconNode` SVG data inside the
+`<svg>` and accepts `shkIcon` (an `IconNode` or `null`; use `getIcon()` to
+resolve a registered name, or pass the data directly), `size` (default `24`),
+`strokeWidth` (default `2`) and `color` (default `'currentColor'`). It sets
+`aria-hidden="true"` on the SVG unless you give it `aria-label`,
+`aria-labelledby` or `role`. The `utils` entry also exports `getIcon(icon,
+fallback?)` (resolves a registered name from `ICONS` / `ICON_BY_NAME` or
+returns an `IconNode`), `ICONS`, and `isIconResolver` (detects per-row
+resolver functions such as `(row) => 'pencil'`); `icons` exports `IconNode`,
+`ICON_NODES`, `ICON_BY_NAME` and the generated icon data.
+
 ## Theme Setup
 
 Import the base theme in your global `styles.css`:
@@ -221,8 +307,17 @@ Import the base theme in your global `styles.css`:
 
 `theme.css` only imports `tokens.css`: the `--shk-*` variables, dark mode, the
 `shk-control` form-control base and a small closed list of `shk-*` utilities
-(`shk-sr-only`, `shk-flex`, `shk-truncate`…). You can import either file. Each
-component carries its own layout CSS, so nothing else is needed.
+(`shk-sr-only`, `shk-block`, `shk-inline-block`, `shk-flex`, `shk-inline-flex`,
+`shk-grid`, `shk-hidden`, `shk-truncate`, `shk-nowrap`,
+`shk-pointer-events-none`, `shk-text-center`, `shk-w-full`). You can import
+either file. Each component carries its own layout CSS, so nothing else is
+needed.
+
+In addition to the primary/surface scales, the tokens include the solid fill
+pair `--shk-primary-solid` / `--shk-primary-solid-hover` (700/800 in light
+mode, 800/900 in dark, also generated for custom themes) used behind white
+text, and `--shk-success-700`, `--shk-warning-700`, `--shk-info-700` for
+readable solid status fills.
 
 > **Removed in 2.3.0: `baseline.css`.** It was a frozen snapshot of Tailwind
 > utilities (`flex`, `p-4`, `text-sm`…) that `theme.css` used to import. No
@@ -247,7 +342,7 @@ are published (`theme.css`, `corporative.css`, `ocean.css`, `sunset.css`,
 
 | Theme         | Import                                                    | Attribute                        |
 | ------------- | --------------------------------------------------------- | -------------------------------- |
-| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |lt`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
+| `default`     | `shirkasoft-ui-components/theme.css`                      | — (no attribute)                 |
 | `ocean`       | `shirkasoft-ui-components/themes/ocean.css`               | `data-shk-theme="ocean"`         |
 | `violet`      | `shirkasoft-ui-components/themes/violet.css`              | `data-shk-theme="violet"`        |
 | `sunset`      | `shirkasoft-ui-components/themes/sunset.css`              | `data-shk-theme="sunset"`        |
@@ -322,6 +417,12 @@ export class ThemeSwitcher {
 `setTheme`/`setScheme` on the service apply the value without storing it; the
 settings UI should write the options instead (`config.set('theme.name', …)`) so
 the choice survives a reload.
+
+The service also exposes `availableThemes` (`SHK_THEMES`), `theme`, `scheme`,
+`isDark` and `isSystem` as signals, plus `previewTheme(theme)` to apply a pack
+for a live preview without storing it. The `theme` entry exports `SHK_THEMES`,
+`DEFAULT_SHK_THEME_CONFIG`, the `ShkThemeName`, `ShkColorScheme`,
+`ShkThemeConfig` and `ResolvedShkThemeConfig` types, and `provideShkTheme()`.
 
 | Option             | Default           | Description                                    |
 | ------------------ | ----------------- | ---------------------------------------------- |
@@ -431,6 +532,39 @@ config.reset('numbers.currency');        // back to the default (or reset() for 
 with `allowCustom` (locales, currency codes, date patterns) also accept values
 outside their suggested choices.
 
+**Other `ShkConfigService` members:**
+
+| Member | Description |
+| ------ | ----------- |
+| `options()` | Signal with every option: definition, value and source (`draft` / `device` / `shared` / `default`). |
+| `modules()` | Signal with the registered module names. |
+| `get(key)` | Signal with the option value. |
+| `value(key)` | Current value read once (non-reactive). |
+| `has(key)` | Whether the option is registered (e.g. `theme.*` only exists with `withTheme()`). |
+| `set(key, value, layer?)` | Validates and writes to the draft while previewing, otherwise to `layer` or the option's `scope` (`device` by default). |
+| `reset(key?)` | Restores one option (or all) to its default. |
+| `register(defs)` | Adds more option definitions at runtime. |
+| `device()`, `shared()`, `draft()` | Read-only signals of each layer's explicit values (`draft` is `null` when no preview is active). |
+| `isPreviewing()` | Signal: whether a draft preview is active. |
+| `beginDraft()`, `commitDraft()`, `discardDraft()` | Start, commit or cancel an admin preview. |
+| `setShared(values)` | Replaces the shared layer with values loaded from a store; invalid or unknown keys are ignored. |
+| `apply(key, callback)` | Runs `callback` with the current value and on every change; used by `withTheme()` to apply options to the DOM. |
+| `bind(key, source)` | Deprecated: binds an option to an external value source (`ShkOptionSource`). Use `apply()` for reactions and let the layers store the value. |
+
+**Config helpers** exported from `shirkasoft-ui-components/config`:
+`DATE_OPTIONS`, `NUMBER_OPTIONS`, `SHK_THEME_PRESETS`, `configRevision`,
+`ShkConfigConflictError`, `ShkConfigSync`, `SHK_CONFIG_STORE`,
+`withPersistence({ storageKey? })`, `withSharedConfig(store)`, `withLabels(map)`
+and `provideShk(...features)`. Formatting helpers: `formatDate`,
+`formatDateStyle`, `formatCurrency`, `formatNumber`, `currencySymbol`,
+`currencyDecimals`, `numberSeparators`, `resolveDateFormat`, `toDate` and
+`typedDateLayout` (types `ShkIntlStyle`, `TypedDateLayout`). Theme-palette
+helpers: `BUILT_IN_PRESETS`, `DEFAULT_PRIMARY`, `PRIMARY_VARS`,
+`SURFACE_PALETTES`, `primaryScale`, `primaryScaleDark` (types
+`ShkCustomTheme`, `ShkThemePreset`), plus the types `ShkConfigKey`,
+`ShkConfigLayer`, `ShkConfigSource`, `ShkConfigValues`, `ShkDateDisplayStyle`,
+`ShkOptionChoice`, `ShkOptionDef`, `ShkOptionEntry`, `ShkOptionType`.
+
 **Date patterns** (`dates.format`, `Column.dateFormat`): `yyyy y yy` year ·
 `MMMM MMM MM M` month · `dd d` day · `EEEE EEE` weekday · `HH H hh h` hour ·
 `mm` · `ss` · `a` · `'literal'` — the common Angular `DatePipe` tokens, so
@@ -506,17 +640,33 @@ Component label inputs (`label`, `placeholder`, `confirmLabel`,
 component resolves its own key. Pass a translated string, or translate the
 `ui.*` key once and let every instance pick it up.
 
+`ShkLabels` exposes `get(key, fallback, params?)` (falls back to the given
+text) and `t(key, params?)` (falls back to the English text in
+`SHK_DEFAULT_LABELS`, or to the key itself when unknown, so literal messages
+still show). `{{name}}` placeholders are interpolated in translations,
+`withLabels()` overrides and English fallbacks. `withLabels()` installs a
+`SHK_LABEL_OVERRIDES` map, which takes precedence over Transloco.
+
 | Namespace | Keys |
 | --------- | ---- |
+| `breadcrumb` | `label` |
+| `common` | `actions`, `close`, `loading`, `more_options`, `no_records`, `remove`, `search_placeholder` |
+| `validation` | `required`, `email`, `minlength`, `maxlength`, `pattern`, `invalid`, `min`, `max`, `minDate`, `maxDate` |
+| `ui.autocomplete` | `loading`, `noResults` |
 | `ui.confirmDialog` | `title`, `message`, `confirm`, `cancel`, `loading` |
+| `ui.fieldset` | `expand`, `collapse` |
 | `ui.fileUpload` | `label`, `select`, `change` |
+| `ui.loading` | `loading`, `progress` (accessible names) |
+| `ui.modal` | `cancel`, `close`, `expand`, `accept`; `modal.formInvalid` |
+| `ui.railSidebar` | `home`, `logout`, `collapse`, `openMenu`, `closeMenu` |
+| `ui.select` | `placeholder`, `noSelection`, `search`, `loadMore` |
+| `ui.sidebar` | `expand`, `collapse` |
+| `ui.textField` | `showPassword`, `hidePassword` |
 | `ui.timeline` | `add`, `addItem`, `addSubItem`, `items`, `empty`, `optional` |
 | `ui.wizard` | `back`, `step`, `prev`, `cancel`, `next`, `finish`, `emptyStep` (`{{step}}`) |
-| `ui.railSidebar` | `home`, `logout`, `collapse`, `openMenu`, `closeMenu` |
-| `ui.sidebar` / `ui.fieldset` | `expand`, `collapse` |
-| `ui.select` | `placeholder`, `noSelection`, `search`, `loadMore` |
-| `ui.loading` | `loading`, `progress` (accessible names) |
-| `ui.modal` | `cancel`, `accept` |
+| `fileUpload` (errors) | `invalidType`, `fileTooLarge`, `sizeWarning`, `maxFiles`, `maxReached` |
+| `table` | `pageReport`, `rows`, `filterAll`, `selected`, `selectAll`, `selectRow`, `clearSelection`, `clear`, `clearFilters`, `resizeColumn`, `pagination`, `firstPage`, `prevPage`, `nextPage`, `lastPage`, `tooltips.sort`, `tooltips.filter`, `severity.{low,moderate,critical}`, `filter.{matchAll,matchAny,addRule,removeRule,apply,clear,any,selectedCount,yes,no}`, `filter.matchModes.*` |
+| new components | `avatar.more`, `statCard.{increase,decrease,noChange,trend}`, `treeSelect.{placeholder,search}`, `phone.{country,invalid}`, `otp.digit`, `tags.add`, `commandPalette.{placeholder,empty,label}` |
 
 ```typescript
 // A Spanish translation, for an app that does not use Transloco.
@@ -598,20 +748,37 @@ draft, so the same component serves users and administrators.
 | `surfaceLabel`  | `string`           | translated, `'Surface'` fallback             |
 | `presetsLabel`  | `string`           | translated, `'Themes'` fallback              |
 
+`theme-picker` also exports `DEFAULT_PRIMARY_COLORS` and the `ShkPickerColor`
+type (`{ color, label }`).
+
 ## Signal Forms (Angular 22)
 
 The form controls implement the new Angular Signal Forms contracts, so they can
 be bound with `[formField]` in addition to `ControlValueAccessor`:
 
-| Component   | Contract                            |
-| ----------- | ----------------------------------- |
-| Knob        | `FormValueControl<number>`          |
-| Toggle      | `FormCheckboxControl`               |
-| TextField   | `FormValueControl<string>`          |
-| Select      | `FormValueControl<any>`             |
-| DatePicker  | `FormValueControl<string \| null>`   |
-| PriceInput  | `FormValueControl<number \| null>`   |
-| FileUpload  | `FormValueControl<File[]>`          |
+| Component        | Contract                                        | Also `ControlValueAccessor` |
+| ---------------- | ----------------------------------------------- | --------------------------- |
+| Knob             | `FormValueControl<number>`                      | yes                         |
+| Toggle           | `FormCheckboxControl`                           | yes                         |
+| TextField        | `FormValueControl<any>`                         | yes                         |
+| Select           | `FormValueControl<any>`                         | yes                         |
+| DatePicker       | `FormValueControl<string \| null>`              | yes                         |
+| DateRangePicker  | `FormValueControl<DateRangeValue \| null>`      | no (use `shk-date-picker [range]` + `[control]` for reactive forms) |
+| PriceInput       | `FormValueControl<number \| null>`              | yes                         |
+| FileUpload       | `FormValueControl<File[]>`                      | no                          |
+| Segmented        | `FormValueControl<T \| null>`                   | no                          |
+| CheckboxGroup    | `FormValueControl<T[]>`                         | no                          |
+| RadioCards       | `FormValueControl<T \| null>`                   | no                          |
+| Autocomplete     | `FormValueControl<string>`                      | no                          |
+| TreeSelect       | `FormValueControl<any>` via `ShkValueControl`   | yes                         |
+| PhoneInput       | `FormValueControl<string \| null>` via `ShkValueControl` | yes                |
+| OtpInput         | `FormValueControl<string>` via `ShkValueControl`| yes                         |
+| TagsInput        | `FormValueControl<string[]>` via `ShkValueControl` | yes                      |
+
+The components without `ControlValueAccessor` work with `[formField]` and
+`[(value)]` (or `[(checked)]`) only. `FormValueControl` and
+`FormCheckboxControl` are TypeScript-only contracts imported with `import type`,
+so they add no runtime cost.
 
 ```typescript
 import { signal } from '@angular/core';
@@ -633,13 +800,14 @@ export class VolumeForm {
 ```
 
 The contracts are imported with `import type`, so they add **zero runtime cost**
-to the library. Both components keep their `ControlValueAccessor` support for
-reactive and template-driven forms.
+to the library. Controls marked "yes" above keep their `ControlValueAccessor`
+support for reactive and template-driven forms.
 
 ### Required field indicator (`*`) with `required`
 
-All form controls (`shk-text-field`, `shk-select`, `shk-date-picker`,
-`shk-price-input`, `shk-file-upload`, `shk-toggle`) show a red asterisk (`*`)
+The form controls (`shk-text-field`, `shk-select`, `shk-date-picker`,
+`shk-price-input`, `shk-file-upload`, `shk-toggle`, `shk-tree-select`,
+`shk-phone-input`, `shk-otp-input`, `shk-tags-input`) show a red asterisk (`*`)
 next to the label when the field is required. The asterisk can come from three
 sources:
 
@@ -703,7 +871,7 @@ to the theme's `--shk-error-500`):
 | 2   | Toggle        | `shk-toggle`         | ✅                   | —                      |
 | 3   | Select        | `shk-select`         | ✅                   | —                      |
 | 4   | DatePicker    | `shk-date-picker`    | ✅                   | —                      |
-| 5   | PriceInput    | `shk-price-input`    | —                    | —                      |
+| 5   | PriceInput    | `shk-price-input`    | ✅                   | —                      |
 | 6   | FileUpload    | `shk-file-upload`    | —                    | —                      |
 | 7   | Table         | `shk-table`          | —                    | —                      |
 | 8   | Modal         | `shk-modal`          | —                    | `ModalService`         |
@@ -744,9 +912,12 @@ to the theme's `--shk-error-500`):
 | 43  | TagsInput     | `shk-tags-input`     | ✅                   | —                      |
 | 44  | CommandPalette | `shk-command-palette` | —                  | `ShkCommandPaletteService` |
 
-All form controls also implement the Signal Forms contracts listed above, on top
-of `ControlValueAccessor` (except `FileUpload`, which exposes `value` and
-`touch` for `[formField]` only).
+Form controls implement the Signal Forms contract listed above; those marked
+`✅` also implement `ControlValueAccessor` for reactive (`control` /
+`formGroup`) and template-driven forms. `DateRangePicker`, `FileUpload`,
+`Segmented`, `CheckboxGroup`, `RadioCards` and `Autocomplete` are Signal Forms
+controls (and two-way `value`/`checked` models) only. See
+[Signal Forms](#signal-forms-angular-22) for the full table.
 
 ---
 
@@ -770,29 +941,47 @@ Text input with support for input, textarea, password, search, credit card forma
 
 | Input               | Type                        | Default          |
 | ------------------- | --------------------------- | ---------------- |
-| `id`                | `string`                    | `''`             |
+| `id`                | `string`                    | `''` (generated `shk-text-field-N`) |
 | `label`             | `string`                    | `''`             |
+| `ariaLabel`         | `string` (without visible label) | `''`        |
 | `type`              | `string`                    | `'text'`         |
 | `placeholder`       | `string`                    | `''`             |
 | `disabled`          | `boolean`                   | `false`          |
+| `readonly`          | `boolean`                   | `false`          |
+| `value`             | `model<any>`                | `''`             |
 | `control`           | `FormControl`               | `undefined`      |
 | `formGroup`         | `FormGroup`                 | `undefined`      |
 | `errorMessage`      | `string`                    | `''`             |
 | `errorMessages`     | `{ [key: string]: string }` | `{}`             |
+| `errors`            | Signal Forms validation errors | `[]`          |
+| `invalid`           | `boolean`                   | `false`          |
+| `touched`           | `boolean`                   | `false`          |
+| `dirty`             | `boolean`                   | `false`          |
 | `isTextArea`        | `boolean`                   | `false`          |
-| `textAreaHeight`    | `string`                    | `'h-28'`         |
+| `textAreaHeight`    | `string`                    | `''` (base height 7rem) |
+| `autoResize`        | `boolean` (textarea grows with content) | `true` |
+| `textAreaMaxHeight` | `number` (px, then scrolls) | `320`            |
 | `searchMode`        | `boolean`                   | `false`          |
-| `searchButtonClick` | `output<void>`              | —                |
 | `numbersOnly`       | `boolean`                   | `false`          |
 | `allowDecimals`     | `boolean`                   | `false`          |
 | `maxLength`         | `number`                    | `undefined`      |
 | `formatCard`        | `boolean`                   | `false`          |
 | `preventNegative`   | `boolean`                   | `false`          |
 | `displayValue`      | `string`                    | `''`             |
-| `autocomplete`      | `string`                    | `'new-password'` |
+| `autocomplete`      | `string`                    | `''`             |
+| `prefixIcon`        | `string \| IconNode` (registered name, e.g. `'mail'`) | `null` |
 | `required`          | `boolean`                   | `false`          |
 
-> Also exposes `inputElement` and `textareaElement` as `viewChild`.
+| Output              | Type      |
+| ------------------- | --------- |
+| `searchButtonClick` | `void`    |
+| `touch`             | `void`    |
+
+> Also exposes `inputElement` and `textareaElement` as `viewChild`. The label
+> is a `<label for>` linked to the input (a generated id is used when `id` is
+> empty). For `type="password"` a show/hide button is always rendered with
+> `aria-pressed` and the accessible names `ui.textField.showPassword` /
+> `ui.textField.hidePassword`.
 
 ---
 
@@ -810,13 +999,16 @@ Switch or checkbox. Implements `ControlValueAccessor` and the Signal Forms
 />
 ```
 
-| Input      | Type                     | Default     |
-| ---------- | ------------------------ | ----------- |
-| `label`    | `string`                 | `''`        |
-| `mode`     | `'toggle' \| 'checkbox'` | `'toggle'`  |
-| `checked`  | `model<boolean>`         | `false`     |
-| `disabled` | `boolean`                | `false`     |
-| `required` | `boolean`                | `false`     |
+| Input       | Type                     | Default     |
+| ----------- | ------------------------ | ----------- |
+| `label`     | `string`                 | `''`        |
+| `ariaLabel` | `string` (takes precedence over `label` for screen readers) | `''` |
+| `mode`      | `'toggle' \| 'checkbox'` | `'toggle'`  |
+| `checked`   | `model<boolean>`         | `false`     |
+| `disabled`  | `boolean`                | `false`     |
+| `required`  | `boolean`                | `false`     |
+| `control`   | `FormControl<boolean \| null>` | `undefined` (auto-detects `Validators.required`) |
+| `formGroup` | `FormGroup`              | `undefined` |
 
 | Output          | Type      |
 | --------------- | --------- |
@@ -858,13 +1050,19 @@ interface SelectOption {
 | ---------------------- | --------------------------- | ---------------------------------------- |
 | `options`              | `SelectOption[]`            | `[]`                                     |
 | `label`                | `string`                    | `undefined`                              |
+| `ariaLabel`            | `string` (takes precedence over `label` for screen readers) | `''` |
 | `placeholder`          | `string`                    | `undefined` (`ui.select.placeholder`)    |
 | `disabled`             | `boolean`                   | `false`                                  |
+| `value`                | `model<any>`                | `null`                                   |
 | `control`              | `FormControl`               | `undefined`                              |
 | `formGroup`            | `FormGroup`                 | `undefined`                              |
+| `errors`               | Signal Forms validation errors | `[]`                                  |
+| `invalid`              | `boolean`                   | `false`                                  |
+| `touched`              | `boolean`                   | `false`                                  |
+| `dirty`                | `boolean`                   | `false`                                  |
 | `multiple`             | `boolean`                   | `false`                                  |
 | `isSearchable`         | `boolean`                   | `false`                                  |
-| `usePagination`        | `boolean`                   | `false`                                  |
+| `usePagination`        | `boolean` (paginates the option list locally) | `false`               |
 | `itemsPerPage`         | `number`                    | `10`                                     |
 | `allowCustomEntries`   | `boolean`                   | `false`                                  |
 | `isLoading`            | `boolean`                   | `false`                                  |
@@ -872,7 +1070,7 @@ interface SelectOption {
 | `preserveSearchOnLoad` | `boolean`                   | `false`                                  |
 | `dropdownUpward`       | `boolean`                   | `false`                                  |
 | `showEmptyOption`      | `boolean`                   | `true`                                   |
-| `emptyMessageKey`      | `string`                    | `'common.no_records'`                    |
+| `emptyMessageKey`      | `string` (key or literal text) | `'common.no_records'`                 |
 | `validCombinations`    | `string[][]`                | `undefined`                              |
 | `errorMessages`        | `{ [key: string]: string }` | `{}` (built-in `validation.*` keys)      |
 | `required`             | `boolean`                   | `false`                                  |
@@ -881,12 +1079,33 @@ interface SelectOption {
 | ----------------- | -------- |
 | `selectionChange` | `any`    |
 | `search`          | `string` |
+| `touch`           | `void`   |
+
+**Notes on the current behavior:**
+
+- Searching emits `search` immediately on input and again after a 300 ms
+  debounce. `usePagination` paginates the options locally (`totalPages`,
+  `nextPage()`, `previousPage()`, `currentPage`); with a remote source use
+  `isLoading` / `isAllDataLoaded` and load more from the footer.
+- When `options` reload, the current page and search term are reset unless
+  `preserveSearchOnLoad` is true.
+- `allowCustomEntries` adds a synthetic option for the typed term. The option
+  label ends with `(nuevo)` and the dropdown shows the hardcoded Spanish text
+  `Crear nuevo:`. The empty-result text (`No se encontraron coincidencias`) and
+  the pagination footer (`{{currentPage}} de {{totalPages}}`) are also currently
+  hardcoded in Spanish; the remaining texts come from `ui.select.*`.
+- `validCombinations` restricts which value sets can be selected in multiple
+  mode; `showEmptyOption` adds a `null` option labelled
+  `ui.select.noSelection`.
 
 ---
 
 ### DatePicker (`shk-date-picker`)
 
-Date, week, month, or year picker with optional time selection. Implements `ControlValueAccessor`. Supports `'date'`, `'week'`, `'month'`, `'year'` views.
+Date, week, month, or year picker with optional time selection. Implements
+`ControlValueAccessor` and `FormValueControl<string | null>`. Supports
+`'date'`, `'week'`, `'month'`, `'year'` views, `[range]="true"` and time-only
+mode.
 
 ```html
 <shk-date-picker
@@ -899,29 +1118,56 @@ Date, week, month, or year picker with optional time selection. Implements `Cont
 />
 ```
 
-| Input           | Type                          | Default     |
-| --------------- | ----------------------------- | ----------- |
-| `id`            | `string`                      | `''`        |
-| `label`         | `string`                      | `''`        |
-| `placeholder`   | `string`                      | `''`        |
-| `view`          | `'date' \| 'month' \| 'year'` | `'date'`    |
-| `control`       | `FormControl`                 | `undefined` |
-| `formGroup`     | `FormGroup`                   | `undefined` |
-| `controlName`   | `string`                      | `''`        |
-| `disabled`      | `boolean`                     | `false`     |
-| `errorMessage`  | `string`                      | `''`        |
-| `errorMessages` | `{ [key: string]: string }`   | `{}`        |
-| `minValue`      | `string`                      | `''`        |
-| `maxValue`      | `string`                      | `''`        |
-| `locale`        | `string`                      | `'es'`      |
-| `valueFormat`   | `string`                      | `''`        |
-| `required`      | `boolean`                   | `false`          |
+| Input            | Type                          | Default     |
+| ---------------- | ----------------------------- | ----------- |
+| `id`             | `string`                      | `''` (generated `shk-date-picker-N`, linked to the label) |
+| `label`          | `string`                      | `''`        |
+| `placeholder`    | `string`                      | `''`        |
+| `view`           | `'date' \| 'week' \| 'month' \| 'year'` | `'date'` |
+| `weekStart`      | `number \| null` (0 = Sunday … 6 = Saturday) | `null` (uses `dates.weekStart`, else locale: Sunday for `en`, Monday otherwise) |
+| `range`          | `boolean`                     | `false`     |
+| `markedDates`    | `string[]` (ISO `YYYY-MM-DD`) | `[]` (shown with a dot) |
+| `control`        | `FormControl`                 | `undefined` |
+| `formGroup`      | `FormGroup`                   | `undefined` |
+| `controlName`    | `string`                      | `''`        |
+| `disabled`       | `boolean`                     | `false`     |
+| `errors`         | Signal Forms validation errors | `[]`       |
+| `invalid`        | `boolean`                     | `false`     |
+| `touched`        | `boolean`                     | `false`     |
+| `dirty`          | `boolean`                     | `false`     |
+| `errorMessage`   | `string`                      | `''`        |
+| `errorMessages`  | `{ [key: string]: string }`   | `{}`        |
+| `minValue`       | `string`                      | `''`        |
+| `maxValue`       | `string`                      | `''`        |
+| `locale`         | `string`                      | `''` (uses `dates.locale`, documented default `'es'`) |
+| `dateFormat`     | `string`                      | `''` (uses `dates.format` or automatic by locale) |
+| `displayStyle`   | `'long' \| 'medium' \| 'short' \| 'format'` | `undefined` (uses `dates.displayStyle`, default `'long'`) |
+| `timeOnly`       | `boolean` (edit only the time portion) | `false` |
+| `showTime`       | `boolean`                     | `false`     |
+| `hourFormat`     | `'12' \| '24'`                | `undefined` (uses `dates.hourFormat`, default `'24'`) |
+| `showSeconds`    | `boolean`                     | `false`     |
+| `minuteStep`     | `number` (1–30, clamped)      | `1`         |
+| `valueFormat`    | `string`                      | `''`        |
+| `required`       | `boolean`                     | `false`     |
+
+| Output   | Type   |
+| -------- | ------ |
+| `touch`  | `void` |
 
 **Return value** (when `valueFormat` is empty) depends on `view`:
 
 - `'date'` → `'YYYY-MM-DD'`
+- `'week'` → `'YYYY-MM-DD'` (the selected day of the week)
 - `'month'` → `'YYYY-MM'`
 - `'year'` → `'YYYY'`
+- with `showTime` → `'YYYY-MM-DDTHH:mm'`; with `timeOnly` → `'HH:mm'`
+
+**Range mode.** `[range]="true"` shows two consecutive months and produces the
+value `"start|end"` in the control (each end in `valueFormat`, ISO by default).
+Use `<shk-date-range-picker>` for a typed `{ start, end } | null` value. Time
+selection is not available in range mode (`showTime` is ignored and
+`timeOnly` cannot be combined with `range`). `markedDates` adds a dot under
+those days, and `weekStart` overrides the first day of the week.
 
 #### Custom value format (`valueFormat`)
 
@@ -991,6 +1237,9 @@ modes: SegmentedOption<Mode>[] = [
 | `size`          | `'small' \| 'medium'`        | `'medium'` |
 | `fullWidth`     | `boolean`                    | `false`    |
 | `disabled`      | `boolean`                    | `false`    |
+| `errors`        | Signal Forms validation errors | `[]`     |
+| `invalid`       | `boolean`                    | `false`    |
+| `touched`       | `boolean`                    | `false`    |
 | `errorMessages` | `Record<string, string>`     | `{}`       |
 
 `SegmentedOption<T>`: `{ label, value, icon?, disabled? }`. Outputs:
@@ -1016,6 +1265,9 @@ as empty. For a single boolean use `shk-toggle mode="checkbox"`.
 | `label`         | `string` (legend)        | `''`    |
 | `columns`       | `number`                 | `1`     |
 | `disabled`      | `boolean`                | `false` |
+| `errors`        | Signal Forms validation errors | `[]` |
+| `invalid`       | `boolean`                | `false` |
+| `touched`       | `boolean`                | `false` |
 | `errorMessages` | `Record<string, string>` | `{}`    |
 
 `CheckboxOption<T>`: `{ label, value, hint?, disabled? }`. Outputs:
@@ -1050,6 +1302,9 @@ Arrows move and select (skipping disabled cards), Home/End jump to the ends.
 | `ariaLabel`     | `string`                 | `''`    |
 | `maxHeight`     | CSS length (scrolls)     | `null`  |
 | `disabled`      | `boolean`                | `false` |
+| `errors`        | Signal Forms validation errors | `[]` |
+| `invalid`       | `boolean`                | `false` |
+| `touched`       | `boolean`                | `false` |
 | `errorMessages` | `Record<string, string>` | `{}`    |
 
 `RadioCardOption<T>`: `{ value, label, description?, disabled?, data? }`.
@@ -1088,13 +1343,18 @@ is rendered in the body, so a modal does not clip it. Implements
 | `placeholder`   | `string`                      | `''`            |
 | `minChars`      | `number`                      | `2`             |
 | `debounce`      | ms                            | `300`           |
-| `noResultsText` | `string` (shows an empty row) | — (list hides)  |
+| `noResultsText` | `string` (shows an empty row) | — (`ui.autocomplete.noResults`) |
 | `disabled`      | `boolean`                     | `false`         |
+| `readonly`      | `boolean`                     | `false`         |
+| `errors`        | Signal Forms validation errors | `[]`           |
+| `invalid`       | `boolean`                     | `false`         |
+| `touched`       | `boolean`                     | `false`         |
 | `errorMessages` | `Record<string, string>`      | `{}`            |
 
 `AutocompleteSuggestion<T>`: `{ label, description?, value, disabled? }`.
 Outputs: `search`, `pick`, `valueChange`, `touch`. Rows can be customized with
-`<ng-template let-suggestion let-active="active">`. Translatable texts:
+`<ng-template let-suggestion let-active="active">` (the template context is
+`{ $implicit: suggestion, active }`). Translatable texts:
 `ui.autocomplete.noResults`, `ui.autocomplete.loading`.
 
 ---
@@ -1138,7 +1398,10 @@ Outputs: `itemClick` (`MenuItem`), `openChange`.
 
 ### PriceInput (`shk-price-input`)
 
-Numeric input with toggle between amount (`$`) and percentage (`%`). Uses Angular `model()` for two-way binding.
+Numeric input with toggle between amount (`$`) and percentage (`%`). Implements
+`ControlValueAccessor` and `FormValueControl<number | null>`, and uses
+`model()` for two-way binding. The value can be `null` (empty field); an
+explicit `0` is distinct. `min` / `max` are clamped on blur.
 
 ```html
 <shk-price-input
@@ -1153,24 +1416,42 @@ Numeric input with toggle between amount (`$`) and percentage (`%`). Uses Angula
 />
 ```
 
-| Input          | Type             | Default      |
-| -------------- | ---------------- | ------------ |
-| `value`        | `model<number>`  | **required** |
-| `isPercentage` | `model<boolean>` | `false`      |
-| `label`        | `string`         | `''`         |
-| `inputId`      | `string`         | `''`         |
-| `required`     | `boolean`        | `false`      |
-| `disabled`     | `boolean`        | `false`      |
-| `min`          | `number`         | `0`          |
-| `max`          | `number`         | `Infinity`   |
-| `showError`    | `boolean`        | `false`      |
-| `errorMessage` | `string`         | `''`         |
+| Input            | Type             | Default      |
+| ---------------- | ---------------- | ------------ |
+| `value`          | `model<number \| null>` | `0`   |
+| `isPercentage`   | `model<boolean>` | `false`      |
+| `label`          | `string`         | `''`         |
+| `inputId`        | `string`         | `''`         |
+| `ariaLabel`      | `string`         | `''`         |
+| `control`        | `FormControl<number \| null>` | `undefined` |
+| `required`       | `boolean`        | `false`      |
+| `disabled`       | `boolean`        | `false`      |
+| `errors`         | Signal Forms validation errors | `[]` |
+| `invalid`        | `boolean`        | `false`      |
+| `touched`        | `boolean`        | `false`      |
+| `dirty`          | `boolean`        | `false`      |
+| `min`            | `number \| undefined` | `0`     |
+| `max`            | `number \| undefined` | `Infinity` |
+| `decimals`       | `number \| undefined` | `undefined` (uses `numbers.decimals`, then the currency's digits) |
+| `currency`       | `string`         | `''` (uses `numbers.currencySymbol` / `numbers.currency`) |
+| `placeholder`    | `string`         | `''`         |
+| `preventNegative`| `boolean`        | `false`      |
+| `showError`      | `boolean`        | `false`      |
+| `errorMessage`   | `string`         | `''`         |
+
+| Output   | Type   |
+| -------- | ------ |
+| `touch`  | `void` |
+
+The required state also sets `aria-required` on the native input.
 
 ---
 
 ### FileUpload (`shk-file-upload`)
 
-File upload with drag & drop, image preview, file type and size validation.
+File upload with drag & drop, image preview, file type and size validation,
+and existing (already saved) files. Implements `FormValueControl<File[]>` and
+exposes `value` / `touch` for `[formField]` (no `ControlValueAccessor`).
 
 ```html
 <shk-file-upload
@@ -1191,26 +1472,67 @@ interface FileUploadError {
   message: string;
   file: File;
 }
+
+interface ExistingFile {
+  id?: number | string;
+  name: string;
+  url?: string;
+  mimeType?: string;
+  size?: number;
+}
 ```
 
 | Input                | Type      | Default                 |
 | -------------------- | --------- | ----------------------- |
-| `label`              | `string`  | `'Upload file'`         |
+| `label`              | `string \| undefined` | `undefined` → `ui.fileUpload.label` (`'Upload file'`) |
 | `accept`             | `string`  | `'image/*'`             |
 | `maxFileSize`        | `number`  | `2 * 1024 * 1024` (2MB) |
 | `maxFiles`           | `number`  | `0` (unlimited)         |
 | `multiple`           | `boolean` | `false`                 |
-| `fileUploadText`     | `string`  | `'Select file'`         |
-| `changeFilesText`    | `string`  | `'Change files'`        |
+| `fileUploadText`     | `string \| undefined` | `undefined` → `ui.fileUpload.select` (`'Select file'`) |
+| `changeFilesText`    | `string \| undefined` | `undefined` → `ui.fileUpload.change` (`'Change files'`) |
 | `fileRecommendation` | `string`  | `''`                    |
 | `required`           | `boolean` | `false`                 |
+| `control`            | `FormControl<File[] \| null>` | `undefined` (auto-detects `Validators.required`) |
+| `formGroup`          | `FormGroup` | `undefined`           |
+| `value`              | `model<File[]>` | `[]`              |
+| `errors`             | Signal Forms validation errors | `[]` |
+| `invalid`            | `boolean` | `false`                 |
+| `touched`            | `boolean` | `false`                 |
+| `dirty`              | `boolean` | `false`                 |
+| `existingFiles`      | `ExistingFile[]` | `[]` (read-only; parent owns them) |
+| `existingDisplay`    | `'chips' \| 'tiles'` | `'chips'`    |
+| `display`            | `'box' \| 'trigger'` | `'box'`     |
+| `dragAndDrop`        | `boolean` | `true`                  |
 
-| Output         | Type              |
-| -------------- | ----------------- |
-| `fileSelected` | `File[]`          |
-| `fileRemoved`  | `void`            |
-| `fileError`    | `FileUploadError` |
-| `fileWarning`  | `FileUploadError` |
+| Output               | Type              |
+| -------------------- | ----------------- |
+| `fileSelected`       | `File[]`          |
+| `fileRemoved`        | `void`            |
+| `fileError`          | `FileUploadError` |
+| `fileWarning`        | `FileUploadError` |
+| `existingFileAction` | `ExistingFile`    |
+| `existingFileRemove` | `ExistingFile`    |
+| `touch`              | `void`            |
+
+`dragAndDrop` (default `true`) accepts files dropped over the dashed box or,
+in `display="trigger"`, over the projected content; dropping highlights the
+target and drags without files are ignored. Set it to `false` to leave only the
+native picker. `display="trigger"` draws only the projected content and the
+error message; call `open()` on the component (also available in box mode) to
+open the native picker from your own button, e.g.:
+
+```html
+<shk-file-upload #uploader display="trigger" [multiple]="true" [(value)]="files">
+  <shk-button label="Select files" (click)="uploader.open()" />
+</shk-file-upload>
+```
+
+`existingFiles` are rendered as chips or tiles and
+emit `existingFileAction` (view/download) or `existingFileRemove` (the parent
+deletes them). `fileError` / `fileWarning` and the "maximum files reached"
+notice resolve the `fileUpload.*` keys (`invalidType`, `fileTooLarge`,
+`sizeWarning`, `maxFiles`, `maxReached`).
 
 ---
 
@@ -1266,6 +1588,8 @@ interface Column {
   format?: (row: any) => string;
   tagValue?: (row: any) => string;
   tagSeverity?: (row: any) => 'success' | 'danger' | 'warn' | 'info' | undefined;
+  tagRounded?: boolean | ((row: any) => boolean);
+  tagIcon?: string | ((row: any) => string);
   tagStyle?: (row: any) => { [key: string]: string } | undefined;
 }
 
@@ -1317,6 +1641,21 @@ interface ColumnFilterState {
 interface FilterChangeEvent {
   filters: { [key: string]: any };                  // first active rule value per column
   filterMeta: { [key: string]: ColumnFilterState }; // full state per column
+}
+
+type RowSeverity = 'low' | 'moderate' | 'critical';
+
+interface RowValidation {
+  condition: (value: any, row: any) => boolean;
+  severity: RowSeverity;
+  message?: string;                 // i18n key or literal text
+  messageParams?: (value: any, row: any) => Record<string, unknown>;
+}
+
+interface RowViolation {
+  field: string;
+  severity: RowSeverity;
+  message?: string;
 }
 ```
 
@@ -1374,6 +1713,50 @@ interface FilterChangeEvent {
 | `selectionChange` | `any[]`             |
 | `rowClick`        | `any` (the row)     |
 
+**Server-side mode (`[serverSide]="true"`).** `data` is only the current page;
+`totalRecords` supplies the total used by the paginator and the page report,
+and `paginator` is ignored. The table does not slice, search, filter or sort
+locally: the server returns the rows and the outputs tell the parent what to
+load.
+
+- `pageChange` emits `{ first, rows, page, pageCount }` when the page changes
+  (`goToPage(page)` is 0-based; `goToFirst()`, `goToLast()`,
+  `onRowsPerPageChange(rows)` resetting to page 0, `next()`, `prev()`, `reset()`).
+- `filterChange` emits `{ filters, filterMeta }` 300 ms after column filters
+  change or are cleared. `clearAll()` emits it too and emits `searchChange('')`
+  when there was a search term.
+- `searchChange` emits the global search term after a 300 ms debounce.
+- Sorting updates the public `sortField` / `sortOrder` signals and resets the
+  page to 0, but the table does **not** emit a sort output in server mode;
+  read those signals (for example in an `effect`) to reload sorted data.
+- Selection is not pruned when `data` changes; reset it via `[(selection)]` or
+  `clearSelection()`.
+- `clearAll()` resets search, column filters, sort (to the defaults) and page.
+
+**Public methods** (useful through a `viewChild`):
+
+| Method | Description |
+| ------ | ----------- |
+| `goToPage(page)` | Goes to a 0-based page; emits `pageChange` in server mode. |
+| `goToFirst()`, `goToLast()` | Jump to the first/last page. |
+| `next()`, `prev()`, `reset()` | Page helpers (`reset()` goes to the first page). |
+| `onRowsPerPageChange(rows)` | Changes rows per page and goes to page 0. |
+| `refreshData()` | Emits `refresh`. |
+| `clearAll()` | Clears search, filters, sort and page. |
+| `getPageReport()` | Returns the translated `X to Y of Z` report. |
+| `clearSelection()`, `toggleRowSelection(row)`, `toggleSelectAllPage()` | Selection helpers. |
+| `resetColumnWidths()`, `resetColumnWidth(col)` | Reset all / one stored column width. |
+| `validateRow(obj)` | Returns translated violations `[{ field, severity, message }]` for any object. |
+| `rowSeverity(row)`, `rowViolationsOf(row)` | Worst severity (`'low' \| 'moderate' \| 'critical' \| null`) / violations of a displayed row. |
+
+**Filter chips and cell templates.** `filters` (`{ label, value }[]`) renders
+prefabricated chips above the table; `activeFilter` highlights the matching
+value with `aria-pressed`, and clicking a chip emits `filterClick` with its
+`value`. `customTemplates[col.field]` replaces the cell of that column and
+receives the context `{ $implicit: rowData, field }` (for example
+`<ng-template #actions let-row let-field="field">`); `Column.format` takes
+precedence over the custom template.
+
 **Row selection.** With `[selectable]="true"` a leading checkbox column is rendered. The header checkbox selects/deselects the rows of the current page (indeterminate when partially selected); selection persists across pages and is keyed by `dataKey`. While rows are selected, `bulkActions` appear in the header and receive the selected rows. In client mode, rows removed from `data` are dropped from the selection automatically (not while `loading` is true, nor while `data` is still empty before the first load); in server mode, reset it via `[(selection)]` or `clearSelection()`. The selection is independent of the global search and column filters: rows hidden by a filter stay selected and are passed to `bulkActions` too. With `[selectOnRowClick]="true"` a click anywhere on the row toggles it (clicks on buttons, links and form controls inside the row are ignored).
 
 **Clickable rows.** With `[rowClickable]="true"` each row works as a button: pointer cursor, focusable with Tab, and click, Enter or Space emit `(rowClick)` with the row (clicks on buttons, links and form controls inside it are ignored). `[activeRow]` highlights the current row, compared by `dataKey`, and marks it with `aria-current`. Typical use: open a detail below the table.
@@ -1388,7 +1771,13 @@ interface FilterChangeEvent {
   [bulkActions]="bulkActions" [(selection)]="selectedUsers" />
 ```
 
-i18n keys used: `table.selected` (`{{count}}`), `table.selectAll`, `table.selectRow` (`{{index}}`), `table.clearSelection`.
+i18n keys used: `table.pageReport` (`{{from}}`, `{{to}}`, `{{total}}`),
+`table.rows`, `table.pagination`, `table.selected` (`{{count}}`),
+`table.selectAll`, `table.selectRow` (`{{index}}`), `table.clearSelection`,
+`table.filterAll`, `table.clear`, `table.clearFilters`, `table.resizeColumn`,
+`table.tooltips.sort`, `table.tooltips.filter`,
+`table.severity.{low,moderate,critical}` and `table.filter.*` (see the labels
+table above).
 
 **Column filters.** Each filterable column shows a filter button that opens a menu:
 
@@ -1468,7 +1857,7 @@ columns: Column[] = [
   [globalFilterFields]="['name', 'country.name', 'agent', 'status']" searchPlaceholder="Search keyword" />
 ```
 
-Filter i18n keys (built-in English fallbacks when missing): `table.clear`, `table.clearFilters`, `table.resizeColumn`, `table.filter.{matchAll, matchAny, addRule, removeRule, apply, clear, any, selectedCount, yes, no}`, `table.filter.matchModes.<mode>`, `table.{firstPage, prevPage, nextPage, lastPage}`.
+Filter i18n keys (built-in English fallbacks when missing): `table.clear`, `table.clearFilters`, `table.resizeColumn`, `table.tooltips.sort`, `table.tooltips.filter`, `table.pageReport`, `table.rows`, `table.pagination`, `table.filter.{matchAll, matchAny, addRule, removeRule, apply, clear, any, selectedCount, yes, no}`, `table.filter.matchModes.<mode>`, `table.{firstPage, prevPage, nextPage, lastPage}` and `table.severity.{low, moderate, critical}`.
 
 ---
 
@@ -1479,7 +1868,9 @@ Dynamic modal that loads components via `ModalService`. Supports forms, fullscre
 Modals stack: opening one from inside another keeps the one below alive (its
 component, form and state); only the top-most is interactive, the ones below
 are `inert`. `ModalService.close()` closes the top-most modal and
-`closeModal(config)` closes a given one.
+`closeModal(config)` closes a given one. <kbd>Escape</kbd> closes the top-most
+modal (unless the accept action is processing); navigating to another route
+closes every open modal.
 
 ```html
 <shk-modal />
@@ -1529,12 +1920,24 @@ closeModal() {
 
 **Service methods:**
 
-| Method                      | Description                        |
-| --------------------------- | ---------------------------------- |
-| `open(config: ModalConfig)` | Opens a new modal                  |
-| `close()`                   | Closes the current modal           |
-| `accept()`                  | Closes the modal (alias for close) |
-| `clear()`                   | Closes all modals                  |
+| Method                      | Description                                                |
+| --------------------------- | ---------------------------------------------------------- |
+| `open(config: ModalConfig)` | Opens a new modal on top of the stack                      |
+| `close()`                   | Closes the top-most modal (runs its `onClose`)             |
+| `accept()`                  | Closes the top-most modal (alias for `close`)              |
+| `closeModal(config)`        | Closes one specific modal of the stack, not necessarily the top-most |
+| `clear()`                   | Closes all modals                                          |
+
+**Reactive state** (signals / computed):
+
+| Property       | Type                 | Description |
+| -------------- | -------------------- | ----------- |
+| `modalStack`   | `Signal<ModalConfig[]>` | Every open modal, bottom to top. |
+| `currentModal` | `Signal<ModalConfig \| null>` | Top-most modal, or `null`. |
+| `closeRequest` | `Signal<number>`     | Counter bumped on every close (used to trigger close animations). |
+
+The library also exports `ModalLayerComponent` (`shk-modal-layer`), the
+internal layer `<shk-modal>` renders for each entry of the stack.
 
 ---
 
@@ -1577,12 +1980,27 @@ updateProgress(id: string, progress: number) {
 | ---------- | ------------------------------------------- | -------------- |
 | `position` | `'center-top' \| 'right-top' \| 'left-top'` | `'center-top'` |
 
+**Behavior notes:**
+
+- `addNotification(message, type = 'info', showProgress = false, duration = 5000)`
+  returns the notification `id`. Without progress, it auto-removes after
+  `duration` ms when `duration > 0` (pass `0` to keep it until closed).
+- With `showProgress = true` the toast draws a percentage bar with
+  `role="progressbar"` (`aria-valuemin="0"`, `aria-valuemax="100"`,
+  `aria-valuenow` = rounded percentage, accessible name = the message). The
+  bar has no timer; `updateProgress(id, progress)` clamps the value to 0–100
+  and schedules removal 2 seconds after it reaches 100.
+- Each toast has `role="alert"`, the newest notification is rendered first,
+  and the close button has the accessible name `"Close"`.
+- The service exposes the read-only `notifications` signal (array of
+  `Notification`).
+
 **Service methods:**
 
 | Method                                                  | Description               |
 | ------------------------------------------------------- | ------------------------- |
-| `addNotification(msg, type?, showProgress?, duration?)` | Adds a notification       |
-| `updateProgress(id, progress)`                          | Updates the progress bar  |
+| `addNotification(msg, type?, showProgress?, duration?)` | Adds a notification and returns its `id` |
+| `updateProgress(id, progress)`                          | Updates the progress bar (0–100) |
 | `removeNotification(notification)`                      | Removes a notification    |
 | `removeNotificationById(id)`                            | Removes by ID             |
 | `clearAll()`                                            | Removes all notifications |
@@ -1627,16 +2045,21 @@ async deleteItem() {
 }
 ```
 
-| Input          | Type                              | Default                               |
-| -------------- | --------------------------------- | ------------------------------------- |
-| `title`        | `string`                          | `'Confirm action'`                    |
-| `message`      | `string`                          | `'Are you sure you want to continue?'` |
-| `confirmLabel` | `string`                          | `'Confirm'`                           |
-| `cancelLabel`  | `string`                          | `'Cancel'`                            |
-| `loadingText`  | `string`                          | `'Processing…'`                       |
-| `type`         | `'danger' \| 'info' \| 'warning'` | `'danger'`                            |
-| `loading`      | `boolean`                         | `false`                               |
-| `showCancel`   | `boolean`                         | `true`                                |
+All text inputs default to `undefined` and resolve their `ui.confirmDialog.*`
+key (`title`, `message`, `confirm`, `cancel`, `loading`) with an English
+fallback; `ConfirmDialogService.confirm(config)` only forwards the keys the
+caller set. `message` is the only required field of `ConfirmConfig`.
+
+| Input          | Type                              | Default            |
+| -------------- | --------------------------------- | ------------------ |
+| `title`        | `string \| undefined`             | `undefined` → `ui.confirmDialog.title` (`'Confirm action'`) |
+| `message`      | `string \| undefined`             | `undefined` → `ui.confirmDialog.message` (`'Are you sure you want to continue?'`) |
+| `confirmLabel` | `string \| undefined`             | `undefined` → `ui.confirmDialog.confirm` (`'Confirm'`) |
+| `cancelLabel`  | `string \| undefined`             | `undefined` → `ui.confirmDialog.cancel` (`'Cancel'`) |
+| `loadingText`  | `string \| undefined`             | `undefined` → `ui.confirmDialog.loading` (`'Processing…'`) |
+| `type`         | `'danger' \| 'info' \| 'warning'` | `'danger'`         |
+| `loading`      | `boolean`                         | `false`            |
+| `showCancel`   | `boolean`                         | `true`             |
 
 | Output   | Type   |
 | -------- | ------ |
@@ -1646,14 +2069,26 @@ async deleteItem() {
 
 ### Chart (`shk-chart`)
 
-Chart.js wrapper supporting the main chart types.
+Chart.js wrapper supporting the main chart types. Text, axes, grid, legend,
+tooltip and the datasets that do not define their own colors follow the active
+`--shk-*` theme and dark mode, and repaint when the `<html>` attributes change
+(the `dark` class, `data-shk-theme`, or inline `--shk-*` variables) and the
+colors actually differ. Anything set in `options` or in a dataset wins over
+those defaults, and option callbacks (for example `scales.y.ticks.callback` to
+format `"$"`) are preserved. Data and options are copied before being passed to
+Chart.js, so the input objects are never mutated.
 
 ```html
 <shk-chart [type]="'bar'" [data]="chartData" [options]="chartOptions" />
 ```
 
 ```typescript
-import { COLOR_PALETTE, readThemeColors } from 'shirkasoft-ui-components';
+import {
+  COLOR_PALETTE,
+  readThemeColors,
+  themeChartData,
+  themeChartOptions,
+} from 'shirkasoft-ui-components/chart';
 
 const colors = readThemeColors(); // current theme colors
 ```
@@ -1663,13 +2098,18 @@ const colors = readThemeColors(); // current theme colors
 | `type`    | `'line' \| 'bar' \| 'pie' \| 'doughnut' \| 'polarArea'` | `'bar'`            |
 | `data`    | `any`                                                   | `{ datasets: [] }` |
 | `options` | `any`                                                   | `{}`               |
+| `themed`  | `boolean` (boolean attribute; opt out with `[themed]="false"`) | `true`      |
 
-**Exported utils:**
+**Exported utilities** (`shirkasoft-ui-components/chart`):
 
-| Export              | Description                                    |
-| ------------------- | ---------------------------------------------- |
-| `COLOR_PALETTE`     | Predefined color array (bg + border)           |
-| `readThemeColors()` | Reads current theme colors (`--shk-surface-*`) |
+| Export                                   | Description |
+| ---------------------------------------- | ----------- |
+| `COLOR_PALETTE`                          | Predefined color array (`{ bg, border }` per series). |
+| `readThemeColors()`                      | Reads the current `--shk-*` theme colors as `ShkChartThemeColors` (`text`, `muted`, `border`, `primary`, `tooltipBg`, `tooltipText`), normalized to `rgb()`. |
+| `cloneChartConfig(value)`                | Deep-copies plain objects/arrays while keeping functions and other non-plain values by reference. |
+| `mergeChartOptions(base, override)`      | Deep merge where `override` wins; callbacks are preserved. |
+| `themeChartOptions(type, colors)`        | Chart.js options painted with the theme colors. |
+| `themeChartData(type, data, colors)`     | Applies the theme colors to the datasets that do not set their own. |
 
 ---
 
@@ -1847,9 +2287,14 @@ interface RailSidebarItem {
 | `showMobileToggle` | `boolean`              | `true` — renders its own hamburger button                 |
 | `openMenuLabel`    | `string`               | `undefined` (`ui.railSidebar.openMenu`)                   |
 | `closeMenuLabel`   | `string`               | `undefined` (`ui.railSidebar.closeMenu`)                  |
+| `workspaceTooltip` | `string`               | `undefined` (`ui.railSidebar.home`, `'Home'`; title of the workspace button) |
+| `logoutTooltip`    | `string`               | `undefined` (`ui.railSidebar.logout`, `'Sign out'`; title of the logout button) |
+| `collapseTooltip`  | `string`               | `undefined` (`ui.railSidebar.collapse`, `'Collapse'`; title/`aria-label` of the collapse button) |
+| `expandTooltip`    | `string`               | `undefined` (accepted for compatibility; not used by the current template) |
 
-> The menu labels resolve their `ui.railSidebar.*` key (English fallback:
-> `Open menu` / `Close menu`); pass your own text to override them.
+> Label and tooltip inputs resolve their `ui.railSidebar.*` key (English
+> fallback: `Open menu` / `Close menu` / `Home` / `Sign out` / `Collapse`); pass
+> your own text to override them.
 
 The mobile hamburger uses `z-index: var(--shk-rail-hamburger-z, 1)`, enough to sit
 above the rail's own content without covering your app's fixed layers. If a positioned
@@ -2025,6 +2470,7 @@ A set of reusable loading indicators: spinner, indeterminate/determinate bar, do
 | `thickness`| `number` | `3`     |
 | `color`    | `string` | primary token |
 | `label`    | `string` | `''`    |
+| `ariaLabel`| `string \| undefined` | `undefined` → `ui.loading.loading` (`'Loading'`) |
 
 **`shk-loading-bar`**
 
@@ -2035,6 +2481,7 @@ A set of reusable loading indicators: spinner, indeterminate/determinate bar, do
 | `progress`     | `number`  | `0` (0-100)  |
 | `color`        | `string`  | primary token|
 | `rounded`      | `boolean` | `true`       |
+| `ariaLabel`    | `string \| undefined` | `undefined` → `ui.loading.progress` (`'Progress'`) |
 
 **`shk-loading-dots`**
 
@@ -2044,6 +2491,7 @@ A set of reusable loading indicators: spinner, indeterminate/determinate bar, do
 | `color` | `string` | primary token|
 | `count` | `number` | `3`          |
 | `label` | `string` | `''`         |
+| `ariaLabel` | `string \| undefined` | `undefined` → `ui.loading.loading` (`'Loading'`) |
 
 **`shk-loading-overlay`**
 
@@ -2054,6 +2502,14 @@ A set of reusable loading indicators: spinner, indeterminate/determinate bar, do
 | `spinnerSize`| `string`                           | `'2.5rem'`     |
 | `color`      | `string`                           | primary token  |
 | `backdrop`   | `'transparent' \| 'light' \| 'dark'` | `'transparent'` |
+
+> The spinner carries `role="status"` and the accessible name `ariaLabel`
+> (default `ui.loading.loading`, independent of the visible `label`); the bar
+> carries `role="progressbar"` with `aria-valuenow` only in determinate mode;
+> the dots carry `role="status"` and use `ariaLabel` too.
+> `shk-loading-overlay` shows `message` as the spinner's visible `label` and has
+> no `ariaLabel` input of its own (the inner spinner still announces `Loading`
+> unless you render your own).
 
 ---
 
@@ -2087,19 +2543,383 @@ Tabbed content with a PrimeNG-like nested API. Values can be numbers or strings;
 
 ---
 
+### Breadcrumb (`shk-breadcrumb`) — `shirkasoft-ui-components/breadcrumb`
+
+Navigation trail showing the current page hierarchy. It can be fed with static
+items or driven by the shared `BreadcrumbService`.
+
+```html
+<shk-breadcrumb [items]="[{ label: 'Home', route: '/home' }, { label: 'Users', route: '/users' }, { label: 'Edit' }]" />
+<shk-breadcrumb separator="slash" [useService]="true" ariaLabel="Current page path" />
+```
+
+```typescript
+import { BreadcrumbService } from 'shirkasoft-ui-components/breadcrumb';
+
+breadcrumbs.set([{ label: 'Home', route: '/home' }, { label: 'Edit user' }]);
+breadcrumbs.clear();
+```
+
+```typescript
+interface BreadcrumbItem {
+  label: string;
+  route?: string;
+}
+```
+
+| Input       | Type                                | Default |
+| ----------- | ----------------------------------- | ------- |
+| `items`     | `BreadcrumbItem[]`                  | `[]` (takes precedence over the service) |
+| `separator` | `'chevron' \| 'slash' \| 'arrow'`   | `'chevron'` |
+| `useService`| `boolean`                           | `true`  |
+| `ariaLabel` | `string`                            | `''` → `breadcrumb.label` (`'Breadcrumb'`) |
+
+Every non-last item with a `route` renders a `<a routerLink>`; items without a
+`route` render as a `<span>`. The last item is the current page
+(`aria-current="page"`) and separators are `aria-hidden="true"`.
+
+**`BreadcrumbService`** (`providedIn: 'root'`):
+
+| Member           | Description |
+| ---------------- | ----------- |
+| `set(items)`     | Replaces the whole trail. |
+| `clear()`        | Empties the trail. |
+| `getCurrent()`   | Returns the current trail snapshot. |
+| `breadcrumbs$`   | Observable emitting the latest trail (starts as `[]`). |
+
+The entry point exports `BreadcrumbComponent`, `BreadcrumbService` and the
+types `BreadcrumbItem` and `BreadcrumbSeparator`.
+
+---
+
+### Fieldset (`shk-fieldset`) — `shirkasoft-ui-components/fieldset`
+
+Collapsible content group with a legend header, optional leading icon, badge
+and action buttons on the right. The body is the projected content and is only
+rendered while expanded.
+
+```html
+<shk-fieldset legend="Advanced settings" icon="settings" [badge]="3"
+  [(collapsed)]="collapsed" [headerActions]="actions" (toggle)="onToggle($event)">
+  <p>Projected content</p>
+</shk-fieldset>
+```
+
+```typescript
+interface FieldsetHeaderAction {
+  label: string;
+  icon: string | any;
+  onClick: () => void;
+  class?: string;
+  isVisible?: () => boolean;
+  isDisabled?: () => boolean;
+}
+```
+
+| Input            | Type                         | Default |
+| ---------------- | ---------------------------- | ------- |
+| `legend`         | `string`                     | `''`    |
+| `collapsed`      | `model<boolean>`             | `true` (starts collapsed) |
+| `toggleable`     | `boolean`                    | `true`  |
+| `showToggleIcon` | `boolean`                    | `true`  |
+| `icon`           | `string \| any`              | `''`    |
+| `badge`          | `string \| number`           | `''`    |
+| `badgeClass`     | `string`                     | `''` (uses `shk-fieldset-badge` when empty) |
+| `collapsedIcon`  | `string`                     | `'chevron-right'` |
+| `expandedIcon`   | `string`                     | `'chevron-down'` |
+| `headerActions`  | `FieldsetHeaderAction[]`     | `[]`    |
+| `customTemplates`| `{ [key: string]: any }`     | `{}` — key `'legend'`, context `{ $implicit: collapsed, expanded }` |
+| `hasShadow`      | `boolean`                    | `true`  |
+| `expandLabel`    | `string \| undefined`        | `undefined` → `ui.fieldset.expand` (`'Expand'`) |
+| `collapseLabel`  | `string \| undefined`        | `undefined` → `ui.fieldset.collapse` (`'Collapse'`) |
+
+| Output    | Type      |
+| --------- | --------- |
+| `toggle`  | `boolean` (the new expanded state) |
+| `expand`  | `void`    |
+| `collapse`| `void`    |
+
+The header trigger is a `<button>` with `aria-expanded` and `aria-controls`
+pointing at the content region; when `toggleable` is false it is disabled.
+Header actions render an icon button with `action.label` as accessible name and
+tooltip, gated by `isVisible()` / `isDisabled()`.
+
+---
+
+### Timeline (`shk-timeline`) — `shirkasoft-ui-components/timeline`
+
+Vertical timeline of events with markers, cards, optional opposite info column
+and sub-items (for example activities inside a day). It supports left,
+alternating and split layouts, custom templates, header/item/sub-item actions
+and image or icon mapping by sub-item `type`.
+
+```html
+<shk-timeline
+  [items]="days"
+  alignment="alternate"
+  markerSize="md"
+  [showAddItem]="true"
+  [showAddSubItem]="true"
+  [headerActions]="headerActions"
+  [itemActions]="itemActions"
+  [subItemActions]="subItemActions"
+  (addItem)="addDay()"
+  (addSubItem)="addActivity($event)"
+  (itemClick)="openDay($event)"
+  (subItemClick)="openActivity($event.item, $event.subItem)"
+/>
+```
+
+```typescript
+interface TimelineMeta {
+  icon: string | any;
+  label?: string;
+  value: string;
+}
+
+interface TimelineSubItem {
+  id: string | number;
+  title: string;
+  subtitle?: string;
+  type?: string;                 // looked up in iconMap / iconColors
+  icon?: string | any;           // overrides the resolved icon
+  color?: string;
+  colorText?: string;
+  iconClass?: string;            // CSS classes, win over inline colors
+  optional?: boolean;
+  optionalLabel?: string;
+  meta?: TimelineMeta[];
+  price?: string | number;
+}
+
+interface TimelineItem {
+  id: string | number;
+  markerText?: string | number;  // falls back to the 1-based index
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  badge?: string | number;
+  badgeIcon?: string | any;
+  color?: string;                // CSS classes for the marker
+  subItems?: TimelineSubItem[];
+}
+
+interface TimelineAction { // header button
+  label: string;
+  icon: string | any;
+  onClick: () => void;
+  class?: string;
+  isVisible?: () => boolean;
+  isDisabled?: () => boolean;
+}
+
+interface TimelineItemAction {
+  label: string | ((item: TimelineItem) => string);
+  icon: string | any | ((item: TimelineItem) => string | any);
+  onClick: (item: TimelineItem) => void;
+  class?: string | ((item: TimelineItem) => string);
+  isVisible?: (item: TimelineItem) => boolean;
+  isDisabled?: (item: TimelineItem) => boolean;
+}
+
+interface TimelineSubItemAction {
+  label: string | ((item: TimelineItem, subItem: TimelineSubItem) => string);
+  icon: string | any | ((item: TimelineItem, subItem: TimelineSubItem) => string | any);
+  onClick: (item: TimelineItem, subItem: TimelineSubItem) => void;
+  isVisible?: (item: TimelineItem, subItem: TimelineSubItem) => boolean;
+  isDisabled?: (item: TimelineItem, subItem: TimelineSubItem) => boolean;
+}
+```
+
+| Input                 | Type                          | Default |
+| --------------------- | ----------------------------- | ------- |
+| `items`               | `TimelineItem[]`              | `[]`    |
+| `alignment`           | `'left' \| 'alternate' \| 'split'` | `'alternate'` |
+| `showLine`            | `boolean`                     | `true`  |
+| `markerSize`          | `'sm' \| 'md' \| 'lg'`        | `'md'`  |
+| `markerGradients`     | `string[]`                    | `DEFAULT_MARKER_GRADIENTS` (`shk-timeline-gradient-1..10`) |
+| `showOpposite`        | `boolean`                     | `true`  |
+| `showDescription`     | `boolean`                     | `true`  |
+| `showSubItemMeta`     | `boolean`                     | `true`  |
+| `showSubItemPrice`    | `boolean`                     | `true`  |
+| `showSubItemCount`    | `boolean`                     | `false` |
+| `subItemCountLabel`   | `string \| undefined`         | `undefined` → `ui.timeline.items` (`'items'`) |
+| `showHeader`          | `boolean`                     | `true`  |
+| `headerTitle`         | `string`                      | `''`    |
+| `showAddItem`         | `boolean`                     | `false` |
+| `addItemLabel`        | `string \| undefined`         | `undefined` → `ui.timeline.add` (`'Add'`) |
+| `addItemIcon`         | `string`                      | `'plus'` |
+| `addItemTooltip`      | `string \| undefined`         | `undefined` → `ui.timeline.addItem` (`'Add item'`) |
+| `headerActions`       | `TimelineAction[]`            | `[]`    |
+| `showAddSubItem`      | `boolean`                     | `false` |
+| `addSubItemLabel`     | `string \| undefined`         | `undefined` → `ui.timeline.add` (`'Add'`) |
+| `addSubItemTooltip`   | `string \| undefined`         | `undefined` → `ui.timeline.addSubItem` (`'Add sub-item'`) |
+| `itemActions`         | `TimelineItemAction[]`        | `[]`    |
+| `subItemActions`      | `TimelineSubItemAction[]`     | `[]`    |
+| `iconMap`             | `{ [type: string]: string \| any }` | `{}` |
+| `iconColors`          | `{ [type: string]: { bg: string; text: string } }` | `{}` |
+| `fallbackIcon`        | `string \| any`               | `'circle-help'` |
+| `showEmptyState`      | `boolean`                     | `true`  |
+| `emptyMessage`        | `string \| undefined`         | `undefined` → `ui.timeline.empty` (`'No items'`) |
+| `emptyIcon`           | `string \| any`               | `'calendar-days'` |
+| `editTooltip`         | `string \| undefined`         | `undefined` (kept for backwards compatibility) |
+| `deleteTooltip`       | `string \| undefined`         | `undefined` (kept for backwards compatibility) |
+| `optionalLabel`       | `string \| undefined`         | `undefined` → `ui.timeline.optional` (`'Optional'`) |
+| `noSubItemsMessage`   | `string`                      | `''` (empty hides the placeholder) |
+| `customTemplates`     | `{ [key: string]: any }`      | `{}` — keys `marker`, `opposite`, `content`, `description`, `subItem`, `empty` |
+
+`subItemCountLabel` also feeds the `showSubItemCount` suffix (`"N items"`).
+Sub-item icons resolve as `sub.icon || iconMap[sub.type] || fallbackIcon`, and
+colors resolve from `iconColors[sub.type]`, then `sub.color`/`sub.colorText`,
+unless `sub.iconClass` is set. Markers cycle through `markerGradients` when the
+item has no `color`. Custom template contexts: `marker`, `content` and
+`opposite` receive `{ $implicit: item, index }` (`opposite` in split mode also
+gets `showDescription`), `description` receives `{ $implicit: item }`, `subItem`
+receives `{ $implicit: item, subItem, last, hasFooter }`, and `empty` has no
+context.
+
+| Output         | Type                                       |
+| -------------- | ------------------------------------------ |
+| `addItem`      | `void`                                     |
+| `addSubItem`   | `TimelineItem`                             |
+| `itemClick`    | `TimelineItem`                             |
+| `subItemClick` | `{ item: TimelineItem; subItem: TimelineSubItem }` |
+
+Also exported from the entry point: `DEFAULT_SUPPLIER_ICON_COLORS` and
+`DEFAULT_SUPPLIER_TYPE_ICONS`, plus the `TimelineMeta`, `TimelineSubItem`,
+`TimelineItem`, `TimelineAction`, `TimelineItemAction`,
+`TimelineSubItemAction`, `TimelineAlignment` and `TimelineMarkerSize` types.
+
+---
+
+### Wizard (`shk-wizard`) — `shirkasoft-ui-components/wizard`
+
+Multi-step wizard with a sticky header, progress stepper, footer navigation and
+step content declared with the `ShkWizardStepContent` directive
+(`ng-template[shkWizardStepContent]`). The active step id is two-way bindable
+with `[(currentStep)]`.
+
+```html
+<shk-wizard
+  [steps]="steps"
+  [(currentStep)]="step"
+  headerTitle="New booking"
+  headerSubtitle="Fill in the details"
+  headerIcon="calendar-days"
+  [showStepCounter]="true"
+  [stepperClickable]="true"
+  [primaryLoading]="saving()"
+  (finish)="save()"
+  (cancel)="close()"
+>
+  <button shkWizardHeaderActions>Help</button>
+
+  <ng-template shkWizardStepContent="client" let-step let-index="index">
+    <p>Step {{ index + 1 }}: {{ step.label }}</p>
+  </ng-template>
+  <ng-template shkWizardStepContent="confirm">Review and finish.</ng-template>
+</shk-wizard>
+```
+
+```typescript
+interface WizardStep {
+  id: string | number;
+  label: string;
+  icon?: string;           // shown inside the step circle
+  primaryLabel?: string;   // overrides the primary button for this step
+  primaryIcon?: string;
+}
+```
+
+| Input             | Type                       | Default |
+| ----------------- | -------------------------- | ------- |
+| `steps`           | `WizardStep[]`             | `[]`    |
+| `currentStep`     | `model<string \| number \| null>` | `null` (resolves to the first step) |
+| `showHeader`      | `boolean`                  | `true`  |
+| `headerTitle`     | `string`                   | `''`    |
+| `headerSubtitle`  | `string`                   | `''`    |
+| `showBackButton`  | `boolean`                  | `true`  |
+| `backTooltip`     | `string \| undefined`      | `undefined` → `ui.wizard.back` (`'Back'`) |
+| `headerIcon`      | `string`                   | `''`    |
+| `showStepper`     | `boolean`                  | `true` (stepper renders when there is more than one step) |
+| `stepperClickable`| `boolean`                  | `false` (only previous steps become clickable) |
+| `showFooter`      | `boolean`                  | `true`  |
+| `showStepCounter` | `boolean`                  | `false` |
+| `stepCounterPrefix`| `string \| undefined`     | `undefined` → `ui.wizard.step` (`'Step'`) |
+| `showCancel`      | `boolean`                  | `true` (Cancel on the first step instead of Back) |
+| `advanceOnNext`   | `boolean`                  | `true`  |
+| `prevLabel`       | `string \| undefined`      | `undefined` → `ui.wizard.prev` (`'Back'`) |
+| `prevIcon`        | `string`                   | `'chevron-left'` |
+| `cancelLabel`     | `string \| undefined`      | `undefined` → `ui.wizard.cancel` (`'Cancel'`) |
+| `cancelIcon`      | `string`                   | `'x'`   |
+| `nextLabel`       | `string \| undefined`      | `undefined` → `ui.wizard.next` (`'Continue'`) |
+| `nextIcon`        | `string`                   | `'chevron-right'` |
+| `finishLabel`     | `string \| undefined`      | `undefined` → `ui.wizard.finish` (`'Finish'`) |
+| `finishIcon`      | `string`                   | `'check'` |
+| `primaryLabel`    | `string \| null`           | `null` (overrides the primary button for every step) |
+| `primaryIcon`     | `string \| null`           | `null`  |
+| `primaryLoading`  | `boolean`                  | `false` (spinner + disabled primary button) |
+| `primaryDisabled` | `boolean`                  | `false` |
+
+| Output       | Type |
+| ------------ | ---- |
+| `back`       | `void` — header back button |
+| `cancel`     | `void` — Cancel button on the first step |
+| `prev`       | `void` — back footer button on later steps |
+| `next`       | `void` — before advancing to the next step |
+| `finish`     | `void` — primary button on the last step |
+| `stepChange` | `{ step: WizardStep \| null; index: number }` |
+
+**Behavior and methods:**
+
+- `goTo(stepId)` sets `currentStep` and emits `stepChange`; unknown ids are
+  ignored. `onNext()` emits `next` and advances when `advanceOnNext` is true;
+  `onPrev()` emits `prev` and moves to the previous step. The primary footer
+  button emits `finish` on the last step and calls `onNext()` on the others,
+  and is ignored while `primaryLoading` or `primaryDisabled`.
+- The primary button label/icon precedence is `primaryLabel`/`primaryIcon`
+  input, then the step's `primaryLabel`/`primaryIcon`, then `finishLabel`/
+  `finishIcon` on the last step or `nextLabel`/`nextIcon` otherwise.
+- Step content templates receive `{ step, index }`. A step without a template
+  shows `ui.wizard.emptyStep` (`'No content defined for step "{{step}}".'`).
+- Step dots announce `"N. label"`, mark the active step with
+  `aria-current="step"`, and the header back button uses `backTooltip` as its
+  accessible name/title. The `[shkWizardHeaderActions]` slot renders at the
+  right of the header row.
+
+The entry point exports `WizardComponent`, `ShkWizardStepContent` and the
+`WizardStep` type.
+
+---
+
 ### Avatar (`shk-avatar`, `shk-avatar-group`) — `shirkasoft-ui-components/avatar`
 
 Picture of a person: image, initials taken from `name` (with a stable color
-per name) or an icon. A broken image falls back to the initials.
+picked from the name) or an icon. A broken image falls back to the initials.
 
 ```html
 <shk-avatar name="Ana López" image="/ana.jpg" size="large" />
 <shk-avatar-group [items]="team" [max]="4" ariaLabel="Team" />
 ```
 
-Inputs: `name`, `image`, `icon`, `alt`, `size` (`'small' | 'medium' | 'large' | 'xlarge'`),
-`shape` (`'circle' | 'square'`), `decorative`, `ring`. Group: `items: AvatarItem[]`
-(`{ name, image? }`), `max`, `size`, `shape`, `ariaLabel`.
+| Input        | Type                                        | Default  |
+| ------------ | ------------------------------------------- | -------- |
+| `name`       | `string`                                    | `''`     |
+| `image`      | `string`                                    | `''`     |
+| `icon`       | `string \| any` (name, `IconNode` or resolver) | `''`  |
+| `alt`        | `string`                                    | `''`     |
+| `size`       | `'small' \| 'medium' \| 'large' \| 'xlarge'` | `'medium'` |
+| `shape`      | `'circle' \| 'square'`                      | `'circle'` |
+| `decorative` | `boolean` (hidden from assistive technology) | `false` |
+| `ring`       | `boolean` (white ring, e.g. in groups)      | `false`  |
+
+**`shk-avatar-group`**: `items: AvatarItem[]` (`{ name: string; image?: string }`),
+`max` (`5`), `size` (`'medium'`), `shape` (`'circle'`), `ariaLabel` (`''`).
+Extra items collapse into a `+N` counter (label key `avatar.more`).
+
+The entry point exports `AvatarComponent`, `AvatarGroupComponent`,
+`avatarInitials(name)` and the types `AvatarItem`, `AvatarShape` and
+`AvatarSize`.
 
 ### Badge (`shk-badge`) — `shirkasoft-ui-components/badge`
 
@@ -2112,29 +2932,49 @@ The number is hidden from screen readers; `ariaLabel` (or the number) is read.
 </shk-badge>
 ```
 
-Inputs: `value`, `max` (99 → "99+"), `dot`, `severity`
-(`'danger' | 'primary' | 'success' | 'warning' | 'info' | 'secondary'`), `showZero`,
-`hidden`, `inline`, `ariaLabel`.
+| Input       | Type                                                       | Default   |
+| ----------- | ---------------------------------------------------------- | --------- |
+| `value`     | `number \| string \| null \| undefined`                    | `null`    |
+| `max`       | `number` (above it shows `max+`)                           | `99`      |
+| `dot`       | `boolean` (small dot, no number)                           | `false`   |
+| `severity`  | `'danger' \| 'primary' \| 'success' \| 'warning' \| 'info' \| 'secondary'` | `'danger'` |
+| `showZero`  | `boolean` (show `0` instead of hiding)                     | `false`   |
+| `hidden`    | `boolean`                                                  | `false`   |
+| `inline`    | `boolean` (renders in the text flow, not on a corner)      | `false`   |
+| `ariaLabel` | `string`                                                   | `''`      |
+
+The entry point exports `BadgeComponent` and the `BadgeSeverity` type.
 
 ### Card (`shk-card`) — `shirkasoft-ui-components/card`
 
 ```html
 <shk-card title="Invoice #204" subtitle="Due in 5 days" variant="elevated">
+  <img card-media src="/cover.jpg" alt="" />
   <shk-tag card-actions value="Pending" severity="warning" />
   <p>Body</p>
   <div card-footer>…</div>
 </shk-card>
 ```
 
-Slots: `[card-media]`, `[card-header]`, `[card-actions]`, default, `[card-footer]`
-(empty slots are hidden). Inputs: `title`, `subtitle`, `headingLevel`,
-`variant` (`'outlined' | 'elevated' | 'flat'`), `padding`
-(`'none' | 'small' | 'medium' | 'large'`), `interactive`.
+| Input          | Type                                             | Default     |
+| -------------- | ------------------------------------------------ | ----------- |
+| `title`        | `string`                                         | `''`        |
+| `subtitle`     | `string`                                         | `''`        |
+| `headingLevel` | `number` (`role="heading"` + `aria-level`)       | `3`         |
+| `variant`      | `'outlined' \| 'elevated' \| 'flat'`             | `'outlined'` |
+| `padding`      | `'none' \| 'small' \| 'medium' \| 'large'`       | `'medium'`  |
+| `interactive`  | `boolean` (hover/focus styles for clickable cards) | `false`   |
+
+Slots: `[card-media]` (edge to edge on top), `[card-header]` (under the
+title), `[card-actions]` (right of the title), default (body), `[card-footer]`.
+Empty slots are hidden. The entry point exports `CardComponent` and the
+`CardPadding` and `CardVariant` types.
 
 ### Alert (`shk-alert`) — `shirkasoft-ui-components/alert`
 
-Fixed message in the page. Errors and warnings get `role="alert"`, info and
-success `role="status"` (override with `role`).
+Fixed message in the page: notices, errors of a whole form, results. Unlike
+notifications it stays until closed or removed. Errors and warnings get
+`role="alert"`, info and success `role="status"` (override with `role`).
 
 ```html
 <shk-alert severity="warning" title="Trial ends soon" [closable]="true" [(visible)]="trial">
@@ -2143,24 +2983,55 @@ success `role="status"` (override with `role`).
 </shk-alert>
 ```
 
-Inputs: `severity` (`'info' | 'success' | 'warning' | 'error'`), `variant`
-(`'soft' | 'outlined' | 'accent'`), `title`, `message`, `closable`, `showIcon`,
-`icon`, `role`, `visible` (model). Output: `closed`.
+| Input      | Type                                     | Default  |
+| ---------- | ---------------------------------------- | -------- |
+| `severity` | `'info' \| 'success' \| 'warning' \| 'error'` | `'info'` |
+| `variant`  | `'soft' \| 'outlined' \| 'accent'`       | `'soft'` |
+| `title`    | `string`                                 | `''`     |
+| `message`  | `string` (text; you can also project content) | `''`  |
+| `closable` | `boolean` (shows the close button)       | `false`  |
+| `showIcon` | `boolean`                                | `true`   |
+| `icon`     | `string \| any` (overrides the severity icon) | `''`  |
+| `role`     | `'alert' \| 'status' \| 'none' \| ''` (empty = automatic) | `''` |
+| `visible`  | `model<boolean>`                         | `true`   |
+
+| Output   | Type   |
+| -------- | ------ |
+| `closed` | `void` — emitted when the close button is used (it also sets `visible` to `false`) |
+
+Slots: default content (rendered in the message, after `message`) and
+`[alert-actions]`. The close button's accessible name resolves `common.close`
+(English fallback `Close`). The entry point exports `AlertComponent` and the
+`AlertSeverity` and `AlertVariant` types.
 
 ### StatCard (`shk-stat-card`) — `shirkasoft-ui-components/stat-card`
 
 Figure for dashboards: formatted value, change against the previous period
 and a sparkline (plain SVG, no Chart.js). Numbers follow the `numbers.*`
-config (locale, currency).
+config (locale, currency). A skeleton is shown while `loading` is true.
 
 ```html
 <shk-stat-card label="Revenue" [value]="48250" format="currency"
   [change]="12.4" changeLabel="vs last month" [trend]="[31, 40, 35, 44, 51]" />
 ```
 
-Inputs: `label`, `value`, `format` (`'number' | 'currency' | 'percent' | 'compact' | 'none'`),
-`currency`, `decimals`, `change` (percent), `changeLabel`, `invertTrend` (going
-down is good), `trend: number[]`, `icon`, `loading`.
+| Input          | Type                                                       | Default   |
+| -------------- | ---------------------------------------------------------- | --------- |
+| `label`        | `string`                                                   | `''`      |
+| `value`        | `number \| string \| null \| undefined`                    | `null`    |
+| `format`       | `'number' \| 'currency' \| 'percent' \| 'compact' \| 'none'` | `'number'` |
+| `currency`     | `string` (ISO code for `currency`)                         | `''`      |
+| `decimals`     | `number \| null` (overrides the locale default)            | `null`    |
+| `change`       | `number \| null \| undefined` (percentage)                 | `null`    |
+| `changeLabel`  | `string`                                                   | `''`      |
+| `invertTrend`  | `boolean` (going down is good: costs, churn, latency)      | `false`   |
+| `trend`        | `number[]` (sparkline series)                              | `[]`      |
+| `icon`         | `string \| any`                                            | `''`      |
+| `loading`      | `boolean`                                                  | `false`   |
+
+Default content is projected under the figures. The entry exports
+`StatCardComponent`, `sparklinePath(values)` (returns `{ path, area } \| null`
+for a viewBox path) and the `StatFormat` type.
 
 ### Drawer (`shk-drawer`) — `shirkasoft-ui-components/drawer`
 
@@ -2178,10 +3049,27 @@ open inside it closes first.
 </shk-drawer>
 ```
 
-Inputs: `open` (model), `title`, `subtitle`, `ariaLabel`, `position`
-(`'right' | 'left' | 'bottom'`), `size`, `modal`, `closeOnEscape`,
-`closeOnBackdrop`, `showClose`. Slots: `[drawer-header]`, default, `[drawer-footer]`.
-Outputs: `opened`, `closed`.
+| Input             | Type                                | Default   |
+| ----------------- | ----------------------------------- | --------- |
+| `open`            | `model<boolean>`                    | `false`   |
+| `title`           | `string`                            | `''`      |
+| `subtitle`        | `string`                            | `''`      |
+| `ariaLabel`       | `string`                            | `''`      |
+| `position`        | `'right' \| 'left' \| 'bottom'`     | `'right'` |
+| `size`            | `string` (CSS width; height for bottom) | `'28rem'` |
+| `modal`           | `boolean` (backdrop, focus trap, scroll lock) | `true` |
+| `closeOnEscape`   | `boolean`                           | `true`    |
+| `closeOnBackdrop` | `boolean`                           | `true`    |
+| `showClose`       | `boolean`                           | `true`    |
+
+| Output   | Type   |
+| -------- | ------ |
+| `opened` | `void` |
+| `closed` | `void` |
+
+Slots: `[drawer-header]` (inside the header, before the close button), default
+(body), `[drawer-footer]`. The entry exports `DrawerComponent` and the
+`DrawerPosition` type.
 
 ### Popover (`shk-popover`) — `shirkasoft-ui-components/popover`
 
@@ -2197,9 +3085,18 @@ trigger.
 </shk-popover>
 ```
 
-Inputs: `open` (model), `title`, `ariaLabel`, `position`
-(`'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end'`),
-`width`, `disabled`. Output: `closed`.
+| Input      | Type                                                         | Default          |
+| ---------- | ------------------------------------------------------------ | ---------------- |
+| `open`     | `model<boolean>`                                             | `false`          |
+| `title`    | `string`                                                     | `''`             |
+| `ariaLabel`| `string`                                                     | `''`             |
+| `position` | `'bottom-start' \| 'bottom' \| 'bottom-end' \| 'top-start' \| 'top' \| 'top-end'` | `'bottom-start'` |
+| `width`    | `string`                                                     | `''`             |
+| `disabled` | `boolean` (does not open)                                    | `false`          |
+
+Output: `closed` (`void`). Slots: default content is the trigger;
+`[popover-content]` is the panel body. The entry exports `PopoverComponent`
+and the `PopoverPosition` type.
 
 ### Accordion (`shk-accordion`, `shk-accordion-item`) — `shirkasoft-ui-components/accordion`
 
@@ -2211,10 +3108,23 @@ Inputs: `open` (model), `title`, `ariaLabel`, `position`
 <shk-accordion-item header="More details" [(open)]="details">…</shk-accordion-item>
 ```
 
-Accordion: `value` (model, open item values), `multiple`, `flush`. Item:
-`value`, `header` (or `[accordion-header]` slot), `disabled`, `headingLevel`,
-`open` (model, without a parent accordion). Arrow keys, Home and End move
-between headers.
+| `shk-accordion` | Type                            | Default |
+| --------------- | ------------------------------- | ------- |
+| `value`         | `model<readonly string[]>` (open item values) | `[]` |
+| `multiple`      | `boolean` (allows several open at once) | `false` |
+| `flush`         | `boolean` (no outer border/radius) | `false` |
+
+| `shk-accordion-item` | Type                     | Default |
+| -------------------- | ------------------------ | ------- |
+| `value`              | `string`                 | `''`    |
+| `header`             | `string`                 | `''`    |
+| `disabled`           | `boolean`                | `false` |
+| `headingLevel`       | `number`                 | `3`     |
+| `open`               | `model<boolean>` (standalone use, without a parent accordion) | `false` |
+
+An item header accepts the `[accordion-header]` slot instead of `header`.
+Arrow keys, Home and End move between headers. The entry exports
+`AccordionComponent` and `AccordionItemComponent`.
 
 ### Tree and TreeSelect (`shk-tree`, `shk-tree-select`) — `shirkasoft-ui-components/tree`
 
@@ -2230,14 +3140,50 @@ WAI-ARIA tree keyboard.
 <shk-tree-select label="Areas" [nodes]="departments" [multiple]="true" [filter]="true" [(value)]="areas" />
 ```
 
-`TreeNode`: `{ key, label, icon?, children?, leaf?, disabled?, selectable?, data? }`
-(`leaf: false` without `children` loads them with `loadChildren(node)`).
-Tree inputs: `nodes`, `selectionMode` (`'none' | 'single' | 'checkbox'`), `value`
-(model: key or keys), `expandedKeys` (model), `filter`, `loadChildren`,
-`ariaLabel`, `showIcons`, `indent`, `emptyMessage`. Outputs: `nodeSelect`,
-`nodeExpand`, `nodeCollapse`. TreeSelect adds the form inputs (`label`, `hint`,
-`placeholder`, `required`, `errorMessages`…), `multiple`, `filter` (search box)
-and `maxLabels`.
+```typescript
+interface TreeNode<T = any> {
+  key: string | number;
+  label: string;
+  icon?: string | any;
+  children?: TreeNode<T>[];
+  leaf?: boolean;       // `false` with no `children` loads them with `loadChildren`
+  disabled?: boolean;
+  selectable?: boolean;
+  data?: T;             // your own payload
+}
+
+type TreeKey = string | number;
+type TreeSelectionMode = 'none' | 'single' | 'checkbox';
+type TreeCheckState = 'checked' | 'mixed' | 'unchecked';
+```
+
+**`shk-tree`**
+
+| Input          | Type                                                | Default  |
+| -------------- | --------------------------------------------------- | -------- |
+| `nodes`        | `readonly TreeNode[]`                               | `[]`     |
+| `selectionMode`| `'none' \| 'single' \| 'checkbox'`                  | `'single'` |
+| `value`        | `model<any>` (key in single mode, key array in checkbox mode) | `null` |
+| `expandedKeys` | `model<TreeKey[]>`                                  | `[]`     |
+| `filter`       | `string`                                            | `''`     |
+| `loadChildren` | `((node: TreeNode) => Promise<TreeNode[]>) \| null` | `null`   |
+| `ariaLabel`    | `string`                                            | `''`     |
+| `showIcons`    | `boolean`                                           | `true`   |
+| `indent`       | `number` (rem per level)                            | `1.25`   |
+| `emptyMessage` | `string`                                            | `''` → `common.no_records` |
+
+Outputs: `nodeSelect` (`TreeNode`), `nodeExpand` (`TreeNode`), `nodeCollapse`
+(`TreeNode`).
+
+**`shk-tree-select`** adds `nodes` (`[]`), `multiple` (`false`), `filter`
+(`boolean`, shows a search box inside the panel; default `false`),
+`placeholder`, `loadChildren` (`null`), `maxLabels` (`2` — how many selected
+labels show in the trigger) and `value` (`model<any>`, default `null`), plus
+the shared form inputs from `ShkValueControl` (`label`, `hint`, `required`,
+`errorMessages`…). Its panel uses the `PortalDirective` so it is not clipped.
+
+The entry exports `TreeComponent`, `TreeSelectComponent` and the types
+`TreeCheckState`, `TreeKey`, `TreeNode`, `TreeSelectionMode`.
 
 ### PhoneInput (`shk-phone-input`) — `shirkasoft-ui-components/phone-input`
 
@@ -2254,9 +3200,20 @@ import { isValidPhone } from 'shirkasoft-ui-components/phone-input';
 f = form(this.model, (p) => validate(p.phone, ({ value }) => (value() && !isValidPhone(value()) ? { kind: 'phone' } : null)));
 ```
 
-Inputs: `value` (model), `defaultCountry`, `countries`, `preferredCountries`,
-`placeholder`, `locale`, plus the form inputs. Also exported: `PHONE_COUNTRIES`,
-`parsePhone()`, `countryFlag()`.
+| Input                | Type                     | Default |
+| -------------------- | ------------------------ | ------- |
+| `value`              | `model<string \| null>`  | `null`  |
+| `defaultCountry`     | `string` (ISO code)      | `'US'`  |
+| `countries`          | `readonly string[]` (allowed ISO codes; empty = all) | `[]` |
+| `preferredCountries` | `readonly string[]` (first in the list) | `[]` |
+| `placeholder`        | `string`                 | `''`    |
+| `locale`             | `string` (for country names; empty = page language) | `''` |
+
+Plus the shared form inputs from `ShkValueControl`. Entry exports:
+`PhoneInputComponent`, `PHONE_COUNTRIES` (`{ iso, dial }[]`),
+`countryFlag(iso)` (flag emoji), `isValidPhone(value)` (`+` and 8–15 digits),
+`parsePhone(value, countries, preferred?)` → `{ country, national }`, and the
+`PhoneCountry` type.
 
 ### OtpInput (`shk-otp-input`) — `shirkasoft-ui-components/otp-input`
 
@@ -2267,8 +3224,21 @@ pasting fills every box; the first box has `autocomplete="one-time-code"`.
 <shk-otp-input label="Verification code" [length]="6" [separatorAfter]="3" (completed)="verify($event)" [(value)]="code" />
 ```
 
-Inputs: `value` (model, string), `length`, `mode` (`'numeric' | 'alphanumeric'`),
-`mask`, `separatorAfter`, plus the form inputs. Output: `completed`.
+| Input           | Type                        | Default   |
+| --------------- | --------------------------- | --------- |
+| `value`         | `model<string>`             | `''`      |
+| `length`        | `number`                    | `6`       |
+| `mode`          | `'numeric' \| 'alphanumeric'` | `'numeric'` |
+| `mask`          | `boolean` (password-style boxes) | `false` |
+| `separatorAfter`| `number` (dash after that box; `0` = none) | `0` |
+
+| Output      | Type     |
+| ----------- | -------- |
+| `completed` | `string` — emitted when the boxes are full |
+
+Plus the shared form inputs from `ShkValueControl`. Each box is labelled
+through `otp.digit` with `index`/`total`. The entry exports
+`OtpInputComponent` and the `OtpMode` type.
 
 ### TagsInput (`shk-tags-input`) — `shirkasoft-ui-components/tags-input`
 
@@ -2280,14 +3250,25 @@ every item; `suggestions` shows matches while typing.
 <shk-tags-input label="Labels" [suggestions]="known" [maxTags]="5" [formField]="f.labels" />
 ```
 
-Inputs: `value` (model), `placeholder`, `suggestions`, `maxTags` (`max` is
-reserved by Signal Forms), `allowDuplicates`, `separators`, `validate`, plus
-the form inputs.
+| Input             | Type                                | Default |
+| ----------------- | ----------------------------------- | ------- |
+| `value`           | `model<string[]>`                   | `[]`    |
+| `placeholder`     | `string`                            | `''`    |
+| `suggestions`     | `readonly string[]`                 | `[]`    |
+| `maxTags`         | `number \| null` (`max` is reserved by Signal Forms) | `null` |
+| `allowDuplicates` | `boolean` (case-insensitive check)  | `false` |
+| `separators`      | `readonly string[]`                 | `[',']` |
+| `validate`        | `((tag: string) => boolean) \| null` | `null` |
+
+Plus the shared form inputs from `ShkValueControl`. The entry exports
+`TagsInputComponent`.
 
 ### CommandPalette (`shk-command-palette`) — `shirkasoft-ui-components/command-palette`
 
 Searchable list of pages and actions opened with Ctrl+K (⌘K on Apple). Put it
 once in the app shell; features add their commands while they are active.
+Arrow keys move, Enter runs the command, Escape closes and focus returns to
+where it was.
 
 ```html
 <shk-command-palette [commands]="navigation" />
@@ -2300,14 +3281,152 @@ const unregister = inject(ShkCommandPaletteService).register([
 inject(DestroyRef).onDestroy(unregister);
 ```
 
-`ShkCommand`: `{ id, label, group?, description?, icon?, keywords?, shortcut?, disabled?, route?, action? }`.
-Inputs: `commands`, `hotkey` (default `'mod+k'`), `placeholder`, `emptyMessage`,
-`limit`. Service: `register()`, `open()`, `close()`, `toggle()`, `isOpen`.
+```typescript
+interface ShkCommand {
+  id: string;
+  label: string;
+  group?: string;                    // section title, in order of appearance
+  description?: string;              // short text on the right
+  icon?: string | any;
+  keywords?: readonly string[];      // extra words that also match
+  shortcut?: string;                 // hint only, not bound
+  disabled?: boolean;
+  route?: string | readonly unknown[]; // navigated to when chosen
+  action?: () => void;               // runs after navigating, if there is a route
+}
+```
+
+| Input          | Type                        | Default |
+| -------------- | --------------------------- | ------- |
+| `commands`     | `readonly ShkCommand[]`     | `[]`    |
+| `hotkey`       | `string` (e.g. `'mod+k'`, `'alt+p'`) | `'mod+k'` |
+| `placeholder`  | `string`                    | `''`    |
+| `emptyMessage` | `string`                    | `''`    |
+| `limit`        | `number` (max results shown) | `50`   |
+
+**`ShkCommandPaletteService`** (`providedIn: 'root'`): `register(commands)`
+(returns an unregister function), `open()`, `close()`, `toggle()`, and the
+read-only `isOpen` signal (`commands` is also exposed as a computed). Matching
+is accent- and case-insensitive, every word of the query must appear in the
+label, group, description or keywords (`matchesCommand(command, query)` is
+exported too). Commands registered through the service are merged with the
+`commands` input. The entry exports `CommandPaletteComponent`,
+`ShkCommandPaletteService`, `matchesCommand` and the `ShkCommand` type.
 
 > Texts of the new components (close buttons, "+N more", country, OTP boxes…)
-> use the label keys `common.close`, `common.remove`, `avatar.more`,
-> `statCard.*`, `treeSelect.*`, `phone.*`, `otp.digit`, `tags.add` and
-> `commandPalette.*`; translate them with Transloco or `withLabels()`.
+> use the label keys `common.close`, `common.remove`, `common.no_records`,
+> `avatar.more`, `statCard.*`, `treeSelect.*`, `phone.*`, `otp.digit`,
+> `tags.add` and `commandPalette.*`; translate them with Transloco or
+> `withLabels()`.
+
+---
+
+## Utilities and styling helpers
+
+The `shirkasoft-ui-components/utils` entry point publishes the shared plumbing
+used by the components, so your own controls and overlays can reuse it.
+
+### `ShkFocusTrapDirective` (`[shkFocusTrap]`)
+
+Keeps keyboard focus inside a dialog or panel while it exists. Put it on the
+element created when the dialog opens and destroyed when it closes (for example
+under `@if`). On creation it remembers the focused element and moves focus
+inside, in this order: the first element with `autofocus` or `data-autofocus`,
+the first focusable inside `[data-shk-dialog-content]`, the first focusable
+element, or the panel itself (the host gets `tabindex="-1"`). <kbd>Tab</kbd>
+and <kbd>Shift+Tab</kbd> wrap inside the panel. On destruction focus returns to
+the previous element only when it was lost (the active element is `<body>`),
+so clicking another field outside keeps it focused.
+
+The `shkFocusTrap` input defaults to `true`; use `[shkFocusTrap]="false"` for
+non-modal panels: it still performs the initial focus and the return, but lets
+<kbd>Tab</kbd> leave the element.
+
+### `PortalDirective` (`[shkPortal]`) and `portalToBody()`
+
+- `[shkPortal]` moves the host element to `document.body` after render and
+  removes it on destroy. It is useful for dropdowns, popovers and overlays that
+  would otherwise be clipped by an ancestor with `transform`, `filter`,
+  `backdrop-filter`, `contain` or its own stacking context.
+- `portalToBody(element, anchor?)` does the same imperatively and returns a
+  cleanup function that removes the element; if `anchor` is inside a `.dark`
+  container, the `dark` class is copied onto the moved element so the dark
+  theme still applies outside the host.
+
+```html
+@if (open()) {
+  <div shkPortal class="fixed z-[9999]">…</div>
+}
+```
+
+### `ShkValueControl<T>` and `SHK_FIELD_STYLES`
+
+`ShkValueControl<T>` is the abstract directive base for form controls
+(`TreeSelect`, `PhoneInput`, `OtpInput`, `TagsInput` extend it). It implements
+both `ControlValueAccessor` (reactive/template forms) and Signal Forms'
+`FormValueControl<T>`, and declares the shared form inputs:
+
+| Input / output | Type | Description |
+| -------------- | ---- | ----------- |
+| `value` (abstract) | `ModelSignal<T>` | The control value; subclasses declare `model<T>(…)`. |
+| `label`        | `string` (`''`) | Visible label and accessible name. |
+| `ariaLabel`    | `string` (`''`) | Accessible name when there is no visible label. |
+| `hint`         | `string` (`''`) | Help text under the control. |
+| `required`     | `boolean` (`false`) | Shows the required marker (`*`). |
+| `disabled`     | `boolean` (`false`) | Disabled state, also set by reactive forms. |
+| `readonly`     | `boolean` (`false`) | Read-only state. |
+| `errors`       | Signal Forms validation errors (`[]`) | Errors forwarded by `[formField]`. |
+| `invalid`      | `boolean` (`false`) | Invalid state. |
+| `touched`      | `boolean` (`false`) | Touched state; the message shows once touched (or locally touched). |
+| `errorMessages`| `{ [key: string]: string }` (`{}`) | Message per error kind; falls back to the error's own `message`. |
+| `touch` (output) | `void` | Emitted when focus leaves the control. |
+
+Subclasses call `commit(value)` to set the model and notify the form, and
+`markTouched()` on blur. Protected helpers available to subclasses:
+`isDisabled`, `wasTouched`, `errorText`, `localTouched`. `SHK_FIELD_STYLES` is
+the shared CSS string with the `.shk-field-label`, `.shk-field-required`,
+`.shk-field-hint`, `.shk-field-error`, `.shk-field-box` and `.shk-field-input`
+classes.
+
+### Field error helpers
+
+| Export | Description |
+| ------ | ----------- |
+| `signalErrorsToMap(errors)` | Converts Signal Forms errors into a Reactive-Forms-style map `{ [kind]: { ...params, message } }`, or `null` when empty. |
+| `errorMessagesFromMap(errors, customErrors, translate)` | Builds the message list: `customErrors[kind]` first, then the error's own `message`, then translated `validation.*` keys (`required`, `email`, `minlength`/`minLength`, `maxlength`/`maxLength`, `pattern`, `min`, `max`, `minDate`, `maxDate`, fallback `validation.invalid`). |
+| `ShkErrorMessages` (type) | `{ [kind: string]: string }`; accepts both Reactive Forms and Signal Forms keys. |
+
+### Icon helpers
+
+`getIcon(icon, fallback?)`, `ICONS` and `isIconResolver(icon)` are exported
+from `utils` (and described in [Icons](#icons)); the `icons` entry exports
+`ShkIconDirective`, `IconNode`, `ICON_NODES`, `ICON_BY_NAME` and the generated
+icon data. `getIcon` resolves a registered string name or returns an
+`IconNode` array as-is, falling back to `LucideCircleQuestionMark`;
+`isIconResolver` identifies per-row resolver functions such as
+`(row) => 'pencil'` without mistaking icon classes for functions.
+
+### CSS utilities in `tokens.css`
+
+The stylesheet exposes a small closed set of utilities for your own templates
+(they are not a Tailwind replacement):
+
+| Class | Effect |
+| ----- | ------ |
+| `shk-sr-only` | Visually hidden, available to assistive technology |
+| `shk-block`, `shk-inline-block`, `shk-flex`, `shk-inline-flex`, `shk-grid` | Display helpers |
+| `shk-hidden` | `display: none` |
+| `shk-truncate` | Single-line ellipsis |
+| `shk-nowrap` | `white-space: nowrap` |
+| `shk-pointer-events-none` | `pointer-events: none` |
+| `shk-text-center` | `text-align: center` |
+| `shk-w-full` | `width: 100%` |
+
+The `shk-control` base styles the form controls: soft focus ring (also on
+`focus-within` and `.open`), `shk-control-addon` lifts an input with an attached
+button over it, `shk-control-valid` shows the green valid focus ring,
+`shk-control-disabled` (and the `:disabled` state) styles disabled fields, and
+`aria-invalid="true"` applies the red error border and ring.
 
 ---
 
