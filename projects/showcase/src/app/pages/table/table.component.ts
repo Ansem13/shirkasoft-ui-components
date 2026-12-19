@@ -156,7 +156,7 @@ interface User {
         />
       </showcase-example>
 
-      <showcase-example [title]="'tablePage.products' | transloco" [snippets]="usageProducts">
+      <showcase-example [title]="'tablePage.productsTitle' | transloco" [snippets]="usageProducts">
         <shk-table
           ariaLabel="Products"
           [hasShadow]="false"

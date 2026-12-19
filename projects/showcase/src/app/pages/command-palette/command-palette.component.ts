@@ -17,13 +17,13 @@ import type { ShowcaseSnippet } from '../../shared/showcase-usage/showcase-usage
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <showcase-example [title]="'commandPalettePage.try' | transloco" [snippets]="snippetsShell">
-          <div class="space-y-3 text-sm _shk-text-surface-600">
+          <div class="flex flex-col items-start gap-3 text-sm _shk-text-surface-600">
             <p class="m-0">{{ 'commandPalettePage.hotkey' | transloco }} <kbd class="showcase-kbd">Ctrl</kbd> + <kbd class="showcase-kbd">K</kbd></p>
             <shk-button [label]="'commandPalettePage.open' | transloco" (click)="palette.open()" />
           </div>
         </showcase-example>
         <showcase-example [title]="'commandPalettePage.register' | transloco" [snippets]="snippetsRegister">
-          <div class="space-y-2 text-sm _shk-text-surface-600">
+          <div class="flex flex-col items-start gap-2 text-sm _shk-text-surface-600">
             <p class="m-0">{{ 'commandPalettePage.registerText' | transloco }}</p>
             <p class="m-0">{{ 'commandPalettePage.created' | transloco }} <code class="_shk-text-primary">{{ created() }}</code></p>
           </div>

@@ -247,7 +247,7 @@ interface NavGroup {
         .showcase-sidebar {
           position: fixed;
           inset: 0 auto 0 0;
-          z-index: 60;
+          z-index: 35;
         }
         .showcase-sidebar-closed {
           pointer-events: none;

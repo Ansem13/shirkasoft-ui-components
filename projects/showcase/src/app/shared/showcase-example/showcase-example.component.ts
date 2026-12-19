@@ -10,7 +10,7 @@ export type ShowcaseExampleLayout = 'stacked' | 'grid-2' | 'inline';
   styles: [':host { display: block; }'],
   template: `
     <section
-      class="rounded-xl bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border shadow-sm overflow-hidden"
+      class="rounded-xl bg-white dark:[background-color:var(--shk-surface-100)] border _shk-border shadow-sm"
     >
       <h2 class="px-6 pt-6 text-lg font-semibold _shk-text-surface-800">
         {{ title() }}

@@ -14,7 +14,7 @@ export interface ShowcaseSnippet {
   standalone: true,
   imports: [TranslocoModule],
   template: `
-    <div>
+    <div class="rounded-b-xl overflow-hidden">
       <button
         (click)="open.set(!open())"
         class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold _shk-text-surface-700 border-t _shk-border _shk-bg-surface-50 hover:[background-color:var(--shk-surface-100)] dark:hover:[background-color:var(--shk-surface-200)] transition-colors"

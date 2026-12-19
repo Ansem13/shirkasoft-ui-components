@@ -95,7 +95,29 @@
     "validationLabel": "Solo PDF de hasta 100 KB",
     "signalForms": "Signal Forms",
     "signalLabel": "Adjuntos",
-    "signalHint": "Enlazado con [formField]"
+    "signalHint": "Enlazado con [formField]",
+    "required": "Requerido",
+    "requiredLabel": "Archivo requerido",
+    "value": "Valor:",
+    "valueCount": "Valor: {{count}} archivo(s)",
+    "triggerTitle": "Modo trigger",
+    "triggerButton": "Seleccionar archivos",
+    "triggerHint": "Este modo no dibuja caja propia: el botón proyectado abre el selector y también puedes soltar archivos sobre él.",
+    "existingTiles": "Archivos existentes (tiles)",
+    "contractDocs": "Documentos del contrato",
+    "existingTilesHint": "Haz clic en un tile para simular una descarga (ver consola). Pulsa la 'X' para eliminar (solo simulación).",
+    "existingChips": "Archivos existentes (chips)",
+    "attachments": "Archivos adjuntos",
+    "existingChipsHint": "Haz clic en el icono de descarga para simular una acción.",
+    "selectedAlert": "Se seleccionaron {{count}} archivo(s). Revisa la consola.",
+    "downloadAlert": "Simulando descarga de: {{name}}",
+    "noPreviewAlert": "Este archivo no tiene URL de vista previa.",
+    "removedAlert": "Archivo \"{{name}}\" eliminado (simulación)",
+    "maxFiles": "Máximo {{max}} archivos permitidos",
+    "maxReached": "Máximo {{max}} archivos alcanzado",
+    "invalidType": "Tipo de archivo inválido. Formatos aceptados: {{accept}}",
+    "fileTooLarge": "El archivo supera el tamaño máximo de {{size}}",
+    "sizeWarning": "El archivo está cerca del límite de tamaño ({{size}})"
   },
   "modal": {
     "formInvalid": "Corrige los errores del formulario antes de continuar"
@@ -323,6 +345,7 @@
     "signalForms": "Signal Forms",
     "signalLabel": "Nombre",
     "signalHint": "Enlazado con [formField]",
+    "value": "Valor:",
     "signalEmailLabel": "Email"
   },
   "toggle": {
@@ -345,7 +368,10 @@
     "signalForms": "Con Signal Forms",
     "signalHint": "Signal Forms · enlazado con [formField]",
     "notifications": "Notificaciones",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "required": "Requerido",
+    "toggleRequired": "Toggle requerido",
+    "checkboxRequired": "Checkbox requerido"
   },
   "select": {
     "desc": "Dropdown con búsqueda, paginación y selección múltiple.",
@@ -365,6 +391,7 @@
     "paged": "Paginado...",
     "chooseSeveral": "Elige varios...",
     "option": "Opción {{n}}",
+    "value": "Valor:",
     "countries": {
       "mx": "México",
       "ar": "Argentina",
@@ -443,6 +470,7 @@
     "bulkExportAlert": "Exportar {{count}} usuario(s)",
     "desc": "Tabla con paginación, sorting, filtros, búsqueda y acciones.",
     "users": "Usuarios",
+    "productsTitle": "Productos",
     "products": {
       "laptop": "Laptop Pro",
       "monitor": "Monitor 4K",
@@ -607,6 +635,7 @@
     "signalForms": "Signal Forms",
     "signalLabel": "Precio",
     "signalHint": "Enlazado con [formField]",
+    "value": "Valor:",
     "signalEmptyLabel": "Precio (vacío)"
   },
   "chart": {

@@ -95,7 +95,29 @@
     "validationLabel": "PDF only, up to 100 KB",
     "signalForms": "Signal Forms",
     "signalLabel": "Attachments",
-    "signalHint": "Bound with [formField]"
+    "signalHint": "Bound with [formField]",
+    "required": "Required",
+    "requiredLabel": "Required file",
+    "value": "Value:",
+    "valueCount": "Value: {{count}} file(s)",
+    "triggerTitle": "Trigger mode",
+    "triggerButton": "Select files",
+    "triggerHint": "This mode draws no box of its own: the projected button opens the picker and you can also drop files on it.",
+    "existingTiles": "Existing files (tiles)",
+    "contractDocs": "Contract documents",
+    "existingTilesHint": "Click a tile to simulate a download (see console). Press 'X' to remove (simulation only).",
+    "existingChips": "Existing files (chips)",
+    "attachments": "Attachments",
+    "existingChipsHint": "Click the download icon to simulate an action.",
+    "selectedAlert": "{{count}} file(s) selected. Check the console.",
+    "downloadAlert": "Simulating download of: {{name}}",
+    "noPreviewAlert": "This file has no preview URL.",
+    "removedAlert": "File \"{{name}}\" removed (simulation)",
+    "maxFiles": "Maximum {{max}} files allowed",
+    "maxReached": "Maximum {{max}} files reached",
+    "invalidType": "Invalid file type. Accepted formats: {{accept}}",
+    "fileTooLarge": "The file exceeds the maximum size of {{size}}",
+    "sizeWarning": "The file is close to the size limit ({{size}})"
   },
   "modal": {
     "formInvalid": "Fix form errors before continuing"
@@ -323,6 +345,7 @@
     "signalForms": "Signal Forms",
     "signalLabel": "Name",
     "signalHint": "Bound with [formField]",
+    "value": "Value:",
     "signalEmailLabel": "Email"
   },
   "toggle": {
@@ -345,7 +368,10 @@
     "signalForms": "With Signal Forms",
     "signalHint": "Signal Forms · bound with [formField]",
     "notifications": "Notifications",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "required": "Required",
+    "toggleRequired": "Required toggle",
+    "checkboxRequired": "Required checkbox"
   },
   "select": {
     "desc": "Dropdown with search, pagination and multiple selection.",
@@ -365,6 +391,7 @@
     "paged": "Paged...",
     "chooseSeveral": "Choose several...",
     "option": "Option {{n}}",
+    "value": "Value:",
     "countries": {
       "mx": "Mexico",
       "ar": "Argentina",
@@ -443,6 +470,7 @@
     "bulkExportAlert": "Export {{count}} user(s)",
     "desc": "Table with pagination, sorting, filters, search and actions.",
     "users": "Users",
+    "productsTitle": "Products",
     "products": {
       "laptop": "Laptop Pro",
       "monitor": "4K Monitor",
@@ -607,6 +635,7 @@
     "signalForms": "Signal Forms",
     "signalLabel": "Price",
     "signalHint": "Bound with [formField]",
+    "value": "Value:",
     "signalEmptyLabel": "Price (empty)"
   },
   "chart": {
