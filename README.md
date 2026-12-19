@@ -5,6 +5,7 @@
   <a href="https://github.com/Ansem13/shirkasoft-ui-components/issues"><img src="https://img.shields.io/github/issues/Ansem13/shirkasoft-ui-components?style=flat&logo=github" alt="GitHub issues" /></a>
   <a href="https://github.com/Ansem13/shirkasoft-ui-components"><img src="https://img.shields.io/badge/source-github-181717?style=flat&logo=github" alt="GitHub source" /></a>
   <a href="https://ui-library.shirkasoft.com/"><img src="https://img.shields.io/badge/showcase-online-10b981?style=flat&logo=githubpages" alt="Showcase" /></a>
+  <a href="#accessibility"><img src="https://img.shields.io/badge/a11y-WCAG%202.2%20AA-047857?style=flat" alt="Accessibility: WCAG 2.2 AA" /></a>
 </p>
 
 <p align="center">
@@ -14,6 +15,67 @@
 <p align="center">
   <img src="projects/showcase/public/readme.png" alt="Shirkasoft UI Components showcase" />
 </p>
+
+## Accessibility
+
+Accessibility is a first-class requirement of every component, not an add-on:
+the target is **WCAG 2.2 level AA**, following the
+[WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) patterns.
+
+**How it is checked.** Every showcase page (45 pages, light and dark mode) is
+audited with [axe-core](https://github.com/dequelabs/axe-core) against the
+`wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` and `best-practice` rules, and the
+keyboard flows below are exercised in a real browser. The last audit reports
+**no violations** except the reduced contrast of *disabled* toggles, which
+WCAG exempts (inactive controls, SC 1.4.3).
+
+**What you get out of the box**
+
+- **Keyboard**: every interactive part is reachable with <kbd>Tab</kbd> and
+  works with the keys of its ARIA pattern (table below). Focus is always
+  visible (`:focus-visible` ring).
+- **Focus management**: modal, drawer and confirm dialog trap the focus, move it
+  inside on open and give it back to the trigger on close
+  (`ShkFocusTrapDirective`). <kbd>Escape</kbd> closes only the topmost layer
+  (a select open inside a modal closes first).
+- **Names and states**: fields are bound to their `<label>` (or take
+  `ariaLabel`), errors are linked with `aria-describedby` and announced with
+  `aria-invalid`; toggles, tabs, trees, menus and listboxes expose
+  `aria-checked`, `aria-selected`, `aria-expanded`, `aria-current` and
+  `aria-sort` as they change. Decorative icons are `aria-hidden`.
+- **Live regions**: notifications and alerts use `role="status"` /
+  `role="alert"` (errors and warnings interrupt, the rest wait).
+- **Contrast**: text colors meet 4.5:1 in light and dark mode. Fills behind
+  white text use `--shk-primary-solid` (700 in light mode, 800 in dark), so a
+  custom primary color stays readable; set it yourself if your brand needs a
+  different shade.
+- **Built-in texts** (close, remove, pagination, "Select…") come in English and
+  follow your Transloco language or `provideShkLabels`, so screen readers hear
+  them in the user's language.
+
+**Keyboard support**
+
+| Component | Keys |
+| --- | --- |
+| Accordion | <kbd>↑</kbd> <kbd>↓</kbd> move between headers, <kbd>Home</kbd> / <kbd>End</kbd>, <kbd>Enter</kbd> / <kbd>Space</kbd> toggle |
+| Tabs | <kbd>←</kbd> <kbd>→</kbd> move and select, <kbd>Home</kbd> / <kbd>End</kbd> |
+| Segmented, radio cards | Arrow keys move the selection, <kbd>Home</kbd> / <kbd>End</kbd> |
+| Select, autocomplete, tags input | <kbd>↓</kbd> <kbd>↑</kbd> move in the list, <kbd>Enter</kbd> picks, <kbd>Escape</kbd> closes; tags: <kbd>Enter</kbd> or comma adds, <kbd>Backspace</kbd> removes the last |
+| Menu | <kbd>↓</kbd> <kbd>↑</kbd> <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Enter</kbd> runs, <kbd>Escape</kbd> / <kbd>Tab</kbd> close |
+| Tree, tree select | <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>→</kbd> expands / enters, <kbd>←</kbd> collapses / goes to the parent, <kbd>Home</kbd> / <kbd>End</kbd>, <kbd>Enter</kbd> / <kbd>Space</kbd> select or check |
+| Date picker | Type the date, or <kbd>↓</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> opens the calendar on the selected day (or today); <kbd>Tab</kbd> moves through the days (each one is read as a full date), <kbd>Enter</kbd> picks, <kbd>PageUp</kbd> / <kbd>PageDown</kbd> change month, <kbd>Escape</kbd> closes and returns to the field |
+| OTP input | Type to advance, <kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Backspace</kbd> goes back, paste fills every box |
+| Knob | Arrow keys change the value |
+| Table | <kbd>Enter</kbd> / <kbd>Space</kbd> on a header sorts, <kbd>←</kbd> <kbd>→</kbd> on a column border resize it (<kbd>Shift</kbd> = bigger steps) |
+| Command palette | <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> opens, <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd>, <kbd>Enter</kbd> runs, <kbd>Escape</kbd> closes |
+| Modal, drawer, confirm dialog, popover | <kbd>Tab</kbd> stays inside, <kbd>Escape</kbd> closes and returns the focus |
+| Tooltip | Shows on focus as well as hover, <kbd>Escape</kbd> hides it |
+| Sidebar | Groups are buttons with `aria-expanded`; with `routerLinks` the items are links with `aria-current="page"` |
+
+**Your part.** Give every field a `label` (or `ariaLabel` when the label is
+visual only), give `ariaLabel` to tables, breadcrumbs and sidebars when a page
+has more than one, and keep your own colors at 4.5:1 for text. Found a barrier?
+Please [open an issue](https://github.com/Ansem13/shirkasoft-ui-components/issues).
 
 ## Shirkasoft UI Components 2.2
 
@@ -109,14 +171,19 @@ pnpm add shirkasoft-ui-components@ng21     # Angular 21
 | @angular/forms     | ^22.3.0         | form controls (CVA / Signal Forms) |
 | @angular/router    | ^22.3.0         | components that link routes     |
 | rxjs               | ^7.8.0          | always                          |
-| @jsverse/transloco | >= 8.0.0        | select, table, date-picker, modal, file-upload… |
+| @jsverse/transloco | >= 8.0.0        | installed; configuring it is optional |
 | chart.js           | ^4.4.0          | chart                           |
 
-`@jsverse/transloco` and `chart.js` are declared as **optional** peers. Icons
+`@jsverse/transloco` and `chart.js` are declared as **optional** peers.
+No component needs Transloco to be *configured*: without `provideTransloco()`
+every built-in text (validation messages, table labels, page report…) falls
+back to English, and `withLabels()` can translate them. The package itself
+must still be **installed**, because the `config` entry imports it to use it
+when it is there. Icons
 ship with the library as SVG data, so there is no icon peer to install. The root entry point is empty, so you only pay for (and only
 need to install) the peers of the components you actually import.
 
-**Tailwind is not a peer dependency.** The library compiles its own CSS, so consumers do not need Tailwind at all. `theme.css` includes `baseline.css`, a generated plain-CSS snapshot of the layout utilities used by the component templates (regenerate it with `pnpm build:baseline` after touching a template). The showcase site uses Tailwind 4, but that is app code, not part of the published package.
+**No Tailwind.** The library is plain CSS: `--shk-*` custom properties plus each component's own encapsulated styles. Consumers do not need Tailwind at all. The showcase site uses Tailwind 4, but that is app code, not part of the published package.
 
 ## Icons
 
@@ -152,29 +219,15 @@ Import the base theme in your global `styles.css`:
 @import 'shirkasoft-ui-components/theme.css';
 ```
 
-`theme.css` is self-contained: it imports `tokens.css` (variables and
-hand-written `_shk-*` utilities) and `baseline.css` (the generated plain-CSS
-snapshot of the Tailwind utilities used by the templates). If your app already
-generates those utilities — for example a Tailwind 4 app that scans the library
-templates — import `tokens.css` instead and avoid shipping the baseline twice.
+`theme.css` only imports `tokens.css`: the `--shk-*` variables, dark mode, the
+`shk-control` form-control base and a small closed list of `shk-*` utilities
+(`shk-sr-only`, `shk-flex`, `shk-truncate`…). You can import either file. Each
+component carries its own layout CSS, so nothing else is needed.
 
-The `_shk-*` utilities live in the CSS layer `shk-tokens`, which must sort
-before your utility layer so the templates' `dark:`/`hover:` variants can
-override them. `theme.css` already declares this order. With `tokens.css` and
-Tailwind 4, declare it yourself before the imports:
-
-```css
-@layer theme, base, components, shk-tokens, utilities;
-@import 'tailwindcss';
-@import 'shirkasoft-ui-components/tokens.css';
-```
-
-> **Unlayered app CSS wins.** CSS outside any `@layer` always beats layered
-> rules, whatever the specificity. A global reset such as `button { background: none }`
-> or an unlayered framework stylesheet would override the library's `_shk-*`
-> utilities (the generated `baseline.css` utilities already behaved this way).
-> Put such styles in a layer declared before `shk-tokens`, for example
-> `@layer reset, shk-tokens, shk-utilities;` and wrap them in `@layer reset { … }`.
+> **Removed in 2.3.0: `baseline.css`.** It was a frozen snapshot of Tailwind
+> utilities (`flex`, `p-4`, `text-sm`…) that `theme.css` used to import. No
+> component uses it any more. If your own templates relied on those classes,
+> generate them in your app (for example with Tailwind) or write your own CSS.
 
 The theme is based on `--shk-*` CSS variables. To customize colors, override the variables in `:root` (light mode) and `.dark` (dark mode):
 
@@ -214,8 +267,8 @@ are published (`theme.css`, `corporative.css`, `ocean.css`, `sunset.css`,
 
 ### Zero `::ng-deep`
 
-The library ships only CSS custom properties (`--shk-*`) and utility classes
-(`_shk-*`). There is **zero `::ng-deep`** in the library: theme overrides are
+The library ships only CSS custom properties (`--shk-*`), a few `shk-*`
+utility classes and each component's own encapsulated styles. There is **zero `::ng-deep`** in the library: theme overrides are
 done through CSS variables in `:root` / `.dark` and through the `data-shk-theme`
 attribute, not by piercing component encapsulation.
 
@@ -536,7 +589,7 @@ draft, so the same component serves users and administrators.
 
 | Input           | Type               | Default                                      |
 | --------------- | ------------------ | -------------------------------------------- |
-| `primaryColors` | `ShkPickerColor[]` | 16 colors (Tailwind 600, no red/rose)        |
+| `primaryColors` | `ShkPickerColor[]` | 16 colors (600 shades, no red/rose)          |
 | `showSurface`   | `boolean`          | `true`                                       |
 | `showPresets`   | `boolean`          | `true` (shown with more than one preset)     |
 | `inline`        | `boolean`          | `false` (renders the panel without a trigger)|
@@ -676,6 +729,20 @@ to the theme's `--shk-error-500`):
 | 28  | Menu          | `shk-menu`           | —                    | —                      |
 | 29  | RadioCards    | `shk-radio-cards`    | — (Signal Forms)     | —                      |
 | 30  | Autocomplete  | `shk-autocomplete`   | — (Signal Forms)     | —                      |
+| 31  | Avatar        | `shk-avatar`, `shk-avatar-group` | —        | —                      |
+| 32  | Badge         | `shk-badge`          | —                    | —                      |
+| 33  | Card          | `shk-card`           | —                    | —                      |
+| 34  | Alert         | `shk-alert`          | —                    | —                      |
+| 35  | StatCard      | `shk-stat-card`      | —                    | —                      |
+| 36  | Drawer        | `shk-drawer`         | —                    | —                      |
+| 37  | Popover       | `shk-popover`        | —                    | —                      |
+| 38  | Accordion     | `shk-accordion`, `shk-accordion-item` | —   | —                      |
+| 39  | Tree          | `shk-tree`           | —                    | —                      |
+| 40  | TreeSelect    | `shk-tree-select`    | ✅                   | —                      |
+| 41  | PhoneInput    | `shk-phone-input`    | ✅                   | —                      |
+| 42  | OtpInput      | `shk-otp-input`      | ✅                   | —                      |
+| 43  | TagsInput     | `shk-tags-input`     | ✅                   | —                      |
+| 44  | CommandPalette | `shk-command-palette` | —                  | `ShkCommandPaletteService` |
 
 All form controls also implement the Signal Forms contracts listed above, on top
 of `ControlValueAccessor` (except `FileUpload`, which exposes `value` and
@@ -1281,6 +1348,7 @@ interface FilterChangeEvent {
 | `showRowsPerPage`    | `boolean`                            | `true`         |
 | `paginator`          | `boolean` (`false`: every row, no pager) | `true`     |
 | `emptyMessage`       | `string`                             | `''`           |
+| `ariaLabel`          | `string` (names the table and its pagination) | `''` |
 | `serverSide`         | `boolean`                            | `false`        |
 | `totalRecords`       | `number`                             | `0`            |
 | `filters`            | `{ label: string; value: string }[]` | `[]`           |
@@ -1668,7 +1736,7 @@ interface SidebarGroup {
 | Input             | Type                        | Default                                       |
 | ----------------- | --------------------------- | --------------------------------------------- |
 | `items`           | `SidebarItem[]`             | `[]`                                          |
-| `groups`          | `SidebarGroup[]`            | `[]` (when set, overrides `items`)            |
+| `groups`          | `SidebarGroup[]`            | `[]` (when set, overrides `items`; each `label` is shown as a section title) |
 | `title`           | `string`                    | `''`                                          |
 | `subtitle`        | `string`                    | `''`                                          |
 | `logo`            | `string`                    | `''` (image URL shown in the brand header)    |
@@ -1687,6 +1755,9 @@ interface SidebarGroup {
 | `labelPipe`       | `(label: string) => string` | identity (e.g. pass a Transloco translate fn) |
 | `expandTooltip`   | `string`                    | `undefined` (`ui.sidebar.expand`)             |
 | `collapseTooltip` | `string`                    | `undefined` (`ui.sidebar.collapse`)           |
+| `routerLinks`     | `boolean`                   | `false` (items with `route` become `<a routerLink>` with `aria-current="page"`) |
+| `ariaLabel`       | `string`                    | `''` (accessible name of the `<nav>`)         |
+| `singleExpand`    | `boolean`                   | `false` (accordion: opening a group closes the others) |
 
 > Both tooltips resolve their `ui.sidebar.*` key (English fallback: `Expand` /
 > `Collapse`); pass your own text to override them.
@@ -1704,6 +1775,13 @@ interface SidebarGroup {
 | `sidebarContent` | Custom content between the header and the nav       |
 | `sidebarFooter`  | Footer area (e.g. logout button); hidden when empty |
 
+> With `groups`, each group is its own list labelled by its title, like the
+> sections of a docs site; collapsed, the titles turn into separators. With
+> `[routerLinks]="true"` the items are real links (new tab, copy address) and the
+> router navigates by itself; `itemClick` still fires. Set
+> `--shk-sidebar-brand-height` (default `5rem`) to line the brand up with your
+> app header.
+>
 > Icons are resolved by name via a Lucide map with a `Menu` fallback. Use `[fixed]="true"` for a full-screen sidebar (as in ws-admin) or leave it embedded in a container for previews.
 
 ### Rail Sidebar (`shk-rail-sidebar`)
@@ -2009,6 +2087,230 @@ Tabbed content with a PrimeNG-like nested API. Values can be numbers or strings;
 
 ---
 
+### Avatar (`shk-avatar`, `shk-avatar-group`) — `shirkasoft-ui-components/avatar`
+
+Picture of a person: image, initials taken from `name` (with a stable color
+per name) or an icon. A broken image falls back to the initials.
+
+```html
+<shk-avatar name="Ana López" image="/ana.jpg" size="large" />
+<shk-avatar-group [items]="team" [max]="4" ariaLabel="Team" />
+```
+
+Inputs: `name`, `image`, `icon`, `alt`, `size` (`'small' | 'medium' | 'large' | 'xlarge'`),
+`shape` (`'circle' | 'square'`), `decorative`, `ring`. Group: `items: AvatarItem[]`
+(`{ name, image? }`), `max`, `size`, `shape`, `ariaLabel`.
+
+### Badge (`shk-badge`) — `shirkasoft-ui-components/badge`
+
+Counter or dot on the corner of its content, or in the text with `inline`.
+The number is hidden from screen readers; `ariaLabel` (or the number) is read.
+
+```html
+<shk-badge [value]="unread()" ariaLabel="{{ unread() }} unread messages">
+  <button type="button" aria-label="Messages">…</button>
+</shk-badge>
+```
+
+Inputs: `value`, `max` (99 → "99+"), `dot`, `severity`
+(`'danger' | 'primary' | 'success' | 'warning' | 'info' | 'secondary'`), `showZero`,
+`hidden`, `inline`, `ariaLabel`.
+
+### Card (`shk-card`) — `shirkasoft-ui-components/card`
+
+```html
+<shk-card title="Invoice #204" subtitle="Due in 5 days" variant="elevated">
+  <shk-tag card-actions value="Pending" severity="warning" />
+  <p>Body</p>
+  <div card-footer>…</div>
+</shk-card>
+```
+
+Slots: `[card-media]`, `[card-header]`, `[card-actions]`, default, `[card-footer]`
+(empty slots are hidden). Inputs: `title`, `subtitle`, `headingLevel`,
+`variant` (`'outlined' | 'elevated' | 'flat'`), `padding`
+(`'none' | 'small' | 'medium' | 'large'`), `interactive`.
+
+### Alert (`shk-alert`) — `shirkasoft-ui-components/alert`
+
+Fixed message in the page. Errors and warnings get `role="alert"`, info and
+success `role="status"` (override with `role`).
+
+```html
+<shk-alert severity="warning" title="Trial ends soon" [closable]="true" [(visible)]="trial">
+  Upgrade before the 30th.
+  <shk-button alert-actions size="small" label="Upgrade" />
+</shk-alert>
+```
+
+Inputs: `severity` (`'info' | 'success' | 'warning' | 'error'`), `variant`
+(`'soft' | 'outlined' | 'accent'`), `title`, `message`, `closable`, `showIcon`,
+`icon`, `role`, `visible` (model). Output: `closed`.
+
+### StatCard (`shk-stat-card`) — `shirkasoft-ui-components/stat-card`
+
+Figure for dashboards: formatted value, change against the previous period
+and a sparkline (plain SVG, no Chart.js). Numbers follow the `numbers.*`
+config (locale, currency).
+
+```html
+<shk-stat-card label="Revenue" [value]="48250" format="currency"
+  [change]="12.4" changeLabel="vs last month" [trend]="[31, 40, 35, 44, 51]" />
+```
+
+Inputs: `label`, `value`, `format` (`'number' | 'currency' | 'percent' | 'compact' | 'none'`),
+`currency`, `decimals`, `change` (percent), `changeLabel`, `invertTrend` (going
+down is good), `trend: number[]`, `icon`, `loading`.
+
+### Drawer (`shk-drawer`) — `shirkasoft-ui-components/drawer`
+
+Panel that slides in from an edge to view or edit without leaving the page.
+Modal by default (backdrop, focus kept inside and returned on close, page
+scroll locked). Escape closes only the top layer: a select or date picker
+open inside it closes first.
+
+```html
+<shk-drawer [(open)]="editing" title="Edit customer" size="32rem">
+  <form>…</form>
+  <div drawer-footer>
+    <shk-button label="Save" (click)="save()" />
+  </div>
+</shk-drawer>
+```
+
+Inputs: `open` (model), `title`, `subtitle`, `ariaLabel`, `position`
+(`'right' | 'left' | 'bottom'`), `size`, `modal`, `closeOnEscape`,
+`closeOnBackdrop`, `showClose`. Slots: `[drawer-header]`, default, `[drawer-footer]`.
+Outputs: `opened`, `closed`.
+
+### Popover (`shk-popover`) — `shirkasoft-ui-components/popover`
+
+Floating panel anchored to a trigger (the default content). It flips above
+when there is no room, closes with Escape or a click outside, moves the focus
+into the panel and back, and sets `aria-expanded`/`aria-controls` on the
+trigger.
+
+```html
+<shk-popover title="Share" width="20rem">
+  <shk-button label="Share" />
+  <div popover-content>…</div>
+</shk-popover>
+```
+
+Inputs: `open` (model), `title`, `ariaLabel`, `position`
+(`'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end'`),
+`width`, `disabled`. Output: `closed`.
+
+### Accordion (`shk-accordion`, `shk-accordion-item`) — `shirkasoft-ui-components/accordion`
+
+```html
+<shk-accordion [(value)]="open" [multiple]="true">
+  <shk-accordion-item value="billing" header="Billing">…</shk-accordion-item>
+  <shk-accordion-item value="shipping" header="Shipping">…</shk-accordion-item>
+</shk-accordion>
+<shk-accordion-item header="More details" [(open)]="details">…</shk-accordion-item>
+```
+
+Accordion: `value` (model, open item values), `multiple`, `flush`. Item:
+`value`, `header` (or `[accordion-header]` slot), `disabled`, `headingLevel`,
+`open` (model, without a parent accordion). Arrow keys, Home and End move
+between headers.
+
+### Tree and TreeSelect (`shk-tree`, `shk-tree-select`) — `shirkasoft-ui-components/tree`
+
+Hierarchies (categories, departments, chart of accounts) with single
+selection or checkboxes (a parent is checked when all its children are,
+partially shows a dash), accent-insensitive filter, lazy loading and the
+WAI-ARIA tree keyboard.
+
+```html
+<shk-tree [nodes]="accounts" selectionMode="checkbox" [(value)]="checked"
+  [filter]="query()" [loadChildren]="loadChildren" ariaLabel="Accounts" />
+<shk-tree-select label="Department" [nodes]="departments" [formField]="f.department" />
+<shk-tree-select label="Areas" [nodes]="departments" [multiple]="true" [filter]="true" [(value)]="areas" />
+```
+
+`TreeNode`: `{ key, label, icon?, children?, leaf?, disabled?, selectable?, data? }`
+(`leaf: false` without `children` loads them with `loadChildren(node)`).
+Tree inputs: `nodes`, `selectionMode` (`'none' | 'single' | 'checkbox'`), `value`
+(model: key or keys), `expandedKeys` (model), `filter`, `loadChildren`,
+`ariaLabel`, `showIcons`, `indent`, `emptyMessage`. Outputs: `nodeSelect`,
+`nodeExpand`, `nodeCollapse`. TreeSelect adds the form inputs (`label`, `hint`,
+`placeholder`, `required`, `errorMessages`…), `multiple`, `filter` (search box)
+and `maxLabels`.
+
+### PhoneInput (`shk-phone-input`) — `shirkasoft-ui-components/phone-input`
+
+Phone number with a country selector (native, so it is accessible and uses
+the phone's picker). The value is E.164 (`+34600111222`) or `null`. Country
+names come from `Intl.DisplayNames` in the page language; no dependencies.
+
+```html
+<shk-phone-input label="Mobile" defaultCountry="ES" [preferredCountries]="['ES', 'MX']" [formField]="f.phone" />
+```
+
+```typescript
+import { isValidPhone } from 'shirkasoft-ui-components/phone-input';
+f = form(this.model, (p) => validate(p.phone, ({ value }) => (value() && !isValidPhone(value()) ? { kind: 'phone' } : null)));
+```
+
+Inputs: `value` (model), `defaultCountry`, `countries`, `preferredCountries`,
+`placeholder`, `locale`, plus the form inputs. Also exported: `PHONE_COUNTRIES`,
+`parsePhone()`, `countryFlag()`.
+
+### OtpInput (`shk-otp-input`) — `shirkasoft-ui-components/otp-input`
+
+One-time code in separate boxes. Typing moves forward, Backspace back,
+pasting fills every box; the first box has `autocomplete="one-time-code"`.
+
+```html
+<shk-otp-input label="Verification code" [length]="6" [separatorAfter]="3" (completed)="verify($event)" [(value)]="code" />
+```
+
+Inputs: `value` (model, string), `length`, `mode` (`'numeric' | 'alphanumeric'`),
+`mask`, `separatorAfter`, plus the form inputs. Output: `completed`.
+
+### TagsInput (`shk-tags-input`) — `shirkasoft-ui-components/tags-input`
+
+List of short texts typed as chips (`string[]`). Enter, comma or Tab add the
+text; Backspace on an empty input removes the last chip; pasting a list adds
+every item; `suggestions` shows matches while typing.
+
+```html
+<shk-tags-input label="Labels" [suggestions]="known" [maxTags]="5" [formField]="f.labels" />
+```
+
+Inputs: `value` (model), `placeholder`, `suggestions`, `maxTags` (`max` is
+reserved by Signal Forms), `allowDuplicates`, `separators`, `validate`, plus
+the form inputs.
+
+### CommandPalette (`shk-command-palette`) — `shirkasoft-ui-components/command-palette`
+
+Searchable list of pages and actions opened with Ctrl+K (⌘K on Apple). Put it
+once in the app shell; features add their commands while they are active.
+
+```html
+<shk-command-palette [commands]="navigation" />
+```
+
+```typescript
+const unregister = inject(ShkCommandPaletteService).register([
+  { id: 'new-invoice', label: 'New invoice', group: 'Invoices', action: () => this.create() },
+]);
+inject(DestroyRef).onDestroy(unregister);
+```
+
+`ShkCommand`: `{ id, label, group?, description?, icon?, keywords?, shortcut?, disabled?, route?, action? }`.
+Inputs: `commands`, `hotkey` (default `'mod+k'`), `placeholder`, `emptyMessage`,
+`limit`. Service: `register()`, `open()`, `close()`, `toggle()`, `isOpen`.
+
+> Texts of the new components (close buttons, "+N more", country, OTP boxes…)
+> use the label keys `common.close`, `common.remove`, `avatar.more`,
+> `statCard.*`, `treeSelect.*`, `phone.*`, `otp.digit`, `tags.add` and
+> `commandPalette.*`; translate them with Transloco or `withLabels()`.
+
+---
+
 ## Development
 
 ```bash
@@ -2024,9 +2326,6 @@ pnpm build:showcase
 # Build the showcase + stats and print bundle sizes
 pnpm build:showcase:stats
 pnpm measure
-
-# Regenerate the plain-CSS baseline used by the library templates
-pnpm build:baseline
 
 # Regenerate the icon data from the Lucide sources
 pnpm build:icons
@@ -2111,6 +2410,25 @@ bash scripts/publish-lib.sh
 ```
 
 ---
+
+## Support the project
+
+Shirkasoft UI Components is free and open source. If it saves you work, you can
+support its development with a donation in **USDT on the Ethereum network
+(ERC-20)**:
+
+```
+0xdF58C1020323b629bCFf1E71f177FC35AfD8ca7f
+```
+
+<p align="center">
+  <img src="projects/showcase/public/demo/donate-usdt-qr.svg" alt="QR code of the donation address" width="160" />
+</p>
+
+> Send only USDT on Ethereum (ERC-20) to this address. Tokens sent on another
+> network (BNB Smart Chain, Tron, Polygon…) or other tokens may be lost.
+
+Thank you! Stars, bug reports and pull requests help just as much.
 
 ## License
 
