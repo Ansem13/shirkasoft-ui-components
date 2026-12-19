@@ -1,0 +1,5 @@
+# "Sponsor" button on the repository page.
+# Donations are in USDT on Ethereum (ERC-20): the README section has the
+# address, the QR code and the network warning.
+custom:
+  - https://github.com/Ansem13/shirkasoft-ui-components#support-the-project

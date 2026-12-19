@@ -21,6 +21,10 @@
     "url": "https://github.com/Ansem13/shirkasoft-ui-components/issues"
   },
   "homepage": "https://ui-library.shirkasoft.com/",
+  "funding": {
+    "type": "individual",
+    "url": "https://github.com/Ansem13/shirkasoft-ui-components#support-the-project"
+  },
   "peerDependencies": {
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
