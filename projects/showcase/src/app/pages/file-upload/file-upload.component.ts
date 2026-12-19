@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, Validators } from '@angular/forms';
 import { FormField, form, required } from '@angular/forms/signals';
 import { ButtonComponent } from '@shirkasoft/ui-components/button';
 import { FileUploadComponent, ExistingFile } from '@shirkasoft/ui-components/file-upload';
@@ -70,11 +69,11 @@ import { ShowcaseExample } from '../../shared/showcase-example/showcase-example.
         <shk-file-upload
           [label]="'fileUpload.requiredLabel' | transloco"
           accept="*"
-          [control]="requiredFilesCtrl"
+          [(value)]="requiredFiles"
           [required]="true"
         />
         <div class="mt-2 text-sm _shk-text-surface-400">
-          {{ 'fileUpload.valueCount' | transloco: { count: requiredFilesCtrl.value?.length || 0 } }}
+          {{ 'fileUpload.valueCount' | transloco: { count: requiredFiles().length } }}
         </div>
       </showcase-example>
 
@@ -151,8 +150,8 @@ export class FileUploadPage {
     required(p.files);
   });
 
-  /** Control reactivo con validador required para demostrar el asterisco rojo. */
-  requiredFilesCtrl = new FormControl<File[]>([], Validators.required);
+  /** Files bound to the required example ([(value)] + [required] asterisk). */
+  protected requiredFiles = signal<File[]>([]);
 
   /** Files selected through the trigger example (its own button + drop area). */
   protected triggerFiles = signal<File[]>([]);
@@ -345,14 +344,14 @@ signalForm = form(this.signalModel, (p) => {
   usageRequired: ShowcaseSnippet[] = [
     {
       file: 'app.component.ts',
-      code: `requiredFilesCtrl = new FormControl<File[]>([], Validators.required);`,
+      code: `requiredFiles = signal<File[]>([]);`,
     },
     {
       file: 'app.component.html',
       code: `<shk-file-upload
   label="Archivos requeridos"
   accept="*"
-  [control]="requiredFilesCtrl"
+  [(value)]="requiredFiles"
   [required]="true"
 />`,
     },

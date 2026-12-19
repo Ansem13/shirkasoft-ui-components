@@ -1509,7 +1509,7 @@ interface ExistingFile {
 | `changeFilesText`    | `string \| undefined` | `undefined` → `ui.fileUpload.change` (`'Change files'`) |
 | `fileRecommendation` | `string`  | `''`                    |
 | `required`           | `boolean` | `false`                 |
-| `control`            | `FormControl<File[] \| null>` | `undefined` (auto-detects `Validators.required`) |
+| `control`            | `FormControl<File[] \| null>` | `undefined` (only used to detect `Validators.required`; does not bind the value, use `[(value)]` or `[formField]`) |
 | `formGroup`          | `FormGroup` | `undefined`           |
 | `value`              | `model<File[]>` | `[]`              |
 | `errors`             | Signal Forms validation errors | `[]` |
