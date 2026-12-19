@@ -87,6 +87,20 @@ export interface ExistingFile {
       .shk-file-upload-dropzone:hover {
         border-color: var(--shk-primary-400);
       }
+      .shk-file-upload-dropzone.drag-over,
+      .shk-file-upload-dropzone.drag-over:hover {
+        border-color: var(--shk-primary-500);
+        background-color: color-mix(in srgb, var(--shk-primary-500) 8%, transparent);
+      }
+      .shk-file-upload-trigger {
+        display: inline-flex;
+        align-self: flex-start;
+        border-radius: 0.5rem;
+      }
+      .shk-file-upload-trigger.drag-over {
+        outline: 2px dashed var(--shk-primary-500);
+        outline-offset: 2px;
+      }
       .shk-file-upload-dropzone[aria-invalid='true'],
       .shk-file-upload-dropzone[aria-invalid='true']:hover {
         border-color: var(--shk-error-500);
@@ -333,6 +347,13 @@ export interface ExistingFile {
       :host-context(.dark) .shk-file-upload-dropzone:hover {
         border-color: var(--shk-primary-500);
       }
+      :host-context(.dark) .shk-file-upload-dropzone.drag-over,
+      :host-context(.dark) .shk-file-upload-dropzone.drag-over:hover {
+        border-color: var(--shk-primary-400);
+      }
+      :host-context(.dark) .shk-file-upload-trigger.drag-over {
+        outline-color: var(--shk-primary-400);
+      }
       :host-context(.dark) .shk-file-upload-change {
         color: var(--shk-primary-400);
       }
@@ -410,6 +431,8 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
    * sortable grid.
    */
   display = input<'box' | 'trigger'>('box');
+  /** Whether files can be dropped onto the box or trigger area (default `true`). */
+  dragAndDrop = input<boolean>(true);
   /** Errors bound automatically by the Signal Forms `[formField]` directive. */
   errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   /** Invalid status bound automatically by `[formField]`. */
@@ -458,6 +481,10 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
   /** Text shown once files are loaded, resolved from `fileUpload.change`. */
   protected readonly changeText = computed(
     () => this.changeFilesText() ?? this.labels.get('ui.fileUpload.change', 'Change files'),
+  );
+  /** Text shown when the maximum number of files is reached. */
+  protected readonly maxReachedText = computed(() =>
+    this.labels.t('fileUpload.maxReached', { max: this.maxFiles() }),
   );
 
   /**
@@ -510,25 +537,39 @@ export class FileUploadComponent implements OnDestroy, FormValueControl<File[]> 
     return this.previewUrls.get(file) ?? '';
   }
 
-  /** Marks the drop zone as active while dragging over it. */
+  /** Marks the drop target as active while dragging files over it. */
   onDragOver(event: DragEvent): void {
+    if (!this.dragAndDrop()) return;
+    const types = event.dataTransfer?.types;
+    if (types && types.length > 0 && !Array.from(types).includes('Files')) {
+      this.isDragOver.set(false);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     this.isDragOver.set(true);
   }
 
-  /** Clears the drag-over state when the drag leaves the zone. */
+  /** Clears the drag-over state when the drag leaves the target. */
   onDragLeave(event: DragEvent): void {
+    if (!this.dragAndDrop()) {
+      this.isDragOver.set(false);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
+    const current = event.currentTarget as Node | null;
+    const next = event.relatedTarget as Node | null;
+    if (current && next && current.contains(next)) return;
     this.isDragOver.set(false);
   }
 
-  /** Processes the files dropped on the zone. */
+  /** Processes the files dropped on the target. */
   onDrop(event: DragEvent): void {
+    this.isDragOver.set(false);
+    if (!this.dragAndDrop()) return;
     event.preventDefault();
     event.stopPropagation();
-    this.isDragOver.set(false);
 
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {

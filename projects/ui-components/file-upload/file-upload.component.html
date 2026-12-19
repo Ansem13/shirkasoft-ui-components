@@ -12,7 +12,15 @@
   />
 
   @if (display() === 'trigger') {
-    <ng-content />
+    <div
+      class="shk-file-upload-trigger"
+      [class.drag-over]="dragAndDrop() && isDragOver()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+    >
+      <ng-content />
+    </div>
   } @else {
     @if (labelText()) {
       <label class="shk-file-upload-label">
@@ -27,6 +35,7 @@
       <div
         class="shk-dropzone shk-file-upload-dropzone"
         [attr.aria-invalid]="displayError() ? true : null"
+        [class.drag-over]="dragAndDrop() && isDragOver()"
         (dragover)="onDragOver($event)"
         (dragleave)="onDragLeave($event)"
         (drop)="onDrop($event)"
@@ -34,7 +43,6 @@
         <div
           class="shk-file-upload-dropzone-inner"
           (click)="open()"
-          [class.drag-over]="isDragOver()"
         >
           <svg [shkIcon]="getIcon('upload')" class="shk-file-upload-icon"></svg>
           <span class="shk-file-upload-select">
@@ -51,7 +59,7 @@
 
     @if (maxReached()) {
       <div class="shk-file-upload-max">
-        Máximo {{ maxFiles() }} archivos alcanzado
+        {{ maxReachedText() }}
       </div>
     }
 

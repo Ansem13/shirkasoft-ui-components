@@ -159,8 +159,36 @@ describe('TableComponent column alignment', () => {
     const cells = el.querySelectorAll('tbody td');
     expect(headers[0].getAttribute('class')).not.toContain('shk-table-text-right');
     expect(headers[1].getAttribute('class')).toContain('shk-table-text-right');
-    expect(cells[0].getAttribute('class')).not.toContain('shk-table-text-right');
-    expect(cells[1].getAttribute('class')).toContain('shk-table-text-right');
+    expect(cells[0].getAttribute('class')).not.toContain('shk-table-td-right');
+    expect(cells[1].getAttribute('class')).toContain('shk-table-td-right');
+  });
+});
+
+describe('TableComponent toolbar', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('does not reserve the left toolbar slot when only header actions are shown', async () => {
+    const fixture = await setup(3);
+    fixture.componentRef.setInput('showSearch', false);
+    fixture.componentRef.setInput('headerActions', [{ label: 'New', onClick: () => {} }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.shk-table-toolbar')).not.toBeNull();
+    expect(el.querySelector('.shk-table-toolbar-left')).toBeNull();
+    expect(el.querySelector('.shk-table-header-actions')).not.toBeNull();
+  });
+
+  it('keeps the left toolbar slot when the search is shown', async () => {
+    const fixture = await setup(3);
+    fixture.componentRef.setInput('headerActions', [{ label: 'New', onClick: () => {} }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.shk-table-toolbar-left')).not.toBeNull();
+    expect(el.querySelector('.shk-table-header-actions')).not.toBeNull();
   });
 });
 

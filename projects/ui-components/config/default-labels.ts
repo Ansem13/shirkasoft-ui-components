@@ -49,6 +49,7 @@ export const SHK_DEFAULT_LABELS: Readonly<Record<string, string>> = {
   'commandPalette.label': 'Command palette',
 
   'fileUpload.maxFiles': 'Maximum {{max}} files allowed',
+  'fileUpload.maxReached': 'Maximum {{max}} files reached',
   'fileUpload.invalidType': 'Invalid file type. Accepted formats: {{accept}}',
   'fileUpload.fileTooLarge': 'The file exceeds the maximum size of {{size}}',
   'fileUpload.sizeWarning': 'The file is close to the size limit ({{size}})',

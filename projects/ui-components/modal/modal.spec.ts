@@ -45,7 +45,11 @@ class ContentComponent {
 class FieldContentComponent {}
 
 async function flush(fixture: ComponentFixture<unknown>): Promise<void> {
-  // The layer creates its content in a setTimeout and closes after 100 ms.
+  // The layer is created on change detection, loads its content in a timeout
+  // and closes after 100 ms, so let each step run before checking the DOM.
+  fixture.detectChanges();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
   await new Promise((resolve) => setTimeout(resolve, 150));
   fixture.detectChanges();
   await fixture.whenStable();

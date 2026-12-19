@@ -7,60 +7,62 @@
     (selectable() && bulkActions().length > 0 && selection().length > 0)
   ) {
     <div class="shk-table-toolbar">
-      <div class="shk-table-toolbar-left">
-        @if (showSearch()) {
-          <div class="shk-table-search">
-            <label [for]="uid + '-search'" class="shk-table-sr-only">{{
-              searchPlaceholder() || tr('common.search_placeholder')
-            }}</label>
-            <div class="shk-table-search-icon-wrap">
-              <svg
-                [shkIcon]="getIcon('search')"
-                class="shk-table-icon-sm shk-table-icon-muted"
-              ></svg>
+      @if (showSearch() || (showClearButton() && hasFilterableColumns()) || filters().length > 0) {
+        <div class="shk-table-toolbar-left">
+          @if (showSearch()) {
+            <div class="shk-table-search">
+              <label [for]="uid + '-search'" class="shk-table-sr-only">{{
+                searchPlaceholder() || tr('common.search_placeholder')
+              }}</label>
+              <div class="shk-table-search-icon-wrap">
+                <svg
+                  [shkIcon]="getIcon('search')"
+                  class="shk-table-icon-sm shk-table-icon-muted"
+                ></svg>
+              </div>
+              <input
+                [id]="uid + '-search'"
+                type="text"
+                [value]="searchQuery()"
+                (input)="onSearchInput($any($event.target).value)"
+                [placeholder]="searchPlaceholder() || tr('common.search_placeholder')"
+                class="shk-table-search-input"
+              />
             </div>
-            <input
-              [id]="uid + '-search'"
-              type="text"
-              [value]="searchQuery()"
-              (input)="onSearchInput($any($event.target).value)"
-              [placeholder]="searchPlaceholder() || tr('common.search_placeholder')"
-              class="shk-table-search-input"
-            />
-          </div>
-        }
-        @if (showClearButton() && (hasFilterableColumns() || showSearch())) {
-          <shk-tooltip [text]="tr('table.clearFilters')">
-            <button
-              type="button"
-              (click)="clearAll()"
-              [disabled]="!hasActiveFilters()"
-              class="shk-table-clear-btn"
-            >
-              <svg [shkIcon]="icons.clear" class="shk-table-icon-sm"></svg>
-              {{ tr('table.clear') }}
-            </button>
-          </shk-tooltip>
-        }
-        @if (filters().length > 0) {
-          <div
-            class="shk-table-filters"
-            role="group"
-          >
-            @for (f of filters(); track f.value) {
+          }
+          @if (showClearButton() && (hasFilterableColumns() || showSearch())) {
+            <shk-tooltip [text]="tr('table.clearFilters')">
               <button
                 type="button"
-                (click)="onFilterClick(f.value)"
-                [attr.aria-pressed]="f.value === activeFilter()"
-                class="shk-table-filter-btn"
-                [class.shk-table-filter-btn--active]="f.value === activeFilter()"
+                (click)="clearAll()"
+                [disabled]="!hasActiveFilters()"
+                class="shk-table-clear-btn"
               >
-                {{ f.label }}
+                <svg [shkIcon]="icons.clear" class="shk-table-icon-sm"></svg>
+                {{ tr('table.clear') }}
               </button>
-            }
-          </div>
-        }
-      </div>
+            </shk-tooltip>
+          }
+          @if (filters().length > 0) {
+            <div
+              class="shk-table-filters"
+              role="group"
+            >
+              @for (f of filters(); track f.value) {
+                <button
+                  type="button"
+                  (click)="onFilterClick(f.value)"
+                  [attr.aria-pressed]="f.value === activeFilter()"
+                  class="shk-table-filter-btn"
+                  [class.shk-table-filter-btn--active]="f.value === activeFilter()"
+                >
+                  {{ f.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
       @if (selectable() && selection().length > 0 && bulkActions().length > 0) {
         <div
           class="shk-table-bulk"

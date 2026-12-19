@@ -63,7 +63,7 @@ let nextSidebarId = 0;
       .shk-sidebar-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 30;
+        z-index: 20;
         background-color: rgb(0 0 0 / 0.5);
       }
       @media (min-width: 1024px) {
@@ -78,7 +78,7 @@ let nextSidebarId = 0;
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
-        z-index: 40;
+        z-index: 25;
         background-color: #fff;
         border-right: 1px solid var(--shk-surface-200);
       }
