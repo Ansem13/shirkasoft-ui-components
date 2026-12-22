@@ -2,7 +2,7 @@
   "name": "shirkasoft-ui-components",
   "author": "shirkasoft",
   "license": "MIT",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "scripts": {
     "prebuild": "node scripts/check-component-classes.mjs",
     "ng": "ng",

@@ -8,7 +8,7 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## [2.3.2] — 2026-12-18
+## [2.3.3] — 2026-12-21
 
 ### Added
 
@@ -30,6 +30,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   drew a black line under the empty state.
 - **Table toolbar on small screens.** Header actions wrap instead of
   overflowing the page.
+
+## [2.3.2] — 2026-12-18
+
+Published without the code of the fixes listed under 2.3.3: only the version
+number changed. Use 2.3.3.
 
 ## [2.3.1] — 2026-12-19
 
