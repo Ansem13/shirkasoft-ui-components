@@ -8,6 +8,29 @@ Angular 21 (`@ng21`) with the same features, so it is not repeated here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.2] — 2026-12-18
+
+### Added
+
+- **`ConfirmDialogService.close()`** cancels the open dialog; its promise
+  resolves with `false`.
+
+### Fixed
+
+- **Confirm dialog on navigation.** The dialog no longer stays open over the
+  next page: it is cancelled when the router navigates, like modals. Opening a
+  second dialog, or destroying the service, now resolves the first promise with
+  `false` instead of leaving it pending.
+- **Table templates.** Three tags closed too early: the empty state showed a
+  stray ">", the row actions overflow menu lost its position and printed its
+  bindings as text, and so did the option list of the column filter.
+- **Row action colors.** Color utilities passed in `RowAction.class` work again;
+  the default gray only applies to actions without a class.
+- **Table body border.** Uses the surface color instead of the text color, which
+  drew a black line under the empty state.
+- **Table toolbar on small screens.** Header actions wrap instead of
+  overflowing the page.
+
 ## [2.3.1] — 2026-12-19
 
 ### Added
@@ -166,7 +189,7 @@ resulting accessibility work is listed across the sections below.
   `structuredClone`, which fails on functions, and then with JSON, which drops
   them: a `ticks.callback` formatting "$" never ran. Functions are kept now.
 - **File upload messages.** The Spanish default texts were passed to
-  Transloco as the *language* argument; they are now English defaults
+  Transloco as the _language_ argument; they are now English defaults
   (`fileUpload.*` keys) and translatable.
 - **Dark mode contrast.** In dark mode the `--shk-surface-*` scale is
   inverted, and several rules used the wrong end of it: the active option of
@@ -327,13 +350,13 @@ instead of being hardcoded in Spanish.
 - **`corporative` theme pack.** The corporate navy (`#2a3f8b`) with slate
   surfaces joins the built-in packs (`default`, `ocean`, `violet`, `sunset`).
   Its light and dark scales are pinned by hand, so `theme.name:
-  'corporative'` looks the same in both modes. It is also shipped as a static
+'corporative'` looks the same in both modes. It is also shipped as a static
   file (`shirkasoft-ui-components/themes/corporative.css`).
 
 ### Fixed
 
 - **`ShkLabels` now reacts to translations that load after startup.** The
-  service only bumped its revision on `langChanges$`, which fires *before* the
+  service only bumped its revision on `langChanges$`, which fires _before_ the
   translation file is loaded, so theme packs and option names kept their
   English fallback until something else forced a re-render. It now also
   listens to `selectTranslation()` and recomputes as soon as the translation
@@ -345,7 +368,7 @@ instead of being hardcoded in Spanish.
   sent every write to the draft while `beginDraft()` was active, so toggling
   light/dark from the header inside a settings screen ended up in the draft
   and was discarded on exit. Passing the layer (`set('theme.scheme', 'dark',
-  'device')`) now writes it where it belongs.
+'device')`) now writes it where it belongs.
 
 ## [2.1.0] — 2026-12-06
 
@@ -378,7 +401,7 @@ Configuration layers, theme packs as data and a runtime dark palette.
 #### Theme
 
 - **Theme packs are data**: a pack is `{ primary, label?, surface?, vars?,
-  darkVars? }`, and the stylesheet is generated at runtime, so `theme.name`
+darkVars? }`, and the stylesheet is generated at runtime, so `theme.name`
   works without importing `themes/*.css`. The published CSS files are still
   shipped for apps that prefer a static import.
 - **Dark scale for any primary color** (`primaryScaleDark`): dark tints for
