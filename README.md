@@ -2066,6 +2066,10 @@ key (`title`, `message`, `confirm`, `cancel`, `loading`) with an English
 fallback; `ConfirmDialogService.confirm(config)` only forwards the keys the
 caller set. `message` is the only required field of `ConfirmConfig`.
 
+The dialog is cancelled when the router navigates. Call
+`ConfirmDialogService.close()` to cancel it yourself; in both cases the pending
+promise resolves with `false`.
+
 | Input          | Type                              | Default            |
 | -------------- | --------------------------------- | ------------------ |
 | `title`        | `string \| undefined`             | `undefined` → `ui.confirmDialog.title` (`'Confirm action'`) |

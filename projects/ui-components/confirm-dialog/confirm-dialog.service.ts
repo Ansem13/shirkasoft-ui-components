@@ -7,6 +7,8 @@ import {
   DestroyRef,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 /**
@@ -41,7 +43,13 @@ export class ConfirmDialogService {
   private injector    = inject(EnvironmentInjector);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.cleanupDialog());
+    // Cancel the open dialog on navigation and on service destruction.
+    inject(Router)
+      .events.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => {
+        if (event instanceof NavigationStart) this.close();
+      });
+    this.destroyRef.onDestroy(() => this.close());
   }
 
   /**
@@ -49,30 +57,38 @@ export class ConfirmDialogService {
    * promise resolving with the user's choice.
    */
   async confirm(config: ConfirmConfig): Promise<boolean> {
-    if (this.dialogRef) this.cleanupDialog();
+    this.close();
 
-    this.dialogRef = createComponent(ConfirmDialogComponent, {
+    const ref = createComponent(ConfirmDialogComponent, {
       environmentInjector: this.injector,
     });
+    this.dialogRef = ref;
 
     // Only the values the caller set are forwarded: the dialog resolves the
     // rest from its own translation keys, with an English fallback.
-    if (config.title !== undefined) this.dialogRef.setInput('title', config.title);
-    this.dialogRef.setInput('message', config.message);
-    if (config.confirmLabel !== undefined) this.dialogRef.setInput('confirmLabel', config.confirmLabel);
-    if (config.cancelLabel !== undefined) this.dialogRef.setInput('cancelLabel', config.cancelLabel);
-    if (config.loadingText !== undefined) this.dialogRef.setInput('loadingText', config.loadingText);
-    this.dialogRef.setInput('type', config.type ?? 'danger');
-    this.dialogRef.setInput('showCancel', config.showCancel ?? true);
-    this.dialogRef.setInput('loading', config.loading ?? false);
+    if (config.title !== undefined) ref.setInput('title', config.title);
+    ref.setInput('message', config.message);
+    if (config.confirmLabel !== undefined) ref.setInput('confirmLabel', config.confirmLabel);
+    if (config.cancelLabel !== undefined) ref.setInput('cancelLabel', config.cancelLabel);
+    if (config.loadingText !== undefined) ref.setInput('loadingText', config.loadingText);
+    ref.setInput('type', config.type ?? 'danger');
+    ref.setInput('showCancel', config.showCancel ?? true);
+    ref.setInput('loading', config.loading ?? false);
 
-    document.body.appendChild(this.dialogRef.location.nativeElement);
-    this.appRef.attachView(this.dialogRef.hostView);
+    document.body.appendChild(ref.location.nativeElement);
+    this.appRef.attachView(ref.hostView);
     try {
-      return await this.dialogRef.instance.show();
+      return await ref.instance.show();
     } finally {
-      this.cleanupDialog();
+      // `close()` may have removed it already, even with another one open.
+      if (this.dialogRef === ref) this.cleanupDialog();
     }
+  }
+
+  /** Cancels the open dialog, if any: its promise resolves with `false`. */
+  close(): void {
+    this.dialogRef?.instance.onCancel();
+    this.cleanupDialog();
   }
 
   /** Detaches and destroys the mounted dialog if present. */

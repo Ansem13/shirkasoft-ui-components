@@ -464,7 +464,7 @@
                     ></svg>
                   </div>
                   <p
-                    class="shk-table-empty-title">
+                    class="shk-table-empty-title"
                   >
                     {{ emptyMessage() || tr('common.no_records') }}
                   </p>
@@ -620,7 +620,7 @@
                               <button
                                 type="button"
                                 (click)="$event.stopPropagation(); toggleActionsDropdown(rowData, $event)"
-                                class="shk-table-row-action-btn"
+                                class="shk-table-row-action-btn shk-table-row-action--default"
                                 [attr.aria-label]="tr('common.more_options')"
                                 [attr.aria-expanded]="isActionsDropdownOpen(rowData)"
                               >
@@ -633,7 +633,7 @@
                             @if (isActionsDropdownOpen(rowData)) {
                               <div
                                 shkPortal
-                                class="shk-table-dropdown">
+                                class="shk-table-dropdown"
                                 [style.top]="dropdownPosition().top + 'px'"
                                 [style.left]="dropdownPosition().left + 'px'"
                               >
@@ -725,7 +725,7 @@
           </button>
           @if (multiselectOpen()) {
             <div
-              class="shk-table-option-list">
+              class="shk-table-option-list"
               role="listbox"
               [attr.aria-multiselectable]="multiple"
             >

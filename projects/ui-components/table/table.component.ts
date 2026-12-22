@@ -727,7 +727,7 @@ let nextTableId = 0;
       }
       .shk-table-toolbar {
         display: flex;
-        flex-direction: row;
+        flex-flow: row wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
@@ -745,7 +745,8 @@ let nextTableId = 0;
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        flex: 1;
+        /* Basis instead of 0: the actions wrap below before squashing the search. */
+        flex: 1 1 10rem;
         min-width: 0;
       }
       @media (min-width: 1440px) {
@@ -915,9 +916,10 @@ let nextTableId = 0;
       }
       .shk-table-header-actions {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.375rem;
-        flex-shrink: 0;
+        min-width: 0;
       }
       .shk-table-btn-primary {
         display: inline-flex;
@@ -957,6 +959,7 @@ let nextTableId = 0;
       .shk-table-tbody-border {
         border-bottom-style: solid;
         border-bottom-width: 1px;
+        border-bottom-color: var(--shk-surface-200);
       }
       .shk-table-th {
         position: relative;
@@ -1108,6 +1111,7 @@ let nextTableId = 0;
         align-items: center;
         justify-content: start;
         gap: 1px;
+        color: var(--shk-surface-500);
       }
       .shk-table-row-action-wrap {
         position: relative;
@@ -1120,7 +1124,6 @@ let nextTableId = 0;
         align-items: center;
         justify-content: center;
         border-radius: 0.375rem;
-        color: var(--shk-surface-500);
         background: transparent;
         border: 0;
         cursor: pointer;
@@ -1128,6 +1131,11 @@ let nextTableId = 0;
           color 0.15s ease,
           background-color 0.15s ease,
           border-color 0.15s ease;
+      }
+      /* Only without a custom class: these unlayered styles would otherwise
+         beat the color utilities (@layer) passed in \`RowAction.class\`. */
+      .shk-table-row-action--default {
+        color: inherit;
       }
       .shk-table-row-action-btn:hover {
         background-color: var(--shk-surface-100);
@@ -1143,7 +1151,6 @@ let nextTableId = 0;
         padding: 0.625rem 0.75rem;
         font-size: 0.75rem;
         line-height: 1rem;
-        color: var(--shk-surface-700);
         text-align: left;
         border-radius: 0.375rem;
         background: transparent;
@@ -1171,6 +1178,7 @@ let nextTableId = 0;
         position: fixed;
         z-index: 9999;
         min-width: 160px;
+        color: var(--shk-surface-700);
         background-color: #fff;
         border: 1px solid var(--shk-surface-200);
         border-radius: 0.375rem;
@@ -3001,8 +3009,8 @@ export class TableComponent {
 
   /** Resolves the CSS class of a row action, static or per-row function. */
   getRowActionClass(action: RowAction, rowData: any): string {
-    if (!action.class) return '';
-    return typeof action.class === 'function' ? action.class(rowData) : action.class;
+    const custom = typeof action.class === 'function' ? action.class(rowData) : action.class;
+    return custom || 'shk-table-row-action--default';
   }
 
   /** Whether a header action is disabled. */

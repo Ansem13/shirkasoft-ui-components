@@ -243,3 +243,48 @@ describe('TableComponent clickable rows', () => {
     expect(rows[2].getAttribute('aria-current')).toBe('true');
   });
 });
+
+describe('TableComponent markup and row actions', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the empty message without stray characters', async () => {
+    const fixture = await setup(0);
+    fixture.componentRef.setInput('emptyMessage', 'Nothing here');
+    fixture.detectChanges();
+    const title: HTMLElement = fixture.nativeElement.querySelector('.shk-table-empty-title');
+    expect(title.textContent!.trim()).toBe('Nothing here');
+  });
+
+  it('only applies the default color class to actions without their own class', async () => {
+    const fixture = await setup(1);
+    fixture.componentRef.setInput('rowActions', [
+      { label: 'Edit', icon: 'pencil', onClick: () => {}, class: 'text-emerald-600' },
+      { label: 'View', icon: 'eye', onClick: () => {} },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const [edit, view]: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.shk-table-row-action-btn'),
+    );
+    expect(edit.classList.contains('text-emerald-600')).toBe(true);
+    expect(edit.classList.contains('shk-table-row-action--default')).toBe(false);
+    expect(view.classList.contains('shk-table-row-action--default')).toBe(true);
+  });
+
+  it('positions the overflow menu and renders only its actions', async () => {
+    const fixture = await setup(1);
+    fixture.componentRef.setInput(
+      'rowActions',
+      ['A', 'B', 'C', 'D', 'E', 'F'].map((label) => ({ label, icon: 'eye', onClick: () => {} })),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('.shk-table-dropdown-wrap button').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const menu = document.querySelector<HTMLElement>('.shk-table-dropdown')!;
+    expect(menu.style.top).toMatch(/px$/);
+    expect(menu.style.left).toMatch(/px$/);
+    expect(menu.textContent).not.toContain('style.top');
+  });
+});
